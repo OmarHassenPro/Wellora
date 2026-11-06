@@ -1,0 +1,1 @@
+{"version":"2.0.0","tasks":[{"label":"Wellora: start","type":"shell","command":"npm run dev","isBackground":true,"problemMatcher":[]},{"label":"Wellora: build","type":"shell","command":"npm run build","group":"build","problemMatcher":[]},{"label":"Wellora: test","type":"shell","command":"npm test","group":"test","problemMatcher":[]}]}
