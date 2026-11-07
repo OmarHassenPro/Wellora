@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -17,57 +18,86 @@ import {
   recipeNutrition,
   isSafeRecipe,
   round,
-  buildShopping,
   uid,
 } from "../lib/core";
 import { foods } from "../data/catalog";
+import { fitsProfile, revisePlan } from "../lib/plans";
+const slots = ["Breakfast", "Lunch", "Dinner", "Snack"];
 export default function Planner() {
   const { user, db, updateUser, notify } = useApp();
+  const location = useLocation();
   const [view, setView] = useState("day"),
-    [date, setDate] = useState(today()),
+    [date, setDate] = useState(location.state?.date || today()),
     [selected, setSelected] = useState(null),
     [log, setLog] = useState(null),
     [portion, setPortion] = useState(null),
     [servings, setServings] = useState(1),
-    [history, setHistory] = useState(false);
+    [history, setHistory] = useState(false),
+    [picker, setPicker] = useState(null);
   const monday = weekStart(date),
     days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const dayPlan = user.plan.filter((entry) => entry.date === date);
+  const openSlots = slots.filter(
+    (slot) => !dayPlan.some((entry) => entry.slot === slot),
+  );
+  const choices = picker
+    ? db.recipes
+        .filter(
+          (recipe) =>
+            recipe.id !== picker.recipeId &&
+            fitsProfile(recipe, foods, user.profile),
+        )
+        .sort(
+          (a, b) =>
+            Number(b.category === picker.slot) -
+            Number(a.category === picker.slot),
+        )
+    : [];
+  function chooseRecipe(recipe) {
+    const entry = {
+      id: picker.id || uid(),
+      date: picker.date,
+      slot: picker.slot,
+      servings: picker.servings || 1,
+      recipeId: recipe.id,
+      snapshot: recipe,
+    };
+    updateUser((u) =>
+      revisePlan(
+        u,
+        db,
+        entry,
+        `${picker.id ? "Swapped" : "Added"} ${entry.slot.toLowerCase()} · ${recipe.name}`,
+      ),
+    );
+    setPicker(null);
+    notify("Meal plan saved.");
+  }
   function editPortion(e) {
     e.preventDefault();
     if (servings <= 0 || servings > 10) return;
-    updateUser((u) => {
-      const plan = u.plan.map((p) =>
-        p.id === portion.id ? { ...p, servings } : p,
-      );
-      return {
-        ...u,
-        plan,
-        planHistory: [
-          {
-            id: uid(),
-            date: today(),
-            label: `Servings changed for ${portion.snapshot.name}`,
-            entries: u.plan,
-          },
-          ...u.planHistory,
-        ].slice(0, 30),
-        shopping: u.shopping ? { ...u.shopping, needsRefresh: true } : null,
-      };
-    });
-    notify(
-      "Plan updated. Refresh your shopping list to apply the new quantities.",
+    updateUser((u) =>
+      revisePlan(
+        u,
+        db,
+        { ...portion, servings },
+        `Servings changed for ${portion.snapshot.name}`,
+      ),
     );
+    notify("Serving saved.");
     setPortion(null);
   }
   const card = (p, small = false) => {
-    const r = p.snapshot || db.recipes.find((r) => r.id === p.recipeId),
-      safe = isSafeRecipe(r, foods, user.profile?.allergies || []),
+    const r = p.snapshot || db.recipes.find((r) => r.id === p.recipeId);
+    if (!r)
+      return <p key={p.id}>Recipe unavailable for {p.slot.toLowerCase()}.</p>;
+    const safe = isSafeRecipe(r, foods, user.profile?.allergies || []),
       done = user.logs.some((l) => l.planId === p.id);
     return (
       <article className={`plan-card ${small ? "compact" : ""}`} key={p.id}>
         <button
           className={`plan-emoji emoji-${p.slot.toLowerCase()}`}
-          onClick={() => setSelected(r)}
+          onClick={() => setSelected({ ...p, snapshot: r })}
           aria-label={`View ${r.name}`}
         >
           {r.emoji}
@@ -75,7 +105,9 @@ export default function Planner() {
         <div className="plan-card-copy">
           <span className="eyebrow">{p.slot}</span>
           <h3>
-            <button onClick={() => setSelected(r)}>{r.name}</button>
+            <button onClick={() => setSelected({ ...p, snapshot: r })}>
+              {r.name}
+            </button>
           </h3>
           <p>
             {round(recipeNutrition(r, foods, p.servings).calories)} kcal ·{" "}
@@ -85,13 +117,22 @@ export default function Planner() {
             <button
               className="text-button"
               onClick={() => {
-                setPortion(p);
+                setPortion({ ...p, snapshot: r });
                 setServings(p.servings);
               }}
             >
               {p.servings} serving{p.servings !== 1 ? "s" : ""}
               <Icon name="edit" size={13} />
             </button>
+            {!done && (
+              <button
+                className="text-button"
+                onClick={() => setPicker(p)}
+                aria-label={`Swap ${r.name}`}
+              >
+                Swap
+              </button>
+            )}
             {done ? (
               <Pill>
                 <Icon name="check" size={13} />
@@ -101,7 +142,7 @@ export default function Planner() {
               <button
                 className="btn-soft"
                 disabled={!safe || p.date > today()}
-                onClick={() => setLog(p)}
+                onClick={() => setLog({ ...p, snapshot: r })}
               >
                 <Icon name="plus" size={15} />
                 Log meal
@@ -110,7 +151,8 @@ export default function Planner() {
           </div>
           {!safe && (
             <small className="field-error">
-              Allergy conflict. Choose another meal in your food log.
+              Contains a saved allergen. Swap this meal to choose another
+              recipe.
             </small>
           )}
         </div>
@@ -120,9 +162,9 @@ export default function Planner() {
   return (
     <>
       <PageHeading
-        eyebrow="A LITTLE STRUCTURE"
-        title="Your week, well nourished."
-        description="One less thing to think about. A little more time to enjoy."
+        eyebrow="Nutrition"
+        title="Meal planner"
+        description="Choose your recipes, adjust servings and log the meals you eat."
         action={
           <button className="btn-soft" onClick={() => setHistory(true)}>
             <Icon name="clock" size={17} />
@@ -157,26 +199,26 @@ export default function Planner() {
         <div className="segmented slim">
           <button
             className={view === "day" ? "selected" : ""}
+            aria-pressed={view === "day"}
             onClick={() => setView("day")}
           >
             Day
           </button>
           <button
             className={view === "week" ? "selected" : ""}
+            aria-pressed={view === "week"}
             onClick={() => setView("week")}
           >
             Week
           </button>
         </div>
       </div>
-      <div className="note-box">
-        <Icon name="info" />
-        <span>
-          {user.plan.length
-            ? "This is a sample meal plan for exploring the demo. Serving edits are saved as versions."
-            : "Your personal meal plans will appear when planning is connected. Food logging is ready to use today."}
-        </span>
-      </div>
+      {user.id === "demo" && (
+        <p className="form-hint">
+          The demo starts with a sample week. Adjust it using the recipe
+          collection.
+        </p>
+      )}
       {view === "day" ? (
         <>
           <div className="week-tabs">
@@ -184,6 +226,7 @@ export default function Planner() {
               <button
                 key={d}
                 className={date === d ? "selected" : ""}
+                aria-pressed={date === d}
                 onClick={() => setDate(d)}
               >
                 <span>
@@ -198,15 +241,16 @@ export default function Planner() {
               </button>
             ))}
           </div>
-          <div className="day-plan">
-            {user.plan.filter((p) => p.date === date).map((p) => card(p))}
-          </div>
-          {!user.plan.some((p) => p.date === date) && (
-            <Empty
-              emoji="🗓️"
-              title="A little room in your week"
-              text="There’s no plan saved for this day. Sample plans are available in the current demo week."
-            />
+          <div className="day-plan">{dayPlan.map((p) => card(p))}</div>
+          {openSlots.length > 0 && (
+            <button
+              className="btn-soft planner-add"
+              onClick={() =>
+                setPicker({ date, slot: openSlots[0], servings: 1 })
+              }
+            >
+              <Icon name="plus" size={16} /> Plan a meal
+            </button>
           )}
         </>
       ) : (
@@ -216,25 +260,91 @@ export default function Planner() {
               <h3>{niceDate(d, { weekday: "short" })}</h3>
               {user.plan.filter((p) => p.date === d).map((p) => card(p, true))}
               {!user.plan.some((p) => p.date === d) && (
-                <p className="muted">No meals planned</p>
+                <button
+                  className="text-button"
+                  onClick={() => {
+                    setDate(d);
+                    setView("day");
+                    setPicker({ date: d, slot: slots[0], servings: 1 });
+                  }}
+                >
+                  <Icon name="plus" size={14} /> Plan a meal
+                </button>
               )}
             </section>
           ))}
         </div>
       )}
       <RecipeDetails
-        recipe={selected}
+        recipe={selected?.snapshot}
         onHide={() => setSelected(null)}
-        onLog={(r) => {
-          setSelected(null);
-          setLog({
-            recipeId: r.id,
-            snapshot: r,
-            slot: r.category,
-            servings: 1,
-          });
-        }}
+        onLog={
+          selected &&
+          selected.date <= today() &&
+          !user.logs.some((l) => l.planId === selected.id)
+            ? () => {
+                setLog(selected);
+                setSelected(null);
+              }
+            : undefined
+        }
       />
+      <Dialog
+        show={!!picker}
+        onHide={() => setPicker(null)}
+        title={picker?.id ? `Swap ${picker.slot.toLowerCase()}` : "Plan a meal"}
+      >
+        {picker && (
+          <>
+            {!picker.id && (
+              <Field label="Meal" id="planned-slot">
+                <select
+                  id="planned-slot"
+                  value={picker.slot}
+                  onChange={(event) =>
+                    setPicker({ ...picker, slot: event.target.value })
+                  }
+                >
+                  {openSlots.map((slot) => (
+                    <option key={slot}>{slot}</option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            <p className="muted small-text">
+              Recipes that match your diet, allergies and ingredient dislikes.
+            </p>
+            <div className="planner-picker">
+              {choices.map((recipe) => (
+                <button key={recipe.id} onClick={() => chooseRecipe(recipe)}>
+                  <span
+                    className={`picker-emoji emoji-${recipe.category.toLowerCase()}`}
+                  >
+                    {recipe.emoji}
+                  </span>
+                  <span>
+                    <strong>{recipe.name}</strong>
+                    <small>
+                      {recipe.category} · {recipe.time} min ·{" "}
+                      {round(
+                        recipeNutrition(recipe, foods, picker.servings)
+                          .calories,
+                      )}{" "}
+                      kcal
+                    </small>
+                  </span>
+                  <Icon name="plus" size={16} />
+                </button>
+              ))}
+            </div>
+            {!choices.length && (
+              <p role="status" className="muted">
+                No matching recipes are available in the catalogue.
+              </p>
+            )}
+          </>
+        )}
+      </Dialog>
       {log && (
         <LogRecipeDialog
           key={log.id || log.recipeId}
@@ -262,8 +372,8 @@ export default function Planner() {
             required
           />
           <p className="form-hint">
-            Past food logs keep the portions you actually ate. Shopping
-            quantities can be refreshed separately.
+            This updates the plan and its weekly shopping quantities. Past food
+            logs keep the portions you ate.
           </p>
           <button className="btn-primary" type="submit">
             Save serving
@@ -283,16 +393,19 @@ export default function Planner() {
               </summary>
               {v.entries.map((p) => (
                 <p key={p.id}>
-                  {p.date} · {p.slot} · {p.snapshot.name} · {p.servings}{" "}
-                  serving(s)
+                  {p.date} · {p.slot} ·{" "}
+                  {p.snapshot?.name ||
+                    db.recipes.find((r) => r.id === p.recipeId)?.name ||
+                    "Recipe unavailable"}{" "}
+                  · {p.servings} serving(s)
                 </p>
               ))}
             </details>
           ))
         ) : (
           <Empty
-            title="Your first chapter"
-            text="Serving changes preserve the previous plan here."
+            title="No previous versions"
+            text="Changing a meal or serving saves a copy of the previous plan here."
           />
         )}
       </Dialog>

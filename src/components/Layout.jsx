@@ -1,31 +1,38 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, Link, Navigate, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Brand, Icon, Dialog, Photo } from "./UI";
+import ThemeControl from "./ThemeControl";
 const nav = [
   ["/today", "Today", "home"],
   ["/planner", "Meal plan", "calendar"],
   ["/recipes", "Recipes", "book"],
   ["/shopping", "Shopping", "bag"],
   ["/food-log", "Food log", "food"],
-  ["/activity", "Activity", "activity"],
+  ["/activity", "Fitness", "steps"],
   ["/progress", "Progress", "chart"],
 ];
 export default function Layout() {
-  const {
-    user,
-    logout,
-    theme,
-    setTheme,
-    toast,
-    dismissToast,
-    storageError,
-    updateUser,
-  } = useApp();
+  const { user, logout, toast, dismissToast, storageError, updateUser } =
+    useApp();
   const [mobile, setMobile] = useState(false),
     [notifications, setNotifications] = useState(false),
     [menu, setMenu] = useState(false);
   const location = useLocation();
+  useEffect(() => {
+    setMobile(false);
+    setMenu(false);
+  }, [location.pathname]);
+  useEffect(() => {
+    const escape = (event) => {
+      if (event.key === "Escape") {
+        setMobile(false);
+        setMenu(false);
+      }
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, []);
   if (!user) return <Navigate to="/" replace />;
   if (!user.onboarded) return <Navigate to="/onboarding" replace />;
   if (
@@ -66,20 +73,7 @@ export default function Layout() {
             ))}
           </nav>
           <div className="nav-tools">
-            <button
-              className="icon-btn"
-              title={`Theme: ${theme}. Change theme`}
-              aria-label={`Change theme, currently ${theme}`}
-              onClick={() =>
-                setTheme(
-                  document.documentElement.dataset.theme === "dark"
-                    ? "light"
-                    : "dark",
-                )
-              }
-            >
-              <Icon name={theme === "dark" ? "moon" : "sun"} />
-            </button>
+            <ThemeControl />
             <button
               className="icon-btn notification-button"
               aria-label={`Notifications, ${unread} unread`}
@@ -149,14 +143,10 @@ export default function Layout() {
                 {label}
               </NavLink>
             ))}
-            <NavLink to="/settings" onClick={() => setMobile(false)}>
-              <Icon name="settings" />
-              Settings
-            </NavLink>
-            {user.role === "admin" && (
-              <NavLink to="/admin" onClick={() => setMobile(false)}>
-                <Icon name="shield" />
-                Admin
+            {user.role !== "admin" && (
+              <NavLink to="/settings" onClick={() => setMobile(false)}>
+                <Icon name="settings" />
+                Settings
               </NavLink>
             )}
           </nav>

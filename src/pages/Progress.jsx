@@ -17,11 +17,12 @@ import {
   estimateTargets,
   uid,
   round,
-  currentStreak,
+  addDays,
 } from "../lib/core";
 import { savePhoto, removePhoto } from "../lib/photos";
+import { reviseTargetPlan } from "../lib/plans";
 export default function Progress() {
-  const { user, updateUser, notify } = useApp();
+  const { user, db, updateUser, notify } = useApp();
   const [form, setForm] = useState(null),
     [photo, setPhoto] = useState(null),
     [removeImage, setRemoveImage] = useState(false),
@@ -31,9 +32,10 @@ export default function Progress() {
     [history, setHistory] = useState(false);
   const p = user.profile,
     entries = [...user.progress].sort((a, b) => a.date.localeCompare(b.date)),
-    latest = entries.at(-1)?.weight || p?.weight || 0,
-    start = p?.startingWeight || latest,
+    latest = Number(entries.at(-1)?.weight || p?.weight || 0),
+    start = Number(p?.startingWeight || latest),
     delta = round(latest - start, 1);
+  const loggedDays = new Set(user.logs.map((log) => log.date));
   const badges = [
     {
       emoji: "🥗",
@@ -51,7 +53,10 @@ export default function Progress() {
       emoji: "🌱",
       name: "Showing up",
       text: "Keep a 3-day food log streak",
-      earned: currentStreak(user.logs) >= 3,
+      earned: [...loggedDays].some(
+        (day) =>
+          loggedDays.has(addDays(day, -1)) && loggedDays.has(addDays(day, -2)),
+      ),
     },
     {
       emoji: "📈",
@@ -105,7 +110,7 @@ export default function Progress() {
           (u.profile.goal === "loss" && current <= u.profile.targetWeight) ||
           (["gain", "bulk"].includes(u.profile.goal) &&
             current >= u.profile.targetWeight);
-        return {
+        const updated = {
           ...u,
           progress,
           profile: newProfile,
@@ -136,7 +141,7 @@ export default function Progress() {
                   {
                     id: uid(),
                     title: "Your targets have been updated",
-                    text: `Your new starting estimate is ${targets.calories} kcal after this check-in. You can change it in Settings.`,
+                    text: `Your new estimate is ${targets.calories} kcal. Upcoming meal portions reflect the calorie adjustment. Review your targets in Settings.`,
                     date: today(),
                     read: false,
                   },
@@ -156,6 +161,7 @@ export default function Progress() {
             ...u.notifications,
           ],
         };
+        return reviseTargetPlan(updated, db, u.targets);
       });
       if (form.photo && form.photo !== photoId) await removePhoto(form.photo);
       setForm(null);
@@ -191,9 +197,9 @@ export default function Progress() {
   return (
     <>
       <PageHeading
-        eyebrow="YOUR STORY, AT YOUR PACE"
-        title="Look how far you’ve come."
-        description="Progress is more than a number. Take a moment to notice it."
+        eyebrow="Journal"
+        title="Progress"
+        description="See your weight trend, measurements and goal history."
         action={
           <button className="btn-primary" onClick={() => open()}>
             <Icon name="plus" size={18} />
@@ -207,7 +213,7 @@ export default function Progress() {
           <strong>
             {start.toFixed(1)} <small>kg</small>
           </strong>
-          <small>A beginning, not a definition.</small>
+          <small>At the start of this goal</small>
         </section>
         <section className="panel metric-card">
           <span>Latest weight</span>
@@ -226,7 +232,7 @@ export default function Progress() {
             {delta > 0 ? "+" : ""}
             {delta.toFixed(1)} <small>kg</small>
           </strong>
-          <small>Every journey has its own rhythm.</small>
+          <small>Since your starting entry</small>
         </section>
         <section className="panel metric-card">
           <span>Your current goal</span>
@@ -243,8 +249,7 @@ export default function Progress() {
       <section className="panel progress-chart-panel">
         <div className="panel-heading">
           <div>
-            <h2>The bigger picture</h2>
-            <p>Small changes add up over time.</p>
+            <h2>Weight trend</h2>
           </div>
           <div className="segmented slim">
             {[
@@ -255,6 +260,7 @@ export default function Progress() {
               <button
                 key={v}
                 className={range === v ? "selected" : ""}
+                aria-pressed={range === v}
                 onClick={() => setRange(v)}
               >
                 {t}
@@ -265,7 +271,7 @@ export default function Progress() {
         <WeightChart entries={visible} />
       </section>
       <div className="section-heading">
-        <h2>Little wins, worth celebrating</h2>
+        <h2>Achievements</h2>
         <Pill>
           {badges.filter((b) => b.earned).length} of {badges.length} unlocked
         </Pill>

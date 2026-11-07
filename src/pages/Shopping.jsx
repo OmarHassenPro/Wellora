@@ -11,7 +11,6 @@ import {
 } from "../components/UI";
 import { foods, stores as storeNames } from "../data/catalog";
 import {
-  buildShopping,
   shoppingTotals,
   money,
   toMillimes,
@@ -21,11 +20,13 @@ import {
   round,
 } from "../lib/core";
 import { exportShopping } from "../lib/exports";
+import { listFromPlan } from "../lib/plans";
 export default function Shopping() {
   const { user, db, updateUser, notify } = useApp();
   const [tab, setTab] = useState("list"),
     [purchase, setPurchase] = useState(null),
     [actual, setActual] = useState(""),
+    [actualCount, setActualCount] = useState(1),
     [addPantry, setAddPantry] = useState(true),
     [pantryForm, setPantryForm] = useState(null),
     [custom, setCustom] = useState(false),
@@ -49,111 +50,103 @@ export default function Shopping() {
     if (!stores.length) return;
     const week = weekStart(),
       plan = user.plan.filter((p) => weekStart(p.date) === week);
-    if (!plan.length) {
+    if (!plan.length && (!list || list.week !== week)) {
       notify(
         "There is no meal plan for this week. You can add shopping items manually.",
       );
       return;
     }
-    const items = buildShopping(
-      plan,
-      db.recipes,
-      db.products,
-      user.pantry,
-      stores,
-      policy,
-    );
     updateUser((u) => ({
       ...u,
       shoppingHistory: u.shopping
         ? [u.shopping, ...(u.shoppingHistory || [])].slice(0, 15)
         : u.shoppingHistory,
-      shopping: {
-        week,
-        budget: u.shopping?.budget ?? toMillimes(u.profile?.budget || 120),
-        storePolicy: policy,
-        stores,
-        createdAt: today(),
-        items: [...items, ...(u.shopping?.items.filter((i) => i.custom) || [])],
-        needsRefresh: false,
-      },
+      shopping: listFromPlan(u, db, week, stores, policy),
     }));
     notify("Shopping list refreshed. The previous version is kept in history.");
   }
+  function undoPurchase(id) {
+    updateUser((u) => {
+      const item = u.shopping?.items.find((row) => row.id === id);
+      if (!item?.purchased) return u;
+      return {
+        ...u,
+        pantry: item.pantryBatchId
+          ? u.pantry.filter((batch) => batch.id !== item.pantryBatchId)
+          : u.pantry,
+        shopping: {
+          ...u.shopping,
+          needsRefresh: true,
+          items: u.shopping.items.map((row) =>
+            row.id === id
+              ? {
+                  ...row,
+                  purchased: false,
+                  actualCost: null,
+                  actualCount: null,
+                  addedToPantry: false,
+                  pantryBatchId: null,
+                }
+              : row,
+          ),
+        },
+      };
+    });
+  }
   function togglePurchase(item) {
     if (item.purchased) {
-      setList((l) => ({
-        ...l,
-        items: l.items.map((i) =>
-          i.id === item.id ? { ...i, purchased: false } : i,
-        ),
-      }));
+      undoPurchase(item.id);
       notify(
-        "Item unchecked. Pantry stock is unchanged; adjust it in Pantry if needed.",
+        item.pantryBatchId
+          ? "Purchase unchecked and its pantry batch removed."
+          : "Purchase unchecked.",
       );
       return;
     }
     setPurchase(item);
     setActual((((item.count || 0) * item.unitPrice) / 1000).toFixed(3));
+    setActualCount(item.count);
     setAddPantry(true);
   }
   function buy(e) {
     e.preventDefault();
-    const before = user.pantry,
-      id = purchase.id;
-    setList((l) => ({
-      ...l,
-      items: l.items.map((i) =>
-        i.id === id
-          ? {
-              ...i,
-              purchased: true,
-              actualCost: toMillimes(actual),
-              actualCount: i.count,
-            }
-          : i,
-      ),
-    }));
-    if (addPantry && purchase.foodId) {
-      updateUser((u) => {
-        const old = u.pantry.find((p) => p.foodId === purchase.foodId);
-        return {
-          ...u,
-          pantry: old
-            ? u.pantry.map((p) =>
-                p.id === old.id
-                  ? {
-                      ...p,
-                      quantity:
-                        p.quantity + purchase.count * purchase.packageSize,
-                    }
-                  : p,
-              )
-            : [
-                ...u.pantry,
-                {
-                  id: uid(),
-                  foodId: purchase.foodId,
-                  quantity: purchase.count * purchase.packageSize,
-                  unit: purchase.unit,
-                  expiry: "",
-                },
-              ],
-        };
-      });
-    }
-    notify("Purchase recorded.", () =>
-      updateUser((u) => ({
+    const id = purchase.id,
+      count = Number(actualCount);
+    if (!Number.isInteger(count) || count <= 0 || count > 999) return;
+    const batch =
+      addPantry && purchase.foodId
+        ? {
+            id: uid(),
+            foodId: purchase.foodId,
+            quantity: count * purchase.packageSize,
+            unit: purchase.unit,
+            expiry: "",
+          }
+        : null;
+    updateUser((u) => {
+      const item = u.shopping?.items.find((row) => row.id === id);
+      if (!item || item.purchased) return u;
+      return {
         ...u,
-        pantry: before,
+        pantry: batch ? [...u.pantry, batch] : u.pantry,
         shopping: {
           ...u.shopping,
-          items: u.shopping.items.map((i) =>
-            i.id === id ? { ...i, purchased: false, actualCost: null } : i,
+          items: u.shopping.items.map((row) =>
+            row.id === id
+              ? {
+                  ...row,
+                  purchased: true,
+                  actualCost: toMillimes(actual),
+                  actualCount: count,
+                  addedToPantry: !!batch,
+                  pantryBatchId: batch?.id || null,
+                }
+              : row,
           ),
         },
-      })),
-    );
+      };
+    });
+    notify("Purchase recorded.", () => undoPurchase(id));
     setPurchase(null);
   }
   function cheaper() {
@@ -228,9 +221,9 @@ export default function Shopping() {
   return (
     <>
       <PageHeading
-        eyebrow="A LITTLE PLANNING GOES A LONG WAY"
-        title="Good food. Thoughtful shopping."
-        description="Make the most of your pantry, your budget, and your next trip."
+        eyebrow="Groceries"
+        title="Shopping & pantry"
+        description="Compare whole-package prices, use what you have and record what you paid."
         action={
           <div className="button-row">
             <button
@@ -452,7 +445,7 @@ export default function Shopping() {
                       </strong>
                       <small>
                         {i.purchased
-                          ? `Paid ${money(i.actualCost)}`
+                          ? `${i.actualCount ?? i.count} bought · ${money(i.actualCost)} paid`
                           : `${money(i.unitPrice)} each`}
                       </small>
                     </div>
@@ -560,12 +553,23 @@ export default function Shopping() {
       <Dialog
         show={!!purchase}
         onHide={() => setPurchase(null)}
-        title="A little shopping, checked off"
+        title="Record purchase"
       >
         <form onSubmit={buy}>
           <p>
-            {purchase?.name} · {purchase?.count} package(s)
+            {purchase?.name} · {purchase?.count} planned package(s)
           </p>
+          <Field
+            label="Packages purchased"
+            name="actual-count"
+            type="number"
+            min="1"
+            max="999"
+            step="1"
+            value={actualCount}
+            required
+            onChange={(e) => setActualCount(e.target.value)}
+          />
           <Field
             label="Actual amount paid (TND)"
             name="paid"

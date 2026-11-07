@@ -15,21 +15,25 @@ import {
   validateTargets,
   estimateTargets,
   profileSnapshot,
+  nutrients,
+  toMillimes,
   today,
   uid,
 } from "../lib/core";
+import { listFromPlan, reviseTargetPlan } from "../lib/plans";
 import { savePhoto, removePhoto } from "../lib/photos";
 import { downloadJSON } from "../lib/exports";
 export default function Settings() {
   const navigate = useNavigate();
   const {
     user,
+    db,
     theme,
     setTheme,
     updateUser,
     notify,
     resetDemo,
-    setDb,
+    deleteOwnProfile,
     logout,
   } = useApp();
   const [profile, setProfile] = useState(user.profile),
@@ -56,44 +60,80 @@ export default function Settings() {
     const newTargets = profile.autoTargets
       ? estimateTargets(profile)
       : user.targets;
-    updateUser((u) => ({
-      ...u,
-      firstName: profile.firstName,
-      lastName: profile.lastName,
-      profile,
-      targets: newTargets,
-      goalHistory: goalChanged
-        ? [
-            ...u.goalHistory,
-            { id: uid(), date: today(), ...profileSnapshot(profile) },
-          ]
-        : u.goalHistory,
-      targetHistory:
-        newTargets.calories !== u.targets.calories
-          ? [
-              {
-                id: uid(),
-                date: today(),
-                reason: "Profile updated",
-                before: u.targets,
-                after: newTargets,
-              },
-              ...u.targetHistory,
-            ]
-          : u.targetHistory,
-      notifications: [
+    updateUser((u) => {
+      const revised = reviseTargetPlan(
         {
-          id: uid(),
-          title: "Your profile is up to date",
-          text: profile.autoTargets
-            ? `Your daily estimate is ${newTargets.calories} kcal. Review it any time.`
-            : "Your preferences have been saved. Existing plans retain their history.",
-          date: today(),
-          read: false,
+          ...u,
+          firstName: profile.firstName,
+          lastName: profile.lastName,
+          profile,
+          targets: newTargets,
+          goalHistory: goalChanged
+            ? [
+                ...u.goalHistory,
+                { id: uid(), date: today(), ...profileSnapshot(profile) },
+              ]
+            : u.goalHistory,
+          targetHistory: nutrients.some(
+            (key) => newTargets[key] !== u.targets[key],
+          )
+            ? [
+                {
+                  id: uid(),
+                  date: today(),
+                  reason: "Profile updated",
+                  before: u.targets,
+                  after: newTargets,
+                },
+                ...u.targetHistory,
+              ]
+            : u.targetHistory,
+          notifications: [
+            {
+              id: uid(),
+              title: "Your profile is up to date",
+              text: profile.autoTargets
+                ? `Your daily estimate is ${newTargets.calories} kcal. Review it any time.`
+                : "Your preferences have been saved. Existing plans retain their history.",
+              date: today(),
+              read: false,
+            },
+            ...u.notifications,
+          ],
         },
-        ...u.notifications,
-      ],
-    }));
+        db,
+        u.targets,
+      );
+      const shopping = revised.shopping;
+      if (!shopping) return revised;
+      const storesChanged =
+        profile.storePolicy !== u.profile.storePolicy ||
+        profile.stores.join("|") !== u.profile.stores.join("|");
+      const budgetChanged = Number(profile.budget) !== Number(u.profile.budget);
+      if (!storesChanged && !budgetChanged) return revised;
+      const list = storesChanged
+        ? listFromPlan(
+            revised,
+            db,
+            shopping.week,
+            profile.stores,
+            profile.storePolicy,
+          )
+        : shopping;
+      return {
+        ...revised,
+        shopping: {
+          ...list,
+          budget: budgetChanged ? toMillimes(profile.budget) : list.budget,
+        },
+        shoppingHistory:
+          revised.shoppingHistory !== u.shoppingHistory
+            ? revised.shoppingHistory
+            : [u.shopping, ...(u.shoppingHistory || [])]
+                .filter(Boolean)
+                .slice(0, 15),
+      };
+    });
     setTargets(newTargets);
     notify("Your profile and preferences are saved.");
   }
@@ -114,9 +154,9 @@ export default function Settings() {
   return (
     <>
       <PageHeading
-        eyebrow="MAKE WELLORA YOURS"
-        title="Your space. Your preferences."
-        description="Small adjustments to help everything fit a little better."
+        eyebrow="Account"
+        title="Settings"
+        description="Manage your profile, daily targets and appearance."
       />
       {intro && <Intro onClose={closeIntro} />}
       <div className="settings-layout">
@@ -141,7 +181,7 @@ export default function Settings() {
               onClick={() =>
                 document
                   .getElementById("appearance")
-                  ?.scrollIntoView({ behavior: "smooth" })
+                  ?.scrollIntoView()
               }
             >
               Appearance
@@ -153,7 +193,7 @@ export default function Settings() {
                   onClick={() =>
                     document
                       .getElementById("profile")
-                      ?.scrollIntoView({ behavior: "smooth" })
+                      ?.scrollIntoView()
                   }
                 >
                   Profile & preferences
@@ -163,7 +203,7 @@ export default function Settings() {
                   onClick={() =>
                     document
                       .getElementById("targets")
-                      ?.scrollIntoView({ behavior: "smooth" })
+                      ?.scrollIntoView()
                   }
                 >
                   Daily targets
@@ -175,7 +215,7 @@ export default function Settings() {
               onClick={() =>
                 document
                   .getElementById("demo-settings")
-                  ?.scrollIntoView({ behavior: "smooth" })
+                  ?.scrollIntoView()
               }
             >
               Demo & data
@@ -188,8 +228,10 @@ export default function Settings() {
         </aside>
         <div className="settings-content">
           <section className="panel" id="appearance">
-            <h2>A little more you</h2>
-            <p className="muted">Choose the light that feels right.</p>
+            <h2>Appearance</h2>
+            <p className="muted">
+              Use your device appearance or choose a theme.
+            </p>
             <div className="theme-options">
               {[
                 ["light", "sun", "Light"],
@@ -244,7 +286,7 @@ export default function Settings() {
                     "About you",
                     "Your goal",
                     "Food & shopping",
-                    "Your rhythm",
+                    "Steps & check-ins",
                   ].map((title, i) => (
                     <details
                       className="profile-section"
@@ -299,31 +341,37 @@ export default function Settings() {
                       );
                       return;
                     }
-                    updateUser((u) => ({
-                      ...u,
-                      targets,
-                      profile: { ...u.profile, autoTargets: false },
-                      targetHistory: [
+                    updateUser((u) =>
+                      reviseTargetPlan(
                         {
-                          id: uid(),
-                          date: today(),
-                          reason: "Manual target override",
-                          before: u.targets,
-                          after: targets,
+                          ...u,
+                          targets,
+                          profile: { ...u.profile, autoTargets: false },
+                          targetHistory: [
+                            {
+                              id: uid(),
+                              date: today(),
+                              reason: "Manual target override",
+                              before: u.targets,
+                              after: targets,
+                            },
+                            ...u.targetHistory,
+                          ],
+                          notifications: [
+                            {
+                              id: uid(),
+                              title: "Your targets have changed",
+                              text: `Your daily target is ${targets.calories} kcal. Portions for planned, unlogged meals adjust in proportion to the calorie change.`,
+                              date: today(),
+                              read: false,
+                            },
+                            ...u.notifications,
+                          ],
                         },
-                        ...u.targetHistory,
-                      ],
-                      notifications: [
-                        {
-                          id: uid(),
-                          title: "Your targets have changed",
-                          text: `Your manual target is ${targets.calories} kcal. Automatic updates are paused. Sample meal plans are unchanged and may not match it.`,
-                          date: today(),
-                          read: false,
-                        },
-                        ...u.notifications,
-                      ],
-                    }));
+                        db,
+                        u.targets,
+                      ),
+                    );
                     setProfile({ ...profile, autoTargets: false });
                     notify(
                       "Manual targets saved. Automatic target updates are paused.",
@@ -356,9 +404,9 @@ export default function Settings() {
                     ))}
                   </div>
                   <p className="form-hint">
-                    Manual targets pause automatic adjustments. Past food logs
-                    stay unchanged. Sample plans may differ from your target;
-                    personalized planning comes later.
+                    Manual targets pause automatic adjustments. Today's unlogged
+                    meals and future portions scale with your calorie target.
+                    Review individual macros in the planner.
                   </p>
                   <button className="btn-primary" type="submit">
                     Save daily targets
@@ -389,18 +437,20 @@ export default function Settings() {
                 Export data
               </button>
             </div>
-            <div className="settings-data-row">
-              <div>
-                <strong>Reset the sample member</strong>
-                <p>
-                  Restore Amine’s demo journey. Other profiles and catalogue
-                  edits are kept.
-                </p>
+            {(user.id === "demo" || user.role === "admin") && (
+              <div className="settings-data-row">
+                <div>
+                  <strong>Reset the sample member</strong>
+                  <p>
+                    Restore Amine’s demo journey. Other profiles and catalogue
+                    edits are kept.
+                  </p>
+                </div>
+                <button className="btn-soft" onClick={() => setReset(true)}>
+                  Reset sample
+                </button>
               </div>
-              <button className="btn-soft" onClick={() => setReset(true)}>
-                Reset sample
-              </button>
-            </div>
+            )}
             {user.id !== "admin" && user.id !== "demo" && (
               <div className="settings-data-row">
                 <div>
@@ -446,10 +496,7 @@ export default function Settings() {
               .filter(Boolean)
               .map(removePhoto),
           );
-          setDb((db) => ({
-            ...db,
-            users: db.users.filter((u) => u.id !== user.id),
-          }));
+          deleteOwnProfile();
           logout();
         }}
       />

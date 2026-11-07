@@ -1,0 +1,110 @@
+.tracker-week {
+  margin-bottom: 20px;
+}
+.tracker-calendar-heading,
+.tracker-calendar-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.tracker-calendar-heading {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.tracker-calendar-heading h2 {
+  margin: 0;
+  font-size: 1.12rem;
+}
+.tracker-calendar-tools input {
+  padding: 6px 9px;
+  width: auto;
+  font: inherit;
+  font-size: 0.82rem;
+}
+.tracker-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.tracker-days button {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 8px 2px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.tracker-days button strong {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+.tracker-days button:disabled {
+  opacity: 0.45;
+}
+.tracker-days button:hover:enabled,
+.tracker-days button[aria-pressed="true"] {
+  border-color: var(--green);
+}
+.tracker-days button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.tracker-days i {
+  display: block;
+  width: 46%;
+  height: 3px;
+  margin-top: 4px;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 10px;
+}
+.tracker-days i span {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+.steps-hero.tracker-steps {
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--text);
+  background: var(--surface);
+}
+.tracker-step-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+.tracker-steps .progress-track {
+  background: var(--line);
+  width: min(190px, 100%);
+}
+.tracker-distance {
+  align-self: flex-start;
+  color: var(--muted);
+  font-size: 0.79rem;
+  white-space: nowrap;
+}
+.tracker-distance strong {
+  color: var(--text);
+  font-size: 1.1rem;
+}
+@media (max-width: 575px) {
+  .tracker-week {
+    padding: 14px;
+  }
+  .tracker-days {
+    gap: 3px;
+  }
+  .tracker-days button {
+    border-radius: 8px;
+  }
+  .tracker-calendar-tools {
+    gap: 4px;
+  }
+}

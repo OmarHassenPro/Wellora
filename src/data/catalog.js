@@ -326,6 +326,31 @@ export const recipes = [
     ["Cut the apple into wedges.", "Enjoy with the almonds."],
     "A little crunch between the bigger things.",
   ),
+  recipe(
+    "harissa-couscous",
+    "Harissa vegetable couscous",
+    "🥘",
+    "Lunch",
+    30,
+    ["Tunisian", "Vegan"],
+    [
+      ["couscous", 75],
+      ["chickpea", 90],
+      ["tomato", 120],
+      ["carrot", 80],
+      ["pepper", 60],
+      ["oil", 5],
+      ["harissa", 5],
+      ["lemon", 15],
+    ],
+    [
+      "Slice the carrot and pepper. Warm the olive oil in a pan and soften the vegetables for 5 minutes.",
+      "Stir in the chopped tomato, harissa, and a splash of water. Cover and simmer until the carrot is tender.",
+      "Prepare the couscous according to its package instructions. Add the cooked chickpeas to the vegetables and warm through.",
+      "Fluff the couscous, spoon the vegetables and their sauce over it, and serve with lemon.",
+    ],
+    "Fluffy couscous, chickpeas, and tender vegetables in a warm harissa sauce.",
+  ),
 ];
 const pack = {
   oats: 500,

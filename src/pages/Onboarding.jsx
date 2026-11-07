@@ -1,62 +1,90 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Brand, Field, Icon } from "../components/UI";
 import { ProfileFields, initialProfile } from "../components/ProfileFields";
 import { validateProfile, estimateTargets, validateTargets } from "../lib/core";
+const sections = [
+  ["firstName", "lastName", "birthDate", "height", "weight", "sex"],
+  ["targetWeight", "targetDate"],
+  ["budget", "stores"],
+  ["stepGoal", "monthlyDay"],
+];
 export default function Onboarding() {
   const { user, completeOnboarding, logout } = useApp();
-  const [step, setStep] = useState(0),
-    [profile, setProfile] = useState(() => {
-      try {
-        return (
-          JSON.parse(localStorage.getItem(`wellora-onboarding-${user?.id}`)) ||
-          initialProfile(user || {})
-        );
-      } catch {
-        return initialProfile(user || {});
-      }
-    }),
-    [targets, setTargets] = useState({
-      calories: 2200,
-      protein: 138,
-      carbs: 248,
-      fat: 73,
-    }),
+  const [draft] = useState(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem(`wellora-onboarding-${user?.id}`),
+      );
+      return saved?.profile ? saved : { profile: saved };
+    } catch {
+      return {};
+    }
+  });
+  const [step, setStep] = useState(
+      Number.isInteger(draft.step) ? Math.max(0, Math.min(draft.step, 4)) : 0,
+    ),
+    [profile, setProfile] = useState(() => ({
+      ...initialProfile(user || {}),
+      ...user?.profile,
+      ...draft.profile,
+    })),
+    [targets, setTargets] = useState(
+      draft.targets ?? {
+        calories: 2200,
+        protein: 138,
+        carbs: 248,
+        fat: 73,
+      },
+    ),
     [errors, setErrors] = useState({}),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    [saved, setSaved] = useState(true);
+  const heading = useRef(null),
+    lastStep = useRef(step);
+  useEffect(() => {
+    if (!user || user.onboarded) return;
+    try {
+      localStorage.setItem(
+        `wellora-onboarding-${user.id}`,
+        JSON.stringify({ step, profile, targets }),
+      );
+      setSaved(true);
+    } catch {
+      setSaved(false);
+    }
+  }, [user?.id, user?.onboarded, step, profile, targets]);
+  useEffect(() => {
+    if (lastStep.current !== step)
+      heading.current?.focus({ preventScroll: true });
+    lastStep.current = step;
+  }, [step]);
   if (!user) return <Navigate to="/" replace />;
   if (user.onboarded) return <Navigate to="/today" replace />;
   const headings = [
-    "A little about you.",
-    "Where would you like to go?",
-    "Good food. Your way.",
-    "Find your own rhythm.",
-    "Your daily starting point.",
+    "Your profile",
+    "Your goal",
+    "Food & budget",
+    "Steps & check-ins",
+    "Daily targets",
   ];
-  function changeProfile(p) {
-    setProfile(p);
-    try {
-      localStorage.setItem(`wellora-onboarding-${user.id}`, JSON.stringify(p));
-    } catch {}
-  }
   function next(e) {
     e.preventDefault();
     const all = validateProfile(profile);
-    if (!profile.sex) all.sex = "Choose an option for energy estimates.";
-    const keys = [
-      ["firstName", "lastName", "birthDate", "height", "weight", "sex"],
-      ["targetWeight", "targetDate"],
-      ["budget", "stores"],
-      [],
-      [],
-    ][step];
+    const keys = sections[step] || Object.keys(all);
     const errs = Object.fromEntries(
       Object.entries(all).filter(([k]) => keys.includes(k)),
     );
     setErrors(errs);
     setError("");
-    if (Object.keys(errs).length) return;
+    if (Object.keys(errs).length) {
+      if (step === 4)
+        setStep(
+          sections.findIndex((fields) => fields.some((key) => errs[key])),
+        );
+      return;
+    }
     if (step === 3) setTargets(estimateTargets(profile));
     if (step < 4) {
       setStep(step + 1);
@@ -69,7 +97,9 @@ export default function Onboarding() {
       return;
     }
     completeOnboarding(profile, targets);
-    localStorage.removeItem(`wellora-onboarding-${user.id}`);
+    try {
+      localStorage.removeItem(`wellora-onboarding-${user.id}`);
+    } catch {}
   }
   return (
     <div className="onboarding-page">
@@ -81,23 +111,20 @@ export default function Onboarding() {
       </header>
       <div className="onboarding-layout">
         <aside>
-          <div className="eyebrow">A FRESH START</div>
           <h1>
-            Wellness that
-            <br />
-            fits <em>your life.</em>
+            Set up <em>your Wellora.</em>
           </h1>
-          <p>Let’s make Wellora feel a little more like you.</p>
           <ol>
             {[
               "About you",
               "Your goal",
               "Food & budget",
-              "Your rhythm",
+              "Steps & check-ins",
               "Daily targets",
             ].map((s, i) => (
               <li
                 className={i === step ? "active" : i < step ? "done" : ""}
+                aria-current={i === step ? "step" : undefined}
                 key={s}
               >
                 <span>
@@ -107,24 +134,23 @@ export default function Onboarding() {
               </li>
             ))}
           </ol>
-          <div className="onboard-plant" aria-hidden="true">
-            🪴
-          </div>
         </aside>
         <section className="panel onboarding-form">
           <div className="eyebrow">STEP {step + 1} OF 5</div>
-          <h2>{headings[step]}</h2>
-          <p className="muted">
-            {step === 4
-              ? "These estimates are editable. Use your professional’s targets if you have them."
-              : "A few details to help you build habits that fit."}
-          </p>
+          <h2 tabIndex={-1} ref={heading}>
+            {headings[step]}
+          </h2>
+          {step === 4 && (
+            <p className="muted">
+              Review the estimates or enter targets from your clinician.
+            </p>
+          )}
           <form onSubmit={next}>
             {step < 4 ? (
               <ProfileFields
                 section={step}
                 profile={profile}
-                setProfile={changeProfile}
+                setProfile={setProfile}
                 errors={errors}
               />
             ) : (
@@ -168,7 +194,7 @@ export default function Onboarding() {
                     type="checkbox"
                     checked={profile.autoTargets}
                     onChange={(e) =>
-                      changeProfile({
+                      setProfile({
                         ...profile,
                         autoTargets: e.target.checked,
                       })
@@ -178,7 +204,6 @@ export default function Onboarding() {
                 </label>
               </>
             )}
-            {errors.sex && <p className="form-error">{errors.sex}</p>}
             {error && (
               <p className="form-error" role="alert">
                 {error}
@@ -197,9 +222,11 @@ export default function Onboarding() {
                   Back
                 </button>
               )}
-              <span className="muted">Your progress is saved</span>
+              <span className="muted">
+                {saved ? "Saved on this device" : "Draft could not be saved"}
+              </span>
               <button className="btn-primary" type="submit">
-                {step === 4 ? "Meet your Wellora" : "Continue"}
+                {step === 4 ? "Open my dashboard" : "Continue"}
                 <Icon name="arrow" size={18} />
               </button>
             </div>

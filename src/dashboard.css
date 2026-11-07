@@ -1,0 +1,578 @@
+.journal {
+  --journal-leaf: #428756;
+  --journal-clay: #c58062;
+  --journal-gold: #c19c57;
+  --journal-soft: #f6f5f1;
+  --journal-accent: #457949;
+  color: var(--text);
+  padding-bottom: 12px;
+}
+[data-theme="dark"] .journal {
+  --journal-leaf: #81b582;
+  --journal-clay: #d99577;
+  --journal-gold: #d5b374;
+  --journal-soft: #21211e;
+  --journal-accent: #9cc799;
+}
+.journal-heading,
+.journal-card-head,
+.journal-macro-label,
+.journal-nutrition-foot,
+.journal-movement-stats,
+.journal-weight-reading,
+.journal-basket-value,
+.journal-meal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.journal-heading {
+  margin: 2px 0 25px;
+}
+.journal-heading h1 {
+  font:
+    500 clamp(36px, 4.4vw, 64px)/1.08 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+  margin: 7px 0 0;
+}
+.journal-heading h1 em {
+  font-weight: 400;
+  color: var(--journal-accent);
+}
+.journal-dateline {
+  color: var(--muted);
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.journal-dateline i {
+  border-radius: 99px;
+  background: var(--journal-leaf);
+  width: 6px;
+  height: 6px;
+}
+.journal-heading > .btn-primary {
+  flex: none;
+}
+.journal-calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+  padding: 7px 0;
+  margin-bottom: 22px;
+}
+.journal-calendar button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.journal-calendar button strong {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+}
+.journal-calendar button:hover {
+  background: var(--journal-soft);
+}
+.journal-calendar button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--surface);
+}
+.journal-calendar button[aria-pressed="true"] strong {
+  color: inherit;
+}
+.journal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr);
+  gap: 19px;
+}
+.journal-card {
+  min-width: 0;
+  padding: clamp(18px, 2.2vw, 28px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+}
+.journal-card-head h2 {
+  font-size: clamp(18px, 1.8vw, 23px);
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+.journal-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--journal-accent);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  min-height: 32px;
+}
+.journal-link:hover {
+  color: var(--text);
+}
+.journal-nutrition {
+  display: flex;
+  flex-direction: column;
+}
+.journal-nutrients {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.9fr) minmax(110px, 1fr);
+  gap: clamp(10px, 2vw, 30px);
+  align-items: center;
+  margin: auto 0;
+  padding: 18px 0;
+}
+.journal-ring {
+  position: relative;
+  width: 100%;
+  max-width: 192px;
+  margin-inline: auto;
+}
+.journal-ring svg {
+  width: 100%;
+  display: block;
+}
+.journal-ring circle {
+  stroke-width: 7.5;
+  fill: none;
+}
+.journal-ring-track {
+  stroke: var(--line);
+}
+.journal-ring-fill {
+  stroke: var(--journal-leaf);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.35s ease;
+}
+.journal-ring > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+.journal-ring > div svg {
+  width: 18px;
+  height: 18px;
+  color: var(--journal-leaf);
+}
+.journal-ring strong,
+.journal-movement-stats strong,
+.journal-weight-reading strong,
+.journal-basket-value strong {
+  font-variant-numeric: tabular-nums;
+}
+.journal-ring strong {
+  font-size: clamp(25px, 3vw, 39px);
+  letter-spacing: -0.07em;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.journal-ring > div span,
+.journal-remainder,
+.journal-weight-reading span,
+.journal-basket > small,
+.journal-basket-value > span {
+  color: var(--muted);
+  font-size: 11px;
+}
+.journal-macros {
+  display: grid;
+  gap: 12px;
+}
+.journal-macro-label {
+  font-size: 12px;
+}
+.journal-macro-label > span,
+.journal-macro-label strong {
+  font-weight: 600;
+}
+.journal-macro-label small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.journal-macro-label strong {
+  color: var(--text);
+}
+.journal-track {
+  background: var(--line);
+  height: 5px;
+  overflow: hidden;
+  border-radius: 9px;
+  margin: 5px 0 2px;
+}
+.journal-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.32s ease;
+}
+.journal-remainder {
+  font-size: 10px;
+  display: block;
+}
+.journal-nutrition-foot,
+.journal-movement-foot,
+.journal-streak {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.journal-nutrition-foot {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.journal-nutrition-foot strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.journal-movement {
+  display: flex;
+  flex-direction: column;
+  background: var(--journal-soft);
+}
+.journal-switch {
+  margin: 19px 0 0;
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  padding: 2px;
+  border-radius: 999px;
+  display: flex;
+}
+.journal-switch button {
+  font-size: 11px;
+  border-radius: inherit;
+  padding: 6px 14px;
+  color: var(--muted);
+}
+.journal-switch button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--surface);
+}
+.journal-movement-stats {
+  flex: 1;
+  padding: 12px 0;
+  gap: 16px;
+}
+.journal-movement-stats > div:first-child {
+  display: grid;
+  flex-shrink: 0;
+}
+.journal-movement-stats strong {
+  font-size: clamp(29px, 3.2vw, 46px);
+  line-height: 1.12;
+  letter-spacing: -0.065em;
+  font-weight: 600;
+}
+.journal-movement-stats > div > span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.journal-bars {
+  display: flex;
+  justify-content: flex-end;
+  gap: 3px;
+  flex: 1;
+  max-width: 160px;
+}
+.journal-bars button {
+  flex: 1;
+  min-width: 0;
+  padding: 2px;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+.journal-bars button > span {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  height: 62px;
+  width: 100%;
+  max-width: 11px;
+  background: var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.journal-bars i {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  background: var(--journal-gold);
+  border-radius: inherit;
+}
+.journal-bars button[aria-pressed="true"] i {
+  background: var(--journal-leaf);
+}
+.journal-bars small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.journal-bars button[aria-pressed="true"] small {
+  color: var(--text);
+  font-weight: 700;
+}
+.journal-movement-foot,
+.journal-streak {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.journal-meals {
+  align-self: start;
+}
+.journal-meals .journal-card-head {
+  margin-bottom: 6px;
+}
+.journal-meal {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+}
+.journal-meal:last-of-type {
+  border-bottom: 0;
+}
+.journal-recipe {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  padding: 0;
+  gap: 13px;
+  min-width: 0;
+}
+.journal-food-icon {
+  border-radius: 13px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  font-size: 32px;
+  transition: transform 0.2s ease;
+}
+.journal-recipe:hover .journal-food-icon {
+  transform: rotate(-4deg) scale(1.04);
+}
+.journal-recipe > span + span {
+  display: grid;
+  gap: 2px;
+}
+.journal-recipe strong {
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.journal-recipe small {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.journal-recipe > span > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.journal-add {
+  flex: none;
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+.journal-add:hover {
+  background: var(--journal-soft);
+}
+.journal-logged {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--journal-accent);
+  font-size: 11px;
+}
+.journal-streak {
+  margin-top: 4px;
+  border-top: 0;
+  color: var(--journal-accent);
+}
+.journal-side {
+  display: grid;
+  gap: 19px;
+  align-self: start;
+}
+.journal-weight-reading {
+  align-items: baseline;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.journal-weight-reading strong,
+.journal-basket-value strong {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.055em;
+}
+.journal-weight-reading small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.journal-weight .weight-chart {
+  width: 100%;
+  max-height: 136px;
+  margin-top: 10px;
+  display: block;
+}
+.journal-basket-value {
+  margin-top: 13px;
+  justify-content: start;
+  align-items: baseline;
+}
+.journal-basket .journal-track {
+  margin: 8px 0;
+}
+.journal-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 1080px) and (min-width: 761px) {
+  .journal-card {
+    padding: 17px;
+  }
+  .journal-nutrients {
+    gap: 10px;
+  }
+  .journal-movement-stats {
+    gap: 8px;
+  }
+}
+@media (max-width: 760px) {
+  .journal-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .journal-side {
+    gap: 12px;
+  }
+  .journal-calendar {
+    margin-bottom: 15px;
+  }
+  .journal-movement-stats {
+    min-height: 92px;
+  }
+}
+@media (max-width: 510px) {
+  .journal-dateline {
+    letter-spacing: 0.07em;
+    font-size: 9px;
+  }
+  .journal-heading {
+    margin-bottom: 16px;
+  }
+  .journal-heading > .btn-primary {
+    padding: 9px 12px;
+    font-size: 12px;
+  }
+  .journal-calendar button {
+    flex-direction: column;
+    gap: 0;
+    font-size: 10px;
+  }
+  .journal-calendar button strong {
+    font-size: 15px;
+  }
+  .journal-nutrients {
+    grid-template-columns: minmax(95px, 0.95fr) minmax(105px, 1fr);
+    gap: 12px;
+  }
+  .journal-food-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 28px;
+  }
+  .journal-recipe {
+    gap: 9px;
+  }
+  .journal-logged {
+    font-size: 10px;
+  }
+  .journal-link {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journal *,
+  .journal *::after,
+  .journal *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.planner-add {
+  margin: 18px 0 0;
+}
+.planner-picker {
+  display: grid;
+  max-height: min(50vh, 440px);
+  overflow-y: auto;
+  margin-top: 12px;
+}
+.planner-picker button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 11px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 4px;
+}
+.planner-picker button:hover {
+  background: var(--background);
+}
+.planner-picker button > span:nth-child(2) {
+  flex: 1;
+  display: grid;
+  gap: 3px;
+}
+.planner-picker .picker-emoji {
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  font-size: 25px;
+}
+.planner-picker small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.plan-actions {
+  flex-wrap: wrap;
+}

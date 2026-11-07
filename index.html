@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#22A652" />
+    <meta name="theme-color" content="#ffffff" />
     <meta
       name="description"
-      content="Wellora — everyday nourishment, made personal. A nutrition and lifestyle demo designed for Tunisia."
+      content="Plan Tunisian meals, budget your groceries, and track your daily movement with Wellora. A nutrition and fitness frontend for adults 18+."
     />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Wellora — A little better, every day</title>
+    <title>Wellora · Nutrition &amp; fitness</title>
     <script>
       try {
         var t = localStorage.getItem("wellora-theme") || "system";
@@ -18,7 +18,7 @@
             ? matchMedia("(prefers-color-scheme: dark)").matches
               ? "dark"
               : "light"
-            : t;
+            : t === "dark" ? "dark" : "light";
       } catch (e) {
         document.documentElement.dataset.theme = "light";
       }

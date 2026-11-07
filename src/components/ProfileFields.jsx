@@ -1,6 +1,6 @@
 import { Field } from "./UI";
 import { allergyOptions, stores } from "../data/catalog";
-import { addDays, today } from "../lib/core";
+import { addDays, adultBirthDateLimit, today } from "../lib/core";
 export const initialProfile = (user) => ({
   firstName: user.firstName,
   lastName: user.lastName,
@@ -35,7 +35,9 @@ export function ProfileFields({
     setProfile({
       ...p,
       [e.target.name]:
-        e.target.type === "number" ? Number(e.target.value) : e.target.value,
+        e.target.type === "number" && e.target.value !== ""
+          ? Number(e.target.value)
+          : e.target.value,
     });
   const field = (label, name, type = "text", extra = {}) => (
     <Field
@@ -50,8 +52,16 @@ export function ProfileFields({
     />
   );
   const select = (label, name, options) => (
-    <Field label={label} id={name}>
-      <select id={name} name={name} value={p[name]} onChange={change}>
+    <Field label={label} id={name} error={errors[name]}>
+      <select
+        id={name}
+        name={name}
+        value={p[name] ?? ""}
+        onChange={change}
+        required
+        aria-invalid={!!errors[name]}
+        aria-describedby={errors[name] ? `${name}-error` : undefined}
+      >
         {options.map((o) => (
           <option
             value={Array.isArray(o) ? o[0] : o}
@@ -78,7 +88,7 @@ export function ProfileFields({
             })}
             {field("Date of birth", "birthDate", "date", {
               required: true,
-              max: today(),
+              max: adultBirthDateLimit(),
             })}
             {select("Sex used for energy estimates", "sex", [
               ["", "Choose an option"],
@@ -117,6 +127,7 @@ export function ProfileFields({
                 type="button"
                 key={id}
                 className={p.goal === id ? "selected" : ""}
+                aria-pressed={p.goal === id}
                 onClick={() => setProfile({ ...p, goal: id })}
               >
                 <span>{e}</span>
@@ -143,8 +154,7 @@ export function ProfileFields({
             ["active", "Very active"],
           ])}
           <p className="form-hint">
-            Your date is a personal goal, not a predicted result. Estimates
-            don’t force a faster rate of change.
+            You can adjust your goal and target date in Settings.
           </p>
         </>
       )}
@@ -241,7 +251,8 @@ export function ProfileFields({
             {field("Daily step goal", "stepGoal", "number", {
               min: 100,
               max: 100000,
-              step: 100,
+              step: 1,
+              required: true,
             })}
           </div>
           <Field

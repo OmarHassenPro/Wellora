@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -12,29 +13,62 @@ import {
 import {
   activityTypes,
   activityCalories,
+  activityWeight,
+  addDays,
+  weekStart,
   stepDistance,
   today,
   niceDate,
   uid,
-  round,
 } from "../lib/core";
+import "./activity.css";
 export default function Activity() {
   const { user, updateUser, notify } = useApp();
-  const [date, setDate] = useState(today()),
+  const location = useLocation();
+  const currentDay = today();
+  const [date, setDate] = useState(() => {
+      const d = location.state?.date;
+      return /^\d{4}-\d\d-\d\d$/.test(d) &&
+        d <= currentDay &&
+        Number.isFinite(Date.parse(d))
+        ? d
+        : currentDay;
+    }),
     [form, setForm] = useState(null),
     [stepsOpen, setStepsOpen] = useState(false),
-    [steps, setSteps] = useState(0);
+    [steps, setSteps] = useState("");
   const daySteps = user.stepLogs.find((s) => s.date === date)?.steps || 0,
     rows = user.activities.filter((a) => a.date === date),
-    weight = user.profile?.weight || 75,
-    height = user.profile?.height || 170;
+    stepGoal = user.profile.stepGoal || 8000,
+    monday = weekStart(date),
+    week = Array.from({ length: 7 }, (_, i) => addDays(monday, i)),
+    height = user.profile.height,
+    weight = activityWeight(user, form?.date || date, form?.weight),
+    isCustom = form?.type === "other",
+    calories = isCustom
+      ? form.manualEnergy !== "" && form.manualEnergy != null
+        ? Number(form.manualEnergy)
+        : null
+      : weight
+        ? activityCalories(form?.type, weight, form?.minutes)
+        : null;
+  function setDay(next) {
+    if (next && next <= currentDay) setDate(next);
+  }
   function saveActivity(e) {
     e.preventDefault();
     const entry = {
-      ...form,
+      date: form.date,
+      type: form.type,
+      minutes: Number(form.minutes),
+      notes: (form.notes || "").trim(),
       id: form.id || uid(),
-      calories: activityCalories(form.type, weight, form.minutes),
+      calories,
       weight,
+      ...(isCustom && {
+        name: form.name.trim(),
+        manualEnergy: form.manualEnergy ?? "",
+      }),
     };
     updateUser((u) => ({
       ...u,
@@ -42,15 +76,15 @@ export default function Activity() {
         ? u.activities.map((a) => (a.id === form.id ? entry : a))
         : [...u.activities, entry],
     }));
-    notify("Activity saved. A little movement counts.");
+    setDate(entry.date);
+    notify("Activity saved.");
     setForm(null);
   }
   return (
     <>
       <PageHeading
-        eyebrow="MOVE IN YOUR OWN WAY"
-        title="Every step is something."
-        description="A walk, a swim, a session at the gym. Keep a little record of it all."
+        title="Fitness tracker"
+        description="Track daily steps, activity time and active calories."
         action={
           <button
             className="btn-primary"
@@ -63,36 +97,94 @@ export default function Activity() {
           </button>
         }
       />
-      <div className="activity-date">
-        <label htmlFor="activity-date">Your activity for</label>
-        <input
-          id="activity-date"
-          type="date"
-          value={date}
-          max={today()}
-          onChange={(e) => e.target.value && setDate(e.target.value)}
-        />
-      </div>
+      <section className="panel tracker-week" aria-label="Activity calendar">
+        <div className="tracker-calendar-heading">
+          <h2>{niceDate(date, { weekday: "long", month: "long" })}</h2>
+          <div className="tracker-calendar-tools">
+            {date !== currentDay && (
+              <button
+                className="text-button"
+                onClick={() => setDay(currentDay)}
+              >
+                Today
+              </button>
+            )}
+            <label>
+              <span className="visually-hidden">Choose an activity date</span>
+              <input
+                type="date"
+                value={date}
+                max={currentDay}
+                onChange={(e) => setDay(e.target.value)}
+              />
+            </label>
+            <button
+              className="icon-btn"
+              aria-label="Previous activity week"
+              onClick={() => setDay(addDays(date, -7))}
+            >
+              <Icon name="chevron" style={{ transform: "rotate(180deg)" }} />
+            </button>
+            <button
+              className="icon-btn"
+              aria-label="Next activity week"
+              disabled={monday === weekStart(currentDay)}
+              onClick={() => {
+                const next = addDays(date, 7);
+                setDay(next > currentDay ? currentDay : next);
+              }}
+            >
+              <Icon name="chevron" />
+            </button>
+          </div>
+        </div>
+        <div className="tracker-days">
+          {week.map((d) => {
+            const log = user.stepLogs.find((s) => s.date === d);
+            const label = `${niceDate(d, { weekday: "long" })}, ${log ? log.steps.toLocaleString() + " steps" : "no step entry"}`;
+            return (
+              <button
+                key={d}
+                aria-pressed={d === date}
+                aria-label={label}
+                title={label}
+                disabled={d > currentDay}
+                onClick={() => setDay(d)}
+              >
+                <span>
+                  {new Date(d + "T12:00Z").toLocaleDateString("en-GB", {
+                    weekday: "short",
+                    timeZone: "UTC",
+                  })}
+                </span>
+                <strong>{Number(d.slice(-2))}</strong>
+                <i aria-hidden="true">
+                  <span
+                    style={{
+                      width: `${Math.min(100, ((log?.steps || 0) * 100) / stepGoal)}%`,
+                    }}
+                  />
+                </i>
+              </button>
+            );
+          })}
+        </div>
+      </section>
       <div className="activity-overview">
-        <section className="steps-hero">
+        <section className="panel steps-hero tracker-steps">
           <div>
-            <Pill>ONE STEP AT A TIME</Pill>
-            <h2>
-              {daySteps.toLocaleString()}
-              <span>steps</span>
-            </h2>
-            <p>
-              of your {(user.profile?.stepGoal || 8000).toLocaleString()} daily
-              goal
-            </p>
-            <ProgressLine
-              value={daySteps}
-              max={user.profile?.stepGoal || 8000}
-            />
+            <span className="tracker-step-label">
+              <Icon name="steps" size={18} /> Daily steps
+            </span>
+            <h2>{daySteps.toLocaleString()}</h2>
+            <p>of {stepGoal.toLocaleString()} steps</p>
+            <ProgressLine value={daySteps} max={stepGoal} />
             <button
               className="btn-primary"
               onClick={() => {
-                setSteps(daySteps);
+                setSteps(
+                  user.stepLogs.find((s) => s.date === date)?.steps ?? "",
+                );
                 setStepsOpen(true);
               }}
             >
@@ -100,22 +192,25 @@ export default function Activity() {
               Update steps
             </button>
           </div>
-          <div className="shoe-art" aria-hidden="true">
-            👟<span>✦</span>
-          </div>
+          <span className="tracker-distance">
+            <strong>{stepDistance(daySteps, height)}</strong> km est.
+          </span>
         </section>
         <section className="panel activity-number">
           <span className="icon-tile">
             <Icon name="fire" />
           </span>
           <strong>
-            {rows.reduce((n, a) => n + a.calories, 0)} <small>kcal</small>
+            {rows
+              .reduce((n, a) => n + (Number(a.calories) || 0), 0)
+              .toLocaleString()}{" "}
+            <small>kcal</small>
           </strong>
-          <h3>Estimated active energy</h3>
+          <h3>Active energy</h3>
           <p>
-            From your logged activities.
-            <br />
-            Kept separate from food targets.
+            {rows.some((a) => a.calories == null)
+              ? "Includes only entries with a calorie value."
+              : "From activities with an estimate or device reading."}
           </p>
         </section>
         <section className="panel activity-number">
@@ -125,53 +220,70 @@ export default function Activity() {
           <strong>
             {rows.reduce((n, a) => n + Number(a.minutes), 0)} <small>min</small>
           </strong>
-          <h3>Time for yourself</h3>
+          <h3>Active time</h3>
           <p>
             {rows.length} activit{rows.length === 1 ? "y" : "ies"} logged
-            <br />
-            at your own pace.
           </p>
         </section>
       </div>
       <div className="note-box">
         <Icon name="info" />
         <span>
-          Steps are a daily total. Log a timed walk to estimate its calories.
-          Step counts don’t add a second calorie estimate, so the same walk
-          isn’t counted twice.
+          Log a timed activity for an active calorie estimate. Daily steps are
+          tracked separately to avoid counting a walk twice.
         </span>
       </div>
       <section className="panel">
         <div className="panel-heading">
-          <h2>Your movement journal</h2>
+          <h2>Activity log</h2>
           <Pill tone="neutral">{niceDate(date)}</Pill>
         </div>
         {rows.length ? (
           rows.map((a) => {
-            const type = activityTypes.find((t) => t.id === a.type);
+            const type =
+              activityTypes.find((t) => t.id === a.type) ||
+              activityTypes.at(-1);
+            const name = a.name || type.name;
             return (
               <div className="activity-row" key={a.id}>
                 <span className="activity-emoji">{type.emoji}</span>
                 <div>
-                  <h3>{type.name}</h3>
+                  <h3>{name}</h3>
                   <p>
                     {a.minutes} minutes{a.notes ? ` · ${a.notes}` : ""}
                   </p>
                 </div>
                 <strong>
-                  {a.calories}
-                  <small> kcal estimated</small>
+                  {a.calories != null ? `${a.calories} kcal` : "—"}
+                  <small>
+                    {a.calories == null
+                      ? "No energy logged"
+                      : a.type === "other"
+                        ? "Entered manually"
+                        : "Estimated"}
+                  </small>
                 </strong>
                 <button
                   className="icon-btn"
-                  aria-label={`Edit ${type.name}`}
-                  onClick={() => setForm(a)}
+                  aria-label={`Edit ${name}`}
+                  onClick={() =>
+                    setForm(
+                      activityTypes.some((t) => t.id === a.type)
+                        ? a
+                        : {
+                            ...a,
+                            type: "other",
+                            name,
+                            manualEnergy: a.calories ?? "",
+                          },
+                    )
+                  }
                 >
                   <Icon name="edit" size={17} />
                 </button>
                 <button
                   className="icon-btn"
-                  aria-label={`Delete ${type.name}`}
+                  aria-label={`Delete ${name}`}
                   onClick={() => {
                     updateUser((u) => ({
                       ...u,
@@ -192,35 +304,33 @@ export default function Activity() {
           })
         ) : (
           <Empty
-            emoji="🌿"
-            title="Move when it feels right"
-            text="Your logged walks and activities will appear here. Rest days count as looking after yourself, too."
+            emoji="👣"
+            title="No activities logged"
+            text="Use Log activity to add movement for this day."
           />
         )}
       </section>
       <details className="method-note">
         <summary>How are these estimates calculated?</summary>
         <p>
-          Active calories use (MET − 1) × your current weight in kg × duration
-          in hours. Each activity has a fixed intensity from the{" "}
+          For listed activities, Wellora estimates energy above rest using (MET
+          − 1) × recorded weight in kg × duration in hours. Intensities come
+          from the{" "}
           <a href="https://pacompendium.com/" target="_blank" rel="noreferrer">
             2024 Adult Compendium of Physical Activities
           </a>
-          . This removes the resting-energy component. These are rough
-          estimates, not measurements of your individual calorie burn.
+          . Your individual energy use may differ.
         </p>
         <p>
-          Your height is used only for a rough walking-distance estimate:{" "}
-          {stepDistance(daySteps, height)} km at an assumed step length of 41.3%
-          of height. Your real stride may differ. This estimate is not used to
-          add calories. The adult MET values are less suitable for adults over
-          60 or people with conditions affecting movement.
+          Estimated walking distance assumes a step length of 41.3% of your
+          height. For an unlisted activity, you can enter your own device
+          reading or leave energy blank.
         </p>
       </details>
       <Dialog
         show={!!form}
         onHide={() => setForm(null)}
-        title={form?.id ? "Edit your activity" : "Log a little movement"}
+        title={form?.id ? "Edit activity" : "Log activity"}
       >
         {form && (
           <form onSubmit={saveActivity}>
@@ -237,6 +347,17 @@ export default function Activity() {
                 ))}
               </select>
             </Field>
+            {isCustom && (
+              <Field
+                name="custom-activity"
+                label="Activity name"
+                value={form.name || ""}
+                maxLength={80}
+                required
+                pattern=".*\S.*"
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            )}
             <div className="form-grid">
               <Field
                 label="Date"
@@ -245,7 +366,9 @@ export default function Activity() {
                 max={today()}
                 value={form.date}
                 required
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, date: e.target.value, weight: undefined })
+                }
               />
               <Field
                 label="Duration (minutes)"
@@ -255,9 +378,7 @@ export default function Activity() {
                 max="720"
                 value={form.minutes}
                 required
-                onChange={(e) =>
-                  setForm({ ...form, minutes: Number(e.target.value) })
-                }
+                onChange={(e) => setForm({ ...form, minutes: e.target.value })}
               />
             </div>
             <Field
@@ -267,12 +388,28 @@ export default function Activity() {
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />
+            {isCustom && (
+              <Field
+                name="manual-energy"
+                label="Active calories from your device (optional)"
+                type="number"
+                min="0"
+                max="20000"
+                step="1"
+                value={form.manualEnergy ?? ""}
+                onChange={(e) =>
+                  setForm({ ...form, manualEnergy: e.target.value })
+                }
+              />
+            )}
             <div className="activity-estimate">
               <Icon name="fire" />
               <strong>
-                {activityCalories(form.type, weight, form.minutes)} kcal
+                {calories === null ? "No energy recorded" : `${calories} kcal`}
               </strong>
-              <span>estimated active energy · {weight} kg</span>
+              {!isCustom && weight != null && (
+                <span>estimated active energy · {weight} kg</span>
+              )}
             </div>
             <button className="btn-primary full-width" type="submit">
               Save activity <Icon name="check" />
@@ -283,7 +420,7 @@ export default function Activity() {
       <Dialog
         show={stepsOpen}
         onHide={() => setStepsOpen(false)}
-        title="Your steps today"
+        title="Update daily steps"
       >
         <form
           onSubmit={(e) => {
@@ -292,7 +429,11 @@ export default function Activity() {
               ...u,
               stepLogs: [
                 ...u.stepLogs.filter((s) => s.date !== date),
-                { id: uid(), date, steps: Number(steps) },
+                {
+                  id: u.stepLogs.find((s) => s.date === date)?.id || uid(),
+                  date,
+                  steps: Number(steps),
+                },
               ],
             }));
             setStepsOpen(false);
@@ -308,7 +449,7 @@ export default function Activity() {
             step="1"
             value={steps}
             required
-            onChange={(e) => setSteps(Number(e.target.value))}
+            onChange={(e) => setSteps(e.target.value)}
           />
           <p className="form-hint">
             This replaces the daily total, so you can safely update it from your

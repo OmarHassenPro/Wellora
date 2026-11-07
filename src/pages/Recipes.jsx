@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext";
-import { PageHeading, Icon, Pill, Empty } from "../components/UI";
+import { PageHeading, Icon, Empty } from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
 import { recipeNutrition, isSafeRecipe, round } from "../lib/core";
 import { foods } from "../data/catalog";
@@ -9,42 +9,40 @@ export default function Recipes() {
   const [search, setSearch] = useState(""),
     [category, setCategory] = useState("All recipes"),
     [favorites, setFavorites] = useState(false),
+    [quick, setQuick] = useState(false),
     [safeOnly, setSafeOnly] = useState(true),
     [selected, setSelected] = useState(null),
     [logging, setLogging] = useState(null);
   const rows = db.recipes.filter(
     (r) =>
       r.reviewStatus === "approved" &&
-      r.name.toLowerCase().includes(search.toLowerCase()) &&
+      [
+        r.name,
+        ...r.tags,
+        ...r.ingredients.map(
+          (part) => foods.find((f) => f.id === part.foodId)?.name || "",
+        ),
+      ].some((name) =>
+        name.toLowerCase().includes(search.trim().toLowerCase()),
+      ) &&
       (category === "All recipes" || r.category === category) &&
+      (!quick || r.time <= 20) &&
       (!favorites || user.favorites.includes(r.id)) &&
       (!safeOnly || isSafeRecipe(r, foods, user.profile?.allergies || [])),
   );
   return (
     <>
       <PageHeading
-        eyebrow="A LITTLE INSPIRATION"
-        title="Good food, made simple."
-        description="Familiar ingredients. Nourishing recipes. A little joy in every plate."
+        eyebrow="Nutrition"
+        title="Recipe collection"
+        description="Browse the sample kitchen by dish, ingredient or meal. Open a recipe for its portions and cooking steps."
       />
-      <div className="recipe-feature">
-        <span>🍋</span>
-        <div>
-          <Pill>TUNISIAN ROOTS, EVERYDAY RECIPES</Pill>
-          <h2>Your next favourite is already here.</h2>
-          <p>
-            Explore the sample collection, save a favourite, and log what you
-            enjoy.
-          </p>
-        </div>
-        <span className="feature-sprig">🌿</span>
-      </div>
       <div className="filter-toolbar">
         <div className="search-input">
           <Icon name="search" />
           <input
             aria-label="Search recipes"
-            placeholder="Find something delicious…"
+            placeholder="Search dishes or ingredients"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -56,6 +54,13 @@ export default function Recipes() {
         >
           <Icon name="heart" size={18} />
           Favourites
+        </button>
+        <button
+          className={quick ? "btn-primary" : "btn-soft"}
+          aria-pressed={quick}
+          onClick={() => setQuick(!quick)}
+        >
+          <Icon name="clock" size={17} /> 20 min or less
         </button>
         <label className="check-label">
           <input
@@ -71,15 +76,18 @@ export default function Recipes() {
           <button
             className={c === category ? "active" : ""}
             key={c}
+            aria-pressed={c === category}
             onClick={() => setCategory(c)}
           >
             {c}
           </button>
         ))}
-        <span className="muted">{rows.length} recipes</span>
+        <span className="muted" aria-live="polite">
+          {rows.length} {rows.length === 1 ? "recipe" : "recipes"}
+        </span>
       </div>
       <div className="recipe-grid">
-        {rows.map((r, i) => {
+        {rows.map((r) => {
           const n = recipeNutrition(r, foods),
             safe = isSafeRecipe(r, foods, user.profile?.allergies || []);
           return (
@@ -143,8 +151,21 @@ export default function Recipes() {
       {!rows.length && (
         <Empty
           emoji="🍃"
-          title="Nothing on the menu just yet"
-          text="Try a different search or category. Allergy filters keep your preferences in mind."
+          title="No matching recipes"
+          text="Try another ingredient or clear your search filters."
+          action={
+            <button
+              className="btn-soft"
+              onClick={() => {
+                setSearch("");
+                setCategory("All recipes");
+                setFavorites(false);
+                setQuick(false);
+              }}
+            >
+              Clear search filters
+            </button>
+          }
         />
       )}
       <RecipeDetails

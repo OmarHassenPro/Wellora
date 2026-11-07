@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -20,10 +21,21 @@ import {
   emptyNutrition,
 } from "../lib/core";
 import { foods } from "../data/catalog";
+function newLog(date) {
+  return {
+    date,
+    slot: "Lunch",
+    name: "",
+    emoji: "🍽️",
+    servings: 1,
+    nutrition: emptyNutrition(),
+  };
+}
 export default function FoodLog() {
-  const { user, updateUser, notify } = useApp();
-  const [date, setDate] = useState(today()),
-    [form, setForm] = useState(null),
+  const { user, db, updateUser, notify } = useApp();
+  const { state } = useLocation();
+  const [date, setDate] = useState(state?.date || today()),
+    [form, setForm] = useState(() => (state?.add ? newLog(date) : null)),
     [mode, setMode] = useState("catalog"),
     [foodRows, setFoodRows] = useState([{ foodId: "apple", quantity: 150 }]),
     [search, setSearch] = useState(""),
@@ -33,6 +45,7 @@ export default function FoodLog() {
     totals = sumNutrition(logs.map((l) => l.nutrition));
   function open(log) {
     setError("");
+    setSearch("");
     setSaveMeal(false);
     if (log) {
       setMode("custom");
@@ -44,14 +57,7 @@ export default function FoodLog() {
     } else {
       setMode("catalog");
       setFoodRows([{ foodId: "apple", quantity: 150 }]);
-      setForm({
-        date,
-        slot: "Lunch",
-        name: "",
-        emoji: "🍽️",
-        servings: 1,
-        nutrition: emptyNutrition(),
-      });
+      setForm(newLog(date));
     }
   }
   function submit(e) {
@@ -106,18 +112,35 @@ export default function FoodLog() {
       servings: mode === "catalog" ? 1 : form.servings,
       foods: mode === "catalog" ? foodRows : form.foods,
     };
-    const before = user.logs;
+    const original = user.logs.find((item) => item.id === entry.id);
+    const saved = saveMeal
+      ? {
+          id: uid(),
+          name,
+          emoji,
+          nutrition,
+          servings: 1,
+          foods: entry.foods,
+          recipeId: entry.recipeId,
+        }
+      : null;
     updateUser((u) => ({
       ...u,
       logs: form.id
         ? u.logs.map((l) => (l.id === form.id ? entry : l))
         : [...u.logs, entry],
-      savedMeals: saveMeal
-        ? [...u.savedMeals, { id: uid(), name, emoji, nutrition, servings: 1 }]
-        : u.savedMeals,
+      savedMeals: saved ? [...u.savedMeals, saved] : u.savedMeals,
     }));
     notify(form.id ? "Food log updated." : "Food added to your day.", () =>
-      updateUser({ logs: before }),
+      updateUser((u) => ({
+        ...u,
+        logs: original
+          ? u.logs.map((item) => (item.id === entry.id ? original : item))
+          : u.logs.filter((item) => item.id !== entry.id),
+        savedMeals: saved
+          ? u.savedMeals.filter((item) => item.id !== saved.id)
+          : u.savedMeals,
+      })),
     );
     setForm(null);
   }
@@ -132,9 +155,9 @@ export default function FoodLog() {
   return (
     <>
       <PageHeading
-        eyebrow="THE EVERYDAY DETAILS"
-        title="What’s on your plate?"
-        description="Track what you enjoy. Make a little space for balance."
+        eyebrow="Nutrition"
+        title="Food log"
+        description="Record your portions and see how they add up through the day."
         action={
           <button className="btn-primary" onClick={() => open()}>
             <Icon name="plus" size={18} />
@@ -275,7 +298,7 @@ export default function FoodLog() {
       <Dialog
         show={!!form}
         onHide={() => setForm(null)}
-        title={form?.id ? "Edit your food log" : "Add something nourishing"}
+        title={form?.id ? "Edit food log" : "Log food"}
         wide
       >
         {form && (
@@ -307,12 +330,34 @@ export default function FoodLog() {
                       className="saved-meal-row"
                       key={m.id}
                       onClick={() => {
+                        const ingredients =
+                          m.foods ||
+                          db.recipes.find((r) => r.id === m.recipeId)
+                            ?.ingredients ||
+                          [];
+                        if (
+                          ingredients.some((part) =>
+                            foods
+                              .find((f) => f.id === part.foodId)
+                              ?.allergens.some((a) =>
+                                user.profile?.allergies.includes(a),
+                              ),
+                          )
+                        ) {
+                          setError(
+                            "This saved meal contains one of your current allergens.",
+                          );
+                          return;
+                        }
+                        setError("");
                         setForm({
                           ...form,
                           name: m.name,
                           emoji: m.emoji,
                           nutrition: m.nutrition,
                           servings: 1,
+                          foods: m.foods,
+                          recipeId: m.recipeId,
                         });
                         setMode("custom");
                       }}
@@ -328,6 +373,11 @@ export default function FoodLog() {
                     title="Your favourites, one tap away"
                     text="Save a meal when logging it, and it will appear here next time."
                   />
+                )}
+                {error && (
+                  <p className="form-error" role="alert">
+                    {error}
+                  </p>
                 )}
               </div>
             ) : (

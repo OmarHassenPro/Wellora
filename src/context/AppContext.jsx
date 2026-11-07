@@ -1,39 +1,63 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createSeed, blankAccount } from "../data/seed";
-import { uid, today, profileSnapshot } from "../lib/core";
+import {
+  ageOn,
+  uid,
+  today,
+  profileSnapshot,
+  validateProfile,
+  validateTargets,
+} from "../lib/core";
+import {
+  createCredential,
+  findAccount,
+  loginError,
+  profileData,
+  registrationDetails,
+  sessionMember,
+  updateOwnAccount,
+} from "../lib/auth";
 const AppContext = createContext(null);
 const KEY = "wellora-data-v1";
-function readState() {
+const SESSION_KEY = "wellora-session-v2";
+const devAdminPassword = import.meta.env.DEV ? "12345678" : null;
+const storageMessage =
+  "Your browser could not save these changes. Free some storage or export your data in Settings.";
+
+function readState(fallback) {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return createSeed();
-    const parsed = JSON.parse(raw);
+    const parsed = JSON.parse(localStorage.getItem(KEY));
     if (
-      parsed.version !== 1 ||
-      !Array.isArray(parsed.users) ||
-      !Array.isArray(parsed.products) ||
-      !Array.isArray(parsed.recipes)
-    )
-      throw Error();
-    parsed.users = parsed.users.map((u) => ({
-      ...u,
-      username:
-        u.username || (u.role === "admin" ? "admin" : u.email.split("@")[0]),
-    }));
-    return parsed;
-  } catch {
-    return createSeed();
-  }
+      parsed?.version === 1 &&
+      Array.isArray(parsed.users) &&
+      Array.isArray(parsed.products) &&
+      Array.isArray(parsed.recipes)
+    ) {
+      parsed.users = parsed.users.map((member) =>
+        member.role === "user" &&
+        member.onboarded &&
+        !(ageOn(member.profile?.birthDate) >= 18)
+          ? { ...member, onboarded: false }
+          : member,
+      );
+      return parsed;
+    }
+  } catch {}
+  return fallback || createSeed();
 }
 export function AppProvider({ children }) {
-  const [db, setDb] = useState(readState);
+  const [db, setState] = useState(readState);
+  const currentDb = useRef(db);
+  const unsaved = useRef(false);
+  const authAttempt = useRef(0);
   const [session, setSession] = useState(() => {
     try {
-      return localStorage.getItem("wellora-session");
+      return sessionStorage.getItem(SESSION_KEY);
     } catch {
       return null;
     }
   });
+  const activeSession = useRef(session);
   const [theme, setTheme] = useState(() => {
     try {
       return localStorage.getItem("wellora-theme") || "system";
@@ -43,22 +67,43 @@ export function AppProvider({ children }) {
   });
   const [toast, setToast] = useState(null),
     [storageError, setStorageError] = useState("");
-  const user =
-    db.users.find((u) => u.id === session && u.status === "active") || null;
-  useEffect(() => {
+  const user = profileData(
+    sessionMember(db.users, session, Boolean(devAdminPassword)),
+  );
+  function latestDb() {
+    return unsaved.current ? currentDb.current : readState(currentDb.current);
+  }
+  function setDb(change, requirePersistence = false) {
+    const next = change(latestDb());
     try {
-      localStorage.setItem(KEY, JSON.stringify(db));
+      localStorage.setItem(KEY, JSON.stringify(next));
+      unsaved.current = false;
       setStorageError("");
     } catch {
-      setStorageError(
-        "Your browser could not save these changes. Free some storage or export your data in Settings.",
-      );
+      setStorageError(storageMessage);
+      if (requirePersistence) return false;
+      unsaved.current = true;
     }
-  }, [db]);
+    currentDb.current = next;
+    setState(next);
+    return true;
+  }
+  useEffect(() => {
+    function sync(event) {
+      if ((event.key === KEY || event.key === null) && !unsaved.current) {
+        const next = readState();
+        currentDb.current = next;
+        setState(next);
+      }
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
   useEffect(() => {
     try {
-      if (session) localStorage.setItem("wellora-session", session);
-      else localStorage.removeItem("wellora-session");
+      localStorage.removeItem("wellora-session");
+      if (session) sessionStorage.setItem(SESSION_KEY, session);
+      else sessionStorage.removeItem(SESSION_KEY);
     } catch {}
   }, [session]);
   useEffect(() => {
@@ -109,66 +154,90 @@ export function AppProvider({ children }) {
   }, [session]);
   const notify = (message, undo = null) =>
     setToast({ message, undo, id: uid() });
-  function updateUser(change, id = session) {
+  function selectSession(id) {
+    activeSession.current = id;
+    setSession(id);
+    setToast(null);
+  }
+  function updateUser(change) {
+    if (activeSession.current !== session) return;
     setDb((old) => ({
       ...old,
-      users: old.users.map((u) =>
-        u.id === id
-          ? typeof change === "function"
-            ? change(u)
-            : { ...u, ...change }
-          : u,
+      users: updateOwnAccount(
+        old.users,
+        session,
+        Boolean(devAdminPassword),
+        change,
       ),
     }));
   }
-  function register(values) {
-    const email = values.email.trim().toLowerCase();
-    const username = values.username.trim().toLowerCase();
-    if (!/^[a-z0-9_]{3,30}$/.test(username))
-      return "Use 3–30 letters, numbers or underscores for your username.";
-    if (values.password.length < 8)
-      return "Use at least 8 characters for the practice password.";
-    if (db.users.some((u) => u.username.toLowerCase() === username))
-      return "That username is already taken.";
-    if (db.users.some((u) => u.email.toLowerCase() === email))
-      return "A demo profile with this email already exists.";
-    const u = blankAccount(
-      uid(),
-      values.firstName.trim(),
-      values.lastName.trim(),
-      email,
-    );
-    u.username = username;
-    setDb((old) => ({ ...old, users: [...old.users, u] }));
-    setSession(u.id);
+  async function register(values) {
+    const attempt = ++authAttempt.current;
+    const details = registrationDetails(values);
+    if (details.error) return details.error;
+    const { firstName, lastName, email } = details;
+    const exists = "A local profile already uses this email.";
+    if (findAccount(latestDb().users, email)) return exists;
+    const account = blankAccount(uid(), firstName, lastName, email);
+    delete account.username;
+    try {
+      account.passwordCredential = await createCredential(values.password);
+    } catch {
+      return "Password protection is unavailable. Open Wellora on localhost or HTTPS in a current browser.";
+    }
+    if (attempt !== authAttempt.current)
+      return "Sign-in changed. Please try again.";
+    let duplicate = false;
+    const saved = setDb((old) => {
+      duplicate = Boolean(findAccount(old.users, email));
+      return duplicate ? old : { ...old, users: [...old.users, account] };
+    }, true);
+    if (duplicate) return exists;
+    if (!saved)
+      return "Your browser could not save the new profile. Check available storage and try again.";
+    selectSession(account.id);
     return null;
   }
-  function login(username, password) {
-    const u = db.users.find(
-      (u) =>
-        u.username.toLowerCase() === username.trim().toLowerCase() ||
-        (u.role === "admin" &&
-          u.email.toLowerCase() === username.trim().toLowerCase()),
-    );
-    if (!u)
-      return "No local demo profile found. Create one or explore the demo.";
-    if (u.status !== "active") return "This demo account is suspended.";
-    if (u.role === "admin" && password !== "12345678")
-      return "Use the displayed demo administrator password.";
-    if (password.length < 8)
-      return "Use a practice password with at least 8 characters.";
-    setSession(u.id);
+  async function login(identifier, password) {
+    const attempt = ++authAttempt.current;
+    const account = findAccount(latestDb().users, identifier);
+    try {
+      const error = await loginError(account, password, devAdminPassword);
+      if (error) return error;
+    } catch {
+      return "Password verification is unavailable. Open Wellora on localhost or HTTPS in a current browser.";
+    }
+    if (attempt !== authAttempt.current)
+      return "Sign-in changed. Please try again.";
+    const latest = latestDb();
+    if (!sessionMember(latest.users, account.id, Boolean(devAdminPassword)))
+      return "This account is unavailable.";
+    currentDb.current = latest;
+    setState(latest);
+    selectSession(account.id);
+    notify(`Welcome back, ${account.firstName}.`);
     return null;
   }
   function completeOnboarding(profile, targets) {
+    if (
+      Object.keys(validateProfile(profile)).length ||
+      !validateTargets(targets)
+    )
+      return;
     updateUser((u) => ({
       ...u,
       firstName: profile.firstName,
       lastName: profile.lastName,
-      profile: { ...profile, startingWeight: Number(profile.weight) },
+      profile: {
+        ...profile,
+        startingWeight: u.profile?.startingWeight ?? Number(profile.weight),
+      },
       targets,
       onboarded: true,
-      goalHistory: [{ id: uid(), date: today(), ...profileSnapshot(profile) }],
+      goalHistory: [
+        ...(u.goalHistory || []),
+        { id: uid(), date: today(), ...profileSnapshot(profile) },
+      ],
       notifications: [
         {
           id: uid(),
@@ -177,10 +246,16 @@ export function AppProvider({ children }) {
           date: today(),
           read: false,
         },
+        ...u.notifications,
       ],
     }));
   }
   function resetDemo() {
+    if (
+      activeSession.current !== session ||
+      (user?.id !== "demo" && user?.role !== "admin")
+    )
+      return;
     const seed = createSeed();
     setDb((old) => ({
       ...old,
@@ -189,8 +264,23 @@ export function AppProvider({ children }) {
     notify("The sample profile has been reset.");
   }
   const value = {
-    db,
-    setDb,
+    db: {
+      ...db,
+      users:
+        user?.role === "admin" ? db.users.map(profileData) : user ? [user] : [],
+      reports: user?.role === "admin" ? db.reports : [],
+    },
+    setDb: (change) =>
+      setDb((old) => {
+        const actor = sessionMember(
+          old.users,
+          session,
+          Boolean(devAdminPassword),
+        );
+        return activeSession.current === session && actor?.role === "admin"
+          ? change(old)
+          : old;
+      }),
     user,
     session,
     theme,
@@ -203,9 +293,26 @@ export function AppProvider({ children }) {
     login,
     register,
     completeOnboarding,
-    logout: () => setSession(null),
+    logout: () => {
+      authAttempt.current++;
+      selectSession(null);
+    },
+    deleteOwnProfile: () => {
+      if (
+        activeSession.current !== session ||
+        !user ||
+        user.role !== "user" ||
+        user.id === "demo"
+      )
+        return;
+      setDb((old) => ({
+        ...old,
+        users: old.users.filter((u) => u.id !== user.id),
+      }));
+    },
     explore: () => {
-      const demo = db.users.find((u) => u.id === "demo");
+      authAttempt.current++;
+      const demo = latestDb().users.find((u) => u.id === "demo");
       if (!demo) {
         const seed = createSeed();
         setDb((d) => ({ ...d, users: [...d.users, seed.users[0]] }));
@@ -213,9 +320,10 @@ export function AppProvider({ children }) {
         notify(
           "The sample profile is suspended. Restore it from the admin demo.",
         );
-        return;
+        return false;
       }
-      setSession("demo");
+      selectSession("demo");
+      return true;
     },
     resetDemo,
   };

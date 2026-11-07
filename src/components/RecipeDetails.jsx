@@ -16,7 +16,7 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
   if (!recipe) return null;
   const n = recipeNutrition(recipe, foods),
     allergens = recipeAllergens(recipe, foods),
-    safe = isSafeRecipe(recipe, foods, user.profile?.allergies);
+    safe = isSafeRecipe(recipe, foods, user?.profile?.allergies);
   return (
     <Dialog show={!!recipe} onHide={onHide} title={recipe.name} wide>
       <div className="recipe-detail-top">
@@ -99,7 +99,7 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
 export function LogRecipeDialog({ recipe, entry, onHide }) {
   const { user, updateUser, notify } = useApp();
   const [servings, setServings] = useState(entry?.servings || 1),
-    [date, setDate] = useState(today()),
+    [date, setDate] = useState(entry?.date || today()),
     [slot, setSlot] = useState(entry?.slot || recipe?.category || "Lunch"),
     [deduct, setDeduct] = useState(false),
     [error, setError] = useState("");
@@ -119,8 +119,16 @@ export function LogRecipeDialog({ recipe, entry, onHide }) {
       return setError(
         "This planned meal is already in your food log. Edit it there.",
       );
-    const id = uid(),
-      before = user.pantry;
+    const id = uid();
+    const pantry = deduct
+      ? deductPantry(user.pantry, recipe, servings, date)
+      : user.pantry;
+    const used = new Map(
+      user.pantry.map((batch, i) => [
+        batch.id,
+        batch.quantity - pantry[i].quantity,
+      ]),
+    );
     updateUser((u) => ({
       ...u,
       logs: [
@@ -138,7 +146,9 @@ export function LogRecipeDialog({ recipe, entry, onHide }) {
           planId,
         },
       ],
-      pantry: deduct ? deductPantry(u.pantry, recipe, servings) : u.pantry,
+      pantry: deduct
+        ? deductPantry(u.pantry, recipe, servings, date)
+        : u.pantry,
       shopping:
         deduct && u.shopping
           ? { ...u.shopping, needsRefresh: true }
@@ -148,7 +158,12 @@ export function LogRecipeDialog({ recipe, entry, onHide }) {
       updateUser((u) => ({
         ...u,
         logs: u.logs.filter((l) => l.id !== id),
-        pantry: before,
+        pantry: deduct
+          ? u.pantry.map((batch) => ({
+              ...batch,
+              quantity: round(batch.quantity + (used.get(batch.id) || 0), 1),
+            }))
+          : u.pantry,
       })),
     );
     onHide();

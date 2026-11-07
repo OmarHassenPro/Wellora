@@ -2,6 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   ageOn,
+  adultBirthDateLimit,
+  validateProfile,
+  addDays,
+  today,
   weekStart,
   periodKey,
   currentStreak,
@@ -13,6 +17,7 @@ import {
   shoppingTotals,
   deductPantry,
   activityCalories,
+  activityWeight,
   stepDistance,
   validateTargets,
   estimateTargets,
@@ -44,6 +49,18 @@ test("18+ gate checks exact birthday, not just year", () => {
   assert.equal(ageOn("2008-11-07", "2026-11-06"), 17);
   assert.equal(ageOn("2008-11-06", "2026-11-06"), 18);
 });
+test("profile entry enforces the same adult boundary as the calendar", () => {
+  const limit = adultBirthDateLimit();
+  const profile = { birthDate: limit, sex: "female", stepGoal: 7100 };
+  assert.equal(validateProfile(profile).birthDate, undefined);
+  assert.ok(
+    validateProfile({ ...profile, birthDate: addDays(limit, 1) }).birthDate,
+  );
+  assert.ok(validateProfile({ ...profile, birthDate: "2000-02-31" }).birthDate);
+  assert.equal(adultBirthDateLimit("2024-02-29"), "2006-02-28");
+  assert.ok(validateProfile({ ...profile, sex: "", stepGoal: 2000.5 }).sex);
+  assert.ok(validateProfile({ ...profile, stepGoal: 2000.5 }).stepGoal);
+});
 test("week and month keys cross year boundaries correctly", () => {
   assert.equal(weekStart("2027-01-01"), "2026-12-28");
   assert.equal(periodKey("2027-01-01", "monthly"), "2027-01");
@@ -65,6 +82,16 @@ test("recipe portions scale the total recipe by servings", () => {
     carbs: 180,
     fat: 30,
   });
+});
+test("recipe nutrients are rounded after the full portion is calculated", () => {
+  const small = {
+    servings: 1,
+    ingredients: [
+      { foodId: "oats", quantity: 0.4 },
+      { foodId: "oats", quantity: 0.4 },
+    ],
+  };
+  assert.equal(recipeNutrition(small, foods).protein, 0.1);
 });
 test("allergy matching is case insensitive", () => {
   assert.equal(isSafeRecipe(recipe, foods, ["gluten"]), false);
@@ -110,6 +137,20 @@ test("package choice compares actual basket cost across products", () => {
   );
   assert.equal(item.productId, "large");
   assert.equal(item.subtotal, 3500);
+});
+test("fractional servings at an exact package boundary use one package", () => {
+  const r = {
+    id: "r",
+    servings: 1,
+    ingredients: [{ foodId: "oats", quantity: 5.5 }],
+  };
+  const p = { ...products[0], packageSize: 16.5 };
+  const planned = Array.from({ length: 10 }, () => ({
+    snapshot: r,
+    servings: 0.3,
+  }));
+  const [item] = buildShopping(planned, [], [p], [], ["Carrefour"], "single");
+  assert.equal(item.count, 1);
 });
 test("single-store and multi-store policies choose different valid baskets", () => {
   const r = {
@@ -186,6 +227,22 @@ test("movement calories subtract resting energy and use duration and weight", ()
   assert.equal(activityCalories("walk", 80, 60), 224);
   assert.equal(activityCalories("unknown", 80, 30), 0);
   assert.equal(stepDistance(10000, 180), 7.43);
+});
+test("activity estimates keep the saved weight on edits and use past check-ins for new logs", () => {
+  const user = {
+    profile: { startingWeight: 89, weight: 79 },
+    progress: [
+      { date: "2020-03-12", weight: 84 },
+      { date: "2020-03-01", weight: 85 },
+      { date: "2020-03-13", weight: 83 },
+    ],
+  };
+  assert.equal(activityWeight(user, "2020-03-12"), 84);
+  assert.equal(activityWeight(user, "2020-03-12", 81), 81);
+  assert.equal(activityWeight(user, "2020-02-01"), 89);
+  assert.equal(activityWeight(user, today()), 79);
+  assert.equal(activityWeight({ profile: null, progress: [] }, today()), null);
+  assert.equal(activityCalories("walk", Infinity, 30), 0);
 });
 test("targets reject implausible macro totals and estimates stay consistent", () => {
   assert.equal(

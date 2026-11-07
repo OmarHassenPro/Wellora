@@ -31,6 +31,11 @@ export function ageOn(birthDate, date = today()) {
   if (!birthDate) return 0;
   const b = new Date(`${birthDate}T12:00:00Z`),
     d = new Date(`${date}T12:00:00Z`);
+  if (
+    !Number.isFinite(b.getTime()) ||
+    b.toISOString().slice(0, 10) !== birthDate
+  )
+    return NaN;
   return (
     d.getUTCFullYear() -
     b.getUTCFullYear() -
@@ -39,6 +44,13 @@ export function ageOn(birthDate, date = today()) {
       ? 1
       : 0)
   );
+}
+export function adultBirthDateLimit(date = today()) {
+  const limit = new Date(`${date}T12:00:00Z`);
+  const month = limit.getUTCMonth();
+  limit.setUTCFullYear(limit.getUTCFullYear() - 18);
+  if (limit.getUTCMonth() !== month) limit.setUTCDate(0);
+  return limit.toISOString().slice(0, 10);
 }
 export function money(millimes = 0) {
   return `${(millimes / 1000).toLocaleString("en-GB", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} TND`;
@@ -61,17 +73,13 @@ export function scaleNutrition(n, factor) {
   return Object.fromEntries(nutrients.map((k) => [k, round(n[k] * factor, 1)]));
 }
 export function recipeNutrition(recipe, foods, servings = 1) {
-  return scaleNutrition(
-    sumNutrition(
-      recipe.ingredients.map((i) =>
-        scaleNutrition(
-          foods.find((f) => f.id === i.foodId).nutrition,
-          i.quantity / 100,
-        ),
-      ),
-    ),
-    servings / recipe.servings,
-  );
+  const total = emptyNutrition();
+  for (const ingredient of recipe.ingredients) {
+    const food = foods.find((item) => item.id === ingredient.foodId);
+    for (const nutrient of nutrients)
+      total[nutrient] += (food.nutrition[nutrient] * ingredient.quantity) / 100;
+  }
+  return scaleNutrition(total, servings / recipe.servings);
 }
 export function recipeAllergens(recipe, foods) {
   return [
@@ -107,10 +115,11 @@ export function validateProfile(p) {
   if (
     !p.birthDate ||
     !Number.isFinite(ageOn(p.birthDate)) ||
-    ageOn(p.birthDate) < 18 ||
-    ageOn(p.birthDate) > 110
+    ageOn(p.birthDate) < 18
   )
     errors.birthDate = "Wellora is for adults aged 18 and over.";
+  if (!["male", "female"].includes(p.sex))
+    errors.sex = "Choose an option for energy estimates.";
   if (!(p.height >= 100 && p.height <= 250))
     errors.height = "Enter a height from 100 to 250 cm.";
   if (!(p.weight >= 35 && p.weight <= 350))
@@ -131,6 +140,19 @@ export function validateProfile(p) {
   if (!(p.budget >= 10 && p.budget <= 5000))
     errors.budget = "Enter a weekly budget from 10 to 5,000 TND.";
   if (!p.stores?.length) errors.stores = "Select at least one store.";
+  if (
+    !Number.isInteger(Number(p.stepGoal)) ||
+    p.stepGoal < 100 ||
+    p.stepGoal > 100000
+  )
+    errors.stepGoal = "Enter a whole number from 100 to 100,000 steps.";
+  if (
+    p.checkinFrequency === "monthly" &&
+    (!Number.isInteger(Number(p.monthlyDay)) ||
+      p.monthlyDay < 1 ||
+      p.monthlyDay > 28)
+  )
+    errors.monthlyDay = "Choose a day from 1 to 28.";
   return errors;
 }
 export function validateTargets(t) {
@@ -176,6 +198,8 @@ export function estimateTargets(p) {
 export const activityTypes = [
   { id: "walk", name: "Walking · moderate pace", emoji: "🚶", met: 3.8 },
   { id: "brisk", name: "Walking · brisk pace", emoji: "👟", met: 4.8 },
+  { id: "stair", name: "Stair climbing · slow pace", emoji: "🚶", met: 4.5 },
+  { id: "stretch", name: "Stretching · gentle", emoji: "🙆", met: 2.3 },
   { id: "run", name: "Running · 8 km/h", emoji: "🏃", met: 8.5 },
   { id: "cycle", name: "Cycling · easy pace", emoji: "🚲", met: 4 },
   { id: "strength", name: "Weights · general session", emoji: "🏋️", met: 3.5 },
@@ -187,11 +211,31 @@ export const activityTypes = [
   },
   { id: "yoga", name: "Yoga · Hatha", emoji: "🧘", met: 2.3 },
   { id: "swim", name: "Swimming · leisurely", emoji: "🏊", met: 6 },
+  { id: "other", name: "Other activity", emoji: "👣" },
 ];
 export function activityCalories(type, weight, minutes) {
   const met = activityTypes.find((a) => a.id === type)?.met;
-  if (!met || weight <= 0 || minutes <= 0) return 0;
+  if (
+    !met ||
+    !Number.isFinite(Number(weight)) ||
+    !Number.isFinite(Number(minutes)) ||
+    weight <= 0 ||
+    minutes <= 0
+  )
+    return 0;
   return round(((met - 1) * weight * minutes) / 60);
+}
+export function activityWeight(user, date, entryWeight) {
+  if (Number(entryWeight) > 0) return Number(entryWeight);
+  if (date >= today()) return Number(user.profile?.weight) || null;
+  const latest = (user.progress || [])
+    .filter((p) => p.date <= date && Number(p.weight) > 0)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  return (
+    Number(
+      latest?.weight || user.profile?.startingWeight || user.profile?.weight,
+    ) || null
+  );
 }
 export function stepDistance(steps, height, stride) {
   return round((steps * (stride || (height / 100) * 0.413)) / 1000, 2);
@@ -240,7 +284,12 @@ export function buildShopping(
               product,
               store,
               unitPrice,
-              count: Math.ceil(needed / product.packageSize),
+              // Summing fractional servings can put a mathematically exact package
+              // boundary a few floating-point ulps above its integer.
+              count: Math.ceil(
+                needed / product.packageSize -
+                  Number.EPSILON * (needed / product.packageSize) * 8,
+              ),
             })),
         );
       candidates.sort(

@@ -1,35 +1,195 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import {
-  Icon,
-  PageHeading,
-  NutritionRing,
-  ProgressLine,
-  WeightChart,
-  Pill,
-  Empty,
-} from "../components/UI";
-import {
-  today,
-  niceDate,
-  sumNutrition,
-  round,
-  recipeNutrition,
-  shoppingTotals,
-  money,
-  currentStreak,
-  activityCalories,
-  stepDistance,
-} from "../lib/core";
+import { Empty, Icon, WeightChart } from "../components/UI";
+import { LogRecipeDialog, RecipeDetails } from "../components/RecipeDetails";
 import { foods } from "../data/catalog";
+import {
+  addDays,
+  currentStreak,
+  isSafeRecipe,
+  money,
+  niceDate,
+  recipeNutrition,
+  round,
+  shoppingTotals,
+  sumNutrition,
+  today,
+} from "../lib/core";
+import "../dashboard.css";
+
+const macros = [
+  ["protein", "Protein", "var(--journal-leaf)"],
+  ["carbs", "Carbs", "var(--journal-gold)"],
+  ["fat", "Fat", "var(--journal-clay)"],
+];
+const number = (value) => round(value).toLocaleString("en-GB");
+const weekday = (date) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", {
+    weekday: "short",
+  });
+
+function Meter({ value, target, color }) {
+  return (
+    <div className="journal-track" aria-hidden="true">
+      <span
+        style={{
+          width: `${Math.min(100, (value / (target || 1)) * 100)}%`,
+          backgroundColor: color,
+        }}
+      />
+    </div>
+  );
+}
+
+function Nutrition({ total, target, date }) {
+  const balance = round(target.calories - total.calories);
+  const percent = Math.min(
+    100,
+    (total.calories / (target.calories || 1)) * 100,
+  );
+  return (
+    <section className="journal-card journal-nutrition">
+      <header className="journal-card-head">
+        <h2>Daily nutrition</h2>
+        <Link className="journal-link" to="/food-log" state={{ date }}>
+          Food log <Icon name="arrow" size={15} />
+        </Link>
+      </header>
+      <div className="journal-nutrients">
+        <div className="journal-ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle className="journal-ring-track" cx="60" cy="60" r="50" />
+            <circle
+              className="journal-ring-fill"
+              cx="60"
+              cy="60"
+              r="50"
+              pathLength="100"
+              strokeDasharray={`${percent} 100`}
+              transform="rotate(-90 60 60)"
+              style={{ opacity: percent ? 1 : 0 }}
+            />
+          </svg>
+          <div>
+            <Icon name="fire" size={19} />
+            <strong>{number(total.calories)}</strong>
+            <span>kcal eaten</span>
+          </div>
+        </div>
+        <div className="journal-macros">
+          {macros.map(([key, label, color]) => (
+            <div key={key}>
+              <div className="journal-macro-label">
+                <span>{label}</span>
+                <small>
+                  <strong>{round(total[key])}</strong> / {target[key]} g
+                </small>
+              </div>
+              <Meter value={total[key]} target={target[key]} color={color} />
+              <small className="journal-remainder">
+                {round(Math.abs(target[key] - total[key]))} g{" "}
+                {total[key] > target[key] ? "over target" : "left"}
+              </small>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="journal-nutrition-foot">
+        <span>
+          Daily target <strong>{number(target.calories)} kcal</strong>
+        </span>
+        <span>
+          <strong>{number(Math.abs(balance))} kcal</strong>{" "}
+          {balance >= 0 ? "remaining" : "over target"}
+        </span>
+      </div>
+    </section>
+  );
+}
+
+function Movement({ user, date, days, selectDate }) {
+  const [metric, setMetric] = useState("steps");
+  const showSteps = metric === "steps";
+  const values = days.map((day) =>
+    showSteps
+      ? user.stepLogs.find((row) => row.date === day)?.steps || 0
+      : user.activities
+          .filter((row) => row.date === day)
+          .reduce((sum, row) => sum + Number(row.minutes), 0),
+  );
+  const maximum = Math.max(1, ...values);
+  const activities = user.activities.filter((row) => row.date === date);
+  const calories = activities.reduce(
+    (sum, row) => sum + Number(row.calories || 0),
+    0,
+  );
+  return (
+    <section className="journal-card journal-movement">
+      <header className="journal-card-head">
+        <h2>Movement</h2>
+        <Link to="/activity" state={{ date }} className="journal-link">
+          Tracker <Icon name="arrow" size={15} />
+        </Link>
+      </header>
+      <div className="journal-switch" role="group" aria-label="Movement chart">
+        {[
+          ["steps", "Steps"],
+          ["activity", "Activity"],
+        ].map(([key, label]) => (
+          <button
+            key={key}
+            aria-pressed={metric === key}
+            onClick={() => setMetric(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="journal-movement-stats">
+        <div>
+          <strong>{number(values[days.indexOf(date)])}</strong>
+          <span>{showSteps ? "steps" : "active minutes"}</span>
+        </div>
+        <div className="journal-bars" aria-label="Last seven days">
+          {days.map((day, i) => (
+            <button
+              key={day}
+              aria-pressed={day === date}
+              aria-label={`${niceDate(day)}, ${values[i]} ${showSteps ? "steps" : "minutes"}`}
+              title={`${niceDate(day)} · ${number(values[i])} ${showSteps ? "steps" : "min"}`}
+              onClick={() => selectDate(day)}
+            >
+              <span>
+                <i style={{ height: `${(values[i] / maximum) * 100}%` }} />
+              </span>
+              <small>{weekday(day)[0]}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="journal-movement-foot">
+        <Icon name={showSteps ? "steps" : "activity"} size={16} />
+        {showSteps
+          ? `Daily goal · ${number(user.profile.stepGoal)} steps`
+          : `${number(calories)} kcal estimated from logged activities`}
+      </div>
+    </section>
+  );
+}
+
 export default function Dashboard() {
   const { user, db } = useApp();
+  const current = today();
+  const [date, setDate] = useState(current);
+  const [detail, setDetail] = useState(null);
+  const [log, setLog] = useState(null);
   if (!user.profile)
     return (
       <div className="panel">
         <Empty
-          title="Your administrator workspace"
-          text="Manage the sample catalogue, accounts, reports and statistics."
+          title="Administrator workspace"
+          text="Manage accounts, review reports and edit the catalogue."
           action={
             <Link className="btn-primary" to="/admin">
               Open administration <Icon name="arrow" />
@@ -38,248 +198,227 @@ export default function Dashboard() {
         />
       </div>
     );
-  const date = today(),
-    logs = user.logs.filter((l) => l.date === date),
-    total = sumNutrition(logs.map((l) => l.nutrition)),
-    steps = user.stepLogs.find((s) => s.date === date)?.steps || 0,
-    planned = user.plan.filter((p) => p.date === date),
-    lastWeight =
-      [...user.progress].sort((a, b) => a.date.localeCompare(b.date)).at(-1)
-        ?.weight || user.profile.weight,
-    shopping = user.shopping ? shoppingTotals(user.shopping.items) : null,
-    streak = currentStreak(user.logs),
-    activities = user.activities.filter((a) => a.date === date);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(current, i - 6));
+  const logs = user.logs.filter((entry) => entry.date === date);
+  const total = sumNutrition(logs.map((entry) => entry.nutrition));
+  const planned = user.plan.filter((entry) => entry.date === date);
+  const streak = currentStreak(user.logs, date);
+  const progress = [...user.progress].sort((a, b) =>
+    a.date.localeCompare(b.date),
+  );
+  const latest = progress.at(-1);
+  const shopping = user.shopping && shoppingTotals(user.shopping.items);
+  const target =
+    [...(user.targetHistory || [])]
+      .reverse()
+      .filter((revision) => revision.date > date && revision.before)
+      .sort((a, b) => a.date.localeCompare(b.date))
+      [0]?.before || user.targets;
   return (
-    <>
-      <PageHeading
-        eyebrow={niceDate(date, { weekday: "long", year: "numeric" })}
-        title={`Hello, ${user.firstName}.`}
-        description="A fresh day to feel a little more like yourself."
-        action={
-          <Link className="btn-primary" to="/food-log">
-            <Icon name="plus" size={18} />
-            Log food
-          </Link>
-        }
-      />
-      <section className="welcome-banner">
+    <div className="journal">
+      <header className="journal-heading">
         <div>
-          <Pill>SMALL STEPS. GOOD DAYS.</Pill>
-          <h2>
-            Nourish your day.
-            <br />
-            <span>Make room for you.</span>
-          </h2>
-          <p>Your meals, movement and little wins, all in one place.</p>
+          <span className="journal-dateline">
+            <i />
+            {niceDate(date, {
+              weekday: "long",
+              month: "long",
+              year: "numeric",
+            })}
+          </span>
+          <h1>
+            {date === current ? (
+              <>
+                Today, <em>{user.firstName}.</em>
+              </>
+            ) : (
+              <>
+                Your <em>journal.</em>
+              </>
+            )}
+          </h1>
         </div>
-        <div className="banner-art" aria-hidden="true">
-          <div className="art-circle" />
-          <span className="art-bowl">🥗</span>
-          <span className="art-tomato">🍅</span>
-          <span className="art-avocado">🥑</span>
-          <span className="art-sprig">🌿</span>
-          <div className="art-note">
-            <Icon name="leaf" size={15} /> Made for your everyday
-          </div>
-        </div>
-      </section>
-      <div className="dashboard-grid">
-        <section className="panel nutrition-panel">
-          <div className="panel-heading">
-            <h2>Today’s nourishment</h2>
-            <Pill tone="neutral">Daily overview</Pill>
-          </div>
-          <div className="nutrition-content">
-            <NutritionRing value={total.calories} max={user.targets.calories} />
-            <div className="macro-list">
-              {[
-                ["protein", "Protein", "var(--green)"],
-                ["carbs", "Carbs", "var(--amber)"],
-                ["fat", "Fats", "var(--lilac)"],
-              ].map(([key, label, color]) => (
-                <div className="macro" key={key}>
-                  <div>
-                    <span>
-                      <i style={{ background: color }} />
-                      {label}
-                    </span>
-                    <span>
-                      <strong>{round(total[key])}</strong> / {user.targets[key]}{" "}
-                      g
-                    </span>
-                  </div>
-                  <ProgressLine
-                    value={total[key]}
-                    max={user.targets[key]}
-                    color={color}
-                  />
-                  <small>
-                    {Math.max(0, round(user.targets[key] - total[key]))} g
-                    remaining
-                  </small>
-                </div>
-              ))}
-              <div className="nutrition-summary">
-                <span>
-                  {round(total.calories).toLocaleString()} kcal consumed
-                </span>
-                <Link to="/food-log">
-                  View food log <Icon name="arrow" size={14} />
-                </Link>
-              </div>
-            </div>
-          </div>
-          {total.calories > user.targets.calories && (
-            <p className="muted small-text">
-              {round(total.calories - user.targets.calories)} kcal above your
-              target. One day is just one part of the picture.
-            </p>
-          )}
-        </section>
-        <section className="panel movement-panel">
-          <div className="panel-heading">
-            <h2>A little movement</h2>
-            <span className="icon-tile">
-              <Icon name="steps" />
-            </span>
-          </div>
-          <div className="steps-number">
-            {steps.toLocaleString()}
-            <span>steps today</span>
-          </div>
-          <ProgressLine value={steps} max={user.profile.stepGoal} />
-          <div className="steps-caption">
-            <span>Goal: {user.profile.stepGoal.toLocaleString()}</span>
-            <span>{round((steps / user.profile.stepGoal) * 100)}%</span>
-          </div>
-          <div className="activity-mini">
-            <span>🔥</span>
-            <div>
-              <strong>
-                {activities.reduce((n, a) => n + a.calories, 0)} kcal
-              </strong>
-              <small>estimated from logged activities</small>
-            </div>
-          </div>
-          <Link className="btn-soft full-width" to="/activity">
-            Log your movement <Icon name="arrow" size={16} />
-          </Link>
-        </section>
-        <section className="panel meals-panel">
-          <div className="panel-heading">
-            <div>
-              <h2>On your plate today</h2>
-              <p>Simple meals. Something to look forward to.</p>
-            </div>
-            <Link className="text-link" to="/planner">
-              View plan <Icon name="arrow" size={15} />
+        <Link
+          to="/food-log"
+          state={{ date, add: true }}
+          className="btn-primary"
+        >
+          <Icon name="plus" size={16} /> Log food
+        </Link>
+      </header>
+      <div
+        className="journal-calendar"
+        role="group"
+        aria-label="Select a journal day"
+      >
+        {days.map((day) => (
+          <button
+            key={day}
+            aria-label={niceDate(day, { weekday: "long", year: "numeric" })}
+            aria-pressed={day === date}
+            onClick={() => setDate(day)}
+          >
+            <span>{day === current ? "Today" : weekday(day)}</span>
+            <strong>{Number(day.slice(-2))}</strong>
+          </button>
+        ))}
+      </div>
+      <div className="journal-grid">
+        <Nutrition total={total} target={target} date={date} />
+        <Movement user={user} date={date} days={days} selectDate={setDate} />
+        <section className="journal-card journal-meals">
+          <header className="journal-card-head">
+            <h2>On the menu</h2>
+            <Link className="journal-link" to="/planner" state={{ date }}>
+              Meal planner <Icon name="arrow" size={15} />
             </Link>
-          </div>
+          </header>
           {planned.length ? (
-            <div className="today-meals">
-              {planned.map((p) => {
-                const r =
-                    p.snapshot || db.recipes.find((r) => r.id === p.recipeId),
-                  done = logs.some((l) => l.planId === p.id);
+            planned.map((entry) => {
+              const recipe =
+                entry.snapshot ||
+                db.recipes.find((r) => r.id === entry.recipeId);
+              if (!recipe)
                 return (
-                  <Link
-                    key={p.id}
-                    to="/planner"
-                    className={`today-meal ${done ? "meal-done" : ""}`}
-                  >
-                    <div className={`meal-emoji emoji-${p.slot.toLowerCase()}`}>
-                      {r.emoji}
-                    </div>
-                    <div className="meal-copy">
-                      <span className="eyebrow">{p.slot}</span>
-                      <h3>{r.name}</h3>
-                      <small>
-                        {round(recipeNutrition(r, foods, p.servings).calories)}{" "}
-                        kcal · {r.time} min
-                      </small>
-                    </div>
-                    <span className={done ? "meal-check" : "meal-pending"}>
-                      {done ? (
-                        <Icon name="check" size={16} />
-                      ) : (
-                        <Icon name="chevron" size={16} />
-                      )}
-                    </span>
-                  </Link>
+                  <p className="journal-empty" key={entry.id}>
+                    {entry.slot} recipe unavailable.
+                  </p>
                 );
-              })}
-            </div>
+              const logged = logs.some((item) => item.planId === entry.id);
+              const safe = isSafeRecipe(recipe, foods, user.profile.allergies);
+              return (
+                <div className="journal-meal" key={entry.id}>
+                  <button
+                    className="journal-recipe"
+                    onClick={() => setDetail({ recipe, entry })}
+                  >
+                    <span
+                      className={`journal-food-icon emoji-${entry.slot.toLowerCase()}`}
+                      aria-hidden="true"
+                    >
+                      {recipe.emoji}
+                    </span>
+                    <span>
+                      <small>{entry.slot}</small>
+                      <strong>{recipe.name}</strong>
+                      <span>
+                        {round(
+                          recipeNutrition(recipe, foods, entry.servings)
+                            .calories,
+                        )}{" "}
+                        kcal · {recipe.time} min
+                      </span>
+                    </span>
+                  </button>
+                  {logged ? (
+                    <span className="journal-logged">
+                      <Icon name="check" size={14} /> Logged
+                    </span>
+                  ) : (
+                    <button
+                      className="journal-add"
+                      disabled={!safe}
+                      aria-label={`Log ${recipe.name}`}
+                      title={safe ? "Log meal" : "Allergy conflict"}
+                      onClick={() => setLog({ recipe, entry })}
+                    >
+                      <Icon name="plus" size={17} />
+                    </button>
+                  )}
+                </div>
+              );
+            })
           ) : (
-            <Empty
-              emoji="🥣"
-              title="Your table is ready"
-              text="Meal plans will appear here when planning is connected. You can already log the meals you enjoy."
-              action={
-                <Link to="/food-log" className="btn-soft">
-                  Log a meal
-                </Link>
-              }
-            />
-          )}
-        </section>
-        <div className="dashboard-side">
-          <section className="panel weight-panel">
-            <div className="panel-heading">
-              <h2>Your steady progress</h2>
-              <Link
-                to="/progress"
-                className="icon-btn"
-                aria-label="View progress"
-              >
-                <Icon name="arrow" size={18} />
+            <div className="journal-empty">
+              <Icon name="book" />
+              <p>No meals planned for this day.</p>
+              <Link to="/planner" state={{ date }} className="journal-link">
+                Plan a meal <Icon name="arrow" size={15} />
               </Link>
             </div>
-            <div className="weight-number">
-              {lastWeight.toFixed(1)} <span>kg</span>
-              <Pill>
-                {user.profile.goal === "loss"
-                  ? round(user.profile.startingWeight - lastWeight, 1)
-                  : round(lastWeight - user.profile.startingWeight, 1)}{" "}
-                kg change
-              </Pill>
+          )}
+          {streak > 0 && (
+            <div className="journal-streak">
+              <Icon name="fire" size={16} /> {streak}-day food log streak
             </div>
-            <WeightChart entries={user.progress} compact />
-          </section>
-          <section className="shopping-preview">
-            <span className="shopping-bag">🛍️</span>
-            <div>
-              <h3>Your next grocery trip</h3>
-              <p>
-                {shopping
-                  ? `${shopping.purchased} of ${user.shopping.items.length} items checked off`
-                  : "A little planning goes a long way."}
+          )}
+        </section>
+        <div className="journal-side">
+          <section className="journal-card journal-weight">
+            <header className="journal-card-head">
+              <h2>Weight trend</h2>
+              <Link className="journal-link" to="/progress">
+                Progress <Icon name="arrow" size={15} />
+              </Link>
+            </header>
+            {latest ? (
+              <>
+                <div className="journal-weight-reading">
+                  <strong>
+                    {Number(latest.weight).toFixed(1)} <small>kg</small>
+                  </strong>
+                  <span>Latest check-in · {niceDate(latest.date)}</span>
+                </div>
+                <WeightChart entries={progress} compact />
+              </>
+            ) : (
+              <p className="journal-empty">
+                Add a check-in to start your weight trend.
               </p>
-              <strong>
-                {shopping ? money(shopping.estimated) : "Your budget, your way"}
-              </strong>
-            </div>
-            <Link to="/shopping" aria-label="Open shopping list">
-              <Icon name="arrow" />
-            </Link>
+            )}
+          </section>
+          <section className="journal-card journal-basket">
+            <header className="journal-card-head">
+              <h2>Grocery basket</h2>
+              <Link to="/shopping" className="journal-link">
+                List <Icon name="arrow" size={15} />
+              </Link>
+            </header>
+            {shopping ? (
+              <>
+                <div className="journal-basket-value">
+                  <strong>{money(shopping.estimated)}</strong>
+                  <span>estimated</span>
+                </div>
+                <Meter
+                  value={shopping.estimated}
+                  target={user.shopping.budget}
+                  color="var(--journal-gold)"
+                />
+                <small>
+                  {money(user.shopping.budget)} budget · {shopping.purchased}{" "}
+                  checked off
+                </small>
+              </>
+            ) : (
+              <p className="journal-empty">
+                Create a shopping list to track your weekly spending.
+              </p>
+            )}
           </section>
         </div>
       </div>
-      <section className="encouragement">
-        <span>🌱</span>
-        <div>
-          <h3>
-            {streak
-              ? `${streak} days of showing up for yourself.`
-              : "Every good habit starts with one small step."}
-          </h3>
-          <p>
-            Consistency grows from the little things. Keep going at your pace.
-          </p>
-        </div>
-        <Pill>
-          {streak ? `${streak}-day food log streak` : "Your journey, your pace"}
-        </Pill>
-      </section>
-    </>
+      {detail && (
+        <RecipeDetails
+          recipe={detail.recipe}
+          onHide={() => setDetail(null)}
+          onLog={
+            logs.some((item) => item.planId === detail.entry.id)
+              ? undefined
+              : () => {
+                  setLog(detail);
+                  setDetail(null);
+                }
+          }
+        />
+      )}
+      {log && (
+        <LogRecipeDialog
+          recipe={log.recipe}
+          entry={log.entry}
+          onHide={() => setLog(null)}
+        />
+      )}
+    </div>
   );
 }

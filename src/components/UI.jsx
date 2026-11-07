@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { loadPhoto } from "../lib/photos";
 import { niceDate, round } from "../lib/core";
@@ -38,6 +38,10 @@ export function Icon({ name, size = 20, ...props }) {
     scale: "M4 5h16v16H4ZM8 10a5 5 0 0 1 8 0M12 10l2-3",
     steps:
       "M8 2c-2 0-4 6-3 9h5c1-4 1-9-2-9ZM5 14v3a2.5 2.5 0 0 0 5 0v-3ZM17 8c-2 0-4 6-3 9h5c1-4 1-9-2-9ZM14 20v2h5v-2",
+    explore: "M8 5l11 7-11 7Z",
+    diagonal: "M5 19 19 5M6 5h13v13",
+    monitor: "M3 4h18v13H3ZM8 21h8M12 17v4",
+    pin: "M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0ZM14.5 10a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0",
     users:
       "M16 21v-4c0-5-12-5-12 0v4M10 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M17 4c4 0 4 7 0 7M18 14c3 0 4 2 4 6",
   };
@@ -60,9 +64,13 @@ export function Icon({ name, size = 20, ...props }) {
 }
 export function Brand({ large = false }) {
   return (
-    <span className={`brand ${large ? "brand-large" : ""}`}>
-      <img className="logo-light" src="/brand/logo-light.png" alt="Wellora" />
-      <img className="logo-dark" src="/brand/logo-dark.png" alt="Wellora" />
+    <span
+      className={`brand-lockup ${large ? "brand-lockup-large" : ""}`}
+      role="img"
+      aria-label="Wellora"
+    >
+      <img src="/brand/mark.png" alt="" width="212" height="161" />
+      <span className="brand-wordmark" aria-hidden="true" />
     </span>
   );
 }
@@ -281,9 +289,7 @@ export function WeightChart({ entries, compact = false }) {
             stroke="var(--green)"
             strokeWidth="2"
           />
-          <title>
-            {niceDate(rows[i].date)}: {rows[i].weight} kg
-          </title>
+          <title>{`${niceDate(rows[i].date)} · ${rows[i].weight} kg`}</title>
           {(!compact || i === 0 || i === points.length - 1) && (
             <text x={p[0]} y={h + 4} textAnchor="middle">
               {niceDate(rows[i].date)}
@@ -313,40 +319,66 @@ export function Photo({ id, alt, className }) {
   return url ? <img src={url} alt={alt} className={className} /> : null;
 }
 export function Intro({ onClose }) {
+  const dialog = useRef(null);
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       onClose();
       return;
     }
-    const timer = setTimeout(onClose, 5600);
-    return () => clearTimeout(timer);
+    const element = dialog.current;
+    element.showModal();
+    const timer = setTimeout(onClose, 2750);
+    return () => {
+      clearTimeout(timer);
+      element.close();
+    };
   }, [onClose]);
   return (
-    <div className="intro" role="dialog" aria-label="Welcome to Wellora">
-      <button onClick={onClose} className="btn-soft intro-skip">
+    <dialog
+      ref={dialog}
+      className="botanical-intro"
+      aria-label="Welcome to Wellora"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+    >
+      <button onClick={onClose} className="intro-dismiss">
         Skip intro <Icon name="arrow" size={16} />
       </button>
-      <div className="intro-tree">
-        <div className="intro-logo">
-          <Brand large />
-        </div>
-        <svg className="tree-lines" viewBox="0 0 500 350" aria-hidden="true">
-          <path d="M250 295V130M250 220 100 150M250 200 400 120M250 165 150 55M250 165 350 45" />
+      <div className="botanical-stage" aria-hidden="true">
+        <svg viewBox="0 0 360 246" className="botanical-tree">
+          <g
+            className="botanical-branches"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+          >
+            <path pathLength="1" d="M179 224C183 176 163 105 201 30" />
+            <path
+              pathLength="1"
+              d="M181 196Q154 141 101 126M176 156Q214 134 245 89M178 126Q149 96 139 63M183 91Q213 79 224 52"
+            />
+          </g>
+          <g className="botanical-leaves" fill="currentColor">
+            <path d="M104 128Q83 130 73 108Q96 109 104 128ZM131 139Q111 113 118 96Q140 117 131 139ZM142 73Q117 64 119 39Q143 51 142 73ZM156 100Q155 73 169 64Q174 85 156 100ZM195 47Q189 18 211 5Q217 31 195 47ZM218 65Q218 37 241 31Q238 51 218 65ZM223 119Q224 95 247 90Q242 112 223 119ZM207 139Q228 123 249 131Q232 147 207 139Z" />
+          </g>
         </svg>
-        {[
-          ["🥗", "Eat well"],
-          ["🛍️", "Shop wisely"],
-          ["👟", "Keep moving"],
-          ["🌱", "Grow steadily"],
-        ].map(([e, t], i) => (
-          <div className={`tree-bubble bubble-${i}`} key={t}>
-            <span>{e}</span>
-            {t}
-          </div>
-        ))}
+        <div className="botanical-seed">
+          <img src="/brand/mark.png" alt="" />
+        </div>
+        <span className="botanical-tag botanical-meal">
+          <Icon name="food" size={15} /> Meal plan
+        </span>
+        <span className="botanical-tag botanical-fitness">
+          <Icon name="steps" size={15} /> Fitness
+        </span>
+        <span className="botanical-tag botanical-market">
+          <Icon name="bag" size={15} /> Shopping
+        </span>
       </div>
-      <h2>A little better, every day.</h2>
-      <p>Good habits take root here.</p>
-    </div>
+      <span className="brand-wordmark intro-wordmark" aria-hidden="true" />
+    </dialog>
   );
 }
