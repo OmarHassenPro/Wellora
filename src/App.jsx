@@ -15,6 +15,8 @@ import Progress from "./pages/Progress";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
 import { Empty } from "./components/UI";
+import ResetPassword from "./pages/ResetPassword";
+import Coach from "./pages/Coach";
 function RouteEffects() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -31,21 +33,36 @@ function RouteEffects() {
   return null;
 }
 export default function App() {
+  const { ready } = useApp();
+  if (!ready)
+    return (
+      <main className="session-loading" role="status">
+        Opening Wellora…
+      </main>
+    );
   return (
     <>
       <RouteEffects />
       <Routes>
         <Route path="/" element={<Auth />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route element={<Layout />}>
           <Route path="/today" element={<Dashboard />} />
           <Route path="/planner" element={<Planner />} />
           <Route path="/recipes" element={<Recipes />} />
           <Route path="/shopping" element={<Shopping />} />
+          <Route path="/pantry" element={<Shopping initialTab="pantry" />} />
+          <Route
+            path="/groceries"
+            element={<Shopping initialTab="catalogue" />}
+          />
           <Route path="/food-log" element={<FoodLog />} />
           <Route path="/activity" element={<Activity />} />
           <Route path="/progress" element={<Progress />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/profile" element={<Settings profileFirst />} />
+          <Route path="/coach" element={<Coach />} />
           <Route path="/admin" element={<Admin />} />
           <Route
             path="*"

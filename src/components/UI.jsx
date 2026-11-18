@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Modal } from "react-bootstrap";
-import { loadPhoto } from "../lib/photos";
+import { photoUrl } from "../lib/photos";
 import { niceDate, round } from "../lib/core";
 export function Icon({ name, size = 20, ...props }) {
   const paths = {
@@ -119,6 +119,7 @@ export function Field({ label, error, hint, children, ...props }) {
   );
 }
 export function Dialog({ show, onHide, title, children, wide = false }) {
+  const titleId = useId();
   return (
     <Modal
       show={show}
@@ -126,9 +127,12 @@ export function Dialog({ show, onHide, title, children, wide = false }) {
       centered
       size={wide ? "lg" : undefined}
       className="wellora-modal"
+      aria-labelledby={titleId}
     >
       <Modal.Header closeButton>
-        <Modal.Title>{title}</Modal.Title>
+        <Modal.Title as="h2" id={titleId}>
+          {title}
+        </Modal.Title>
       </Modal.Header>
       <Modal.Body>{children}</Modal.Body>
     </Modal>
@@ -301,84 +305,63 @@ export function WeightChart({ entries, compact = false }) {
   );
 }
 export function Photo({ id, alt, className }) {
-  const [url, setUrl] = useState(null);
-  useEffect(() => {
-    let active = true,
-      objectUrl;
-    loadPhoto(id)
-      .then((u) => {
-        objectUrl = u;
-        if (active) setUrl(u);
-      })
-      .catch(() => setUrl(null));
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [id]);
-  return url ? <img src={url} alt={alt} className={className} /> : null;
+  return id ? (
+    <img src={photoUrl(id)} alt={alt} className={className} loading="lazy" />
+  ) : null;
 }
+
 export function Intro({ onClose }) {
   const dialog = useRef(null);
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    if (preference.matches) {
       onClose();
       return;
     }
     const element = dialog.current;
     element.showModal();
-    const timer = setTimeout(onClose, 2750);
+    const timer = setTimeout(onClose, 3000);
+    const motionChanged = (event) => {
+      if (event.matches) onClose();
+    };
+    preference.addEventListener("change", motionChanged);
     return () => {
       clearTimeout(timer);
       element.close();
+      preference.removeEventListener("change", motionChanged);
     };
   }, [onClose]);
   return (
     <dialog
       ref={dialog}
-      className="botanical-intro"
+      className="brand-reveal"
       aria-label="Welcome to Wellora"
-      onCancel={(e) => {
-        e.preventDefault();
+      onCancel={(event) => {
+        event.preventDefault();
         onClose();
       }}
     >
       <button onClick={onClose} className="intro-dismiss">
         Skip intro <Icon name="arrow" size={16} />
       </button>
-      <div className="botanical-stage" aria-hidden="true">
-        <svg viewBox="0 0 360 246" className="botanical-tree">
-          <g
-            className="botanical-branches"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          >
-            <path pathLength="1" d="M179 224C183 176 163 105 201 30" />
-            <path
-              pathLength="1"
-              d="M181 196Q154 141 101 126M176 156Q214 134 245 89M178 126Q149 96 139 63M183 91Q213 79 224 52"
-            />
-          </g>
-          <g className="botanical-leaves" fill="currentColor">
-            <path d="M104 128Q83 130 73 108Q96 109 104 128ZM131 139Q111 113 118 96Q140 117 131 139ZM142 73Q117 64 119 39Q143 51 142 73ZM156 100Q155 73 169 64Q174 85 156 100ZM195 47Q189 18 211 5Q217 31 195 47ZM218 65Q218 37 241 31Q238 51 218 65ZM223 119Q224 95 247 90Q242 112 223 119ZM207 139Q228 123 249 131Q232 147 207 139Z" />
-          </g>
-        </svg>
-        <div className="botanical-seed">
-          <img src="/brand/mark.png" alt="" />
+      <div className="reveal-center" aria-hidden="true">
+        <div className="reveal-orbits">
+          <i />
+          <i />
+          <i />
         </div>
-        <span className="botanical-tag botanical-meal">
-          <Icon name="food" size={15} /> Meal plan
-        </span>
-        <span className="botanical-tag botanical-fitness">
-          <Icon name="steps" size={15} /> Fitness
-        </span>
-        <span className="botanical-tag botanical-market">
-          <Icon name="bag" size={15} /> Shopping
-        </span>
+        <div className="reveal-lockup">
+          <span className="reveal-mark">
+            <img src="/brand/mark.png" alt="" />
+          </span>
+          <span className="reveal-type">
+            <span className="brand-wordmark" />
+          </span>
+        </div>
+        <div className="reveal-line">
+          <i />
+        </div>
       </div>
-      <span className="brand-wordmark intro-wordmark" aria-hidden="true" />
     </dialog>
   );
 }

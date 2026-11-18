@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -9,6 +9,7 @@ import {
   Dialog,
   Field,
   ProgressLine,
+  Photo,
 } from "../components/UI";
 import {
   today,
@@ -20,7 +21,9 @@ import {
   uid,
   emptyNutrition,
 } from "../lib/core";
-import { foods } from "../data/catalog";
+import PhotoField from "../components/PhotoField";
+import FoodEstimate from "../components/FoodEstimate";
+import { savePhoto, removePhoto } from "../lib/photos";
 function newLog(date) {
   return {
     date,
@@ -32,21 +35,29 @@ function newLog(date) {
   };
 }
 export default function FoodLog() {
-  const { user, db, updateUser, notify } = useApp();
+  const { user, db, mutate, notify } = useApp();
+  const foods = db.foods.filter((food) => food.gramsPerUnit > 0);
+  const firstFood = foods.find((food) => food.id === "apple") || foods[0];
   const { state } = useLocation();
   const [date, setDate] = useState(state?.date || today()),
     [form, setForm] = useState(() => (state?.add ? newLog(date) : null)),
-    [mode, setMode] = useState("catalog"),
-    [foodRows, setFoodRows] = useState([{ foodId: "apple", quantity: 150 }]),
+    [mode, setMode] = useState("custom"),
+    [foodRows, setFoodRows] = useState([]),
     [search, setSearch] = useState(""),
     [saveMeal, setSaveMeal] = useState(false),
     [error, setError] = useState("");
+  const [file, setFile] = useState(null);
+  const [crop, setCrop] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [estimating, setEstimating] = useState(false);
   const logs = user.logs.filter((l) => l.date === date),
     totals = sumNutrition(logs.map((l) => l.nutrition));
   function open(log) {
     setError("");
     setSearch("");
     setSaveMeal(false);
+    setFile(null);
+    setCrop(false);
     if (log) {
       setMode("custom");
       setForm({
@@ -55,102 +66,61 @@ export default function FoodLog() {
         servings: log.servings || 1,
       });
     } else {
-      setMode("catalog");
-      setFoodRows([{ foodId: "apple", quantity: 150 }]);
+      setMode("custom");
+      setFoodRows([]);
       setForm(newLog(date));
     }
   }
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
-    let nutrition, name, emoji;
-    if (mode === "catalog") {
-      const allergyConflict = foodRows.some((row) =>
-        foods
-          .find((f) => f.id === row.foodId)
-          .allergens.some((a) => (user.profile?.allergies || []).includes(a)),
-      );
-      if (allergyConflict) {
-        setError(
-          "One of the foods conflicts with your saved allergies. Choose another food.",
-        );
-        return;
-      }
-      nutrition = sumNutrition(
-        foodRows.map((row) =>
-          scaleNutrition(
-            foods.find((f) => f.id === row.foodId).nutrition,
-            row.quantity / 100,
-          ),
-        ),
-      );
-      name =
-        form.name.trim() ||
-        foodRows
-          .map((row) => foods.find((f) => f.id === row.foodId).name)
-          .join(" + ");
-      emoji = foods.find((f) => f.id === foodRows[0].foodId).emoji;
-    } else {
-      nutrition = scaleNutrition(form.nutrition, form.servings);
-      name = form.name.trim();
-      emoji = form.emoji || "🍽️";
-      if (!name) {
-        setError("Give this meal a name.");
-        return;
-      }
+    setBusy(true);
+    setError("");
+    let photo;
+    try {
+      if (file) photo = await savePhoto(file, "meal", crop);
+      await mutate("/records/food", {
+        id: form.id || uid(),
+        edit: Boolean(form.id),
+        date: form.date,
+        slot: form.slot,
+        name: form.name,
+        servings: form.servings,
+        mode:
+          mode === "catalog"
+            ? "catalog"
+            : form.estimateSource
+              ? "estimate"
+              : "manual",
+        foods: mode === "catalog" ? foodRows : undefined,
+        nutrition: form.nutrition,
+        estimateSource: form.estimateSource,
+        estimateAssumptions: form.assumptions,
+        savedMealId: form.savedMealId,
+        saveMeal,
+        photo: photo ?? form.photo ?? null,
+      });
+      setDate(form.date);
+      setForm(null);
+      notify(form.id ? "Food log updated." : "Food added to your day.");
+    } catch (error) {
+      if (photo) await removePhoto(photo).catch(() => {});
+      setError(error.message);
+    } finally {
+      setBusy(false);
     }
-    if (form.date > today() || !form.date) {
-      setError("Choose today or a past date.");
-      return;
-    }
-    const entry = {
-      ...form,
-      id: form.id || uid(),
-      name,
-      emoji,
-      nutrition,
-      source: form.source || "Manual log",
-      servings: mode === "catalog" ? 1 : form.servings,
-      foods: mode === "catalog" ? foodRows : form.foods,
-    };
-    const original = user.logs.find((item) => item.id === entry.id);
-    const saved = saveMeal
-      ? {
-          id: uid(),
-          name,
-          emoji,
-          nutrition,
-          servings: 1,
-          foods: entry.foods,
-          recipeId: entry.recipeId,
-        }
-      : null;
-    updateUser((u) => ({
-      ...u,
-      logs: form.id
-        ? u.logs.map((l) => (l.id === form.id ? entry : l))
-        : [...u.logs, entry],
-      savedMeals: saved ? [...u.savedMeals, saved] : u.savedMeals,
-    }));
-    notify(form.id ? "Food log updated." : "Food added to your day.", () =>
-      updateUser((u) => ({
-        ...u,
-        logs: original
-          ? u.logs.map((item) => (item.id === entry.id ? original : item))
-          : u.logs.filter((item) => item.id !== entry.id),
-        savedMeals: saved
-          ? u.savedMeals.filter((item) => item.id !== saved.id)
-          : u.savedMeals,
-      })),
-    );
-    setForm(null);
   }
   const catalogTotals = sumNutrition(
-    foodRows.map((row) =>
-      scaleNutrition(
-        foods.find((f) => f.id === row.foodId).nutrition,
-        row.quantity / 100,
-      ),
-    ),
+    foodRows.flatMap((row) => {
+      const item = foods.find((food) => food.id === row.foodId);
+      return item
+        ? [
+            scaleNutrition(
+              item.nutrition,
+              (row.quantity * (item.gramsPerUnit || 0)) / 100,
+            ),
+          ]
+        : [];
+    }),
   );
   return (
     <>
@@ -159,10 +129,14 @@ export default function FoodLog() {
         title="Food log"
         description="Record your portions and see how they add up through the day."
         action={
-          <button className="btn-primary" onClick={() => open()}>
-            <Icon name="plus" size={18} />
-            Log food
-          </button>
+          <div className="action-row">
+            <button className="btn-primary" onClick={() => open()}>
+              <Icon name="plus" size={18} /> Log food
+            </button>
+            <button className="btn-soft" onClick={() => setEstimating(true)}>
+              AI estimate
+            </button>
+          </div>
         }
       />
       <div className="date-switch food-date">
@@ -204,15 +178,23 @@ export default function FoodLog() {
             <strong>
               {round(totals[key])} <small>{unit}</small>
             </strong>
-            <ProgressLine
-              value={totals[key]}
-              max={user.targets[key]}
-              color={color}
-            />
-            <small>
-              {Math.max(0, round(user.targets[key] - totals[key]))} {unit}{" "}
-              remaining of {user.targets[key]}
-            </small>
+            {user.targets ? (
+              <>
+                <ProgressLine
+                  value={totals[key]}
+                  max={user.targets[key]}
+                  color={color}
+                />
+                <small>
+                  {Math.max(0, round(user.targets[key] - totals[key]))} {unit}{" "}
+                  remaining of {user.targets[key]}
+                </small>
+              </>
+            ) : (
+              <small>
+                <Link to="/profile">Set a daily target</Link>
+              </small>
+            )}
           </section>
         ))}
       </div>
@@ -237,7 +219,17 @@ export default function FoodLog() {
               .filter((l) => l.slot === slot)
               .map((l) => (
                 <div className="food-log-row" key={l.id}>
-                  <span className="food-log-emoji">{l.emoji}</span>
+                  <span className="food-log-emoji">
+                    {l.photo ? (
+                      <Photo
+                        id={l.photo}
+                        alt="Meal photo"
+                        className="food-row-photo"
+                      />
+                    ) : (
+                      l.emoji
+                    )}
+                  </span>
                   <div className="food-log-name">
                     <strong>{l.name}</strong>
                     <small>
@@ -263,14 +255,13 @@ export default function FoodLog() {
                   <button
                     className="icon-btn"
                     aria-label={`Delete ${l.name}`}
-                    onClick={() => {
-                      updateUser((u) => ({
-                        ...u,
-                        logs: u.logs.filter((x) => x.id !== l.id),
-                      }));
-                      notify("Log removed.", () =>
-                        updateUser((u) => ({ ...u, logs: [...u.logs, l] })),
-                      );
+                    onClick={async () => {
+                      try {
+                        await mutate("/records/food/remove", { id: l.id });
+                        notify("Log removed.");
+                      } catch (error) {
+                        notify(error.message);
+                      }
                     }}
                   >
                     <Icon name="trash" size={16} />
@@ -306,7 +297,9 @@ export default function FoodLog() {
             <div className="tab-row">
               {!form.id &&
                 [
-                  ["catalog", "Food catalogue"],
+                  ...(firstFood && !user.profile?.allergies?.length
+                    ? [["catalog", "Food catalogue"]]
+                    : []),
                   ["custom", "Custom meal"],
                   ["saved", "Saved meals"],
                 ].map(([v, t]) => (
@@ -316,6 +309,13 @@ export default function FoodLog() {
                     onClick={() => {
                       setMode(v);
                       setError("");
+                      if (v === "catalog" && !foodRows.length)
+                        setFoodRows([
+                          {
+                            foodId: firstFood.id,
+                            quantity: firstFood.unit === "piece" ? 1 : 100,
+                          },
+                        ]);
                     }}
                   >
                     {t}
@@ -330,22 +330,12 @@ export default function FoodLog() {
                       className="saved-meal-row"
                       key={m.id}
                       onClick={() => {
-                        const ingredients =
-                          m.foods ||
-                          db.recipes.find((r) => r.id === m.recipeId)
-                            ?.ingredients ||
-                          [];
                         if (
-                          ingredients.some((part) =>
-                            foods
-                              .find((f) => f.id === part.foodId)
-                              ?.allergens.some((a) =>
-                                user.profile?.allergies.includes(a),
-                              ),
-                          )
+                          user.profile?.allergies?.length &&
+                          m.foods?.length
                         ) {
                           setError(
-                            "This saved meal contains one of your current allergens.",
+                            "Use a manual entry after checking the ingredients for your current allergies.",
                           );
                           return;
                         }
@@ -357,7 +347,9 @@ export default function FoodLog() {
                           nutrition: m.nutrition,
                           servings: 1,
                           foods: m.foods,
-                          recipeId: m.recipeId,
+                          savedMealId: m.id,
+                          estimateSource: m.estimateSource,
+                          assumptions: m.assumptions,
                         });
                         setMode("custom");
                       }}
@@ -412,7 +404,7 @@ export default function FoodLog() {
                       label="Find a food"
                       name="food-search"
                       value={search}
-                      placeholder="Search the sample food catalogue"
+                      placeholder="Search the food catalogue"
                       onChange={(e) => setSearch(e.target.value)}
                     />
                     {foodRows.map((row, i) => (
@@ -451,7 +443,7 @@ export default function FoodLog() {
                           name={`qty-${i}`}
                           type="number"
                           min="0.1"
-                          max="10000"
+                          max="5000"
                           step="0.1"
                           value={row.quantity}
                           onChange={(e) =>
@@ -485,7 +477,10 @@ export default function FoodLog() {
                       onClick={() =>
                         setFoodRows([
                           ...foodRows,
-                          { foodId: "apple", quantity: 100 },
+                          {
+                            foodId: firstFood.id,
+                            quantity: firstFood.unit === "piece" ? 1 : 100,
+                          },
                         ])
                       }
                     >
@@ -570,6 +565,26 @@ export default function FoodLog() {
                     </div>
                   </>
                 )}
+                {form.estimateSource && (
+                  <div className="note-box">
+                    Editable AI estimate from {form.estimateSource}.{" "}
+                    {form.assumptions}
+                  </div>
+                )}
+                {!user.demo && (
+                  <PhotoField
+                    name="manual-meal-photo"
+                    file={file}
+                    onChange={setFile}
+                    crop={crop}
+                    onCrop={setCrop}
+                    existing={form.photo}
+                    onRemove={() => {
+                      setFile(null);
+                      setForm({ ...form, photo: null });
+                    }}
+                  />
+                )}
                 <label className="check-label">
                   <input
                     type="checkbox"
@@ -583,8 +598,16 @@ export default function FoodLog() {
                     {error}
                   </p>
                 )}
-                <button className="btn-primary full-width" type="submit">
-                  {form.id ? "Save changes" : "Add to food log"}
+                <button
+                  className="btn-primary full-width"
+                  type="submit"
+                  disabled={busy}
+                >
+                  {busy
+                    ? "Saving…"
+                    : form.id
+                      ? "Save changes"
+                      : "Add to food log"}
                   <Icon name="check" size={17} />
                 </button>
               </form>
@@ -592,6 +615,23 @@ export default function FoodLog() {
           </>
         )}
       </Dialog>
+      {estimating && (
+        <FoodEstimate
+          onHide={() => setEstimating(false)}
+          onDraft={(draft) => {
+            open();
+            setMode("custom");
+            setForm({
+              ...newLog(date),
+              name: draft.name,
+              nutrition: draft.nutrition,
+              estimateSource: draft.provider,
+              assumptions: draft.assumptions,
+            });
+            setEstimating(false);
+          }}
+        />
+      )}
     </>
   );
 }

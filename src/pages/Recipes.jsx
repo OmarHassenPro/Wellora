@@ -3,27 +3,21 @@ import { useApp } from "../context/AppContext";
 import { PageHeading, Icon, Empty } from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
 import { recipeNutrition, isSafeRecipe, round } from "../lib/core";
-import { foods } from "../data/catalog";
 export default function Recipes() {
-  const { user, db, updateUser } = useApp();
+  const { user, db, updateUser, catalogueLoading } = useApp();
+  const { foods } = db;
   const [search, setSearch] = useState(""),
     [category, setCategory] = useState("All recipes"),
     [favorites, setFavorites] = useState(false),
     [quick, setQuick] = useState(false),
-    [safeOnly, setSafeOnly] = useState(true),
+    [safeOnly, setSafeOnly] = useState(false),
     [selected, setSelected] = useState(null),
     [logging, setLogging] = useState(null);
   const rows = db.recipes.filter(
     (r) =>
-      r.reviewStatus === "approved" &&
-      [
-        r.name,
-        ...r.tags,
-        ...r.ingredients.map(
-          (part) => foods.find((f) => f.id === part.foodId)?.name || "",
-        ),
-      ].some((name) =>
-        name.toLowerCase().includes(search.trim().toLowerCase()),
+      r.reviewStatus !== "rejected" &&
+      [r.name, ...r.tags, ...r.ingredients.map((part) => part.name)].some(
+        (name) => name.toLowerCase().includes(search.trim().toLowerCase()),
       ) &&
       (category === "All recipes" || r.category === category) &&
       (!quick || r.time <= 20) &&
@@ -35,7 +29,7 @@ export default function Recipes() {
       <PageHeading
         eyebrow="Nutrition"
         title="Recipe collection"
-        description="Browse the sample kitchen by dish, ingredient or meal. Open a recipe for its portions and cooking steps."
+        description="Browse Tunisian and international dishes. Each recipe includes a cultural story, portions and cooking steps."
       />
       <div className="filter-toolbar">
         <div className="search-input">
@@ -68,7 +62,7 @@ export default function Recipes() {
             checked={safeOnly}
             onChange={(e) => setSafeOnly(e.target.checked)}
           />
-          Hide allergy conflicts
+          Hide recipes with unverified allergy information
         </label>
       </div>
       <div className="tab-row">
@@ -140,7 +134,7 @@ export default function Recipes() {
                 </div>
                 {!safe && (
                   <small className="field-error">
-                    Contains one of your allergens
+                    Allergy safety is unverified
                   </small>
                 )}
               </div>
@@ -148,7 +142,8 @@ export default function Recipes() {
           );
         })}
       </div>
-      {!rows.length && (
+      {catalogueLoading && <p role="status">Loading the recipe catalogue…</p>}
+      {!catalogueLoading && !rows.length && (
         <Empty
           emoji="🍃"
           title="No matching recipes"

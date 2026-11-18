@@ -1,887 +1,870 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
   Icon,
-  Pill,
   Empty,
   Field,
   Dialog,
-  ProgressLine,
+  Pill,
 } from "../components/UI";
-import { foods, stores as storeNames } from "../data/catalog";
-import {
-  shoppingTotals,
-  money,
-  toMillimes,
-  uid,
-  today,
-  weekStart,
-  round,
-} from "../lib/core";
+import { api } from "../lib/api";
+import { money, niceDate, round, toMillimes, today, uid } from "../lib/core";
 import { exportShopping } from "../lib/exports";
-import { listFromPlan } from "../lib/plans";
-export default function Shopping() {
-  const { user, db, updateUser, notify } = useApp();
-  const [tab, setTab] = useState("list"),
-    [purchase, setPurchase] = useState(null),
-    [actual, setActual] = useState(""),
-    [actualCount, setActualCount] = useState(1),
-    [addPantry, setAddPantry] = useState(true),
-    [pantryForm, setPantryForm] = useState(null),
-    [custom, setCustom] = useState(false),
-    [budgetOpen, setBudgetOpen] = useState(false),
-    [newBudget, setNewBudget] = useState(
-      user.shopping?.budget / 1000 || user.profile?.budget || 120,
-    ),
-    [decision, setDecision] = useState(false),
-    [noCheaper, setNoCheaper] = useState(false),
-    [history, setHistory] = useState(false),
-    [exporting, setExporting] = useState("");
-  const list = user.shopping,
-    totals = list ? shoppingTotals(list.items) : null;
-  function setList(fn) {
-    updateUser((u) => ({ ...u, shopping: fn(u.shopping) }));
+
+const stores = ["Carrefour", "Monoprix"];
+const unitChoices = { g: ["g", "kg"], ml: ["ml", "l"], piece: ["piece"] };
+
+function priceLabel(price) {
+  if (price?.kind === "dated-promotion")
+    return `Dated Monoprix promotion · ${price.flyer || "Flyer date unavailable"}`;
+  if (price?.kind === "dated-manual")
+    return `Verified price · ${price.validFrom} to ${price.validUntil}`;
+  return price?.kind === "site" ? "Site price snapshot" : "";
+}
+
+export default function Shopping({ initialTab = "list" }) {
+  const { user, db, mutate, notify } = useApp();
+  const [dialog, setDialog] = useState(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [approval, setApproval] = useState(false);
+  const [search, setSearch] = useState("");
+  const [store, setStore] = useState("");
+  const [page, setPage] = useState(1);
+  const [catalogue, setCatalogue] = useState(null);
+  const [catalogueError, setCatalogueError] = useState("");
+  const [catalogueLoading, setCatalogueLoading] = useState(false);
+  const list = user.shopping;
+  const totals = list?.totals;
+  const parts = useMemo(
+    () =>
+      [
+        ...new Map(
+          db.recipes
+            .flatMap((row) => row.ingredients)
+            .map((part) => [part.key, part]),
+        ).values(),
+      ].sort((a, b) => a.name.localeCompare(b.name)),
+    [db.recipes],
+  );
+  const part = parts.find((part) => part.key === dialog?.key);
+
+  useEffect(() => {
+    if (initialTab !== "catalogue") return;
+    const controller = new AbortController();
+    setCatalogueLoading(true);
+    setCatalogueError("");
+    const timer = setTimeout(() => {
+      const params = new URLSearchParams({
+        q: search,
+        store,
+        page: String(page),
+      });
+      api(`/catalogue/products?${params}`, { signal: controller.signal })
+        .then(setCatalogue)
+        .catch((error) => {
+          if (error.name !== "AbortError") setCatalogueError(error.message);
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setCatalogueLoading(false);
+        });
+    }, 170);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [initialTab, search, store, page]);
+
+  function open(fields) {
+    setError("");
+    setApproval(false);
+    setDialog(fields);
   }
-  function refresh(
-    policy = list?.storePolicy || user.profile?.storePolicy || "multiple",
-    stores = list?.stores || user.profile?.stores || storeNames,
-  ) {
-    if (!stores.length) return;
-    const week = weekStart(),
-      plan = user.plan.filter((p) => weekStart(p.date) === week);
-    if (!plan.length && (!list || list.week !== week)) {
-      notify(
-        "There is no meal plan for this week. You can add shopping items manually.",
+  async function save(path, body, message, close = true) {
+    setError("");
+    setBusy(true);
+    try {
+      await mutate(`/shopping${path}`, body);
+      if (close) setDialog(null);
+      if (message) notify(message);
+      return true;
+    } catch (error) {
+      setError(error.message);
+      if (error.details?.shortfall) setApproval(true);
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+  function submit(event) {
+    event.preventDefault();
+    const { type, ...body } = dialog;
+    if (type === "pantry") return save("/pantry", body, "Pantry stock saved.");
+    if (type === "purchase")
+      return save(
+        "/purchase",
+        { ...body, actualCost: toMillimes(body.actualCost) },
+        "Purchase recorded.",
       );
-      return;
-    }
-    updateUser((u) => ({
-      ...u,
-      shoppingHistory: u.shopping
-        ? [u.shopping, ...(u.shoppingHistory || [])].slice(0, 15)
-        : u.shoppingHistory,
-      shopping: listFromPlan(u, db, week, stores, policy),
-    }));
-    notify("Shopping list refreshed. The previous version is kept in history.");
-  }
-  function undoPurchase(id) {
-    updateUser((u) => {
-      const item = u.shopping?.items.find((row) => row.id === id);
-      if (!item?.purchased) return u;
-      return {
-        ...u,
-        pantry: item.pantryBatchId
-          ? u.pantry.filter((batch) => batch.id !== item.pantryBatchId)
-          : u.pantry,
-        shopping: {
-          ...u.shopping,
-          needsRefresh: true,
-          items: u.shopping.items.map((row) =>
-            row.id === id
-              ? {
-                  ...row,
-                  purchased: false,
-                  actualCost: null,
-                  actualCount: null,
-                  addedToPantry: false,
-                  pantryBatchId: null,
-                }
-              : row,
-          ),
+    if (type === "custom")
+      return save(
+        "/custom",
+        {
+          ...body,
+          unitPrice: body.unitPrice === "" ? null : toMillimes(body.unitPrice),
         },
-      };
-    });
-  }
-  function togglePurchase(item) {
-    if (item.purchased) {
-      undoPurchase(item.id);
-      notify(
-        item.pantryBatchId
-          ? "Purchase unchecked and its pantry batch removed."
-          : "Purchase unchecked.",
+        "Shopping item added.",
       );
-      return;
-    }
-    setPurchase(item);
-    setActual((((item.count || 0) * item.unitPrice) / 1000).toFixed(3));
-    setActualCount(item.count);
-    setAddPantry(true);
+    if (type === "edit") return save("/item", body, "Shopping item updated.");
+    if (type === "store")
+      return save("/refresh", body, "Store selection updated.");
+    if (type === "remove")
+      return save("/remove", body, "Shopping list updated.");
+    return save("/pantry/remove", body, "Pantry batch removed.");
   }
-  function buy(e) {
-    e.preventDefault();
-    const id = purchase.id,
-      count = Number(actualCount);
-    if (!Number.isInteger(count) || count <= 0 || count > 999) return;
-    const batch =
-      addPantry && purchase.foodId
-        ? {
-            id: uid(),
-            foodId: purchase.foodId,
-            quantity: count * purchase.packageSize,
-            unit: purchase.unit,
-            expiry: "",
-          }
-        : null;
-    updateUser((u) => {
-      const item = u.shopping?.items.find((row) => row.id === id);
-      if (!item || item.purchased) return u;
-      return {
-        ...u,
-        pantry: batch ? [...u.pantry, batch] : u.pantry,
-        shopping: {
-          ...u.shopping,
-          items: u.shopping.items.map((row) =>
-            row.id === id
-              ? {
-                  ...row,
-                  purchased: true,
-                  actualCost: toMillimes(actual),
-                  actualCount: count,
-                  addedToPantry: !!batch,
-                  pantryBatchId: batch?.id || null,
-                }
-              : row,
-          ),
-        },
-      };
-    });
-    notify("Purchase recorded.", () => undoPurchase(id));
-    setPurchase(null);
+  function update(key, value) {
+    setDialog({ ...dialog, [key]: value });
   }
-  function cheaper() {
-    // Respect manually edited quantities while comparing equivalent packages.
-    const allowed =
-      list.storePolicy === "single"
-        ? [
-            ...new Set(
-              list.items
-                .filter((i) => !i.custom && i.store)
-                .map((i) => i.store),
-            ),
-          ].slice(0, 1)
-        : list.stores;
-    const items = list.items.map((item) => {
-      if (item.purchased || item.custom || item.missing || !item.count)
-        return item;
-      const needed = item.count * item.packageSize;
-      const options = db.products
-        .filter(
-          (p) =>
-            p.foodId === item.foodId &&
-            p.enabled !== false &&
-            p.packageSize > 0,
-        )
-        .flatMap((p) =>
-          Object.entries(p.prices)
-            .filter(
-              ([store, price]) =>
-                allowed.includes(store) &&
-                Number.isInteger(price) &&
-                price >= 0,
-            )
-            .map(([store, unitPrice]) => ({
-              ...item,
-              productId: p.id,
-              name: p.name,
-              packageSize: p.packageSize,
-              unit: p.unit,
-              store,
-              unitPrice,
-              count: Math.ceil(needed / p.packageSize),
-            })),
-        );
-      options.sort((a, b) => a.count * a.unitPrice - b.count * b.unitPrice);
-      return options[0] &&
-        options[0].count * options[0].unitPrice < item.count * item.unitPrice
-        ? options[0]
-        : item;
-    });
-    const after = shoppingTotals(items);
-    setDecision(false);
-    if (after.estimated >= totals.estimated) {
-      setNoCheaper(true);
-      return;
-    }
-    setList((l) => ({ ...l, items }));
-    if (after.estimated > list.budget) setNoCheaper(true);
-    else notify("Lower-priced options applied within your store preferences.");
-  }
-  async function doExport(type) {
-    setExporting(type);
+  async function exportList(type) {
+    setBusy(true);
     try {
       await exportShopping(list, type);
-      notify(`${type === "excel" ? "Excel" : "PDF"} shopping list downloaded.`);
     } catch {
-      notify("The export could not be created. Please try again.");
+      notify("The shopping export could not be created.");
     } finally {
-      setExporting("");
+      setBusy(false);
     }
   }
+
   return (
     <>
       <PageHeading
         eyebrow="Groceries"
-        title="Shopping & pantry"
-        description="Compare whole-package prices, use what you have and record what you paid."
-        action={
-          <div className="button-row">
-            <button
-              className="btn-soft"
-              onClick={() => setTab(tab === "list" ? "pantry" : "list")}
-            >
-              <Icon name={tab === "list" ? "leaf" : "bag"} />
-              {tab === "list" ? "Open pantry" : "Shopping list"}
-            </button>
+        title={
+          initialTab === "pantry"
+            ? "My kitchen"
+            : initialTab === "catalogue"
+              ? "Grocery catalogue"
+              : "Shopping list"
+        }
+        description={
+          initialTab === "pantry"
+            ? "Track what you have and its preparation and expiry."
+            : initialTab === "catalogue"
+              ? "Search the Carrefour and Monoprix source catalogue."
+              : "See which whole packages you need, what is already in your kitchen, and what you spent."
+        }
+      />
+      <div className="action-row tab-row">
+        <Link
+          className={initialTab === "list" ? "btn-primary" : "btn-soft"}
+          to="/shopping"
+        >
+          Shopping list
+        </Link>
+        <Link
+          className={initialTab === "pantry" ? "btn-primary" : "btn-soft"}
+          to="/pantry"
+        >
+          My kitchen
+        </Link>
+        <Link
+          className={initialTab === "catalogue" ? "btn-primary" : "btn-soft"}
+          to="/groceries"
+        >
+          Grocery catalogue
+        </Link>
+      </div>
+      {!dialog && error && (
+        <p role="alert" className="form-error">
+          {error}
+        </p>
+      )}
+      {initialTab === "list" && (
+        <>
+          <div className="action-row mb-3">
             <button
               className="btn-primary"
               onClick={() =>
-                tab === "list"
-                  ? setCustom(true)
-                  : setPantryForm({ foodId: "oats", quantity: 100, expiry: "" })
+                open({ type: "custom", name: "", count: 1, unitPrice: "" })
               }
             >
-              <Icon name="plus" size={17} />
-              Add {tab === "list" ? "item" : "pantry food"}
+              <Icon name="plus" size={17} /> Add item
             </button>
-          </div>
-        }
-      />
-      <div className="tab-row">
-        <button
-          className={tab === "list" ? "active" : ""}
-          onClick={() => setTab("list")}
-        >
-          Shopping list
-        </button>
-        <button
-          className={tab === "pantry" ? "active" : ""}
-          onClick={() => setTab("pantry")}
-        >
-          My pantry <span className="count">{user.pantry.length}</span>
-        </button>
-        <button onClick={() => setHistory(true)}>List history</button>
-      </div>
-      {tab === "list" ? (
-        <>
-          {list ? (
-            <>
-              <section
-                className={`budget-banner ${totals.estimated > list.budget ? "over-budget" : ""}`}
+            <button
+              className="btn-soft"
+              disabled={busy}
+              onClick={() =>
+                save("/refresh", {}, "Shopping estimate refreshed.", false)
+              }
+            >
+              Refresh from plan
+            </button>
+            <button
+              className="btn-soft"
+              onClick={() =>
+                open({
+                  type: "store",
+                  stores: list?.stores || user.profile?.stores || stores,
+                  policy:
+                    list?.storePolicy ||
+                    user.profile?.storePolicy ||
+                    "multiple",
+                })
+              }
+            >
+              Stores
+            </button>
+            {list && (
+              <button
+                className="btn-soft"
+                disabled={busy}
+                onClick={() =>
+                  save(
+                    "/refresh",
+                    { cheapest: true },
+                    "Cheapest reviewed packages selected.",
+                    false,
+                  )
+                }
               >
-                <div>
-                  <span className="eyebrow">THIS WEEK’S BASKET</span>
-                  <h2>
-                    {money(totals.estimated)}{" "}
-                    <small>of {money(list.budget)}</small>
-                  </h2>
-                  <ProgressLine value={totals.estimated} max={list.budget} />
-                  <p>
-                    {totals.estimated <= list.budget
-                      ? `${money(list.budget - totals.estimated)} left in your budget`
-                      : `${money(totals.estimated - list.budget)} above your budget`}
-                    {totals.missing > 0 &&
-                      ` · ${totals.missing} items need a price`}
-                  </p>
+                Try cheaper packages
+              </button>
+            )}
+          </div>
+          {!list ? (
+            <Empty
+              title="Your list is empty"
+              text="Add a shopping item or preview a plan to calculate a basket."
+            />
+          ) : (
+            <>
+              <section className="panel mb-3">
+                <h2>Week of {niceDate(list.week)}</h2>
+                <p className="muted">
+                  {list.chosenStore || list.stores.join(" and ")} ·{" "}
+                  {list.storePolicy === "single"
+                    ? "One store"
+                    : "Selected stores"}
+                </p>
+                <div className="shopping-summary">
+                  <div>
+                    <span>Budget</span>
+                    <strong>{money(list.budget)}</strong>
+                  </div>
+                  <div>
+                    <span>Known remaining estimate</span>
+                    <strong>{money(totals.estimated)}</strong>
+                  </div>
+                  <div>
+                    <span>Actual spend</span>
+                    <strong>{money(totals.actual)}</strong>
+                  </div>
+                  <div>
+                    <span>Full checkout</span>
+                    <strong>
+                      {totals.total === null
+                        ? "Incomplete"
+                        : money(totals.total)}
+                    </strong>
+                  </div>
                 </div>
-                <div className="budget-action">
-                  <Pill
-                    tone={totals.estimated > list.budget ? "amber" : "green"}
+                {list.needsRefresh && (
+                  <p className="note-box">
+                    Your plan or pantry changed. Refresh this list to update the
+                    estimate.
+                  </p>
+                )}
+                {totals.missing.length > 0 && (
+                  <p className="note-box">
+                    {totals.missing.length} item(s) lack a usable price. The
+                    known subtotal cannot verify your full budget.
+                  </p>
+                )}
+                {totals.actual + totals.estimated > list.budget && (
+                  <p className="alert-banner">
+                    Known costs exceed the budget. Try cheaper packages or{" "}
+                    <Link to="/profile">revise your budget</Link>.
+                  </p>
+                )}
+                <div className="action-row">
+                  <button
+                    className="btn-soft"
+                    disabled={busy}
+                    onClick={() => exportList("pdf")}
                   >
-                    {totals.estimated > list.budget
-                      ? "Let’s adjust your basket"
-                      : "A little room to breathe"}
-                  </Pill>
+                    Export PDF
+                  </button>
+                  <button
+                    className="btn-soft"
+                    disabled={busy}
+                    onClick={() => exportList("excel")}
+                  >
+                    Export XLSX
+                  </button>
+                </div>
+              </section>
+              <section className="panel shopping-table">
+                {list.items.map((item) => (
+                  <article key={item.id} className="shopping-record">
+                    <div>
+                      <h3>{item.ingredientName || item.name}</h3>
+                      {item.required != null && (
+                        <p>
+                          {item.required} {item.unit} needed · {item.pantryUsed}{" "}
+                          {item.unit} from pantry · {item.needed} {item.unit}{" "}
+                          remaining
+                        </p>
+                      )}
+                      {!item.missing && item.count > 0 && (
+                        <p>
+                          {item.purchased ? item.actualCount : item.count} ×{" "}
+                          {item.packageSize} {item.unit} · {item.name}
+                          {item.store ? ` · ${item.store}` : ""}
+                        </p>
+                      )}
+                      {item.priceDetails && (
+                        <small className="muted">
+                          {priceLabel(item.priceDetails)}
+                        </small>
+                      )}
+                      {item.missing && !item.purchased && (
+                        <p className="field-error">{item.reason}</p>
+                      )}
+                    </div>
+                    <div className="shopping-record-actions">
+                      {item.purchased ? (
+                        <>
+                          <Pill>Paid {money(item.actualCost)}</Pill>
+                          <button
+                            className="btn-soft"
+                            onClick={() =>
+                              open({ type: "remove", id: item.id })
+                            }
+                          >
+                            Uncheck purchase
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          {!item.missing && item.count > 0 && (
+                            <strong>{money(item.subtotal)}</strong>
+                          )}
+                          {item.count > 0 && (
+                            <button
+                              className="btn-soft"
+                              aria-label={`Mark ${item.ingredientName || item.name} purchased`}
+                              onClick={() =>
+                                open({
+                                  type: "purchase",
+                                  id: item.id,
+                                  requestId: uid(),
+                                  count: item.count,
+                                  actualCost:
+                                    item.subtotal == null
+                                      ? ""
+                                      : item.subtotal / 1000,
+                                  addPantry: Boolean(item.key),
+                                  canAdd: Boolean(item.key),
+                                })
+                              }
+                            >
+                              Mark purchased
+                            </button>
+                          )}
+                          {!item.missing && item.count > 0 && (
+                            <button
+                              className="text-button"
+                              onClick={() =>
+                                open({
+                                  type: "edit",
+                                  id: item.id,
+                                  count: item.count,
+                                  productId: item.productId,
+                                  options: item.options || [],
+                                })
+                              }
+                            >
+                              Edit packages
+                            </button>
+                          )}
+                          {item.custom && (
+                            <button
+                              className="text-button"
+                              onClick={() =>
+                                open({ type: "remove", id: item.id })
+                              }
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </article>
+                ))}
+                {!list.items.length && (
+                  <p className="muted">
+                    No items yet. Add an item or generate a meal plan.
+                  </p>
+                )}
+              </section>
+            </>
+          )}
+          {user.shoppingHistory.length > 0 && (
+            <section className="panel mt-3">
+              <h2>Shopping history</h2>
+              {user.shoppingHistory.map((old, index) => (
+                <details key={`${old.week}-${index}`} className="history-entry">
+                  <summary>
+                    Week of {niceDate(old.week)} · {old.items.length} items
+                  </summary>
+                  <p>
+                    Actual spend {money(old.totals?.actual || 0)} ·{" "}
+                    {old.totals?.total == null
+                      ? "Incomplete basket"
+                      : money(old.totals.total)}
+                  </p>
                   <button
                     className="btn-soft"
                     onClick={() =>
-                      totals.estimated > list.budget
-                        ? setDecision(true)
-                        : setBudgetOpen(true)
+                      exportShopping(old, "pdf").catch(() =>
+                        notify("Export failed."),
+                      )
                     }
                   >
-                    {totals.estimated > list.budget
-                      ? "Review budget options"
-                      : "Edit budget"}
-                    <Icon name="arrow" size={16} />
+                    Export this list
                   </button>
-                </div>
-                <span className="budget-art" aria-hidden="true">
-                  🛍️
-                </span>
-              </section>
-              <div className="shopping-toolbar">
-                <div className="button-row">
-                  <select
-                    aria-label="Store policy"
-                    value={list.storePolicy}
-                    onChange={(e) => refresh(e.target.value)}
-                  >
-                    <option value="multiple">Compare stores</option>
-                    <option value="single">Single-store trip</option>
-                  </select>
-                  {storeNames.map((s) => (
-                    <label className="check-label" key={s}>
-                      <input
-                        type="checkbox"
-                        checked={list.stores.includes(s)}
-                        disabled={
-                          list.stores.length === 1 && list.stores.includes(s)
-                        }
-                        onChange={() =>
-                          refresh(
-                            list.storePolicy,
-                            list.stores.includes(s)
-                              ? list.stores.filter((v) => v !== s)
-                              : [...list.stores, s],
-                          )
-                        }
-                      />
-                      {s}
-                    </label>
-                  ))}
-                </div>
-                <div className="button-row">
-                  <button className="btn-soft" onClick={() => refresh()}>
-                    <Icon name="bag" size={16} />
-                    Refresh from plan
-                  </button>
-                  <button
-                    className="icon-btn"
-                    disabled={!!exporting}
-                    onClick={() => doExport("pdf")}
-                    aria-label="Export shopping list as PDF"
-                    title="Download PDF"
-                  >
-                    <Icon name="download" />
-                    PDF
-                  </button>
-                  <button
-                    className="icon-btn"
-                    disabled={!!exporting}
-                    onClick={() => doExport("excel")}
-                    aria-label="Export shopping list as Excel"
-                    title="Download Excel"
-                  >
-                    XLSX
-                  </button>
-                </div>
-              </div>
-              {list.needsRefresh && (
-                <div className="note-box">
-                  <Icon name="info" />
-                  Your plan or pantry changed. Refresh this list to update
-                  quantities.
-                </div>
-              )}
-              <div className="panel shopping-list">
-                <div className="shopping-list-heading">
-                  <h2>
-                    Your shopping list{" "}
-                    <span className="count">{list.items.length}</span>
-                  </h2>
-                  <span className="muted">{totals.purchased} checked off</span>
-                </div>
-                {list.items.map((i) => (
-                  <div
-                    className={`shopping-row ${i.purchased ? "purchased" : ""}`}
-                    key={i.id}
-                  >
-                    <input
-                      type="checkbox"
-                      aria-label={`Mark ${i.name || i.foodId} purchased`}
-                      checked={i.purchased || false}
-                      disabled={i.missing || i.count === 0}
-                      onChange={() => togglePurchase(i)}
-                    />
-                    <span className="shopping-emoji">
-                      {foods.find((f) => f.id === i.foodId)?.emoji || "🛒"}
-                    </span>
-                    <div className="shopping-item-name">
-                      <strong>{i.name || i.foodId}</strong>
-                      <small>
-                        {i.missing
-                          ? "Product or store price is missing"
-                          : `${i.packageSize} ${i.unit} per package`}
-                        {i.pantryUsed > 0 &&
-                          ` · ${round(i.pantryUsed)} ${i.unit} from pantry`}
-                      </small>
-                    </div>
-                    <Pill tone={i.store === "Monoprix" ? "rose" : "neutral"}>
-                      {i.store || "Unpriced"}
-                    </Pill>
-                    <div className="package-count">
-                      <label className="sr-only" htmlFor={`count-${i.id}`}>
-                        Packages of {i.name}
-                      </label>
-                      <input
-                        id={`count-${i.id}`}
-                        type="number"
-                        min="0"
-                        max="999"
-                        step="1"
-                        disabled={i.purchased || i.missing}
-                        value={i.count || 0}
-                        onChange={(e) => {
-                          const count = Number(e.target.value);
-                          if (
-                            Number.isInteger(count) &&
-                            count >= 0 &&
-                            count <= 999
-                          )
-                            setList((l) => ({
-                              ...l,
-                              items: l.items.map((x) =>
-                                x.id === i.id ? { ...x, count } : x,
-                              ),
-                            }));
-                        }}
-                      />
-                      <small>packs</small>
-                    </div>
-                    <div className="item-cost">
-                      <strong>
-                        {money((i.count || 0) * (i.unitPrice || 0))}
-                      </strong>
-                      <small>
-                        {i.purchased
-                          ? `${i.actualCount ?? i.count} bought · ${money(i.actualCost)} paid`
-                          : `${money(i.unitPrice)} each`}
-                      </small>
-                    </div>
-                    <button
-                      className="icon-btn"
-                      aria-label={`Remove ${i.name}`}
-                      onClick={() => {
-                        const removed = i;
-                        setList((l) => ({
-                          ...l,
-                          items: l.items.filter((x) => x.id !== i.id),
-                        }));
-                        notify("Item removed.", () =>
-                          setList((l) => ({
-                            ...l,
-                            items: [...l.items, removed],
-                          })),
-                        );
-                      }}
-                    >
-                      <Icon name="close" size={15} />
-                    </button>
-                  </div>
-                ))}
-                <div className="shopping-total">
-                  <span>
-                    Actually spent <strong>{money(totals.actual)}</strong>
-                  </span>
-                  <span>
-                    Estimated total <strong>{money(totals.estimated)}</strong>
-                  </span>
-                </div>
-              </div>
-              <p className="form-hint">
-                Sample chain-level prices. You pay for whole packages;
-                quantities already in your pantry are deducted. Availability is
-                not tracked.
-              </p>
-            </>
-          ) : (
-            <div className="panel">
-              <Empty
-                emoji="🛍️"
-                title="A fresh basket"
-                text="Add items manually, or build a list when you have a meal plan."
-                action={
-                  <button
-                    className="btn-primary"
-                    onClick={() => setCustom(true)}
-                  >
-                    Add your first item
-                  </button>
-                }
-              />
-            </div>
+                </details>
+              ))}
+            </section>
           )}
         </>
-      ) : (
+      )}
+      {initialTab === "pantry" && (
         <>
-          <div className="note-box">
-            <Icon name="leaf" />
-            <span>
-              Use what you already have. Expired items are excluded from
-              shopping deductions.
-            </span>
-          </div>
-          <div className="pantry-grid">
-            {user.pantry.map((p) => {
-              const f = foods.find((f) => f.id === p.foodId),
-                expired = p.expiry && p.expiry < today();
-              return (
-                <div className="panel pantry-card" key={p.id}>
-                  <span className="pantry-emoji">{f?.emoji || "🫙"}</span>
-                  <div>
-                    <h3>{f?.name}</h3>
-                    <strong>
-                      {round(p.quantity, 1)} {p.unit}
-                    </strong>
-                    <p className={expired ? "field-error" : "muted"}>
-                      {p.expiry
-                        ? `${expired ? "Expired" : "Best before"} ${p.expiry}`
-                        : "No expiry recorded"}
-                    </p>
-                  </div>
-                  <button
-                    className="icon-btn"
-                    aria-label={`Edit pantry ${f?.name}`}
-                    onClick={() => setPantryForm(p)}
-                  >
-                    <Icon name="edit" size={18} />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-          {!user.pantry.length && (
+          <button
+            className="btn-primary mb-3"
+            disabled={!parts.length}
+            onClick={() =>
+              open({
+                type: "pantry",
+                key: parts[0].key,
+                unit: parts[0].unit,
+                quantity: 1,
+                expiry: "",
+              })
+            }
+          >
+            <Icon name="plus" size={17} /> Add pantry stock
+          </button>
+          {user.pantry.length === 0 && (
             <Empty
-              emoji="🫙"
-              title="What’s in your kitchen?"
-              text="Add ingredients you already own to make your next shopping list go further."
+              title="No pantry stock yet"
+              text="Add an ingredient, or choose to add a purchased package to My kitchen."
             />
+          )}
+          {user.pantry.length > 0 && (
+            <section className="panel shopping-table">
+              {user.pantry.map((batch) => {
+                const ingredient = parts.find((part) => part.key === batch.key);
+                return (
+                  <article className="shopping-record" key={batch.id}>
+                    <div>
+                      <h3>{ingredient?.name || batch.foodId}</h3>
+                      <p>
+                        {round(batch.quantity, 4)} {batch.unit} ·{" "}
+                        {ingredient?.weight_basis}
+                      </p>
+                      <small>
+                        {batch.expiry
+                          ? `Expires ${niceDate(batch.expiry)}`
+                          : "No expiry recorded"}
+                      </small>
+                      {batch.expiry && batch.expiry < today() && (
+                        <Pill tone="amber">Expired</Pill>
+                      )}
+                    </div>
+                    <div className="action-row">
+                      <button
+                        className="btn-soft"
+                        onClick={() => open({ type: "pantry", ...batch })}
+                      >
+                        Edit stock
+                      </button>
+                      <button
+                        className="text-button"
+                        onClick={() =>
+                          open({ type: "remove-pantry", id: batch.id })
+                        }
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </section>
+          )}
+        </>
+      )}
+      {initialTab === "catalogue" && (
+        <>
+          <div className="form-grid grocery-notice">
+            <Field
+              label="Search product names"
+              name="grocery-search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+            />
+            <Field label="Store" id="grocery-store">
+              <select
+                id="grocery-store"
+                value={store}
+                onChange={(event) => {
+                  setStore(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">Both stores</option>
+                {stores.map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          {catalogueError && (
+            <p role="alert" className="form-error">
+              {catalogueError}
+            </p>
+          )}
+          {catalogueLoading && <p role="status">Loading products…</p>}
+          {catalogue && !catalogueLoading && (
+            <>
+              <p>
+                {catalogue.total.toLocaleString("en-GB")} products. Price
+                snapshots do not confirm store availability.
+              </p>
+              <section className="panel shopping-table">
+                {catalogue.products.map((product) => (
+                  <article className="shopping-record" key={product.id}>
+                    <div>
+                      <h3>{product.name}</h3>
+                      <p>
+                        {product.store} · {product.brand || "Brand not listed"}
+                      </p>
+                      <small>
+                        {priceLabel(product.priceDetails)}
+                        {product.confidence === "low"
+                          ? " · Low confidence"
+                          : ""}
+                      </small>
+                      {product.raw?.loyalty_credit_tnd != null && (
+                        <p>
+                          Loyalty credit{" "}
+                          {money(toMillimes(product.raw.loyalty_credit_tnd))}
+                        </p>
+                      )}
+                      {product.raw?.card_price_tnd != null && (
+                        <p>
+                          Card price{" "}
+                          {money(toMillimes(product.raw.card_price_tnd))}
+                        </p>
+                      )}
+                    </div>
+                    <div className="shopping-record-actions">
+                      <span>
+                        {product.price === null
+                          ? "Price unavailable"
+                          : money(product.price)}
+                        {product.packageSize
+                          ? ` / ${product.packageSize} ${product.unit}`
+                          : " · Package basis unknown"}
+                      </span>
+                      {!user.profile?.allergies?.length && (
+                        <button
+                          className="btn-soft"
+                          onClick={() =>
+                            open({
+                              type: "custom",
+                              name: product.name,
+                              productId: product.id,
+                              count: 1,
+                              unitPrice: "",
+                            })
+                          }
+                        >
+                          Add to list
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                ))}
+                {!catalogue.products.length && (
+                  <p>No product names match your search.</p>
+                )}
+              </section>
+              <div className="action-row mt-3">
+                <button
+                  className="btn-soft"
+                  disabled={page <= 1}
+                  onClick={() => setPage(page - 1)}
+                >
+                  Previous page
+                </button>
+                <span>Page {page}</span>
+                <button
+                  className="btn-soft"
+                  disabled={page * 50 >= catalogue.total}
+                  onClick={() => setPage(page + 1)}
+                >
+                  Next page
+                </button>
+              </div>
+            </>
           )}
         </>
       )}
       <Dialog
-        show={!!purchase}
-        onHide={() => setPurchase(null)}
-        title="Record purchase"
+        show={Boolean(dialog)}
+        onHide={() => setDialog(null)}
+        title={
+          {
+            pantry: "Pantry stock",
+            purchase: "Record the purchase",
+            custom: "Add shopping item",
+            edit: "Edit packages",
+            store: "Choose where to shop",
+            remove: "Change shopping list",
+            "remove-pantry": "Remove pantry stock",
+          }[dialog?.type]
+        }
       >
-        <form onSubmit={buy}>
-          <p>
-            {purchase?.name} · {purchase?.count} planned package(s)
-          </p>
-          <Field
-            label="Packages purchased"
-            name="actual-count"
-            type="number"
-            min="1"
-            max="999"
-            step="1"
-            value={actualCount}
-            required
-            onChange={(e) => setActualCount(e.target.value)}
-          />
-          <Field
-            label="Actual amount paid (TND)"
-            name="paid"
-            type="number"
-            min="0"
-            max="50000"
-            step="0.001"
-            value={actual}
-            onChange={(e) => setActual(e.target.value)}
-            required
-          />
-          {purchase?.foodId && (
-            <label className="check-label">
-              <input
-                type="checkbox"
-                checked={addPantry}
-                onChange={(e) => setAddPantry(e.target.checked)}
-              />
-              Add the purchased quantity to my pantry
-            </label>
-          )}
-          <button className="btn-primary full-width" type="submit">
-            Confirm purchase <Icon name="check" />
-          </button>
-        </form>
-      </Dialog>
-      <Dialog
-        show={!!pantryForm}
-        onHide={() => setPantryForm(null)}
-        title={pantryForm?.id ? "Edit pantry food" : "Add to your pantry"}
-      >
-        {pantryForm && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = foods.find((f) => f.id === pantryForm.foodId);
-              updateUser((u) => ({
-                ...u,
-                pantry: pantryForm.id
-                  ? u.pantry.map((p) =>
-                      p.id === pantryForm.id
-                        ? {
-                            ...pantryForm,
-                            quantity: Number(pantryForm.quantity),
-                          }
-                        : p,
-                    )
-                  : u.pantry.some((p) => p.foodId === f.id)
-                    ? u.pantry.map((p) =>
-                        p.foodId === f.id
-                          ? {
-                              ...p,
-                              quantity:
-                                p.quantity + Number(pantryForm.quantity),
-                              expiry: pantryForm.expiry,
-                            }
-                          : p,
-                      )
-                    : [
-                        ...u.pantry,
-                        {
-                          ...pantryForm,
-                          id: uid(),
-                          quantity: Number(pantryForm.quantity),
-                          unit: f.unit,
-                        },
-                      ],
-                shopping: u.shopping
-                  ? { ...u.shopping, needsRefresh: true }
-                  : null,
-              }));
-              setPantryForm(null);
-              notify("Pantry updated.");
-            }}
-          >
-            <Field label="Food" id="pantry-food">
-              <select
-                id="pantry-food"
-                value={pantryForm.foodId}
-                disabled={!!pantryForm.id}
-                onChange={(e) =>
-                  setPantryForm({ ...pantryForm, foodId: e.target.value })
+        {dialog && (
+          <form onSubmit={submit}>
+            {dialog.type === "pantry" && (
+              <>
+                <Field
+                  label="Ingredient and preparation"
+                  id="pantry-ingredient"
+                >
+                  <select
+                    id="pantry-ingredient"
+                    value={dialog.key}
+                    onChange={(event) => {
+                      const item = parts.find(
+                        (part) => part.key === event.target.value,
+                      );
+                      setDialog({ ...dialog, key: item.key, unit: item.unit });
+                    }}
+                  >
+                    {parts.map((part) => (
+                      <option key={part.key} value={part.key}>
+                        {part.name} · {part.unit} · {part.weight_basis}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <div className="form-grid">
+                  <Field
+                    label="Quantity"
+                    name="pantry-quantity"
+                    type="number"
+                    min=".001"
+                    step="any"
+                    value={dialog.quantity}
+                    onChange={(event) =>
+                      update("quantity", Number(event.target.value))
+                    }
+                    required
+                  />
+                  <Field label="Unit" id="pantry-unit">
+                    <select
+                      id="pantry-unit"
+                      value={dialog.unit}
+                      onChange={(event) => update("unit", event.target.value)}
+                    >
+                      {(unitChoices[part?.unit] || [dialog.unit]).map(
+                        (unit) => (
+                          <option key={unit}>{unit}</option>
+                        ),
+                      )}
+                    </select>
+                  </Field>
+                </div>
+                <Field
+                  label="Expiry date (optional)"
+                  name="pantry-expiry"
+                  type="date"
+                  value={dialog.expiry}
+                  onChange={(event) => update("expiry", event.target.value)}
+                />
+              </>
+            )}
+            {dialog.type === "custom" && (
+              <>
+                <Field
+                  label="Item name"
+                  name="custom-name"
+                  value={dialog.name}
+                  readOnly={Boolean(dialog.productId)}
+                  maxLength={180}
+                  onChange={(event) => update("name", event.target.value)}
+                  required
+                />
+                {!dialog.productId && (
+                  <Field
+                    label="Price per item in TND (optional)"
+                    name="manual-price"
+                    type="number"
+                    min="0"
+                    step=".001"
+                    value={dialog.unitPrice}
+                    onChange={(event) =>
+                      update("unitPrice", event.target.value)
+                    }
+                  />
+                )}
+              </>
+            )}
+            {["custom", "edit", "purchase"].includes(dialog.type) && (
+              <Field
+                label={
+                  dialog.type === "purchase"
+                    ? "Packages purchased"
+                    : "Packages or items"
                 }
-              >
-                {foods.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.name} ({f.unit})
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field
-              label={`Quantity (${foods.find((f) => f.id === pantryForm.foodId)?.unit})`}
-              name="pantry-qty"
-              type="number"
-              min="0"
-              max="100000"
-              step="0.1"
-              value={pantryForm.quantity}
-              required
-              onChange={(e) =>
-                setPantryForm({ ...pantryForm, quantity: e.target.value })
-              }
-            />
-            <Field
-              label="Best before (optional)"
-              name="pantry-expiry"
-              type="date"
-              value={pantryForm.expiry || ""}
-              onChange={(e) =>
-                setPantryForm({ ...pantryForm, expiry: e.target.value })
-              }
-            />
-            <div className="dialog-actions">
-              {pantryForm.id && (
-                <button
-                  type="button"
-                  className="btn-danger-soft"
-                  onClick={() => {
-                    const before = user.pantry;
-                    updateUser({
-                      pantry: user.pantry.filter((p) => p.id !== pantryForm.id),
-                    });
-                    setPantryForm(null);
-                    notify("Pantry item removed.", () =>
-                      updateUser({ pantry: before }),
+                name="package-count"
+                type="number"
+                min="1"
+                max="999"
+                step="1"
+                value={dialog.count}
+                onChange={(event) =>
+                  update("count", Number(event.target.value))
+                }
+                required
+              />
+            )}
+            {dialog.type === "edit" && dialog.options.length > 1 && (
+              <Field label="Package and store" id="package-option">
+                <select
+                  id="package-option"
+                  value={dialog.productId}
+                  onChange={(event) => {
+                    const option = dialog.options.find(
+                      (item) => item.productId === event.target.value,
                     );
+                    setDialog({
+                      ...dialog,
+                      productId: option.productId,
+                      count: option.count,
+                    });
                   }}
                 >
-                  Remove
-                </button>
-              )}
-              <button type="submit" className="btn-primary">
-                Save pantry
-              </button>
-            </div>
+                  {dialog.options.map((option) => (
+                    <option key={option.productId} value={option.productId}>
+                      {option.name} · {option.store} · {option.packageSize}{" "}
+                      {option.unit} · {money(option.unitPrice)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            {dialog.type === "purchase" && (
+              <>
+                <Field
+                  label="Actual checkout cost in TND"
+                  name="actual-cost"
+                  type="number"
+                  min="0"
+                  step=".001"
+                  value={dialog.actualCost}
+                  onChange={(event) => update("actualCost", event.target.value)}
+                  required
+                />
+                {dialog.canAdd && (
+                  <label className="check-label">
+                    <input
+                      type="checkbox"
+                      checked={dialog.addPantry}
+                      onChange={(event) =>
+                        update("addPantry", event.target.checked)
+                      }
+                    />{" "}
+                    Add these packages to My kitchen
+                  </label>
+                )}
+              </>
+            )}
+            {dialog.type === "store" && (
+              <>
+                {stores.map((store) => (
+                  <label className="check-label" key={store}>
+                    <input
+                      type="checkbox"
+                      checked={dialog.stores.includes(store)}
+                      onChange={(event) =>
+                        update(
+                          "stores",
+                          event.target.checked
+                            ? [...dialog.stores, store]
+                            : dialog.stores.filter((name) => name !== store),
+                        )
+                      }
+                    />{" "}
+                    {store}
+                  </label>
+                ))}
+                <label className="check-label">
+                  <input
+                    type="checkbox"
+                    checked={dialog.policy === "single"}
+                    onChange={(event) =>
+                      update(
+                        "policy",
+                        event.target.checked ? "single" : "multiple",
+                      )
+                    }
+                  />{" "}
+                  Keep the estimate to one store
+                </label>
+              </>
+            )}
+            {dialog.type.startsWith("remove") && (
+              <p>Confirm this change to update your saved records.</p>
+            )}
+            {error && (
+              <p role="alert" className="form-error">
+                {error}
+              </p>
+            )}
+            {approval && (
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  checked={Boolean(dialog.approveOverBudget)}
+                  onChange={(event) =>
+                    update("approveOverBudget", event.target.checked)
+                  }
+                />{" "}
+                Approve this shopping change above my budget
+              </label>
+            )}
+            <button
+              className="btn-primary"
+              disabled={
+                busy || (dialog.type === "store" && !dialog.stores.length)
+              }
+            >
+              {busy ? "Saving…" : "Confirm"}
+            </button>
           </form>
-        )}
-      </Dialog>
-      <Dialog
-        show={custom}
-        onHide={() => setCustom(false)}
-        title="Add a shopping item"
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const f = new FormData(e.target);
-            const item = {
-              id: uid(),
-              name: f.get("name"),
-              store: f.get("store"),
-              count: Number(f.get("count")),
-              packageSize: 1,
-              unit: "item",
-              unitPrice: toMillimes(f.get("price")),
-              custom: true,
-              purchased: false,
-              actualCost: null,
-            };
-            updateUser((u) => ({
-              ...u,
-              shopping: {
-                ...(u.shopping || {
-                  week: weekStart(),
-                  budget: toMillimes(u.profile?.budget || 120),
-                  stores: user.profile?.stores || storeNames,
-                  storePolicy: "multiple",
-                  createdAt: today(),
-                }),
-                items: [...(u.shopping?.items || []), item],
-              },
-            }));
-            setCustom(false);
-            notify("Item added to your basket.");
-          }}
-        >
-          <Field label="Item name" name="name" required maxLength="80" />
-          <div className="form-grid">
-            <Field
-              label="Number of items"
-              name="count"
-              type="number"
-              min="1"
-              max="999"
-              defaultValue="1"
-              required
-            />
-            <Field
-              label="Price per item (TND)"
-              name="price"
-              type="number"
-              min="0"
-              max="50000"
-              step="0.001"
-              required
-            />
-          </div>
-          <Field label="Store" id="custom-store">
-            <select name="store" id="custom-store">
-              {storeNames.map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </Field>
-          <button className="btn-primary full-width" type="submit">
-            Add item
-          </button>
-        </form>
-      </Dialog>
-      <Dialog
-        show={budgetOpen}
-        onHide={() => setBudgetOpen(false)}
-        title="Make room in your budget"
-      >
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setList((l) => ({ ...l, budget: toMillimes(newBudget) }));
-            setBudgetOpen(false);
-            notify("Shopping budget updated.");
-          }}
-        >
-          <Field
-            label="New weekly budget (TND)"
-            name="budget"
-            type="number"
-            min="10"
-            max="5000"
-            step="0.001"
-            value={newBudget}
-            onChange={(e) => setNewBudget(Number(e.target.value))}
-            required
-          />
-          <button className="btn-primary full-width" type="submit">
-            Save budget
-          </button>
-        </form>
-      </Dialog>
-      <Dialog
-        show={decision}
-        onHide={() => setDecision(false)}
-        title="Let’s make your basket fit"
-      >
-        <p>
-          Your basket is above its budget. Choose how you’d like to adjust it.
-        </p>
-        <div className="stack-buttons">
-          <button className="btn-primary" onClick={cheaper}>
-            Look for cheaper store prices
-          </button>
-          <button
-            className="btn-soft"
-            onClick={() => {
-              setDecision(false);
-              setBudgetOpen(true);
-            }}
-          >
-            Increase my budget
-          </button>
-        </div>
-        <p className="form-hint">
-          The demo compares prices for the same ingredients in your selected
-          stores. Alternative ingredient suggestions will come with meal
-          planning.
-        </p>
-      </Dialog>
-      <Dialog
-        show={noCheaper}
-        onHide={() => setNoCheaper(false)}
-        title="A little more budget is needed"
-      >
-        <p>
-          The sample catalogue has no further price substitutions that bring
-          this list within budget. Increase your budget or edit quantities in
-          your basket.
-        </p>
-        <button
-          className="btn-primary full-width"
-          onClick={() => {
-            setNoCheaper(false);
-            setNewBudget(Math.ceil((totals?.estimated || 0) / 1000));
-            setBudgetOpen(true);
-          }}
-        >
-          Choose a new budget
-        </button>
-      </Dialog>
-      <Dialog
-        show={history}
-        onHide={() => setHistory(false)}
-        title="Shopping history"
-      >
-        {(user.shoppingHistory || []).length ? (
-          (user.shoppingHistory || []).map((l, i) => (
-            <details className="history-entry" key={i}>
-              <summary>
-                {l.week} · {money(shoppingTotals(l.items).estimated)}
-              </summary>
-              {l.items.map((item) => (
-                <p key={item.id}>
-                  {item.name} · {item.count} packages · {money(item.unitPrice)}{" "}
-                  each
-                </p>
-              ))}
-            </details>
-          ))
-        ) : (
-          <Empty
-            title="Your first basket"
-            text="Refreshing a list keeps its previous quantities and prices here."
-          />
         )}
       </Dialog>
     </>

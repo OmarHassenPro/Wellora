@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Brand, Field, Icon } from "../components/UI";
 import { ProfileFields, initialProfile } from "../components/ProfileFields";
@@ -11,57 +11,30 @@ const sections = [
   ["stepGoal", "monthlyDay"],
 ];
 export default function Onboarding() {
-  const { user, completeOnboarding, logout } = useApp();
-  const [draft] = useState(() => {
-    try {
-      const saved = JSON.parse(
-        localStorage.getItem(`wellora-onboarding-${user?.id}`),
-      );
-      return saved?.profile ? saved : { profile: saved };
-    } catch {
-      return {};
-    }
-  });
-  const [step, setStep] = useState(
-      Number.isInteger(draft.step) ? Math.max(0, Math.min(draft.step, 4)) : 0,
-    ),
+  const { user, completeOnboarding } = useApp();
+  const [step, setStep] = useState(0),
     [profile, setProfile] = useState(() => ({
       ...initialProfile(user || {}),
       ...user?.profile,
-      ...draft.profile,
     })),
-    [targets, setTargets] = useState(
-      draft.targets ?? {
-        calories: 2200,
-        protein: 138,
-        carbs: 248,
-        fat: 73,
-      },
-    ),
+    [targets, setTargets] = useState({
+      calories: 2200,
+      protein: 138,
+      carbs: 248,
+      fat: 73,
+    }),
     [errors, setErrors] = useState({}),
     [error, setError] = useState(""),
-    [saved, setSaved] = useState(true);
+    [saving, setSaving] = useState(false);
   const heading = useRef(null),
     lastStep = useRef(step);
-  useEffect(() => {
-    if (!user || user.onboarded) return;
-    try {
-      localStorage.setItem(
-        `wellora-onboarding-${user.id}`,
-        JSON.stringify({ step, profile, targets }),
-      );
-      setSaved(true);
-    } catch {
-      setSaved(false);
-    }
-  }, [user?.id, user?.onboarded, step, profile, targets]);
   useEffect(() => {
     if (lastStep.current !== step)
       heading.current?.focus({ preventScroll: true });
     lastStep.current = step;
   }, [step]);
   if (!user) return <Navigate to="/" replace />;
-  if (user.onboarded) return <Navigate to="/today" replace />;
+  if (user.onboarded) return <Navigate to="/profile" replace />;
   const headings = [
     "Your profile",
     "Your goal",
@@ -69,7 +42,7 @@ export default function Onboarding() {
     "Steps & check-ins",
     "Daily targets",
   ];
-  function next(e) {
+  async function next(e) {
     e.preventDefault();
     const all = validateProfile(profile);
     const keys = sections[step] || Object.keys(all);
@@ -96,18 +69,22 @@ export default function Onboarding() {
       );
       return;
     }
-    completeOnboarding(profile, targets);
+    setSaving(true);
     try {
-      localStorage.removeItem(`wellora-onboarding-${user.id}`);
-    } catch {}
+      await completeOnboarding(profile, targets);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setSaving(false);
+    }
   }
   return (
     <div className="onboarding-page">
       <header>
         <Brand />
-        <button className="text-button" onClick={logout}>
-          Save & sign out
-        </button>
+        <Link className="text-button" to="/profile">
+          Back to profile
+        </Link>
       </header>
       <div className="onboarding-layout">
         <aside>
@@ -170,12 +147,13 @@ export default function Onboarding() {
                       min={key === "calories" ? 1200 : 0}
                       max={key === "calories" ? 6000 : 1000}
                       value={targets[key]}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        setProfile({ ...profile, autoTargets: false });
                         setTargets({
                           ...targets,
                           [key]: Number(e.target.value),
-                        })
-                      }
+                        });
+                      }}
                       required
                     />
                   ))}
@@ -222,11 +200,8 @@ export default function Onboarding() {
                   Back
                 </button>
               )}
-              <span className="muted">
-                {saved ? "Saved on this device" : "Draft could not be saved"}
-              </span>
-              <button className="btn-primary" type="submit">
-                {step === 4 ? "Open my dashboard" : "Continue"}
+              <button className="btn-primary" type="submit" disabled={saving}>
+                {saving ? "Saving…" : step === 4 ? "Finish setup" : "Continue"}
                 <Icon name="arrow" size={18} />
               </button>
             </div>

@@ -1,173 +1,236 @@
 import { useState } from "react";
 import { Dialog, Field, Icon, Pill } from "./UI";
+import PhotoField from "./PhotoField";
 import { useApp } from "../context/AppContext";
-import { foods } from "../data/catalog";
-import {
-  today,
-  deductPantry,
-  uid,
-  recipeNutrition,
-  recipeAllergens,
-  isSafeRecipe,
-  round,
-} from "../lib/core";
+import { today, scaleNutrition, round, uid } from "../lib/core";
+import { post } from "../lib/api";
+import { savePhoto, removePhoto } from "../lib/photos";
+
 export function RecipeDetails({ recipe, onHide, onLog }) {
-  const { user } = useApp();
+  const { user, notify } = useApp();
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
   if (!recipe) return null;
-  const n = recipeNutrition(recipe, foods),
-    allergens = recipeAllergens(recipe, foods),
-    safe = isSafeRecipe(recipe, foods, user?.profile?.allergies);
+  const blocked = Boolean(user?.profile?.allergies?.length);
+  const story = recipe.culture;
+  async function report() {
+    try {
+      await post("/records/report", { recipeId: recipe.id, reason });
+      setReason("");
+      setError("");
+      notify("Recipe report sent.");
+    } catch (error) {
+      setError(error.message);
+    }
+  }
   return (
-    <Dialog show={!!recipe} onHide={onHide} title={recipe.name} wide>
+    <Dialog show onHide={onHide} title={recipe.name} wide>
       <div className="recipe-detail-top">
         <div className="detail-emoji">{recipe.emoji}</div>
         <div>
-          <Pill>Sample recipe</Pill>
-          <p>{recipe.description}</p>
+          <Pill>
+            {recipe.reviewStatus === "draft"
+              ? "Editorial draft"
+              : recipe.reviewStatus}
+          </Pill>
+          <p>
+            {recipe.originDetails?.flag_emoji} {recipe.origin} ·{" "}
+            {recipe.category}
+          </p>
           <span className="detail-meta">
             <Icon name="clock" size={17} />
-            {recipe.time} min · {recipe.servings} serving
-            {recipe.servings > 1 ? "s" : ""}
+            {recipe.prep} min prep · {recipe.cook} min cook · {recipe.servings}{" "}
+            servings
           </span>
         </div>
       </div>
+      <section className="recipe-story">
+        <h3>The story behind the dish</h3>
+        <p>{story?.paragraph}</p>
+        {recipe.originDetails?.association_not_exclusive_birthplace && (
+          <p className="form-hint">
+            Shown by cultural association. The dish has regional or adapted
+            variations.
+          </p>
+        )}
+        <p className="form-hint">
+          {story?.verification_status?.replaceAll("_", " ")}
+        </p>
+        {story?.source_urls?.length > 0 && (
+          <ul>
+            {story.source_urls
+              .filter((url) => /^https?:\/\//.test(url))
+              .map((url, index) => (
+                <li key={url}>
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {story.source_ids?.[index]?.replaceAll("_", " ") ||
+                      expandedSource(url)}
+                  </a>
+                </li>
+              ))}
+          </ul>
+        )}
+      </section>
       <div className="nutrition-pills">
-        {Object.entries(n).map(([k, v]) => (
-          <div key={k}>
-            <strong>
-              {round(v)}
-              {k === "calories" ? "" : " g"}
-            </strong>
-            <small>{k === "calories" ? "kcal" : k}</small>
+        {Object.entries(recipe.nutrition).map(([key, value]) => (
+          <div key={key}>
+            <strong>{value ?? "Unknown"}</strong>
+            <small>{key === "calories" ? "kcal" : `g ${key}`}</small>
           </div>
         ))}
       </div>
-      {allergens.length > 0 && (
-        <div className={safe ? "note-box" : "alert-banner"}>
-          Contains: {allergens.join(", ")}
-          {!safe && " — conflicts with your saved allergies."}
+      <p className="form-hint">
+        Estimated nutrition per serving. {recipe.servingSize?.description}
+        {recipe.nutritionDetails?.sodium_mg == null
+          ? " Sodium is unknown."
+          : ` Sodium ${recipe.nutritionDetails.sodium_mg} mg.`}
+      </p>
+      <div className={blocked ? "alert-banner" : "note-box"}>
+        <div>
+          {recipe.knownAllergens?.length > 0 && (
+            <strong>
+              Listed allergens include{" "}
+              {recipe.knownAllergens
+                .map((name) => name.replaceAll("_", " "))
+                .join(", ")}
+              .{" "}
+            </strong>
+          )}
+          {recipe.allergenUncertainty ||
+            "Check actual labels and cross-contact for each ingredient."}
+          {blocked &&
+            " Use manual logging after checking product labels for your saved allergies."}
         </div>
-      )}
+      </div>
       <div className="recipe-detail-grid">
         <section>
-          <h3>What you’ll need</h3>
+          <h3>Ingredients for the full recipe</h3>
           <ul className="ingredient-list">
-            {recipe.ingredients.map((i) => {
-              const f = foods.find((f) => f.id === i.foodId);
-              return (
-                <li key={i.foodId}>
-                  <span>
-                    {f.emoji} {f.name}
-                  </span>
-                  <strong>
-                    {i.quantity} {f.unit}
-                  </strong>
-                </li>
-              );
-            })}
+            {recipe.ingredients.map((item, index) => (
+              <li key={`${item.key}-${index}`}>
+                <div>
+                  {item.name}
+                  <small className="d-block muted">{item.weight_basis}</small>
+                  {item.substitutions?.length > 0 && (
+                    <details>
+                      <summary>Substitution notes</summary>
+                      {item.substitutions.map((sub) => (
+                        <p key={sub.replacement}>
+                          {sub.replacement}. {sub.allergen_note}{" "}
+                          {sub.nutrition_note}
+                        </p>
+                      ))}
+                    </details>
+                  )}
+                </div>
+                <strong>
+                  {item.quantity} {item.unit}
+                </strong>
+              </li>
+            ))}
           </ul>
         </section>
         <section>
-          <h3>Make it your moment</h3>
+          <h3>Cooking instructions</h3>
           <ol className="cooking-steps">
-            {recipe.instructions.map((s, i) => (
-              <li key={i}>
-                <span>{i + 1}</span>
-                {s}
+            {recipe.instructions.map((step, index) => (
+              <li key={step}>
+                <span>{index + 1}</span>
+                {step}
               </li>
             ))}
           </ol>
+          {recipe.tags.length > 0 && (
+            <p className="form-hint">{recipe.tags.join(" · ")}</p>
+          )}
         </section>
       </div>
-      <p className="form-hint">
-        Nutrition is calculated from the sample ingredients. Check product
-        labels and allergy information before preparing a meal.
-      </p>
       {onLog && (
         <button
           className="btn-primary full-width"
-          disabled={!safe}
+          disabled={blocked}
           onClick={() => onLog(recipe)}
         >
-          <Icon name="plus" size={18} />
-          Log this meal
+          <Icon name="plus" size={18} /> Log this meal
         </button>
+      )}
+      {user && (
+        <details className="recipe-story">
+          <summary>Report a catalogue issue</summary>
+          <Field
+            label="What should we check?"
+            name="recipe-issue"
+            value={reason}
+            maxLength={600}
+            onChange={(event) => setReason(event.target.value)}
+          />
+          {error && (
+            <p role="alert" className="form-error">
+              {error}
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn-soft"
+            disabled={reason.trim().length < 5}
+            onClick={report}
+          >
+            Send report
+          </button>
+        </details>
       )}
     </Dialog>
   );
 }
+
+function expandedSource(url) {
+  return new URL(url).hostname.replace(/^www\./, "");
+}
+
 export function LogRecipeDialog({ recipe, entry, onHide }) {
-  const { user, updateUser, notify } = useApp();
-  const [servings, setServings] = useState(entry?.servings || 1),
-    [date, setDate] = useState(entry?.date || today()),
-    [slot, setSlot] = useState(entry?.slot || recipe?.category || "Lunch"),
-    [deduct, setDeduct] = useState(false),
-    [error, setError] = useState("");
-  if (!recipe) return null;
-  const n = recipeNutrition(recipe, foods, servings),
-    safe = isSafeRecipe(recipe, foods, user.profile?.allergies || []);
-  function save(e) {
-    e.preventDefault();
-    if (!safe)
-      return setError("This meal conflicts with your saved allergies.");
-    if (!(servings > 0 && servings <= 10))
-      return setError("Choose between 0.1 and 10 servings.");
-    if (date > today())
-      return setError("Food logs can only be recorded for today or earlier.");
-    const planId = entry?.date === date ? entry.id : undefined;
-    if (planId && user.logs.some((l) => l.planId === planId))
-      return setError(
-        "This planned meal is already in your food log. Edit it there.",
-      );
-    const id = uid();
-    const pantry = deduct
-      ? deductPantry(user.pantry, recipe, servings, date)
-      : user.pantry;
-    const used = new Map(
-      user.pantry.map((batch, i) => [
-        batch.id,
-        batch.quantity - pantry[i].quantity,
-      ]),
-    );
-    updateUser((u) => ({
-      ...u,
-      logs: [
-        ...u.logs,
-        {
-          id,
-          date,
-          slot,
-          name: recipe.name,
-          emoji: recipe.emoji,
-          recipeId: recipe.id,
-          servings,
-          nutrition: n,
-          source: "Recipe",
-          planId,
-        },
-      ],
-      pantry: deduct
-        ? deductPantry(u.pantry, recipe, servings, date)
-        : u.pantry,
-      shopping:
-        deduct && u.shopping
-          ? { ...u.shopping, needsRefresh: true }
-          : u.shopping,
-    }));
-    notify("Meal added to your food log.", () =>
-      updateUser((u) => ({
-        ...u,
-        logs: u.logs.filter((l) => l.id !== id),
-        pantry: deduct
-          ? u.pantry.map((batch) => ({
-              ...batch,
-              quantity: round(batch.quantity + (used.get(batch.id) || 0), 1),
-            }))
-          : u.pantry,
-      })),
-    );
-    onHide();
+  const { user, mutate, notify } = useApp();
+  const [servings, setServings] = useState(entry?.servings || 1);
+  const [date, setDate] = useState(entry?.date || today());
+  const [slot, setSlot] = useState(entry?.slot || recipe.category);
+  const [deduct, setDeduct] = useState(false);
+  const [saveMeal, setSaveMeal] = useState(false);
+  const [file, setFile] = useState(null);
+  const [crop, setCrop] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [requestId] = useState(uid);
+  const n = scaleNutrition(recipe.nutrition, servings);
+  const blocked = Boolean(user.profile?.allergies?.length);
+
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    let photo;
+    try {
+      if (file) photo = await savePhoto(file, "meal", crop);
+      await mutate("/records/food", {
+        id: requestId,
+        date,
+        slot,
+        servings,
+        recipeId: recipe.id,
+        planId: entry?.id,
+        mode: "recipe",
+        photo,
+        saveMeal,
+        deduct,
+      });
+      notify("Meal added to your food log.");
+      onHide();
+    } catch (error) {
+      if (photo) await removePhoto(photo).catch(() => {});
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
   }
+
   return (
     <Dialog show onHide={onHide} title={`Log ${recipe.name}`}>
       <form onSubmit={save}>
@@ -177,7 +240,7 @@ export function LogRecipeDialog({ recipe, entry, onHide }) {
             <h3>{round(n.calories)} kcal</h3>
             <p>
               {round(n.protein)} g protein · {round(n.carbs)} g carbs ·{" "}
-              {round(n.fat)} g fat
+              {round(n.fat)} g fat · estimated
             </p>
           </div>
         </div>
@@ -188,44 +251,63 @@ export function LogRecipeDialog({ recipe, entry, onHide }) {
             type="date"
             value={date}
             max={today()}
+            readOnly={Boolean(entry)}
             required
-            onChange={(e) => setDate(e.target.value)}
+            onChange={(event) => setDate(event.target.value)}
           />
           <Field label="Meal" id="log-slot">
             <select
               id="log-slot"
               value={slot}
-              onChange={(e) => setSlot(e.target.value)}
+              disabled={Boolean(entry)}
+              onChange={(event) => setSlot(event.target.value)}
             >
-              {["Breakfast", "Lunch", "Dinner", "Snack"].map((s) => (
-                <option key={s}>{s}</option>
+              {["Breakfast", "Lunch", "Dinner", "Snack"].map((name) => (
+                <option key={name}>{name}</option>
               ))}
             </select>
           </Field>
           <Field
-            label="Servings"
+            label="Servings eaten"
             name="servings"
             type="number"
-            min="0.1"
-            max="10"
-            step="0.1"
+            min=".1"
+            max="30"
+            step=".1"
             value={servings}
-            onChange={(e) => setServings(Number(e.target.value))}
             required
+            onChange={(event) => setServings(Number(event.target.value))}
           />
         </div>
+        {!user.demo && (
+          <PhotoField
+            name="recipe-meal-photo"
+            file={file}
+            onChange={setFile}
+            crop={crop}
+            onCrop={setCrop}
+            onRemove={() => setFile(null)}
+          />
+        )}
         <label className="check-label">
           <input
             type="checkbox"
             checked={deduct}
-            onChange={(e) => setDeduct(e.target.checked)}
+            onChange={(event) => setDeduct(event.target.checked)}
           />
-          Deduct ingredients from my pantry
+          Deduct matching ingredients from My kitchen
+          {entry?.extra
+            ? `, including ${entry.extra} extra servings cooked`
+            : ""}
         </label>
-        <p className="form-hint">
-          Only food already recorded in your pantry is deducted. You can undo
-          this action.
-        </p>
+        <label className="check-label">
+          <input
+            type="checkbox"
+            checked={saveMeal}
+            onChange={(event) => setSaveMeal(event.target.checked)}
+          />{" "}
+          Save meal for reuse
+        </label>
         {error && (
           <p role="alert" className="form-error">
             {error}
@@ -233,11 +315,11 @@ export function LogRecipeDialog({ recipe, entry, onHide }) {
         )}
         <button
           className="btn-primary full-width"
-          disabled={!safe}
+          disabled={busy || blocked}
           type="submit"
         >
           <Icon name="check" size={18} />
-          Confirm meal
+          {busy ? "Saving…" : "Confirm meal"}
         </button>
       </form>
     </Dialog>

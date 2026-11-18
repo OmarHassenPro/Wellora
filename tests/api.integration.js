@@ -1,21 +1,44 @@
 import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
+import { createServer } from "node:net";
+import { mkdtemp, readdir, rmdir, unlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
+import sharp from "sharp";
 import { config, connectDatabase } from "../server/config.js";
 import { createApp } from "../server/app.js";
-import { User, Session, Journal, IngredientLink, Product, Recipe } from "../server/models.js";
+import {
+  User,
+  Session,
+  Journal,
+  IngredientLink,
+  Product,
+  Recipe,
+} from "../server/models.js";
 import { ingredientKey } from "../server/catalogue.js";
 import { addDays, today, weekStart } from "../src/lib/core.js";
 
 let server;
 let base;
-const input = { firstName: "Test", username: "member", email: "member@example.com", password: "test-password", adult: true };
+let uploads;
+const input = {
+  firstName: "Test",
+  username: "member",
+  email: "member@example.com",
+  password: "test-password",
+  adult: true,
+};
 const mongoUrl = new URL(config.database);
 mongoUrl.pathname = `/wellora_test_${randomUUID().replaceAll("-", "")}`;
 
 before(async () => {
   config.secret = "local-integration-tests-only-session-secret";
+  for (const key of ["GEMINI", "AI_FALLBACK_2", "AI_FALLBACK_3"])
+    process.env[`${key}_ZERO_COST_CONFIRMED`] = "false";
+  uploads = await mkdtemp(join(tmpdir(), "wellora-test-photos-"));
+  config.uploadDir = uploads;
   await connectDatabase(mongoUrl.toString());
   await Promise.all([User.init(), Session.init(), Journal.init()]);
   server = createApp().listen(0, "127.0.0.1");
@@ -24,92 +47,252 @@ before(async () => {
 });
 after(async () => {
   if (server) server.close();
-  if (mongoose.connection.readyState === 1) await mongoose.connection.dropDatabase();
+  if (mongoose.connection.readyState === 1)
+    await mongoose.connection.dropDatabase();
   await mongoose.disconnect();
+  if (uploads) {
+    for (const name of await readdir(uploads))
+      await unlink(join(uploads, name));
+    await rmdir(uploads);
+  }
 });
 
 async function request(path, body, session, headers = {}) {
   const response = await fetch(base + path, {
     method: body === undefined ? "GET" : "POST",
-    headers: { ...(body === undefined ? {} : { "content-type": "application/json" }), ...(session ? { cookie: session.split(";")[0] } : {}), ...headers },
+    headers: {
+      ...(body === undefined ? {} : { "content-type": "application/json" }),
+      ...(session ? { cookie: session.split(";")[0] } : {}),
+      ...headers,
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-  return { status: response.status, cookie: response.headers.get("set-cookie"), data: response.status === 204 ? null : await response.json() };
+  return {
+    status: response.status,
+    cookie: response.headers.get("set-cookie"),
+    data: response.status === 204 ? null : await response.json(),
+  };
 }
 
 test("auth checks adult consent, case-insensitive identity, session privacy and expiration flags", async () => {
   assert.equal((await request("/auth/session")).status, 401);
-  assert.equal((await request("/auth/register", { ...input, adult: false })).status, 400);
+  assert.equal(
+    (await request("/auth/register", { ...input, adult: false })).status,
+    400,
+  );
   const registration = await request("/auth/register", input);
   assert.equal(registration.status, 200, JSON.stringify(registration.data));
   assert.match(registration.cookie, /HttpOnly/);
   assert.doesNotMatch(registration.cookie, /Max-Age/);
   assert.equal(registration.data.user.onboarded, false);
   assert.equal(registration.data.user.passwordHash, undefined);
-  assert.equal((await request("/auth/register", { ...input, email: "MEMBER@example.com" })).status, 409);
-  assert.equal((await request("/auth/login", { identifier: input.username, password: "wrong" })).status, 401);
-  const login = await request("/auth/login", { identifier: " MEMBER ", password: input.password, remember: true });
+  assert.equal(
+    (await request("/auth/register", { ...input, email: "MEMBER@example.com" }))
+      .status,
+    409,
+  );
+  assert.equal(
+    (
+      await request("/auth/login", {
+        identifier: input.username,
+        password: "wrong",
+      })
+    ).status,
+    401,
+  );
+  const login = await request("/auth/login", {
+    identifier: " MEMBER ",
+    password: input.password,
+    remember: true,
+  });
   assert.equal(login.status, 200);
   assert.match(login.cookie, /Max-Age=2592000/);
-  assert.equal((await request("/auth/login", { identifier: "MEMBER@example.com", password: input.password })).status, 200);
-  assert.equal((await request("/auth/logout", {}, login.cookie, { origin: "https://example.com" })).status, 403);
+  assert.equal(
+    (
+      await request("/auth/login", {
+        identifier: "MEMBER@example.com",
+        password: input.password,
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (
+      await request("/auth/logout", {}, login.cookie, {
+        origin: "https://example.com",
+      })
+    ).status,
+    403,
+  );
   assert.equal((await request("/auth/logout", {}, login.cookie)).status, 204);
-  assert.equal((await request("/auth/session", undefined, login.cookie)).status, 401);
+  assert.equal(
+    (await request("/auth/session", undefined, login.cookie)).status,
+    401,
+  );
   await User.updateOne({ username: input.username }, { status: "suspended" });
-  assert.equal((await request("/auth/session", undefined, registration.cookie)).status, 401);
+  assert.equal(
+    (await request("/auth/session", undefined, registration.cookie)).status,
+    401,
+  );
 });
 
 test("Finish setup rejects minors and stores profile and targets across independent sessions", async () => {
-  const member = { ...input, username: "adult-member", email: "adult@example.com" };
+  const member = {
+    ...input,
+    username: "adult-member",
+    email: "adult@example.com",
+  };
   const { cookie } = await request("/auth/register", member);
   const profile = {
-    firstName: "Test", lastName: "Member", birthDate: "2012-01-01",
-    sex: "female", height: 160, weight: 60, targetWeight: 60, targetDate: addDays(today(), 60), goal: "maintenance",
-    activity: "light", diet: "Balanced", allergies: [], dislikes: "", budget: 120, stores: ["Carrefour"],
-    storePolicy: "single", checkinFrequency: "weekly", checkinDay: "Friday", monthlyDay: 1,
-    stepGoal: 8000, professionalGuidance: "", autoTargets: true,
+    firstName: "Test",
+    lastName: "Member",
+    birthDate: "2012-01-01",
+    sex: "female",
+    height: 160,
+    weight: 60,
+    targetWeight: 60,
+    targetDate: addDays(today(), 60),
+    goal: "maintenance",
+    activity: "light",
+    diet: "Balanced",
+    allergies: [],
+    dislikes: "",
+    budget: 120,
+    stores: ["Carrefour"],
+    storePolicy: "single",
+    checkinFrequency: "weekly",
+    checkinDay: "Friday",
+    monthlyDay: 1,
+    stepGoal: 8000,
+    professionalGuidance: "",
+    autoTargets: true,
   };
-  assert.equal((await request("/profile/setup", { profile }, cookie)).status, 400);
+  assert.equal(
+    (await request("/profile/setup", { profile }, cookie)).status,
+    400,
+  );
   profile.birthDate = "2000-01-01";
   const ready = await request("/profile/setup", { profile }, cookie);
   assert.equal(ready.status, 200, JSON.stringify(ready.data));
   assert.equal(ready.data.user.onboarded, true);
   assert.equal(ready.data.user.goalHistory.length, 1);
-  const second = await request("/auth/login", { identifier: member.email, password: member.password });
+  const second = await request("/auth/login", {
+    identifier: member.email,
+    password: member.password,
+  });
   assert.deepEqual(second.data.user.targets, ready.data.user.targets);
 });
 
 test("planning, whole packs and purchase retries use private, atomic MongoDB records", async () => {
-  const member = { ...input, username: "planner-member", email: "planner@example.com" };
+  const member = {
+    ...input,
+    username: "planner-member",
+    email: "planner@example.com",
+  };
   const login = await request("/auth/register", member);
   const owner = login.data.user.id;
   const auth = login.cookie;
   const week = addDays(weekStart(), 7);
-  assert.equal((await request("/planner/preview", { week, slots: ["Breakfast"] }, auth)).status, 422);
+  assert.equal(
+    (await request("/planner/preview", { week, slots: ["Breakfast"] }, auth))
+      .status,
+    422,
+  );
   const part = {
-    ingredient_id: "fixture-oats", name: "Oats", unit: "g", quantity: 600, weight_basis: "as sold",
-    known_allergens: [], reference_nutrients_per_100g: { calories_kcal: 100, protein_g: 4, carbohydrates_g: 15, fat_g: 3 },
+    ingredient_id: "fixture-oats",
+    name: "Oats",
+    unit: "g",
+    quantity: 600,
+    weight_basis: "as sold",
+    known_allergens: [],
+    reference_nutrients_per_100g: {
+      calories_kcal: 100,
+      protein_g: 4,
+      carbohydrates_g: 15,
+      fat_g: 3,
+    },
   };
   const key = ingredientKey(part);
   const raw = {
-    name: "Fixture porridge", meal_type: "breakfast", emoji: "🥣", country_of_origin: { country: "Tunisia" },
-    cultural_background: { paragraph: "Synthetic test story." }, yield: { servings: 1 }, prep_time_minutes: 5, cook_time_minutes: 5,
-    ingredients: [part], instructions: [{ text: "Cook." }], dietary_tags: ["vegan"], known_allergens: [],
-    nutrition_per_serving: { calories_kcal: 600, protein_g: 25, carbohydrates_g: 90, fat_g: 19 },
+    name: "Fixture porridge",
+    meal_type: "breakfast",
+    emoji: "🥣",
+    country_of_origin: { country: "Tunisia" },
+    cultural_background: { paragraph: "Synthetic test story." },
+    yield: { servings: 1 },
+    prep_time_minutes: 5,
+    cook_time_minutes: 5,
+    ingredients: [part],
+    instructions: [{ text: "Cook." }],
+    dietary_tags: ["vegan"],
+    known_allergens: [],
+    nutrition_per_serving: {
+      calories_kcal: 600,
+      protein_g: 25,
+      carbohydrates_g: 90,
+      fat_g: 19,
+    },
     suggested_portions: { maintenance: { servings_of_base_portion: 1 } },
   };
-  await Recipe.create({ recipeId: "WEL-B-TEST", name: raw.name, mealType: raw.meal_type, raw, contentVersion: "fixture" });
-  await Product.create({ sourceId: "fixture", store: "Carrefour", name: "Fixture pack",
-    price: { millimes: 6250, unit: "g", quantity: 500, kind: "site" } });
-  await IngredientLink.create({ key, ingredientId: part.ingredient_id, status: "reviewed_basis",
-    candidates: [{ status: "reviewed_basis", productId: "fixture", allergensVerified: false }] });
-  await Journal.updateOne({ owner }, { $set: { onboarded: true, profile: {
-    diet: "Balanced", stores: ["Carrefour"], storePolicy: "single", budget: 10, goal: "maintenance", dislikes: "",
-  }, targets: { calories: 2400, protein: 100, carbs: 290, fat: 80 } } });
-  const batch = await request("/shopping/pantry", { key, unit: "g", quantity: 200, expiry: "", revision: 0 }, auth);
+  await Recipe.create({
+    recipeId: "WEL-B-TEST",
+    name: raw.name,
+    mealType: raw.meal_type,
+    raw,
+    contentVersion: "fixture",
+  });
+  await Product.create({
+    sourceId: "fixture",
+    store: "Carrefour",
+    name: "Fixture pack",
+    price: { millimes: 6250, unit: "g", quantity: 500, kind: "site" },
+  });
+  await IngredientLink.create({
+    key,
+    ingredientId: part.ingredient_id,
+    status: "reviewed_basis",
+    candidates: [
+      {
+        status: "reviewed_basis",
+        productId: "fixture",
+        allergensVerified: false,
+      },
+    ],
+  });
+  await Journal.updateOne(
+    { owner },
+    {
+      $set: {
+        onboarded: true,
+        profile: {
+          diet: "Balanced",
+          stores: ["Carrefour"],
+          storePolicy: "single",
+          budget: 10,
+          goal: "maintenance",
+          dislikes: "",
+        },
+        targets: { calories: 2400, protein: 100, carbs: 290, fat: 80 },
+      },
+    },
+  );
+  const batch = await request(
+    "/shopping/pantry",
+    { key, unit: "g", quantity: 200, expiry: "", revision: 0 },
+    auth,
+  );
   assert.equal(batch.status, 200, JSON.stringify(batch.data));
-  const entry = { date: week, slot: "Breakfast", recipeId: "WEL-B-TEST", servings: 1 };
-  const generated = await request("/planner/preview", { week, days: 1, slots: ["Breakfast"], repeat: true }, auth);
+  const entry = {
+    date: week,
+    slot: "Breakfast",
+    recipeId: "WEL-B-TEST",
+    servings: 1,
+  };
+  const generated = await request(
+    "/planner/preview",
+    { week, days: 1, slots: ["Breakfast"], repeat: true },
+    auth,
+  );
   assert.equal(generated.status, 200, JSON.stringify(generated.data));
   assert.equal(generated.data.entries.length, 1);
   const preview = await request("/planner/entry/preview", entry, auth);
@@ -117,30 +300,290 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   assert.equal(preview.data.quote.items[0].count, 1);
   assert.equal(preview.data.quote.items[0].needed, 400);
   assert.equal(preview.data.quote.totals.total, 6250);
-  const over = await request("/planner/entry", { ...entry, servings: 2, revision: preview.data.revision }, auth);
+  const over = await request(
+    "/planner/entry",
+    { ...entry, servings: 2, revision: preview.data.revision },
+    auth,
+  );
   assert.equal(over.status, 422);
   assert.equal(over.data.details.shortfall, 2500);
-  const saved = await request("/planner/entry", { ...entry, revision: preview.data.revision }, auth);
+  const saved = await request(
+    "/planner/entry",
+    { ...entry, revision: preview.data.revision },
+    auth,
+  );
   assert.equal(saved.status, 200, JSON.stringify(saved.data));
   const item = saved.data.user.shopping.items[0];
-  const buy = { id: item.id, requestId: randomUUID(), count: 1, actualCost: 6250, addPantry: true, revision: saved.data.user.revision };
-  assert.equal((await request("/shopping/purchase", { ...buy, actualCost: 11000 }, auth)).status, 422);
+  const buy = {
+    id: item.id,
+    requestId: randomUUID(),
+    count: 1,
+    actualCost: 6250,
+    addPantry: true,
+    revision: saved.data.user.revision,
+  };
+  assert.equal(
+    (await request("/shopping/purchase", { ...buy, actualCost: 11000 }, auth))
+      .status,
+    422,
+  );
   const purchased = await request("/shopping/purchase", buy, auth);
   assert.equal(purchased.status, 200, JSON.stringify(purchased.data));
   const retry = await request("/shopping/purchase", buy, auth);
   assert.equal(retry.status, 200);
-  assert.equal(retry.data.user.pantry.reduce((sum, row) => sum + row.quantity, 0), 700);
+  assert.equal(
+    retry.data.user.pantry.reduce((sum, row) => sum + row.quantity, 0),
+    700,
+  );
   assert.equal(retry.data.user.shopping.totals.actual, 6250);
-  const second = await request("/auth/login", { identifier: member.email, password: member.password });
+  const second = await request("/auth/login", {
+    identifier: member.email,
+    password: member.password,
+  });
   assert.deepEqual(second.data.user.pantry, retry.data.user.pantry);
-  const other = await request("/auth/register", { ...input, username: "different", email: "different@example.com" });
-  assert.equal((await request("/shopping/purchase", buy, other.cookie)).status, 404);
+  const other = await request("/auth/register", {
+    ...input,
+    username: "different",
+    email: "different@example.com",
+  });
+  assert.equal(
+    (await request("/shopping/purchase", buy, other.cookie)).status,
+    404,
+  );
   assert.equal(other.data.user.pantry.length, 0);
-  await Journal.updateOne({ owner }, { $set: { "profile.allergies": ["soy"] } });
-  assert.equal((await request("/planner/preview", { week, days: 1, slots: ["Breakfast"] }, auth)).status, 422);
+  await Journal.updateOne(
+    { owner },
+    { $set: { "profile.allergies": ["soy"] } },
+  );
+  assert.equal(
+    (
+      await request(
+        "/planner/preview",
+        { week, days: 1, slots: ["Breakfast"] },
+        auth,
+      )
+    ).status,
+    422,
+  );
   await Journal.updateOne({ owner }, { $set: { "profile.allergies": [] } });
   await Product.updateOne({ sourceId: "fixture" }, { $set: { active: false } });
-  const incomplete = await request("/planner/entry/preview", { ...entry, date: addDays(week, 1) }, auth);
+  const incomplete = await request(
+    "/planner/entry/preview",
+    { ...entry, date: addDays(week, 1) },
+    auth,
+  );
   assert.equal(incomplete.data.quote.totals.total, null);
-  assert.equal((await request("/planner/entry", { ...entry, date: addDays(week, 1), revision: incomplete.data.revision }, auth)).status, 422);
+  assert.equal(
+    (
+      await request(
+        "/planner/entry",
+        {
+          ...entry,
+          date: addDays(week, 1),
+          revision: incomplete.data.revision,
+        },
+        auth,
+      )
+    ).status,
+    422,
+  );
+});
+
+test("uploads are private, stripped of metadata, linked to a log, and removed with it", async () => {
+  const first = await request("/auth/register", {
+    ...input,
+    username: "photo-owner",
+    email: "owner@example.com",
+  });
+  const other = await request("/auth/register", {
+    ...input,
+    username: "photo-other",
+    email: "other@example.com",
+  });
+  const photo = await sharp({
+    create: { width: 960, height: 600, channels: 3, background: "#22a652" },
+  })
+    .jpeg()
+    .withMetadata()
+    .toBuffer();
+  const form = new FormData();
+  form.set("photo", new Blob([photo], { type: "image/jpeg" }), "fixture.jpg");
+  form.set("kind", "meal");
+  form.set("crop", "true");
+  const ownerCookie = first.cookie.split(";")[0];
+  const upload = await fetch(`${base}/photos`, {
+    method: "POST",
+    body: form,
+    headers: { cookie: ownerCookie },
+  });
+  assert.equal(upload.status, 201);
+  const { id } = await upload.json();
+  const own = await fetch(`${base}/photos/${id}`, {
+    headers: { cookie: ownerCookie },
+  });
+  assert.equal(own.status, 200);
+  assert.match(own.headers.get("content-type"), /image\/webp/);
+  const metadata = await sharp(Buffer.from(await own.arrayBuffer())).metadata();
+  assert.equal(metadata.exif, undefined);
+  assert.equal(metadata.width, metadata.height);
+  assert.equal(
+    (
+      await fetch(`${base}/photos/${id}`, {
+        headers: { cookie: other.cookie.split(";")[0] },
+      })
+    ).status,
+    404,
+  );
+  const meal = {
+    id: randomUUID(),
+    mode: "manual",
+    date: today(),
+    slot: "Lunch",
+    photo: id,
+    servings: 2,
+    name: "Test lunch",
+    revision: 0,
+    nutrition: { calories: 150, protein: 10, carbs: 20, fat: 5 },
+    saveMeal: true,
+  };
+  assert.equal(
+    (await request("/records/food", meal, other.cookie)).status,
+    422,
+  );
+  const saved = await request("/records/food", meal, first.cookie);
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  assert.equal(saved.data.user.logs[0].nutrition.calories, 300);
+  assert.equal(saved.data.user.savedMeals.length, 1);
+  assert.equal(
+    (
+      await fetch(`${base}/photos/${id}`, {
+        method: "DELETE",
+        headers: { cookie: ownerCookie },
+      })
+    ).status,
+    409,
+  );
+  assert.equal(
+    (
+      await request(
+        "/records/food/remove",
+        { id: meal.id, revision: saved.data.user.revision },
+        first.cookie,
+      )
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await fetch(`${base}/photos/${id}`, { headers: { cookie: ownerCookie } }))
+      .status,
+    404,
+  );
+  const ai = await request("/ai", undefined, first.cookie);
+  assert.equal(ai.data.publicCoach, false);
+  assert.equal(
+    (await request("/ai/coach", { topic: "meals" }, first.cookie)).status,
+    503,
+  );
+  assert.equal((await request("/admin", undefined, first.cookie)).status, 403);
+});
+
+test("password recovery sends a one-time link and revokes existing sessions", async () => {
+  const identity = {
+    ...input,
+    username: "reset-account",
+    email: "recover@example.com",
+  };
+  const { cookie } = await request("/auth/register", identity);
+  let delivered;
+  const message = new Promise((resolve) => {
+    delivered = resolve;
+  });
+  const smtp = createServer((socket) => {
+    socket.setEncoding("utf8");
+    socket.write("220 wellora-test ESMTP\r\n");
+    let pending = "";
+    let inData = false;
+    let captured = "";
+    socket.on("data", (data) => {
+      pending += data;
+      let index;
+      while ((index = pending.indexOf("\r\n")) >= 0) {
+        const line = pending.slice(0, index);
+        pending = pending.slice(index + 2);
+        if (inData) {
+          if (line === ".") {
+            inData = false;
+            delivered(captured);
+            socket.write("250 Stored\r\n");
+          } else captured += `${line}\r\n`;
+        } else if (line.startsWith("EHLO"))
+          socket.write("250 wellora-test\r\n");
+        else if (line === "DATA") {
+          inData = true;
+          socket.write("354 Continue\r\n");
+        } else if (line === "QUIT") {
+          socket.end("221 Bye\r\n");
+        } else socket.write("250 OK\r\n");
+      }
+    });
+  });
+  await new Promise((resolve) => smtp.listen(0, "127.0.0.1", resolve));
+  const env = {
+    SMTP_HOST: "127.0.0.1",
+    SMTP_PORT: String(smtp.address().port),
+    RESET_FROM: "test@example.com",
+    SMTP_SECURE: "false",
+    SMTP_USER: "",
+    SMTP_PASSWORD: "",
+  };
+  const previous = Object.fromEntries(
+    Object.keys(env).map((key) => [key, process.env[key]]),
+  );
+  Object.assign(process.env, env);
+  try {
+    const recovery = await request("/auth/forgot-password", {
+      email: identity.email,
+    });
+    const none = await request("/auth/forgot-password", {
+      email: "missing@example.com",
+    });
+    assert.equal(recovery.status, 202);
+    assert.deepEqual(recovery.data, none.data);
+    const mail = await Promise.race([
+      message,
+      new Promise((_, reject) => {
+        setTimeout(
+          () => reject(new Error("The local SMTP capture timed out.")),
+          4000,
+        ).unref();
+      }),
+    ]);
+    const token = mail
+      .replace(/=\r?\n/g, "")
+      .replaceAll("=3D", "=")
+      .match(/#token=([\w-]{43})/)?.[1];
+    assert.ok(token);
+    const changed = { token, password: "new-test-password" };
+    assert.equal((await request("/auth/reset-password", changed)).status, 204);
+    assert.equal((await request("/auth/reset-password", changed)).status, 400);
+    assert.equal(
+      (await request("/auth/session", undefined, cookie)).status,
+      401,
+    );
+    assert.equal(
+      (
+        await request("/auth/login", {
+          identifier: identity.username,
+          password: changed.password,
+        })
+      ).status,
+      200,
+    );
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    smtp.close();
+  }
 });

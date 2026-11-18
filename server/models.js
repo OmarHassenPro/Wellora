@@ -5,36 +5,75 @@ const options = { timestamps: true };
 const model = (name, fields, settings = options) =>
   mongoose.model(name, new Schema(fields, settings));
 const owner = { type: Schema.Types.ObjectId, ref: "User", required: true };
-const record = new Schema({
-  id: { type: String, required: true },
-  date: String,
-}, { _id: false, strict: false });
-const pantryRecord = new Schema({
-  id: { type: String, required: true },
-  foodId: { type: String, required: true },
-  quantity: { type: Number, min: 0, required: true },
-  unit: { type: String, enum: ["g", "ml", "piece", "kg", "l"], required: true },
-  expiry: String,
-}, { _id: false, strict: false });
-const notification = new Schema({
-  id: { type: String, required: true },
-  date: String,
-  title: String,
-  text: String,
-  read: { type: Boolean, default: false },
-}, { _id: false });
-const profile = new Schema({
-  firstName: String, lastName: String, birthDate: String, sex: String,
-  height: Number, weight: Number, startingWeight: Number, targetWeight: Number,
-  goal: String, targetDate: String, activity: String, diet: String,
-  allergies: [String], dislikes: String, budget: Number, stores: [String],
-  storePolicy: String, checkinFrequency: String, checkinDay: String,
-  monthlyDay: Number, stepGoal: Number, professionalGuidance: String, avatar: String,
-  autoTargets: Boolean,
-}, { _id: false });
-const targets = new Schema({
-  calories: Number, protein: Number, carbs: Number, fat: Number,
-}, { _id: false });
+const record = new Schema(
+  {
+    id: { type: String, required: true },
+    date: String,
+  },
+  { _id: false, strict: false },
+);
+const pantryRecord = new Schema(
+  {
+    id: { type: String, required: true },
+    foodId: { type: String, required: true },
+    quantity: { type: Number, min: 0, required: true },
+    unit: {
+      type: String,
+      enum: ["g", "ml", "piece", "kg", "l"],
+      required: true,
+    },
+    expiry: String,
+  },
+  { _id: false, strict: false },
+);
+const notification = new Schema(
+  {
+    id: { type: String, required: true },
+    date: String,
+    title: String,
+    text: String,
+    read: { type: Boolean, default: false },
+  },
+  { _id: false },
+);
+const profile = new Schema(
+  {
+    firstName: String,
+    lastName: String,
+    birthDate: String,
+    sex: String,
+    height: Number,
+    weight: Number,
+    startingWeight: Number,
+    targetWeight: Number,
+    goal: String,
+    targetDate: String,
+    activity: String,
+    diet: String,
+    allergies: [String],
+    dislikes: String,
+    budget: Number,
+    stores: [String],
+    storePolicy: String,
+    checkinFrequency: String,
+    checkinDay: String,
+    monthlyDay: Number,
+    stepGoal: Number,
+    professionalGuidance: String,
+    avatar: String,
+    autoTargets: Boolean,
+  },
+  { _id: false },
+);
+const targets = new Schema(
+  {
+    calories: Number,
+    protein: Number,
+    carbs: Number,
+    fat: Number,
+  },
+  { _id: false },
+);
 
 export const User = model("User", {
   firstName: { type: String, required: true },
@@ -43,7 +82,11 @@ export const User = model("User", {
   username: { type: String, required: true, unique: true },
   passwordHash: { type: String, required: true, select: false },
   role: { type: String, enum: ["user", "admin"], default: "user" },
-  status: { type: String, enum: ["active", "suspended", "deleted"], default: "active" },
+  status: {
+    type: String,
+    enum: ["active", "suspended", "deleted"],
+    default: "active",
+  },
   demo: { type: Boolean, default: false },
   adultConfirmedAt: Date,
   credentialVersion: { type: Number, default: 0 },
@@ -59,12 +102,21 @@ export const Journal = model("Journal", {
   onboarded: { type: Boolean, default: false },
   profile: { type: profile, default: null },
   targets: { type: targets, default: null },
-  logs: [record], activities: [record], stepLogs: [record], progress: [record],
-  pantry: [pantryRecord], plan: [record], planHistory: [record],
+  planNeedsReview: { type: Boolean, default: false },
+  logs: [record],
+  activities: [record],
+  stepLogs: [record],
+  progress: [record],
+  pantry: [pantryRecord],
+  plan: [record],
+  planHistory: [record],
   shopping: { type: Schema.Types.Mixed, default: null },
   shoppingHistory: [Schema.Types.Mixed],
-  targetHistory: [record], goalHistory: [record], notifications: [notification],
-  favorites: [String], savedMeals: [record],
+  targetHistory: [record],
+  goalHistory: [record],
+  notifications: [notification],
+  favorites: [String],
+  savedMeals: [record],
 });
 
 export const Session = model("Session", {
@@ -87,6 +139,7 @@ export const Product = model("Product", {
   source: Schema.Types.Mixed,
   price: Schema.Types.Mixed,
   priceOverride: Schema.Types.Mixed,
+  displayOverride: Schema.Types.Mixed,
   priceHistory: [Schema.Types.Mixed],
   active: { type: Boolean, default: true },
 });
@@ -98,6 +151,7 @@ export const Recipe = model("Recipe", {
   source: Schema.Types.Mixed,
   contentVersion: String,
   reviewStatus: { type: String, default: "draft" },
+  reviewHistory: [Schema.Types.Mixed],
   active: { type: Boolean, default: true },
 });
 export const IngredientLink = model("IngredientLink", {
@@ -107,4 +161,45 @@ export const IngredientLink = model("IngredientLink", {
   basis: String,
   status: String,
   candidates: [Schema.Types.Mixed],
+});
+export const PhotoFile = model("PhotoFile", {
+  owner: { ...owner, index: true },
+  id: { type: String, required: true, unique: true },
+  kind: { type: String, enum: ["avatar", "progress", "meal"], required: true },
+  bytes: Number,
+  width: Number,
+  height: Number,
+});
+export const Report = model("Report", {
+  owner,
+  subject: { type: String, required: true },
+  recipeId: String,
+  reason: { type: String, required: true },
+  status: {
+    type: String,
+    enum: ["open", "resolved", "dismissed"],
+    default: "open",
+    index: true,
+  },
+  notes: String,
+});
+const aiUsage = new Schema(
+  {
+    owner,
+    date: { type: String, required: true },
+    count: Number,
+    expires: { type: Date, expires: 0, required: true },
+  },
+  options,
+);
+aiUsage.index({ owner: 1, date: 1 }, { unique: true });
+export const AiUsage = mongoose.model("AiUsage", aiUsage);
+export const CoachThread = model("CoachThread", {
+  owner: { ...owner, unique: true },
+  entries: [
+    new Schema(
+      { topic: String, answer: String, provider: String, date: Date },
+      { _id: false },
+    ),
+  ],
 });

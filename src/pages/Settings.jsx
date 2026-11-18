@@ -1,503 +1,298 @@
-import { useCallback, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
-  PageHeading,
-  Icon,
-  Field,
-  Intro,
-  Photo,
   Confirm,
+  Field,
+  Icon,
+  PageHeading,
+  Photo,
+  Pill,
 } from "../components/UI";
 import { ProfileFields } from "../components/ProfileFields";
-import {
-  validateProfile,
-  validateTargets,
-  estimateTargets,
-  profileSnapshot,
-  nutrients,
-  toMillimes,
-  today,
-  uid,
-} from "../lib/core";
-import { listFromPlan, reviseTargetPlan } from "../lib/plans";
-import { savePhoto, removePhoto } from "../lib/photos";
+import PhotoField from "../components/PhotoField";
+import ThemeControl from "../components/ThemeControl";
 import { downloadJSON } from "../lib/exports";
-export default function Settings() {
-  const navigate = useNavigate();
-  const {
-    user,
-    db,
-    theme,
-    setTheme,
-    updateUser,
-    notify,
-    resetDemo,
-    deleteOwnProfile,
-    logout,
-  } = useApp();
-  const [profile, setProfile] = useState(user.profile),
-    [targets, setTargets] = useState(user.targets),
-    [errors, setErrors] = useState({}),
-    [error, setError] = useState(""),
-    [intro, setIntro] = useState(false),
-    [reset, setReset] = useState(false),
-    [deleteOpen, setDeleteOpen] = useState(false);
-  const closeIntro = useCallback(() => setIntro(false), []);
-  function saveProfile(e) {
-    e.preventDefault();
-    const err = validateProfile(profile);
-    setErrors(err);
-    if (Object.keys(err).length) {
-      setError("Review the highlighted profile fields before saving.");
+import { removePhoto, savePhoto } from "../lib/photos";
+import { validateTargets } from "../lib/core";
+
+const checklist = [
+  "Personal details and date of birth",
+  "Weight goal and usual activity",
+  "Diet, allergies, weekly budget and stores",
+  "Step goal and check-in schedule",
+  "Daily calorie and macronutrient targets",
+];
+
+export default function Settings({ profileFirst = false }) {
+  const { user, mutate, notify, deleteOwnProfile, logout } = useApp();
+  const [profile, setProfile] = useState(user.profile);
+  const [targets, setTargets] = useState(user.targets);
+  const [file, setFile] = useState(null);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save(event, manual = false) {
+    event.preventDefault();
+    if (manual && !validateTargets(targets)) {
+      setError(
+        "Use consistent targets from 1,200 to 6,000 kcal. The energy from your macros should be within 15% of the calorie target.",
+      );
       return;
     }
+    let uploaded;
+    setBusy(true);
     setError("");
-    const goalChanged =
-      profile.goal !== user.profile.goal ||
-      profile.targetWeight !== user.profile.targetWeight ||
-      profile.targetDate !== user.profile.targetDate;
-    const newTargets = profile.autoTargets
-      ? estimateTargets(profile)
-      : user.targets;
-    updateUser((u) => {
-      const revised = reviseTargetPlan(
-        {
-          ...u,
-          firstName: profile.firstName,
-          lastName: profile.lastName,
-          profile,
-          targets: newTargets,
-          goalHistory: goalChanged
-            ? [
-                ...u.goalHistory,
-                { id: uid(), date: today(), ...profileSnapshot(profile) },
-              ]
-            : u.goalHistory,
-          targetHistory: nutrients.some(
-            (key) => newTargets[key] !== u.targets[key],
-          )
-            ? [
-                {
-                  id: uid(),
-                  date: today(),
-                  reason: "Profile updated",
-                  before: u.targets,
-                  after: newTargets,
-                },
-                ...u.targetHistory,
-              ]
-            : u.targetHistory,
-          notifications: [
-            {
-              id: uid(),
-              title: "Your profile is up to date",
-              text: profile.autoTargets
-                ? `Your daily estimate is ${newTargets.calories} kcal. Review it any time.`
-                : "Your preferences have been saved. Existing plans retain their history.",
-              date: today(),
-              read: false,
-            },
-            ...u.notifications,
-          ],
-        },
-        db,
-        u.targets,
-      );
-      const shopping = revised.shopping;
-      if (!shopping) return revised;
-      const storesChanged =
-        profile.storePolicy !== u.profile.storePolicy ||
-        profile.stores.join("|") !== u.profile.stores.join("|");
-      const budgetChanged = Number(profile.budget) !== Number(u.profile.budget);
-      if (!storesChanged && !budgetChanged) return revised;
-      const list = storesChanged
-        ? listFromPlan(
-            revised,
-            db,
-            shopping.week,
-            profile.stores,
-            profile.storePolicy,
-          )
-        : shopping;
-      return {
-        ...revised,
-        shopping: {
-          ...list,
-          budget: budgetChanged ? toMillimes(profile.budget) : list.budget,
-        },
-        shoppingHistory:
-          revised.shoppingHistory !== u.shoppingHistory
-            ? revised.shoppingHistory
-            : [u.shopping, ...(u.shoppingHistory || [])]
-                .filter(Boolean)
-                .slice(0, 15),
-      };
-    });
-    setTargets(newTargets);
-    notify("Your profile and preferences are saved.");
-  }
-  async function avatar(e) {
-    const file = e.target.files[0];
-    if (!file) return;
     try {
-      const id = `avatar-${user.id}-${uid()}`;
-      await savePhoto(file, id);
-      if (profile.avatar) await removePhoto(profile.avatar);
-      setProfile({ ...profile, avatar: id });
-      updateUser((u) => ({ ...u, profile: { ...u.profile, avatar: id } }));
-      notify("Profile photo updated.");
-    } catch (err) {
-      notify(err.message);
+      if (file) uploaded = await savePhoto(file, "avatar", true);
+      const { user: next } = await mutate("/profile/save", {
+        profile: {
+          ...profile,
+          avatar: uploaded ?? profile.avatar,
+          autoTargets: manual ? false : profile.autoTargets,
+        },
+        targets: manual ? targets : undefined,
+      });
+      if (user.profile.avatar && user.profile.avatar !== next.profile.avatar) {
+        await removePhoto(user.profile.avatar).catch((error) =>
+          notify(error.message),
+        );
+      }
+      setProfile(next.profile);
+      setTargets(next.targets);
+      setFile(null);
+      notify(manual ? "Manual targets saved." : "Profile saved.");
+    } catch (error) {
+      if (uploaded) await removePhoto(uploaded).catch(() => {});
+      setError(error.message);
+    } finally {
+      setBusy(false);
     }
   }
+
   return (
     <>
       <PageHeading
-        eyebrow="Account"
-        title="Settings"
-        description="Manage your profile, daily targets and appearance."
+        title={profileFirst ? "Profile" : "Settings"}
+        description="Manage your account, daily targets, and preferences."
       />
-      {intro && <Intro onClose={closeIntro} />}
       <div className="settings-layout">
-        <aside className="panel settings-summary">
-          <div className="settings-avatar">
-            {user.profile?.avatar ? (
-              <Photo id={user.profile.avatar} alt="Your profile" />
-            ) : (
-              user.firstName[0] + user.lastName[0]
-            )}
-          </div>
+        <aside className="panel settings-profile">
+          {user.profile?.avatar ? (
+            <Photo
+              id={user.profile.avatar}
+              alt="Profile photo"
+              className="photo-preview"
+            />
+          ) : (
+            <span className="avatar">
+              {user.firstName.slice(0, 1)}
+              {user.lastName.slice(0, 1)}
+            </span>
+          )}
           <h2>
             {user.firstName} {user.lastName}
           </h2>
-          <p>{user.email}</p>
-          <span className="pill">
-            {user.role === "admin" ? "Administrator" : "Wellora member"} · Demo
-          </span>
+          <p className="muted">
+            @{user.username}
+            <br />
+            {user.email}
+          </p>
+          <Pill>
+            {user.demo
+              ? "Shared classroom account"
+              : user.role === "admin"
+                ? "Administrator"
+                : "Wellora member"}
+          </Pill>
           <div className="settings-links">
-            <button
-              className="text-button"
-              onClick={() =>
-                document
-                  .getElementById("appearance")
-                  ?.scrollIntoView()
-              }
-            >
-              Appearance
-            </button>
-            {profile && (
-              <>
-                <button
-                  className="text-button"
-                  onClick={() =>
-                    document
-                      .getElementById("profile")
-                      ?.scrollIntoView()
-                  }
-                >
-                  Profile & preferences
-                </button>
-                <button
-                  className="text-button"
-                  onClick={() =>
-                    document
-                      .getElementById("targets")
-                      ?.scrollIntoView()
-                  }
-                >
-                  Daily targets
-                </button>
-              </>
-            )}
-            <button
-              className="text-button"
-              onClick={() =>
-                document
-                  .getElementById("demo-settings")
-                  ?.scrollIntoView()
-              }
-            >
-              Demo & data
-            </button>
+            <Link to="/profile">Profile</Link>
+            <Link to="/settings">Settings</Link>
+            {user.role !== "admin" && <Link to="/coach">Coach</Link>}
           </div>
-          <button className="btn-soft full-width" onClick={logout}>
-            <Icon name="logout" size={17} />
-            Sign out
+          <button className="btn-soft" onClick={logout}>
+            <Icon name="logout" size={16} /> Sign out
           </button>
         </aside>
         <div className="settings-content">
-          <section className="panel" id="appearance">
-            <h2>Appearance</h2>
-            <p className="muted">
-              Use your device appearance or choose a theme.
-            </p>
-            <div className="theme-options">
-              {[
-                ["light", "sun", "Light"],
-                ["dark", "moon", "Dark"],
-                ["system", "settings", "System"],
-              ].map(([v, icon, t]) => (
-                <button
-                  className={theme === v ? "selected" : ""}
-                  key={v}
-                  onClick={() => setTheme(v)}
-                  aria-pressed={theme === v}
-                >
-                  <Icon name={icon} />
-                  {t}
-                </button>
-              ))}
-            </div>
-            <button className="text-button" onClick={() => setIntro(true)}>
-              Replay the Wellora introduction <Icon name="arrow" size={15} />
-            </button>
-          </section>
+          {!user.onboarded && (
+            <section className="panel" id="profile">
+              <h2>Finish setup</h2>
+              <p>
+                Complete these details to personalise meal plans and progress
+                check-ins.
+              </p>
+              <ul className="setup-checklist">
+                {checklist.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <Link to="/onboarding" className="btn-primary">
+                Finish setup <Icon name="arrow" size={16} />
+              </Link>
+            </section>
+          )}
           {profile && (
-            <>
-              <section className="panel" id="profile">
-                <h2>Your profile & preferences</h2>
-                <form onSubmit={saveProfile}>
-                  <Field
-                    label="Profile photo (up to 5 MB)"
+            <section className="panel" id="profile">
+              <h2>Profile and preferences</h2>
+              <form onSubmit={save}>
+                {!user.demo && (
+                  <PhotoField
                     name="avatar"
-                    type="file"
-                    accept="image/*"
-                    onChange={avatar}
+                    label="Profile photo"
+                    file={file}
+                    onChange={setFile}
+                    crop
+                    existing={profile.avatar}
+                    onRemove={() => {
+                      setFile(null);
+                      setProfile({ ...profile, avatar: null });
+                    }}
                   />
-                  {profile.avatar && (
-                    <button
-                      className="text-button"
-                      type="button"
-                      onClick={async () => {
-                        await removePhoto(profile.avatar);
-                        setProfile({ ...profile, avatar: null });
-                        updateUser((u) => ({
-                          ...u,
-                          profile: { ...u.profile, avatar: null },
-                        }));
-                        notify("Profile photo removed.");
-                      }}
-                    >
-                      Remove profile photo
-                    </button>
-                  )}
-                  {[
-                    "About you",
-                    "Your goal",
-                    "Food & shopping",
-                    "Steps & check-ins",
-                  ].map((title, i) => (
-                    <details
-                      className="profile-section"
-                      key={title}
-                      open={i === 0 || Object.keys(errors).length > 0}
-                    >
-                      <summary>{title}</summary>
-                      <ProfileFields
-                        section={i}
-                        profile={profile}
-                        setProfile={setProfile}
-                        errors={errors}
-                      />
-                    </details>
-                  ))}
-                  <label className="check-label">
-                    <input
-                      type="checkbox"
-                      checked={!!profile.autoTargets}
-                      onChange={(e) =>
-                        setProfile({
-                          ...profile,
-                          autoTargets: e.target.checked,
-                        })
-                      }
+                )}
+                {[
+                  "Personal details",
+                  "Weight and goal",
+                  "Food and budget",
+                  "Steps and check-ins",
+                ].map((section, index) => (
+                  <details
+                    className="history-entry"
+                    key={section}
+                    open={profileFirst && index === 0 ? true : undefined}
+                  >
+                    <summary>{section}</summary>
+                    <ProfileFields
+                      section={index}
+                      profile={profile}
+                      setProfile={setProfile}
                     />
-                    Update my estimated targets after weigh-ins and profile
-                    changes
-                  </label>
-                  {error && (
-                    <p className="form-error" role="alert">
-                      {error}
-                    </p>
-                  )}
-                  <button type="submit" className="btn-primary">
-                    Save profile <Icon name="check" size={17} />
-                  </button>
-                </form>
-              </section>
-              <section className="panel" id="targets">
-                <h2>Your daily targets</h2>
-                <p className="muted">
-                  Use your professional’s guidance or adjust your starting
-                  estimates.
-                </p>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!validateTargets(targets)) {
-                      notify(
-                        "Check your targets: 1,200–6,000 kcal; macro energy must be within 15% of calories.",
-                      );
-                      return;
-                    }
-                    updateUser((u) =>
-                      reviseTargetPlan(
-                        {
-                          ...u,
-                          targets,
-                          profile: { ...u.profile, autoTargets: false },
-                          targetHistory: [
-                            {
-                              id: uid(),
-                              date: today(),
-                              reason: "Manual target override",
-                              before: u.targets,
-                              after: targets,
-                            },
-                            ...u.targetHistory,
-                          ],
-                          notifications: [
-                            {
-                              id: uid(),
-                              title: "Your targets have changed",
-                              text: `Your daily target is ${targets.calories} kcal. Portions for planned, unlogged meals adjust in proportion to the calorie change.`,
-                              date: today(),
-                              read: false,
-                            },
-                            ...u.notifications,
-                          ],
-                        },
-                        db,
-                        u.targets,
-                      ),
-                    );
-                    setProfile({ ...profile, autoTargets: false });
-                    notify(
-                      "Manual targets saved. Automatic target updates are paused.",
-                    );
-                  }}
-                >
-                  <div className="form-grid">
-                    {[
-                      ["calories", "Calories (kcal)"],
-                      ["protein", "Protein (g)"],
-                      ["carbs", "Carbohydrates (g)"],
-                      ["fat", "Fats (g)"],
-                    ].map(([key, label]) => (
+                    {index === 1 && (
                       <Field
-                        key={key}
-                        label={label}
-                        name={`target-${key}`}
+                        label="Starting weight (kg)"
+                        name="starting-weight"
                         type="number"
-                        min={key === "calories" ? 1200 : 0}
-                        max={key === "calories" ? 6000 : 1000}
-                        value={targets[key]}
-                        onChange={(e) =>
-                          setTargets({
-                            ...targets,
-                            [key]: Number(e.target.value),
+                        min="35"
+                        max="350"
+                        step=".1"
+                        value={profile.startingWeight}
+                        onChange={(event) =>
+                          setProfile({
+                            ...profile,
+                            startingWeight: Number(event.target.value),
                           })
                         }
-                        required
                       />
-                    ))}
-                  </div>
-                  <p className="form-hint">
-                    Manual targets pause automatic adjustments. Today's unlogged
-                    meals and future portions scale with your calorie target.
-                    Review individual macros in the planner.
-                  </p>
-                  <button className="btn-primary" type="submit">
-                    Save daily targets
-                  </button>
-                </form>
-              </section>
-            </>
+                    )}
+                  </details>
+                ))}
+                <label className="check-label">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(profile.autoTargets)}
+                    onChange={(event) =>
+                      setProfile({
+                        ...profile,
+                        autoTargets: event.target.checked,
+                      })
+                    }
+                  />{" "}
+                  Recalculate estimates after a check-in
+                </label>
+                <button className="btn-primary" disabled={busy}>
+                  Save profile
+                </button>
+              </form>
+            </section>
           )}
-          <section className="panel" id="demo-settings">
-            <h2>Your demo & your data</h2>
-            <p className="muted">
-              Profiles are stored in this browser. This frontend does not
-              provide secure authentication or cloud synchronization.
-            </p>
-            <div className="settings-data-row">
-              <div>
-                <strong>Take your records with you</strong>
-                <p>
-                  Export your profile and logs as JSON. Photo files remain on
-                  this browser.
+          {targets && (
+            <section className="panel" id="targets">
+              <h2>Daily targets</h2>
+              <p className="muted">
+                Starting targets use age, height, weight, usual activity and
+                your selected goal. You can enter your own or use
+                clinician-provided targets.
+              </p>
+              <form onSubmit={(event) => save(event, true)}>
+                <div className="form-grid">
+                  {[
+                    ["calories", "Calories (kcal)"],
+                    ["protein", "Protein (g)"],
+                    ["carbs", "Carbohydrates (g)"],
+                    ["fat", "Fat (g)"],
+                  ].map(([key, label]) => (
+                    <Field
+                      key={key}
+                      label={label}
+                      name={`target-${key}`}
+                      type="number"
+                      min={key === "calories" ? 1200 : 0}
+                      max={key === "calories" ? 6000 : 1000}
+                      value={targets[key]}
+                      onChange={(event) =>
+                        setTargets({
+                          ...targets,
+                          [key]: Number(event.target.value),
+                        })
+                      }
+                      required
+                    />
+                  ))}
+                </div>
+                <p className="form-hint">
+                  A manual override pauses automatic estimates. Review and
+                  confirm upcoming changes in the meal planner.
                 </p>
-              </div>
+                <button className="btn-primary" disabled={busy}>
+                  Save daily targets
+                </button>
+              </form>
+            </section>
+          )}
+          {error && (
+            <p role="alert" className="alert-banner">
+              {error}
+            </p>
+          )}
+          <section className="panel">
+            <h2>Appearance</h2>
+            <p>Use your device appearance or choose a theme.</p>
+            <ThemeControl />
+          </section>
+          <section className="panel">
+            <h2>Account data</h2>
+            <div className="action-row">
               <button
                 className="btn-soft"
                 onClick={() => downloadJSON(user, "Wellora-my-data.json")}
               >
-                <Icon name="download" size={17} />
-                Export data
+                <Icon name="download" size={16} /> Export records as JSON
               </button>
-            </div>
-            {(user.id === "demo" || user.role === "admin") && (
-              <div className="settings-data-row">
-                <div>
-                  <strong>Reset the sample member</strong>
-                  <p>
-                    Restore Amine’s demo journey. Other profiles and catalogue
-                    edits are kept.
-                  </p>
-                </div>
-                <button className="btn-soft" onClick={() => setReset(true)}>
-                  Reset sample
-                </button>
-              </div>
-            )}
-            {user.id !== "admin" && user.id !== "demo" && (
-              <div className="settings-data-row">
-                <div>
-                  <strong>Delete this local profile</strong>
-                  <p>Remove this account’s local records and photos.</p>
-                </div>
+              {!user.demo && user.role !== "admin" && (
                 <button
                   className="btn-danger-soft"
                   onClick={() => setDeleteOpen(true)}
                 >
-                  Delete profile
+                  Delete account
                 </button>
-              </div>
-            )}
-            <p className="form-hint">
-              Recipe nutrition and retailer prices are educational examples.
-              Real store data, backend accounts and AI planning will be added
-              separately.
-            </p>
+              )}
+            </div>
           </section>
         </div>
       </div>
       <Confirm
-        show={reset}
-        onHide={() => setReset(false)}
-        title="Start the sample journey again?"
-        text="This resets the fictional sample member’s logs, pantry, progress and shopping list."
-        button="Reset sample"
-        onConfirm={() => {
-          resetDemo();
-          if (user.id === "demo") navigate("/today");
-        }}
-      />
-      <Confirm
         show={deleteOpen}
         onHide={() => setDeleteOpen(false)}
-        title="Delete this demo profile?"
-        text="Your local profile, logs and associated photos will be removed from this browser."
-        button="Delete profile"
+        title="Delete your Wellora account?"
+        text="Your account, sessions, records and private photos will be deleted."
+        button="Delete account"
         onConfirm={async () => {
-          await Promise.all(
-            [user.profile?.avatar, ...user.progress.map((p) => p.photo)]
-              .filter(Boolean)
-              .map(removePhoto),
-          );
-          deleteOwnProfile();
-          logout();
+          try {
+            await deleteOwnProfile();
+          } catch (error) {
+            setError(error.message);
+          }
         }}
       />
     </>

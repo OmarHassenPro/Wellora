@@ -11,9 +11,13 @@
     "import:grocery": "node scripts/import-catalogue.js grocery",
     "import:recipes": "node scripts/import-catalogue.js recipes",
     "import:links": "node scripts/import-catalogue.js links",
-    "dev": "vite --host 0.0.0.0",
+    "dev": "node scripts/dev.js",
+    "web": "vite",
+    "start": "node server/index.js",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0",
+    "preview": "vite preview --host 127.0.0.1",
+    "test:browser": "playwright test",
+    "mongo:windows": "node scripts/start-mongo.js",
     "test": "node --test tests/*.test.js",
     "format": "prettier --write src tests README.md package.json index.html vite.config.js"
   },
@@ -26,7 +30,7 @@
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.4",
     "helmet": "^8.3.0",
-    "jspdf": "^3.0.3",
+    "jspdf": "^4.2.1",
     "mongoose": "^9.12.2",
     "multer": "^2.5.0",
     "nodemailer": "^10.6.0",
@@ -38,9 +42,15 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@vitejs/plugin-react": "^5.1.0",
     "prettier": "^3.9.10",
     "vite": "^7.2.2"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
   },
   "engines": {
     "node": ">=22.12.0"

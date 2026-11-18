@@ -1,10 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Brand, Dialog, Field, Icon, Intro } from "../components/UI";
 import ThemeControl from "../components/ThemeControl";
 import { RecipeDetails } from "../components/RecipeDetails";
-import { recipes } from "../data/catalog";
+import { api, post } from "../lib/api";
 
 const toolkit = [
   {
@@ -23,7 +23,7 @@ const toolkit = [
     detail: "Plan your basket in TND and use what you already have at home.",
   },
   {
-    title: "Fitness tracker",
+    title: "Activity tracker",
     icon: "steps",
     color: "clay",
     to: "/activity",
@@ -38,22 +38,23 @@ const toolkit = [
     detail: "See your weight trend and keep a record of your check-ins.",
   },
 ];
-const featuredRecipe = recipes.find(
-  (recipe) => recipe.id === "harissa-couscous",
-);
-
 function AccountDialog({ mode, changeMode, close }) {
   const { login, register } = useApp();
   const [values, setValues] = useState({
     firstName: "",
-    lastName: "",
+    username: "",
     email: "",
+    identifier: "",
     password: "",
+    adult: false,
+    remember: false,
   });
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const signingUp = mode === "register";
+  const recovery = mode === "recover";
   const fieldProps = (name) => ({
     name,
     value: values[name],
@@ -69,14 +70,20 @@ function AccountDialog({ mode, changeMode, close }) {
     setBusy(true);
     setError("");
     try {
-      const message = signingUp
-        ? await register(values)
-        : await login(values.email, values.password);
-      if (message) setError(message);
-    } catch {
-      setError(
-        "Could not open this profile. Try again in this browser on localhost.",
-      );
+      if (recovery)
+        setMessage(
+          (await post("/auth/forgot-password", { email: values.email }))
+            .message,
+        );
+      else if (signingUp) await register(values);
+      else
+        await login({
+          identifier: values.identifier,
+          password: values.password,
+          remember: values.remember,
+        });
+    } catch (error) {
+      setError(error.message);
     } finally {
       setBusy(false);
     }
@@ -85,12 +92,15 @@ function AccountDialog({ mode, changeMode, close }) {
     <Dialog
       show
       onHide={close}
-      title={signingUp ? "Create your account" : "Welcome back"}
+      title={
+        recovery
+          ? "Recover your password"
+          : signingUp
+            ? "Create your account"
+            : "Welcome back"
+      }
     >
       <form className="account-form" onSubmit={submit}>
-        <p>
-          Use a practice password for this browser-local demo. For adults 18+.
-        </p>
         {signingUp && (
           <div className="form-grid">
             <Field
@@ -100,70 +110,132 @@ function AccountDialog({ mode, changeMode, close }) {
               {...fieldProps("firstName")}
             />
             <Field
-              label="Last name"
-              autoComplete="family-name"
-              maxLength={40}
-              {...fieldProps("lastName")}
+              label="Username"
+              autoComplete="username"
+              minLength={3}
+              maxLength={30}
+              {...fieldProps("username")}
             />
           </div>
         )}
         <Field
-          label={signingUp ? "Email address" : "Email or username"}
-          type={signingUp ? "email" : "text"}
-          autoComplete="username"
-          maxLength={100}
-          placeholder="you@example.com"
-          {...fieldProps("email")}
+          label={signingUp || recovery ? "Email address" : "Email or username"}
+          type={signingUp || recovery ? "email" : "text"}
+          autoComplete={signingUp || recovery ? "email" : "username"}
+          maxLength={254}
+          {...fieldProps(signingUp || recovery ? "email" : "identifier")}
         />
-        <div className="account-password">
-          <Field
-            label="Password"
-            autoComplete={signingUp ? "new-password" : "current-password"}
-            type={showPassword ? "text" : "password"}
-            minLength={8}
-            maxLength={128}
-            placeholder="At least 8 characters"
-            {...fieldProps("password")}
-          />
-          <button
-            type="button"
-            aria-label={showPassword ? "Hide password" : "Show password"}
-            aria-pressed={showPassword}
-            onClick={() => setShowPassword(!showPassword)}
-          >
-            {showPassword ? "Hide" : "Show"}
-          </button>
-        </div>
+        {!recovery && (
+          <>
+            <div className="account-password">
+              <Field
+                label="Password"
+                autoComplete={signingUp ? "new-password" : "current-password"}
+                type={showPassword ? "text" : "password"}
+                minLength={8}
+                maxLength={128}
+                placeholder="At least 8 characters"
+                {...fieldProps("password")}
+              />
+              <button
+                type="button"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+            {signingUp && (
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  required
+                  checked={values.adult}
+                  onChange={(event) =>
+                    setValues({ ...values, adult: event.target.checked })
+                  }
+                />{" "}
+                I confirm that I am at least 18 years old.
+              </label>
+            )}
+            <label className="check-label">
+              <input
+                type="checkbox"
+                checked={values.remember}
+                onChange={(event) =>
+                  setValues({ ...values, remember: event.target.checked })
+                }
+              />{" "}
+              Remember me
+            </label>
+          </>
+        )}
         {error && (
           <p className="form-error" role="alert">
             {error}
           </p>
         )}
+        {message && (
+          <p role="status" className="form-hint">
+            {message}
+          </p>
+        )}
         <button className="landing-primary account-submit" disabled={busy}>
-          {busy ? "Please wait…" : signingUp ? "Create account" : "Sign in"}{" "}
+          {busy
+            ? "Please wait…"
+            : recovery
+              ? "Send reset link"
+              : signingUp
+                ? "Create account"
+                : "Sign in"}{" "}
           <Icon name="arrow" size={17} />
         </button>
         <p className="account-switch">
-          {signingUp ? "Already have an account?" : "New to Wellora?"}{" "}
+          {!recovery &&
+            (signingUp ? "Already have an account?" : "New to Wellora?")}{" "}
           <button
             type="button"
             onClick={() => {
               setError("");
+              setMessage("");
               setShowPassword(false);
               setValues((v) => ({ ...v, password: "" }));
-              changeMode(signingUp ? "login" : "register");
+              changeMode(signingUp || recovery ? "login" : "register");
             }}
           >
-            {signingUp ? "Sign in" : "Create an account"}
+            {recovery
+              ? "Back to sign in"
+              : signingUp
+                ? "Sign in"
+                : "Create an account"}
           </button>
         </p>
-        {import.meta.env.DEV && !signingUp && (
+        {!signingUp && !recovery && (
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              setError("");
+              setMessage("");
+              setValues({
+                ...values,
+                email: values.identifier.includes("@") ? values.identifier : "",
+                password: "",
+              });
+              changeMode("recover");
+            }}
+          >
+            Forgot password?
+          </button>
+        )}
+        {import.meta.env.DEV && !signingUp && !recovery && (
           <details className="admin-hint">
-            <summary>Development administrator</summary>
+            <summary>Classroom sign-in</summary>
             <p>
-              admin@wellora.com
+              amine@wellora.com
               <br />
-              Practice password <strong>12345678</strong>
+              Classroom password <strong>12345678</strong>
             </p>
           </details>
         )}
@@ -173,55 +245,35 @@ function AccountDialog({ mode, changeMode, close }) {
 }
 
 export default function Auth() {
-  const { user, explore, toast } = useApp();
-  const [demoPath, setDemoPath] = useState("/today");
+  const { user, storageError } = useApp();
   const [mode, setMode] = useState(null);
   const [recipeOpen, setRecipeOpen] = useState(false);
-  const [intro, setIntro] = useState(() => {
-    try {
-      return (
-        !localStorage.getItem("wellora-intro-v2") &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      );
-    } catch {
-      return false;
-    }
-  });
-  const closeIntro = useCallback(() => {
-    try {
-      localStorage.setItem("wellora-intro-v2", "1");
-    } catch {}
-    setIntro(false);
-  }, []);
+  const [featuredRecipe, setFeaturedRecipe] = useState(null);
+  const [intro, setIntro] = useState(
+    () =>
+      !user && !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const closeIntro = useCallback(() => setIntro(false), []);
   const [toolkitActive, setToolkitActive] = useState(false);
+  useEffect(() => {
+    if (user) return;
+    const controller = new AbortController();
+    api("/catalogue/featured", { signal: controller.signal })
+      .then(({ recipe }) => setFeaturedRecipe(recipe))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [user?.id]);
   if (user)
     return (
-      <Navigate
-        to={
-          user.onboarded
-            ? user.role === "admin"
-              ? "/admin"
-              : user.id === "demo"
-                ? demoPath
-                : "/today"
-            : "/onboarding"
-        }
-        replace
-      />
+      <Navigate to={user.role === "admin" ? "/admin" : "/today"} replace />
     );
-  function openDemo(path = "/today") {
-    setDemoPath(path);
-    explore();
-  }
   function showSection(id) {
     setToolkitActive(id === "toolkit");
-    document
-      .getElementById(id)
-      ?.scrollIntoView({
-        behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "auto"
-          : "smooth",
-      });
+    document.getElementById(id)?.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+    });
   }
   return (
     <div className="landing" id="overview">
@@ -245,7 +297,7 @@ export default function Auth() {
           >
             <Brand />
           </button>
-          <nav className="visitor-links" aria-label="Explore Wellora">
+          <nav className="visitor-links" aria-label="Welcome navigation">
             <button
               className={!toolkitActive ? "current" : ""}
               onClick={() => showSection("overview")}
@@ -258,7 +310,11 @@ export default function Auth() {
             >
               The toolkit
             </button>
-            <button onClick={() => setRecipeOpen(true)}>Featured recipe</button>
+            {featuredRecipe && (
+              <button onClick={() => setRecipeOpen(true)}>
+                Featured recipe
+              </button>
+            )}
           </nav>
           <div className="visitor-tools">
             <ThemeControl />
@@ -270,6 +326,11 @@ export default function Auth() {
         </div>
       </header>
       <main id="landing-main" tabIndex={-1} className="landing-main">
+        {storageError && (
+          <p className="alert-banner" role="alert">
+            {storageError}
+          </p>
+        )}
         <section className="landing-hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <div className="editorial-kicker">
@@ -292,8 +353,11 @@ export default function Auth() {
               >
                 Get started <Icon name="arrow" size={18} />
               </button>
-              <button className="landing-secondary" onClick={() => openDemo()}>
-                <Icon name="explore" size={15} /> Explore demo
+              <button
+                className="landing-secondary"
+                onClick={() => setMode("login")}
+              >
+                Sign in
               </button>
             </div>
             <div className="hero-location">
@@ -302,8 +366,13 @@ export default function Auth() {
           </div>
           <button
             className="recipe-feature"
-            onClick={() => setRecipeOpen(true)}
-            aria-label={`View recipe for ${featuredRecipe.name}`}
+            onClick={() => featuredRecipe && setRecipeOpen(true)}
+            disabled={!featuredRecipe}
+            aria-label={
+              featuredRecipe
+                ? `View recipe for ${featuredRecipe.name}`
+                : "Couscous with chickpeas"
+            }
           >
             <img
               src="/editorial/couscous.webp"
@@ -318,10 +387,18 @@ export default function Auth() {
             <span className="feature-caption">
               <span>
                 <small>
-                  <Icon name="clock" size={14} /> {featuredRecipe.time} min{" "}
-                  <i /> Lunch
+                  {featuredRecipe ? (
+                    <>
+                      <Icon name="clock" size={14} /> {featuredRecipe.time} min{" "}
+                      <i /> {featuredRecipe.category}
+                    </>
+                  ) : (
+                    "Tunisian kitchen"
+                  )}
                 </small>
-                <strong>{featuredRecipe.name}</strong>
+                <strong>
+                  {featuredRecipe?.name || "Couscous with chickpeas"}
+                </strong>
               </span>
               <span className="feature-open">
                 <Icon name="diagonal" size={21} />
@@ -338,25 +415,16 @@ export default function Auth() {
             <h2 id="toolkit-title">
               Your daily toolkit<span>.</span>
             </h2>
-            <button onClick={() => openDemo()}>
-              Explore the demo <Icon name="arrow" size={16} />
-            </button>
           </div>
           <div className="toolkit-grid">
             {toolkit.map((tool) => (
-              <button
-                className="tool-card"
-                key={tool.to}
-                onClick={() => openDemo(tool.to)}
-                aria-label={`Explore ${tool.title} in the demo`}
-              >
+              <article className="tool-card" key={tool.to}>
                 <span className={`tool-icon tool-${tool.color}`}>
                   <Icon name={tool.icon} size={22} />
                 </span>
-                <Icon className="tool-arrow" name="diagonal" size={17} />
                 <strong>{tool.title}</strong>
                 <span className="tool-description">{tool.detail}</span>
-              </button>
+              </article>
             ))}
           </div>
         </section>
@@ -380,11 +448,6 @@ export default function Auth() {
           recipe={featuredRecipe}
           onHide={() => setRecipeOpen(false)}
         />
-      )}
-      {toast && (
-        <div className="toast-message" role="status">
-          {toast.message}
-        </div>
       )}
     </div>
   );

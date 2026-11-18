@@ -1,4 +1,4 @@
-import { money, shoppingTotals } from "./core";
+import { money } from "./core";
 export function downloadJSON(data, name) {
   const blob = new Blob([JSON.stringify(data, null, 2)], {
     type: "application/json",
@@ -16,15 +16,16 @@ export function downloadBlob(blob, name) {
 export async function exportShopping(list, type) {
   const rows = list.items.map((i) => [
     i.name || i.foodId,
-    i.store || "No price",
+    i.store || (i.custom ? "Manual entry" : ""),
     i.count || 0,
-    `${i.packageSize || 0} ${i.unit || ""}`,
-    (i.unitPrice || 0) / 1000,
-    ((i.count || 0) * (i.unitPrice || 0)) / 1000,
+    i.packageSize ? `${i.packageSize} ${i.unit}` : "",
+    i.unitPrice == null ? null : i.unitPrice / 1000,
+    i.subtotal == null ? null : i.subtotal / 1000,
     i.purchased ? "Yes" : "No",
     i.actualCost === null || i.actualCost === undefined
       ? ""
       : i.actualCost / 1000,
+    i.reason || i.priceDetails?.flyer || i.priceDetails?.kind || "",
   ]);
   const headers = [
     "Product",
@@ -35,22 +36,39 @@ export async function exportShopping(list, type) {
     "Subtotal (TND)",
     "Purchased",
     "Actual (TND)",
+    "Price source or missing data",
   ];
   if (type === "excel") {
     const ExcelJS = (await import("exceljs")).default;
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet("Shopping");
-    sheet.addRow(["Wellora shopping list — sample prices"]);
+    sheet.addRow(["Wellora shopping list"]);
     sheet.addRow([`Week of ${list.week}`]);
     sheet.addRow(headers);
     rows.forEach((r) => sheet.addRow(r));
     sheet.addRow([
-      "TOTAL",
+      "Known remaining estimate",
       "",
       "",
       "",
       "",
-      shoppingTotals(list.items).estimated / 1000,
+      list.totals.estimated / 1000,
+    ]);
+    sheet.addRow([
+      "Full checkout",
+      "",
+      "",
+      "",
+      "",
+      list.totals.total === null ? "Incomplete" : list.totals.total / 1000,
+    ]);
+    sheet.addRow([
+      "Actual spending",
+      "",
+      "",
+      "",
+      "",
+      list.totals.actual / 1000,
     ]);
     sheet.getRow(3).font = { bold: true, color: { argb: "FFFFFFFF" } };
     sheet.getRow(3).fill = {
@@ -58,7 +76,9 @@ export async function exportShopping(list, type) {
       pattern: "solid",
       fgColor: { argb: "FF228849" },
     };
-    sheet.columns.forEach((c, i) => (c.width = i === 0 ? 32 : 18));
+    sheet.columns.forEach((c, i) => (c.width = i === 0 || i === 8 ? 35 : 18));
+    sheet.getRow(3).alignment = { wrapText: true, vertical: "middle" };
+    sheet.getRow(3).height = 32;
     [5, 6, 8].forEach((n) => (sheet.getColumn(n).numFmt = "0.000"));
     const bytes = await book.xlsx.writeBuffer();
     downloadBlob(
@@ -73,7 +93,7 @@ export async function exportShopping(list, type) {
     doc.setFontSize(22);
     doc.text("Wellora shopping list", 14, 20);
     doc.setFontSize(10);
-    doc.text(`Week of ${list.week} | Sample catalogue and prices`, 14, 29);
+    doc.text(`Week of ${list.week} | Estimates in TND`, 14, 29);
     let y = 42;
     rows.forEach((r) => {
       if (y > 265) {
@@ -81,25 +101,41 @@ export async function exportShopping(list, type) {
         y = 20;
       }
       doc.setFont("helvetica", "bold");
-      doc.text(String(r[0]), 14, y);
+      const lines = doc.splitTextToSize(String(r[0]), 180);
+      doc.text(lines, 14, y);
       doc.setFont("helvetica", "normal");
-      doc.text(
-        `${r[1]} | ${r[2]} x ${r[3]} | ${Number(r[5]).toFixed(3)} TND${r[6] === "Yes" ? " | Purchased" : ""}`,
-        14,
-        y + 5,
-      );
-      y += 15;
+      const details = [
+        r[1],
+        r[3] && `${r[2]} x ${r[3]}`,
+        r[5] === null ? "Price unavailable" : `${r[5].toFixed(3)} TND`,
+        r[7] === "" ? "" : `Paid ${r[7].toFixed(3)} TND`,
+        r[8],
+      ]
+        .filter(Boolean)
+        .join(" | ");
+      const detailLines = doc.splitTextToSize(details, 180);
+      doc.text(detailLines, 14, y + lines.length * 5);
+      y += (lines.length + detailLines.length) * 5 + 5;
     });
     if (y > 260) {
       doc.addPage();
       y = 20;
     }
     doc.text(
-      `Estimated total: ${money(shoppingTotals(list.items).estimated)}`,
+      `Known remaining estimate: ${money(list.totals.estimated)}`,
       14,
       y + 5,
     );
-    doc.text(`Budget: ${money(list.budget)}`, 14, y + 12);
+    doc.text(
+      `Actual spend: ${money(list.totals.actual)} | Budget: ${money(list.budget)}`,
+      14,
+      y + 12,
+    );
+    doc.text(
+      `Full checkout: ${list.totals.total === null ? "incomplete pricing" : money(list.totals.total)}`,
+      14,
+      y + 19,
+    );
     doc.save("Wellora-shopping.pdf");
   }
 }

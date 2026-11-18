@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -18,13 +18,14 @@ import {
   recipeNutrition,
   isSafeRecipe,
   round,
-  uid,
+  money,
 } from "../lib/core";
-import { foods } from "../data/catalog";
-import { fitsProfile, revisePlan } from "../lib/plans";
+import { post } from "../lib/api";
+import { allowRecipe } from "../lib/planningRules";
 const slots = ["Breakfast", "Lunch", "Dinner", "Snack"];
 export default function Planner() {
-  const { user, db, updateUser, notify } = useApp();
+  const { user, db, mutate, notify } = useApp();
+  const { foods } = db;
   const location = useLocation();
   const [view, setView] = useState("day"),
     [date, setDate] = useState(location.state?.date || today()),
@@ -34,6 +35,19 @@ export default function Planner() {
     [servings, setServings] = useState(1),
     [history, setHistory] = useState(false),
     [picker, setPicker] = useState(null);
+  const [builder, setBuilder] = useState(false);
+  const [options, setOptions] = useState({
+    days: 7,
+    slots,
+    people: 1,
+    repeat: false,
+    extra: 0,
+  });
+  const [extra, setExtra] = useState(0);
+  const [preview, setPreview] = useState(null);
+  const [acceptPartial, setAcceptPartial] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const monday = weekStart(date),
     days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
   const dayPlan = user.plan.filter((entry) => entry.date === date);
@@ -44,8 +58,7 @@ export default function Planner() {
     ? db.recipes
         .filter(
           (recipe) =>
-            recipe.id !== picker.recipeId &&
-            fitsProfile(recipe, foods, user.profile),
+            recipe.id !== picker.recipeId && allowRecipe(recipe, user.profile),
         )
         .sort(
           (a, b) =>
@@ -53,39 +66,65 @@ export default function Planner() {
             Number(a.category === picker.slot),
         )
     : [];
+  async function quote(kind, input) {
+    setBusy(true);
+    setError("");
+    setAcceptPartial(false);
+    try {
+      const result = await post(
+        kind === "week" ? "/planner/preview" : "/planner/entry/preview",
+        input,
+      );
+      setBuilder(false);
+      setPicker(null);
+      setPortion(null);
+      setPreview({ ...result, input, kind });
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function savePreview() {
+    setBusy(true);
+    setError("");
+    try {
+      await mutate(
+        preview.kind === "week" ? "/planner/apply" : "/planner/entry",
+        {
+          ...preview.input,
+          revision: preview.revision,
+          acceptPartial,
+        },
+      );
+      setPreview(null);
+      notify("Meal plan saved.");
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
   function chooseRecipe(recipe) {
-    const entry = {
-      id: picker.id || uid(),
+    return quote("entry", {
+      id: picker.id,
       date: picker.date,
       slot: picker.slot,
       servings: picker.servings || 1,
+      extra: picker.extra || 0,
       recipeId: recipe.id,
-      snapshot: recipe,
-    };
-    updateUser((u) =>
-      revisePlan(
-        u,
-        db,
-        entry,
-        `${picker.id ? "Swapped" : "Added"} ${entry.slot.toLowerCase()} · ${recipe.name}`,
-      ),
-    );
-    setPicker(null);
-    notify("Meal plan saved.");
+    });
   }
   function editPortion(e) {
     e.preventDefault();
-    if (servings <= 0 || servings > 10) return;
-    updateUser((u) =>
-      revisePlan(
-        u,
-        db,
-        { ...portion, servings },
-        `Servings changed for ${portion.snapshot.name}`,
-      ),
-    );
-    notify("Serving saved.");
-    setPortion(null);
+    return quote("entry", {
+      id: portion.id,
+      date: portion.date,
+      slot: portion.slot,
+      recipeId: portion.recipeId,
+      servings,
+      extra,
+    });
   }
   const card = (p, small = false) => {
     const r = p.snapshot || db.recipes.find((r) => r.id === p.recipeId);
@@ -114,17 +153,25 @@ export default function Planner() {
             {r.time} min
           </p>
           <div className="plan-actions">
-            <button
-              className="text-button"
-              onClick={() => {
-                setPortion({ ...p, snapshot: r });
-                setServings(p.servings);
-              }}
-            >
-              {p.servings} serving{p.servings !== 1 ? "s" : ""}
-              <Icon name="edit" size={13} />
-            </button>
-            {!done && (
+            {p.date >= today() && !done ? (
+              <button
+                className="text-button"
+                onClick={() => {
+                  setPortion({ ...p, snapshot: r });
+                  setServings(p.servings);
+                  setExtra(p.extra || 0);
+                }}
+              >
+                {p.servings} serving{p.servings !== 1 ? "s" : ""}
+                <Icon name="edit" size={13} />
+              </button>
+            ) : (
+              <span>
+                {p.servings} serving{p.servings !== 1 ? "s" : ""}
+              </span>
+            )}
+            {p.extra > 0 && <Pill>+{p.extra} for leftovers</Pill>}
+            {!done && p.date >= today() && (
               <button
                 className="text-button"
                 onClick={() => setPicker(p)}
@@ -151,14 +198,32 @@ export default function Planner() {
           </div>
           {!safe && (
             <small className="field-error">
-              Contains a saved allergen. Swap this meal to choose another
-              recipe.
+              The catalogue cannot verify allergy safety for this meal.
             </small>
           )}
         </div>
       </article>
     );
   };
+  if (!user.onboarded)
+    return (
+      <>
+        <PageHeading title="Meal planner" />
+        <Empty
+          title="Finish setup to plan meals"
+          text="Add your goal, diet, daily targets, budget and selected stores."
+          action={
+            <Link className="btn-primary" to="/profile">
+              Finish setup
+            </Link>
+          }
+        />
+      </>
+    );
+  const checkoutKnown =
+    preview && preview.quote.totals.estimated + preview.quote.totals.actual;
+  const shortfall =
+    preview && Math.max(0, checkoutKnown - preview.quote.budget);
   return (
     <>
       <PageHeading
@@ -166,10 +231,24 @@ export default function Planner() {
         title="Meal planner"
         description="Choose your recipes, adjust servings and log the meals you eat."
         action={
-          <button className="btn-soft" onClick={() => setHistory(true)}>
-            <Icon name="clock" size={17} />
-            Plan history
-          </button>
+          <div className="action-row">
+            <button
+              className="btn-primary"
+              onClick={() => {
+                setError("");
+                setBuilder(true);
+              }}
+            >
+              <Icon name="spark" size={17} />{" "}
+              {user.planNeedsReview
+                ? "Revise remaining meals"
+                : "Generate week"}
+            </button>
+            <button className="btn-soft" onClick={() => setHistory(true)}>
+              <Icon name="clock" size={17} />
+              Plan history
+            </button>
+          </div>
         }
       />
       <div className="planner-toolbar">
@@ -213,10 +292,17 @@ export default function Planner() {
           </button>
         </div>
       </div>
-      {user.id === "demo" && (
-        <p className="form-hint">
-          The demo starts with a sample week. Adjust it using the recipe
-          collection.
+      {user.planNeedsReview && (
+        <p className="note-box planner-notice">
+          Your profile or targets changed. Preview and confirm a revision to
+          update upcoming meals. Logged meals stay in your journal.
+        </p>
+      )}
+      {user.profile.allergies.length > 0 && (
+        <p className="note-box planner-notice">
+          The catalogue does not have verified product labels and cross-contact
+          information for your saved allergies. Browse recipes and log meals you
+          verify yourself.
         </p>
       )}
       {view === "day" ? (
@@ -242,12 +328,13 @@ export default function Planner() {
             ))}
           </div>
           <div className="day-plan">{dayPlan.map((p) => card(p))}</div>
-          {openSlots.length > 0 && (
+          {date >= today() && openSlots.length > 0 && (
             <button
               className="btn-soft planner-add"
-              onClick={() =>
+              onClick={() => (
+                setError(""),
                 setPicker({ date, slot: openSlots[0], servings: 1 })
-              }
+              )}
             >
               <Icon name="plus" size={16} /> Plan a meal
             </button>
@@ -259,7 +346,7 @@ export default function Planner() {
             <section key={d}>
               <h3>{niceDate(d, { weekday: "short" })}</h3>
               {user.plan.filter((p) => p.date === d).map((p) => card(p, true))}
-              {!user.plan.some((p) => p.date === d) && (
+              {d >= today() && !user.plan.some((p) => p.date === d) && (
                 <button
                   className="text-button"
                   onClick={() => {
@@ -316,7 +403,11 @@ export default function Planner() {
             </p>
             <div className="planner-picker">
               {choices.map((recipe) => (
-                <button key={recipe.id} onClick={() => chooseRecipe(recipe)}>
+                <button
+                  key={recipe.id}
+                  disabled={busy}
+                  onClick={() => chooseRecipe(recipe)}
+                >
                   <span
                     className={`picker-emoji emoji-${recipe.category.toLowerCase()}`}
                   >
@@ -342,6 +433,11 @@ export default function Planner() {
                 No matching recipes are available in the catalogue.
               </p>
             )}
+            {error && (
+              <p role="alert" className="form-error">
+                {error}
+              </p>
+            )}
           </>
         )}
       </Dialog>
@@ -365,20 +461,216 @@ export default function Planner() {
             name="plan-servings"
             type="number"
             min="0.1"
-            max="10"
+            max="30"
             step="0.1"
             value={servings}
             onChange={(e) => setServings(Number(e.target.value))}
             required
           />
+          <Field
+            label="Extra servings to cook for leftovers"
+            name="extra-portion"
+            type="number"
+            min="0"
+            max="6"
+            step=".1"
+            value={extra}
+            onChange={(event) => setExtra(Number(event.target.value))}
+          />
           <p className="form-hint">
             This updates the plan and its weekly shopping quantities. Past food
             logs keep the portions you ate.
           </p>
-          <button className="btn-primary" type="submit">
-            Save serving
+          {error && (
+            <p role="alert" className="form-error">
+              {error}
+            </p>
+          )}
+          <button className="btn-primary" type="submit" disabled={busy}>
+            Preview serving change
           </button>
         </form>
+      </Dialog>
+      <Dialog
+        show={builder}
+        onHide={() => setBuilder(false)}
+        title="Generate a meal plan"
+      >
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void quote("week", { ...options, week: monday });
+          }}
+        >
+          <p>
+            Week of {niceDate(monday)}. Choose which meals to plan. Past and
+            logged entries are kept.
+          </p>
+          <div className="form-grid">
+            <Field
+              label="Days from Monday"
+              name="plan-days"
+              type="number"
+              min="1"
+              max="7"
+              value={options.days}
+              required
+              onChange={(event) =>
+                setOptions({ ...options, days: Number(event.target.value) })
+              }
+            />
+            <Field
+              label="People"
+              name="plan-people"
+              type="number"
+              min="1"
+              max="6"
+              value={options.people}
+              required
+              onChange={(event) =>
+                setOptions({ ...options, people: Number(event.target.value) })
+              }
+            />
+            <Field
+              label="Extra servings per meal for leftovers"
+              name="plan-leftovers"
+              type="number"
+              min="0"
+              max="6"
+              step=".1"
+              value={options.extra}
+              onChange={(event) =>
+                setOptions({ ...options, extra: Number(event.target.value) })
+              }
+            />
+          </div>
+          {slots.map((slot) => (
+            <label key={slot} className="check-label">
+              <input
+                type="checkbox"
+                checked={options.slots.includes(slot)}
+                onChange={(event) =>
+                  setOptions({
+                    ...options,
+                    slots: event.target.checked
+                      ? slots.filter(
+                          (name) =>
+                            name === slot || options.slots.includes(name),
+                        )
+                      : options.slots.filter((name) => name !== slot),
+                  })
+                }
+              />{" "}
+              {slot}
+            </label>
+          ))}
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={options.repeat}
+              onChange={(event) =>
+                setOptions({ ...options, repeat: event.target.checked })
+              }
+            />{" "}
+            Allow repeated dishes
+          </label>
+          {error && (
+            <p role="alert" className="form-error">
+              {error}
+            </p>
+          )}
+          <button
+            className="btn-primary"
+            disabled={busy || !options.slots.length}
+          >
+            {busy ? "Pricing the basket…" : "Preview plan"}
+          </button>
+        </form>
+      </Dialog>
+      <Dialog
+        show={Boolean(preview)}
+        onHide={() => setPreview(null)}
+        title="Review your checkout estimate"
+        wide
+      >
+        {preview && (
+          <>
+            <p>Weekly budget {money(preview.quote.budget)}.</p>
+            <p>
+              <strong>
+                {preview.quote.totals.total === null
+                  ? `${money(checkoutKnown)} in known costs`
+                  : `${money(checkoutKnown)} estimated total`}
+              </strong>
+            </p>
+            {shortfall > 0 && (
+              <p className="alert-banner" role="alert">
+                Known costs exceed your budget by {money(shortfall)}.{" "}
+                <Link to="/profile">Revise your budget</Link> or choose fewer
+                meals.
+              </p>
+            )}
+            {preview.quote.totals.missing.length > 0 && (
+              <>
+                <p>
+                  There is no full basket total. The selected stores lack a
+                  usable reviewed price for these ingredients:
+                </p>
+                <ul>
+                  {preview.quote.totals.missing.map((item) => (
+                    <li key={item.id}>
+                      {item.ingredientName || item.name} ·{" "}
+                      {item.needed || item.count} {item.unit}
+                    </li>
+                  ))}
+                </ul>
+                {!shortfall && (
+                  <label className="check-label">
+                    <input
+                      type="checkbox"
+                      checked={acceptPartial}
+                      onChange={(event) =>
+                        setAcceptPartial(event.target.checked)
+                      }
+                    />{" "}
+                    Save with incomplete pricing
+                  </label>
+                )}
+              </>
+            )}
+            {preview.entries && (
+              <details>
+                <summary>
+                  Preview {preview.entries.length} planned meals
+                </summary>
+                <ul>
+                  {preview.entries.map((entry) => (
+                    <li key={entry.id}>
+                      {niceDate(entry.date)} · {entry.slot} ·{" "}
+                      {entry.snapshot.name} · {entry.servings} servings
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+            {error && (
+              <p role="alert" className="form-error">
+                {error}
+              </p>
+            )}
+            <button
+              className="btn-primary"
+              onClick={savePreview}
+              disabled={
+                busy ||
+                shortfall > 0 ||
+                (preview.quote.totals.missing.length > 0 && !acceptPartial)
+              }
+            >
+              Confirm and save
+            </button>
+          </>
+        )}
       </Dialog>
       <Dialog
         show={history}

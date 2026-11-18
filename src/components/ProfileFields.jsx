@@ -1,6 +1,17 @@
 import { Field } from "./UI";
-import { allergyOptions, stores } from "../data/catalog";
 import { addDays, adultBirthDateLimit, today } from "../lib/core";
+const stores = ["Carrefour", "Monoprix"];
+const allergyOptions = [
+  "Gluten",
+  "Milk",
+  "Eggs",
+  "Fish",
+  "Peanuts",
+  "Tree nuts",
+  "Soy",
+  "Sesame",
+  "Shellfish",
+];
 export const initialProfile = (user) => ({
   firstName: user.firstName,
   lastName: user.lastName,
@@ -109,8 +120,8 @@ export function ProfileFields({
             })}
           </div>
           <p className="form-hint">
-            Your measurements are private to your demo profile. Wellora is for
-            adults aged 18 and over.
+            Your measurements are private to your account. Wellora is for adults
+            aged 18 and over.
           </p>
         </>
       )}
@@ -143,7 +154,6 @@ export function ProfileFields({
               required: true,
             })}
             {field("Target date", "targetDate", "date", {
-              min: today(),
               required: true,
             })}
           </div>

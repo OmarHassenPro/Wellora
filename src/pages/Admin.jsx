@@ -1,903 +1,605 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import {
-  PageHeading,
-  Icon,
-  Pill,
-  Field,
-  Dialog,
-  Confirm,
-} from "../components/UI";
-import { foods, stores } from "../data/catalog";
-import {
-  uid,
-  today,
-  money,
-  toMillimes,
-  recipeNutrition,
-  round,
-} from "../lib/core";
-import { removePhoto } from "../lib/photos";
+import { Dialog, Empty, Field, PageHeading, Pill } from "../components/UI";
+import { api, post } from "../lib/api";
+import { money, toMillimes } from "../lib/core";
+
+const tabs = [
+  "Overview",
+  "Accounts",
+  "Products",
+  "Recipes",
+  "Ingredient links",
+  "Reports",
+];
+const blankProduct = {
+  name: "",
+  store: "Carrefour",
+  category: "",
+  price: "",
+  quantity: "",
+  unit: "g",
+  validFrom: "",
+  validUntil: "",
+  reason: "",
+};
+
 export default function Admin() {
-  const { user, db, setDb, notify } = useApp();
-  const [tab, setTab] = useState("overview"),
-    [search, setSearch] = useState(""),
-    [product, setProduct] = useState(null),
-    [recipe, setRecipe] = useState(null),
-    [deleteTarget, setDeleteTarget] = useState(null),
-    [report, setReport] = useState(null),
-    [error, setError] = useState("");
-  if (user.role !== "admin") return <Navigate to="/today" replace />;
-  const users = db.users.filter((u) => u.role !== "admin"),
-    foodLogCount = users.reduce((n, u) => n + u.logs.length, 0),
-    stats = [
-      ["users", "Member profiles", users.length],
-      ["food", "Meals logged", foodLogCount],
-      ["bag", "Catalogue products", db.products.length],
-      [
-        "chart",
-        "Check-ins recorded",
-        users.reduce((n, u) => n + u.progress.length, 0),
-      ],
-    ];
-  function saveProduct(e) {
-    e.preventDefault();
-    const prices = Object.fromEntries(
-      stores.map((s) => [s, toMillimes(product.prices[s])]),
+  const { user, db, refreshCatalogue, notify } = useApp();
+  const [tab, setTab] = useState("Overview");
+  const [data, setData] = useState(null);
+  const [products, setProducts] = useState(null);
+  const [links, setLinks] = useState(null);
+  const [filter, setFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [version, setVersion] = useState(0);
+  const [dialog, setDialog] = useState(null);
+  const [error, setError] = useState("");
+  const [dataError, setDataError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const isAdmin = user.role === "admin";
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    const controller = new AbortController();
+    setDataError("");
+    api("/admin", { signal: controller.signal })
+      .then(setData)
+      .catch((error) => {
+        if (error.name !== "AbortError") setDataError(error.message);
+      });
+    return () => controller.abort();
+  }, [isAdmin, version]);
+  useEffect(() => {
+    if (!isAdmin || tab !== "Products") return;
+    const controller = new AbortController();
+    setProducts(null);
+    const timer = setTimeout(
+      () =>
+        api(`/catalogue/products?${new URLSearchParams({ q: filter, page })}`, {
+          signal: controller.signal,
+        })
+          .then(setProducts)
+          .catch((error) => {
+            if (error.name !== "AbortError") setDataError(error.message);
+          }),
+      150,
     );
-    const old = db.products.find((p) => p.id === product.id);
-    const next = {
-      ...product,
-      id: product.id || uid(),
-      packageSize: Number(product.packageSize),
-      prices,
-      source: "Manual demo entry",
-      updatedAt: today(),
-      history: [
-        ...(old?.history || []),
-        ...(old
-          ? [
-              {
-                date: today(),
-                prices: old.prices,
-                packageSize: old.packageSize,
-              },
-            ]
-          : []),
-      ],
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
     };
-    setDb((d) => ({
-      ...d,
-      products: old
-        ? d.products.map((p) => (p.id === old.id ? next : p))
-        : [...d.products, next],
-    }));
-    setProduct(null);
-    notify(
-      "Product and price history saved. Existing shopping snapshots are kept.",
+  }, [isAdmin, tab, filter, page, version]);
+  useEffect(() => {
+    if (!isAdmin || tab !== "Ingredient links") return;
+    const controller = new AbortController();
+    api("/catalogue/ingredient-links", { signal: controller.signal })
+      .then(({ links }) => setLinks(links))
+      .catch((error) => {
+        if (error.name !== "AbortError") setDataError(error.message);
+      });
+    return () => controller.abort();
+  }, [isAdmin, tab]);
+
+  if (!isAdmin) return <Navigate to="/today" replace />;
+  const matching = (array, key = "name") =>
+    array.filter((row) =>
+      row[key]?.toLowerCase().includes(filter.trim().toLowerCase()),
     );
-  }
-  function saveRecipe(e) {
-    e.preventDefault();
-    if (
-      !recipe.ingredients.length ||
-      recipe.ingredients.some((i) => i.quantity <= 0)
-    ) {
-      setError("Add at least one ingredient with a positive amount.");
-      return;
-    }
-    const steps = recipe.instructionsText
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (!steps.length) {
-      setError("Add at least one cooking instruction.");
-      return;
-    }
-    const next = {
-      ...recipe,
-      id: recipe.id || uid(),
-      instructions: steps,
-      source: "Admin demo recipe",
-      author: user.id,
-      reviewer: user.id,
-    };
-    delete next.instructionsText;
-    setDb((d) => ({
-      ...d,
-      recipes: recipe.id
-        ? d.recipes.map((r) => (r.id === recipe.id ? next : r))
-        : [...d.recipes, next],
-    }));
-    setRecipe(null);
-    notify("Recipe saved. Existing plan snapshots remain unchanged.");
-  }
-  function openRecipe(r) {
+  function open(fields) {
     setError("");
-    setRecipe(
-      r
-        ? { ...structuredClone(r), instructionsText: r.instructions.join("\n") }
-        : {
-            name: "",
-            emoji: "🥣",
-            description: "",
-            category: "Lunch",
-            time: 20,
-            servings: 1,
-            tags: [],
-            ingredients: [{ foodId: "chickpea", quantity: 100 }],
-            instructionsText: "",
-            reviewStatus: "approved",
-          },
-    );
+    setDialog(fields);
   }
+  function update(key, value) {
+    setDialog({ ...dialog, [key]: value });
+  }
+  function chooseTab(name) {
+    setTab(name);
+    setPage(1);
+    setFilter("");
+  }
+  async function store(event) {
+    event.preventDefault();
+    const { kind, ...fields } = dialog;
+    setBusy(true);
+    setError("");
+    try {
+      const body =
+        kind === "product"
+          ? {
+              ...fields,
+              millimes: toMillimes(fields.price),
+              quantity: Number(fields.quantity),
+              validFrom: fields.validFrom || null,
+              validUntil: fields.validUntil || null,
+            }
+          : fields;
+      await post(`/admin/${kind}`, body);
+      setVersion((previous) => previous + 1);
+      if (kind === "recipe") await refreshCatalogue();
+      setDialog(null);
+      notify("Administration change saved.");
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <PageHeading
-        eyebrow="WELLORA ADMINISTRATION"
-        title="A little care behind the scenes."
-        description="Manage the sample catalogue and the people using this local demo."
-        action={
-          <Pill tone="amber">
-            <Icon name="shield" size={14} />
-            Demo administration
-          </Pill>
-        }
+        title="Administration"
+        description="Manage account access, review recipes and check the grocery catalogue."
       />
       <div className="tab-row">
-        {["overview", "accounts", "products", "recipes", "reports"].map((t) => (
+        {tabs.map((name) => (
           <button
-            key={t}
-            className={tab === t ? "active" : ""}
-            onClick={() => {
-              setTab(t);
-              setSearch("");
-            }}
+            key={name}
+            aria-pressed={tab === name}
+            className={tab === name ? "active" : ""}
+            onClick={() => chooseTab(name)}
           >
-            {t[0].toUpperCase() + t.slice(1)}
+            {name}
           </button>
         ))}
       </div>
-      {tab === "overview" ? (
+      {dataError && (
+        <p role="alert" className="form-error">
+          {dataError}
+        </p>
+      )}
+      {!data && !dataError && (
+        <p role="status">Loading administration records…</p>
+      )}
+      {data && tab === "Overview" && (
+        <div className="admin-overview">
+          {[
+            ["Member accounts", data.users.length],
+            ["Recipe records", data.counts.recipes],
+            ["Products", data.counts.products],
+            ["Meals logged", data.counts.meals],
+            ["Check-ins", data.counts.checkins],
+            ["Activities", data.counts.activities],
+          ].map(([label, count]) => (
+            <section className="panel" key={label}>
+              <span>{label}</span>
+              <strong>{count.toLocaleString("en-GB")}</strong>
+            </section>
+          ))}
+        </div>
+      )}
+      {!["Overview", "Reports"].includes(tab) && (
+        <div className="action-row mb-3">
+          <Field
+            label={`Search ${tab.toLowerCase()}`}
+            name="admin-search"
+            value={filter}
+            onChange={(event) => {
+              setFilter(event.target.value);
+              setPage(1);
+            }}
+          />
+          {tab === "Products" && (
+            <button
+              className="btn-primary"
+              onClick={() => open({ kind: "product", ...blankProduct })}
+            >
+              Add product
+            </button>
+          )}
+        </div>
+      )}
+      {data && tab === "Accounts" && (
+        <section className="panel shopping-table">
+          {matching(data.users, "username").map((account) => (
+            <article key={account.id} className="shopping-record">
+              <div>
+                <h3>
+                  {account.firstName} {account.lastName}
+                </h3>
+                <p>
+                  @{account.username} · {account.email}
+                </p>
+                <Pill>{account.status}</Pill>{" "}
+                {account.demo && <Pill>Shared classroom account</Pill>}
+              </div>
+              <div className="action-row">
+                {account.status !== "deleted" && (
+                  <button
+                    className="btn-soft"
+                    onClick={() =>
+                      open({
+                        kind: "account",
+                        id: account.id,
+                        action:
+                          account.status === "active" ? "suspended" : "active",
+                        name: account.username,
+                      })
+                    }
+                  >
+                    {account.status === "active" ? "Suspend" : "Restore access"}
+                  </button>
+                )}
+                {!account.demo && (
+                  <button
+                    className="btn-danger-soft"
+                    onClick={() =>
+                      open({
+                        kind: "account",
+                        id: account.id,
+                        action: "delete",
+                        name: account.username,
+                      })
+                    }
+                  >
+                    Delete account
+                  </button>
+                )}
+              </div>
+            </article>
+          ))}
+          {!matching(data.users, "username").length && (
+            <p>No accounts match.</p>
+          )}
+        </section>
+      )}
+      {tab === "Products" && !products && !dataError && (
+        <p role="status">Loading product records…</p>
+      )}
+      {tab === "Products" && products && (
         <>
-          <div className="metric-grid">
-            {stats.map(([icon, label, value]) => (
-              <section className="panel metric-card" key={label}>
-                <span className="icon-tile">
-                  <Icon name={icon} />
-                </span>
-                <span>{label}</span>
-                <strong>{value}</strong>
-                <small>Calculated from local records</small>
-              </section>
+          <section className="panel shopping-table">
+            {products.products.map((product) => (
+              <article key={product.id} className="shopping-record">
+                <div>
+                  <h3>{product.name}</h3>
+                  <p>
+                    {product.store} · {product.category} ·{" "}
+                    {product.price === null
+                      ? "Price unavailable"
+                      : money(product.price)}
+                  </p>
+                  <small>
+                    {product.priceDetails?.kind === "dated-promotion"
+                      ? `Dated promotion · ${product.priceDetails.flyer}`
+                      : product.currentEstimate
+                        ? "Usable price basis"
+                        : "Price basis unverified"}
+                  </small>
+                  {product.priceHistory?.length > 0 && (
+                    <details>
+                      <summary>
+                        Price history ({product.priceHistory.length})
+                      </summary>
+                      {product.priceHistory.map((entry, index) => (
+                        <p key={index}>
+                          {entry.prior?.millimes == null
+                            ? "Price unavailable"
+                            : money(entry.prior.millimes)}
+                          {" · "}
+                          {entry.reason}
+                        </p>
+                      ))}
+                    </details>
+                  )}
+                </div>
+                <div className="action-row">
+                  <button
+                    className="btn-soft"
+                    onClick={() =>
+                      open({
+                        ...blankProduct,
+                        kind: "product",
+                        id: product.id,
+                        name: product.name,
+                        store: product.store,
+                        category: product.category || "",
+                        price:
+                          product.price == null ? "" : product.price / 1000,
+                        quantity: product.packageSize ?? "",
+                        unit: product.unit || "g",
+                        validFrom: product.priceDetails?.validFrom || "",
+                        validUntil: product.priceDetails?.validUntil || "",
+                      })
+                    }
+                  >
+                    Verify price
+                  </button>
+                  <button
+                    className="text-button"
+                    onClick={() =>
+                      open({
+                        kind: "product/hide",
+                        id: product.id,
+                        name: product.name,
+                      })
+                    }
+                  >
+                    Hide
+                  </button>
+                </div>
+              </article>
             ))}
-          </div>
-          <section className="panel admin-overview">
-            <h2>Your workspace at a glance</h2>
-            <div className="overview-line">
-              <span>Active member profiles</span>
-              <strong>
-                {users.filter((u) => u.status === "active").length}
-              </strong>
-            </div>
-            <div className="overview-line">
-              <span>Suspended profiles</span>
-              <strong>
-                {users.filter((u) => u.status === "suspended").length}
-              </strong>
-            </div>
-            <div className="overview-line">
-              <span>Recipes awaiting review</span>
-              <strong>
-                {db.recipes.filter((r) => r.reviewStatus === "pending").length}
-              </strong>
-            </div>
-            <div className="overview-line">
-              <span>Open reports</span>
-              <strong>
-                {db.reports.filter((r) => r.status === "open").length}
-              </strong>
-            </div>
-            <div className="note-box">
-              <Icon name="info" />
-              All statistics reflect the local demo records. Account and role
-              checks here are UI demonstrations; the future server must enforce
-              authorization.
-            </div>
+            {!products.total && <p>No matching product names.</p>}
           </section>
-        </>
-      ) : (
-        <>
-          <div className="filter-toolbar">
-            <div className="search-input">
-              <Icon name="search" />
-              <input
-                aria-label={`Search ${tab}`}
-                placeholder={`Search ${tab}…`}
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-            {tab === "products" && (
-              <button
-                className="btn-primary"
-                onClick={() =>
-                  setProduct({
-                    name: "",
-                    brand: "",
-                    foodId: "",
-                    packageSize: 500,
-                    unit: "g",
-                    prices: { Carrefour: 0, Monoprix: 0 },
-                    enabled: true,
-                  })
-                }
-              >
-                <Icon name="plus" size={16} />
-                Add product
-              </button>
-            )}
-            {tab === "recipes" && (
-              <button className="btn-primary" onClick={() => openRecipe()}>
-                <Icon name="plus" size={16} />
-                Add recipe
-              </button>
-            )}
-          </div>
-          <div className="panel table-wrap">
-            <table className="data-table">
-              {tab === "accounts" && (
-                <>
-                  <thead>
-                    <tr>
-                      <th>Member</th>
-                      <th>Email</th>
-                      <th>Status</th>
-                      <th>Joined</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {users
-                      .filter((u) =>
-                        `${u.firstName} ${u.lastName} ${u.email}`
-                          .toLowerCase()
-                          .includes(search.toLowerCase()),
-                      )
-                      .map((u) => (
-                        <tr key={u.id}>
-                          <td>
-                            <strong>
-                              {u.firstName} {u.lastName}
-                            </strong>
-                            <small>
-                              {u.id === "demo"
-                                ? "Fictional sample profile"
-                                : "Local demo profile"}
-                            </small>
-                          </td>
-                          <td>{u.email}</td>
-                          <td>
-                            <Pill
-                              tone={u.status === "active" ? "green" : "amber"}
-                            >
-                              {u.status}
-                            </Pill>
-                          </td>
-                          <td>{u.createdAt}</td>
-                          <td>
-                            <div className="button-row">
-                              <button
-                                className="btn-soft small-button"
-                                onClick={() => {
-                                  setDb((d) => ({
-                                    ...d,
-                                    users: d.users.map((x) =>
-                                      x.id === u.id
-                                        ? {
-                                            ...x,
-                                            status:
-                                              x.status === "active"
-                                                ? "suspended"
-                                                : "active",
-                                          }
-                                        : x,
-                                    ),
-                                  }));
-                                  notify("Account status updated.");
-                                }}
-                              >
-                                {u.status === "active" ? "Suspend" : "Restore"}
-                              </button>
-                              <button
-                                className="icon-btn"
-                                aria-label={`Delete ${u.email}`}
-                                onClick={() =>
-                                  setDeleteTarget({ type: "account", data: u })
-                                }
-                              >
-                                <Icon name="trash" size={16} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </>
-              )}
-              {tab === "products" && (
-                <>
-                  <thead>
-                    <tr>
-                      <th>Product</th>
-                      <th>Package</th>
-                      <th>Carrefour</th>
-                      <th>Monoprix</th>
-                      <th>Status</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {db.products
-                      .filter((p) =>
-                        p.name.toLowerCase().includes(search.toLowerCase()),
-                      )
-                      .map((p) => (
-                        <tr key={p.id}>
-                          <td>
-                            <strong>{p.name}</strong>
-                            <small>
-                              {p.brand} · {p.updatedAt}
-                            </small>
-                          </td>
-                          <td>
-                            {p.packageSize} {p.unit}
-                          </td>
-                          <td>{money(p.prices.Carrefour)}</td>
-                          <td>{money(p.prices.Monoprix)}</td>
-                          <td>
-                            <Pill tone={p.enabled ? "green" : "neutral"}>
-                              {p.enabled ? "Enabled" : "Hidden"}
-                            </Pill>
-                          </td>
-                          <td>
-                            <div className="button-row">
-                              <button
-                                className="icon-btn"
-                                aria-label={`Edit product ${p.name}`}
-                                onClick={() =>
-                                  setProduct({
-                                    ...p,
-                                    prices: Object.fromEntries(
-                                      stores.map((s) => [
-                                        s,
-                                        p.prices[s] / 1000,
-                                      ]),
-                                    ),
-                                  })
-                                }
-                              >
-                                <Icon name="edit" size={17} />
-                              </button>
-                              <button
-                                className="icon-btn"
-                                aria-label={`Delete product ${p.name}`}
-                                onClick={() =>
-                                  setDeleteTarget({ type: "product", data: p })
-                                }
-                              >
-                                <Icon name="trash" size={17} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </>
-              )}
-              {tab === "recipes" && (
-                <>
-                  <thead>
-                    <tr>
-                      <th>Recipe</th>
-                      <th>Meal</th>
-                      <th>Per serving</th>
-                      <th>Review</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {db.recipes
-                      .filter((r) =>
-                        r.name.toLowerCase().includes(search.toLowerCase()),
-                      )
-                      .map((r) => (
-                        <tr key={r.id}>
-                          <td>
-                            <strong>
-                              {r.emoji} {r.name}
-                            </strong>
-                          </td>
-                          <td>{r.category}</td>
-                          <td>
-                            {round(recipeNutrition(r, foods).calories)} kcal
-                          </td>
-                          <td>
-                            <Pill
-                              tone={
-                                r.reviewStatus === "approved"
-                                  ? "green"
-                                  : "amber"
-                              }
-                            >
-                              {r.reviewStatus}
-                            </Pill>
-                          </td>
-                          <td>
-                            <div className="button-row">
-                              <button
-                                className="icon-btn"
-                                aria-label={`Edit recipe ${r.name}`}
-                                onClick={() => openRecipe(r)}
-                              >
-                                <Icon name="edit" size={17} />
-                              </button>
-                              <button
-                                className="icon-btn"
-                                aria-label={`Delete recipe ${r.name}`}
-                                onClick={() =>
-                                  setDeleteTarget({ type: "recipe", data: r })
-                                }
-                              >
-                                <Icon name="trash" size={17} />
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </>
-              )}
-              {tab === "reports" && (
-                <>
-                  <thead>
-                    <tr>
-                      <th>Reported item</th>
-                      <th>Reason</th>
-                      <th>Date</th>
-                      <th>Status</th>
-                      <th>Review</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {db.reports
-                      .filter((r) =>
-                        `${r.target} ${r.reason}`
-                          .toLowerCase()
-                          .includes(search.toLowerCase()),
-                      )
-                      .map((r) => (
-                        <tr key={r.id}>
-                          <td>
-                            <strong>{r.target}</strong>
-                            <small>From {r.reporter}</small>
-                          </td>
-                          <td>{r.reason}</td>
-                          <td>{r.date}</td>
-                          <td>
-                            <Pill
-                              tone={r.status === "open" ? "amber" : "green"}
-                            >
-                              {r.status}
-                            </Pill>
-                          </td>
-                          <td>
-                            <button
-                              className="btn-soft small-button"
-                              onClick={() => setReport(r)}
-                            >
-                              Review
-                            </button>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </>
-              )}
-            </table>
+          <div className="action-row mt-3">
+            <button
+              className="btn-soft"
+              disabled={page === 1}
+              onClick={() => setPage(page - 1)}
+            >
+              Previous page
+            </button>
+            <span>Page {page}</span>
+            <button
+              className="btn-soft"
+              disabled={page * 50 >= products.total}
+              onClick={() => setPage(page + 1)}
+            >
+              Next page
+            </button>
           </div>
         </>
       )}
-      <Dialog
-        show={!!product}
-        onHide={() => setProduct(null)}
-        title={product?.id ? "Edit catalogue product" : "Add catalogue product"}
-        wide
-      >
-        {product && (
-          <form onSubmit={saveProduct}>
-            <div className="form-grid">
-              <Field
-                label="Product name"
-                name="product-name"
-                value={product.name}
-                maxLength="100"
-                required
-                onChange={(e) =>
-                  setProduct({ ...product, name: e.target.value })
-                }
-              />
-              <Field
-                label="Brand"
-                name="product-brand"
-                value={product.brand}
-                maxLength="60"
-                onChange={(e) =>
-                  setProduct({ ...product, brand: e.target.value })
-                }
-              />
-              <Field
-                label="Package size"
-                name="package-size"
-                type="number"
-                min="1"
-                max="100000"
-                value={product.packageSize}
-                required
-                onChange={(e) =>
-                  setProduct({
-                    ...product,
-                    packageSize: Number(e.target.value),
+      {tab === "Recipes" && (
+        <section className="panel shopping-table">
+          {matching(db.recipes).map((recipe) => (
+            <article className="shopping-record" key={recipe.id}>
+              <div>
+                <h3>
+                  {recipe.emoji} {recipe.name}
+                </h3>
+                <p>
+                  {recipe.id} · {recipe.category} · {recipe.reviewStatus}
+                </p>
+              </div>
+              <button
+                className="btn-soft"
+                onClick={() =>
+                  open({
+                    kind: "recipe",
+                    id: recipe.id,
+                    name: recipe.name,
+                    reviewStatus: recipe.reviewStatus,
+                    reason: "",
                   })
                 }
-              />
-              <Field label="Ingredient mapping" id="ingredient-mapping">
-                <select
-                  id="ingredient-mapping"
-                  value={product.foodId}
-                  onChange={(e) => {
-                    const f = foods.find((f) => f.id === e.target.value);
-                    setProduct({
-                      ...product,
-                      foodId: e.target.value,
-                      unit: f?.unit || "g",
-                    });
-                  }}
-                >
-                  <option value="">Unmapped catalogue item</option>
-                  {foods.map((f) => (
-                    <option key={f.id} value={f.id}>
-                      {f.name} ({f.unit})
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              {stores.map((s) => (
-                <Field
-                  key={s}
-                  label={`${s} price (TND)`}
-                  name={`price-${s}`}
-                  type="number"
-                  min="0"
-                  max="50000"
-                  step="0.001"
-                  required
-                  value={product.prices[s]}
-                  onChange={(e) =>
-                    setProduct({
-                      ...product,
-                      prices: {
-                        ...product.prices,
-                        [s]: Number(e.target.value),
-                      },
-                    })
-                  }
-                />
-              ))}
-            </div>
-            <label className="check-label">
-              <input
-                type="checkbox"
-                checked={product.enabled}
-                onChange={(e) =>
-                  setProduct({ ...product, enabled: e.target.checked })
-                }
-              />
-              Enabled in the catalogue
-            </label>
-            <p className="form-hint">
-              Prices belong to the retailer chain. No branch availability is
-              tracked. Shopping lists retain their saved prices.
-            </p>
-            {product.history?.length > 0 && (
-              <details className="history-entry">
-                <summary>Earlier prices ({product.history.length})</summary>
-                {product.history.map((h, i) => (
-                  <p key={i}>
-                    {h.date} · Carrefour {money(h.prices.Carrefour)} · Monoprix{" "}
-                    {money(h.prices.Monoprix)}
-                  </p>
-                ))}
-              </details>
-            )}
-            <button type="submit" className="btn-primary">
-              Save product
-            </button>
-          </form>
-        )}
-      </Dialog>
-      <Dialog
-        show={!!recipe}
-        onHide={() => setRecipe(null)}
-        title={recipe?.id ? "Edit sample recipe" : "Add sample recipe"}
-        wide
-      >
-        {recipe && (
-          <form onSubmit={saveRecipe}>
-            <div className="form-grid">
-              <Field
-                label="Recipe name"
-                name="recipe-name"
-                value={recipe.name}
-                required
-                maxLength="100"
-                onChange={(e) => setRecipe({ ...recipe, name: e.target.value })}
-              />
-              <Field
-                label="Dish emoji"
-                name="recipe-emoji"
-                value={recipe.emoji}
-                required
-                maxLength="8"
-                onChange={(e) =>
-                  setRecipe({ ...recipe, emoji: e.target.value })
-                }
-              />
-              <Field label="Category" id="recipe-category">
-                <select
-                  id="recipe-category"
-                  value={recipe.category}
-                  onChange={(e) =>
-                    setRecipe({ ...recipe, category: e.target.value })
-                  }
-                >
-                  {["Breakfast", "Lunch", "Dinner", "Snack"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </Field>
-              <Field
-                label="Total time (minutes)"
-                name="recipe-time"
-                type="number"
-                min="1"
-                max="600"
-                value={recipe.time}
-                required
-                onChange={(e) =>
-                  setRecipe({ ...recipe, time: Number(e.target.value) })
-                }
-              />
-              <Field
-                label="Servings"
-                name="recipe-servings"
-                type="number"
-                min="1"
-                max="20"
-                value={recipe.servings}
-                required
-                onChange={(e) =>
-                  setRecipe({ ...recipe, servings: Number(e.target.value) })
-                }
-              />
-              <Field label="Review status" id="review-status">
-                <select
-                  id="review-status"
-                  value={recipe.reviewStatus}
-                  onChange={(e) =>
-                    setRecipe({ ...recipe, reviewStatus: e.target.value })
-                  }
-                >
-                  {["approved", "pending", "rejected"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </Field>
-            </div>
-            <Field
-              label="Short description"
-              name="recipe-description"
-              value={recipe.description}
-              maxLength="200"
-              onChange={(e) =>
-                setRecipe({ ...recipe, description: e.target.value })
-              }
-            />
-            <h3>Ingredients</h3>
-            {recipe.ingredients.map((i, index) => (
-              <div className="food-builder-row" key={index}>
-                <select
-                  aria-label={`Ingredient ${index + 1}`}
-                  value={i.foodId}
-                  onChange={(e) =>
-                    setRecipe({
-                      ...recipe,
-                      ingredients: recipe.ingredients.map((x, j) =>
-                        j === index ? { ...x, foodId: e.target.value } : x,
-                      ),
-                    })
-                  }
-                >
-                  {foods.map((f) => (
-                    <option value={f.id} key={f.id}>
-                      {f.name} ({f.unit})
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="number"
-                  aria-label={`Ingredient ${index + 1} quantity`}
-                  min="0.1"
-                  max="10000"
-                  step="0.1"
-                  required
-                  value={i.quantity}
-                  onChange={(e) =>
-                    setRecipe({
-                      ...recipe,
-                      ingredients: recipe.ingredients.map((x, j) =>
-                        j === index
-                          ? { ...x, quantity: Number(e.target.value) }
-                          : x,
-                      ),
-                    })
-                  }
-                />
-                <button
-                  type="button"
-                  className="icon-btn"
-                  aria-label={`Remove ingredient ${index + 1}`}
-                  onClick={() =>
-                    setRecipe({
-                      ...recipe,
-                      ingredients: recipe.ingredients.filter(
-                        (_, j) => j !== index,
-                      ),
-                    })
-                  }
-                >
-                  <Icon name="close" />
-                </button>
+              >
+                Review
+              </button>
+            </article>
+          ))}
+          {!matching(db.recipes).length && <p>No matching recipe names.</p>}
+        </section>
+      )}
+      {tab === "Ingredient links" && !links && !dataError && (
+        <p role="status">Loading ingredient links…</p>
+      )}
+      {tab === "Ingredient links" && links && (
+        <section className="panel shopping-table">
+          {matching(links, "ingredientId").map((link) => (
+            <article key={link.key} className="shopping-record">
+              <div>
+                <h3>{link.ingredientId.replaceAll("_", " ")}</h3>
+                <p>
+                  {link.unit} · {link.basis}
+                </p>
               </div>
+              <Pill tone={link.status === "reviewed_basis" ? "green" : "amber"}>
+                {link.status.replaceAll("_", " ")} · {link.candidates.length}{" "}
+                candidate(s)
+              </Pill>
+            </article>
+          ))}
+          {!matching(links, "ingredientId").length && (
+            <p>No ingredient IDs match.</p>
+          )}
+        </section>
+      )}
+      {data &&
+        tab === "Reports" &&
+        (data.reports.length ? (
+          <section className="panel shopping-table">
+            {data.reports.map((report) => (
+              <article key={report.id} className="shopping-record">
+                <div>
+                  <h3>{report.subject}</h3>
+                  <p>{report.reason}</p>
+                  <small>
+                    {report.date} · {report.status}
+                  </small>
+                </div>
+                <button
+                  className="btn-soft"
+                  onClick={() =>
+                    open({
+                      kind: "report",
+                      id: report.id,
+                      name: report.subject,
+                      status: report.status,
+                      notes: report.notes || "",
+                    })
+                  }
+                >
+                  Review report
+                </button>
+              </article>
             ))}
-            <button
-              type="button"
-              className="text-button"
-              onClick={() =>
-                setRecipe({
-                  ...recipe,
-                  ingredients: [
-                    ...recipe.ingredients,
-                    { foodId: "apple", quantity: 100 },
-                  ],
-                })
-              }
-            >
-              + Add ingredient
-            </button>
-            <Field
-              label="Cooking steps (one per line)"
-              id="recipe-instructions"
-            >
-              <textarea
-                id="recipe-instructions"
-                rows="5"
+          </section>
+        ) : (
+          <Empty
+            title="No reports yet"
+            text="Reports filed from recipe details appear here."
+          />
+        ))}
+      <Dialog
+        show={Boolean(dialog)}
+        onHide={() => setDialog(null)}
+        title={
+          dialog?.kind === "product"
+            ? "Product and price"
+            : dialog?.name || "Review"
+        }
+      >
+        {dialog && (
+          <form onSubmit={store}>
+            {dialog.kind === "product" && (
+              <>
+                <Field
+                  label="Product name"
+                  name="product-name"
+                  value={dialog.name}
+                  onChange={(event) => update("name", event.target.value)}
+                  required
+                />
+                <div className="form-grid">
+                  <Field label="Store" id="admin-store">
+                    <select
+                      id="admin-store"
+                      value={dialog.store}
+                      disabled={Boolean(dialog.id)}
+                      onChange={(event) => update("store", event.target.value)}
+                    >
+                      <option>Carrefour</option>
+                      <option>Monoprix</option>
+                    </select>
+                  </Field>
+                  <Field
+                    label="Category key"
+                    name="admin-category"
+                    value={dialog.category}
+                    onChange={(event) => update("category", event.target.value)}
+                    required
+                  />
+                  <Field
+                    label="Price in TND"
+                    name="admin-price"
+                    type="number"
+                    min=".001"
+                    step=".001"
+                    value={dialog.price}
+                    onChange={(event) => update("price", event.target.value)}
+                    required
+                  />
+                  <Field
+                    label="Quantity this price buys"
+                    name="admin-basis"
+                    type="number"
+                    min=".001"
+                    step="any"
+                    value={dialog.quantity}
+                    onChange={(event) => update("quantity", event.target.value)}
+                    required
+                  />
+                  <Field label="Unit" id="admin-unit">
+                    <select
+                      id="admin-unit"
+                      value={dialog.unit}
+                      onChange={(event) => update("unit", event.target.value)}
+                    >
+                      {["g", "kg", "ml", "l", "piece"].map((unit) => (
+                        <option key={unit}>{unit}</option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field
+                    label="Valid from"
+                    name="valid-from"
+                    type="date"
+                    value={dialog.validFrom}
+                    onChange={(event) =>
+                      update("validFrom", event.target.value)
+                    }
+                    required={dialog.store === "Monoprix"}
+                  />
+                  <Field
+                    label="Valid until"
+                    name="valid-until"
+                    type="date"
+                    value={dialog.validUntil}
+                    onChange={(event) =>
+                      update("validUntil", event.target.value)
+                    }
+                    required={dialog.store === "Monoprix"}
+                  />
+                </div>
+              </>
+            )}
+            {dialog.kind === "recipe" && (
+              <Field label="Review status" id="recipe-review-status">
+                <select
+                  id="recipe-review-status"
+                  value={dialog.reviewStatus}
+                  onChange={(event) =>
+                    update("reviewStatus", event.target.value)
+                  }
+                >
+                  {["draft", "approved", "rejected"].map((status) => (
+                    <option key={status}>{status}</option>
+                  ))}
+                </select>
+              </Field>
+            )}
+            {["product", "recipe"].includes(dialog.kind) && (
+              <Field
+                label="Review notes and source"
+                name="admin-reason"
+                value={dialog.reason}
+                minLength={5}
+                maxLength={600}
+                onChange={(event) => update("reason", event.target.value)}
                 required
-                value={recipe.instructionsText}
-                onChange={(e) =>
-                  setRecipe({ ...recipe, instructionsText: e.target.value })
-                }
               />
-            </Field>
-            <div className="note-box">
-              Calculated from ingredients:{" "}
-              {round(recipeNutrition(recipe, foods).calories)} kcal per serving.
-            </div>
+            )}
+            {dialog.kind === "report" && (
+              <>
+                <Field label="Report status" id="report-status">
+                  <select
+                    id="report-status"
+                    value={dialog.status}
+                    onChange={(event) => update("status", event.target.value)}
+                  >
+                    {["open", "resolved", "dismissed"].map((status) => (
+                      <option key={status}>{status}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field
+                  label="Resolution notes"
+                  name="resolution-notes"
+                  value={dialog.notes}
+                  onChange={(event) => update("notes", event.target.value)}
+                />
+              </>
+            )}
+            {dialog.kind === "account" && (
+              <p>
+                {dialog.action === "delete"
+                  ? "Delete this account and its private records?"
+                  : dialog.action === "active"
+                    ? "Restore this account’s ability to sign in?"
+                    : "Suspend this account and revoke active sessions?"}
+              </p>
+            )}
+            {dialog.kind === "product/hide" && (
+              <p>
+                Hide this product from the catalogue and future shopping
+                estimates?
+              </p>
+            )}
             {error && (
-              <p className="form-error" role="alert">
+              <p role="alert" className="form-error">
                 {error}
               </p>
             )}
-            <button className="btn-primary" type="submit">
-              Save recipe
+            <button className="btn-primary" disabled={busy}>
+              {busy ? "Saving…" : "Confirm"}
             </button>
           </form>
         )}
       </Dialog>
-      <Dialog
-        show={!!report}
-        onHide={() => setReport(null)}
-        title="Review report"
-      >
-        {report && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              setDb((d) => ({
-                ...d,
-                reports: d.reports.map((r) =>
-                  r.id === report.id
-                    ? { ...report, reviewer: user.id, reviewedAt: today() }
-                    : r,
-                ),
-              }));
-              setReport(null);
-              notify("Report review saved.");
-            }}
-          >
-            <h3>{report.target}</h3>
-            <p>{report.reason}</p>
-            <Field label="Status" id="report-status">
-              <select
-                id="report-status"
-                value={report.status}
-                onChange={(e) =>
-                  setReport({ ...report, status: e.target.value })
-                }
-              >
-                {["open", "reviewing", "resolved", "dismissed"].map((s) => (
-                  <option key={s}>{s}</option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Resolution notes" id="report-notes">
-              <textarea
-                id="report-notes"
-                rows="3"
-                required={["resolved", "dismissed"].includes(report.status)}
-                value={report.notes}
-                onChange={(e) =>
-                  setReport({ ...report, notes: e.target.value })
-                }
-              />
-            </Field>
-            <button className="btn-primary" type="submit">
-              Save review
-            </button>
-          </form>
-        )}
-      </Dialog>
-      <Confirm
-        show={!!deleteTarget}
-        onHide={() => setDeleteTarget(null)}
-        title={`Remove ${deleteTarget?.type || "record"}?`}
-        text={
-          deleteTarget?.type === "account"
-            ? "This removes the demo account and its associated local records and photos."
-            : "Existing logs and plan snapshots are kept. Future shopping or recipe choices may need updating."
-        }
-        button="Remove record"
-        onConfirm={async () => {
-          const { type, data } = deleteTarget;
-          if (type === "account")
-            await Promise.all(
-              [data.profile?.avatar, ...data.progress.map((p) => p.photo)]
-                .filter(Boolean)
-                .map(removePhoto),
-            );
-          const key = {
-            account: "users",
-            product: "products",
-            recipe: "recipes",
-          }[type];
-          setDb((d) => ({
-            ...d,
-            [key]: d[key].filter((x) => x.id !== data.id),
-          }));
-          notify("Record removed.");
-        }}
-      />
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -10,21 +11,14 @@ import {
   Photo,
   Empty,
 } from "../components/UI";
-import {
-  today,
-  niceDate,
-  periodKey,
-  estimateTargets,
-  uid,
-  round,
-  addDays,
-} from "../lib/core";
+import { today, niceDate, periodKey, uid, round, addDays } from "../lib/core";
 import { savePhoto, removePhoto } from "../lib/photos";
-import { reviseTargetPlan } from "../lib/plans";
+import PhotoField from "../components/PhotoField";
 export default function Progress() {
-  const { user, db, updateUser, notify } = useApp();
+  const { user, mutate, notify } = useApp();
   const [form, setForm] = useState(null),
     [photo, setPhoto] = useState(null),
+    [crop, setCrop] = useState(false),
     [removeImage, setRemoveImage] = useState(false),
     [error, setError] = useState(""),
     [saving, setSaving] = useState(false),
@@ -82,98 +76,28 @@ export default function Progress() {
       return;
     }
     setSaving(true);
+    let uploaded;
     try {
-      let photoId = removeImage ? null : form.photo;
-      if (photo) {
-        photoId = `progress-${user.id}-${uid()}`;
-        await savePhoto(photo, photoId);
-      }
-      const entry = {
+      if (photo) uploaded = await savePhoto(photo, "progress", crop);
+      await mutate("/records/progress", {
         ...form,
         id: form.id || uid(),
         weight: Number(form.weight),
         waist: form.waist ? Number(form.waist) : null,
-        photo: photoId,
-      };
-      updateUser((u) => {
-        const progress = (
-          form.id
-            ? u.progress.map((x) => (x.id === form.id ? entry : x))
-            : [...u.progress, entry]
-        ).sort((a, b) => a.date.localeCompare(b.date));
-        const current = progress.at(-1).weight,
-          newProfile = { ...u.profile, weight: current };
-        const changed = current !== Number(u.profile.weight),
-          auto = u.profile.autoTargets && changed;
-        const targets = auto ? estimateTargets(newProfile) : u.targets;
-        const completed =
-          (u.profile.goal === "loss" && current <= u.profile.targetWeight) ||
-          (["gain", "bulk"].includes(u.profile.goal) &&
-            current >= u.profile.targetWeight);
-        const updated = {
-          ...u,
-          progress,
-          profile: newProfile,
-          targets,
-          targetHistory: auto
-            ? [
-                {
-                  id: uid(),
-                  date: today(),
-                  reason: "Automatic update after check-in",
-                  before: u.targets,
-                  after: targets,
-                  weight: current,
-                },
-                ...u.targetHistory,
-              ]
-            : u.targetHistory,
-          goalHistory: completed
-            ? u.goalHistory.map((g, i) =>
-                i === u.goalHistory.length - 1
-                  ? { ...g, status: "completed", completedAt: today() }
-                  : g,
-              )
-            : u.goalHistory,
-          notifications: [
-            ...(auto
-              ? [
-                  {
-                    id: uid(),
-                    title: "Your targets have been updated",
-                    text: `Your new estimate is ${targets.calories} kcal. Upcoming meal portions reflect the calorie adjustment. Review your targets in Settings.`,
-                    date: today(),
-                    read: false,
-                  },
-                ]
-              : []),
-            {
-              id: uid(),
-              title: completed
-                ? "A goal worth celebrating"
-                : "A little progress, recorded",
-              text: completed
-                ? "You reached your recorded target. Set your next chapter in Settings."
-                : "Your check-in is saved. Every entry tells part of your story.",
-              date: today(),
-              read: false,
-            },
-            ...u.notifications,
-          ],
-        };
-        return reviseTargetPlan(updated, db, u.targets);
+        photo: uploaded ?? (removeImage ? null : (form.photo ?? null)),
       });
-      if (form.photo && form.photo !== photoId) await removePhoto(form.photo);
       setForm(null);
       notify("Your check-in is saved.");
-    } catch (err) {
-      setError(err.message || "Your check-in could not be saved.");
+    } catch (error) {
+      if (uploaded) await removePhoto(uploaded).catch(() => {});
+      setError(error.message);
     } finally {
       setSaving(false);
     }
   }
   function open(entry) {
     setPhoto(null);
+    setCrop(false);
     setRemoveImage(false);
     setError("");
     setForm(
@@ -194,6 +118,21 @@ export default function Progress() {
           (x) =>
             new Date(today()) - new Date(x.date) <= Number(range) * 86400000,
         );
+  if (!p)
+    return (
+      <>
+        <PageHeading title="Progress" />
+        <Empty
+          title="Finish setup to record check-ins"
+          text="Add your starting weight, goal and check-in frequency."
+          action={
+            <Link className="btn-primary" to="/profile">
+              Finish setup
+            </Link>
+          }
+        />
+      </>
+    );
   return (
     <>
       <PageHeading
@@ -384,32 +323,24 @@ export default function Progress() {
                 placeholder="Energy, confidence, a small win…"
               />
             </Field>
-            <Field
-              label="Progress photo (optional, up to 5 MB)"
-              name="checkin-photo"
-              type="file"
-              accept="image/*"
-              onChange={(e) => setPhoto(e.target.files[0] || null)}
-            />
-            {form.photo && !removeImage && (
-              <div className="photo-edit">
-                <Photo
-                  id={form.photo}
-                  alt="Current progress photo"
-                  className="progress-thumbnail"
-                />
-                <button
-                  type="button"
-                  className="text-button"
-                  onClick={() => setRemoveImage(true)}
-                >
-                  Remove photo
-                </button>
-              </div>
+            {!user.demo && (
+              <PhotoField
+                name="checkin-photo"
+                label="Progress photo"
+                file={photo}
+                onChange={setPhoto}
+                crop={crop}
+                onCrop={setCrop}
+                existing={removeImage ? null : form.photo}
+                onRemove={() => {
+                  setPhoto(null);
+                  setRemoveImage(true);
+                }}
+              />
             )}
             <p className="form-hint">
               One entry per {form.frequency === "weekly" ? "week" : "month"}.
-              Your photo is saved privately on this browser.
+              Uploaded photos stay private to this account.
             </p>
             {error && (
               <p className="form-error" role="alert">
@@ -445,7 +376,7 @@ export default function Progress() {
             </div>
           ))
         ) : (
-          <p className="muted">Your sample profile has no earlier goals.</p>
+          <p className="muted">No earlier goals are recorded.</p>
         )}
         <h3>Target revisions</h3>
         {user.targetHistory.length ? (
@@ -453,7 +384,8 @@ export default function Progress() {
             <div className="history-entry" key={t.id}>
               <strong>{t.reason}</strong>
               <p>
-                {t.date} · {t.before.calories} → {t.after.calories} kcal
+                {t.date} · {t.before ? `${t.before.calories} → ` : ""}
+                {(t.after || t.targets)?.calories} kcal
               </p>
             </div>
           ))

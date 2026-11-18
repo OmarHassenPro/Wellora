@@ -1,0 +1,270 @@
+import { randomUUID } from "node:crypto";
+import { mkdir } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
+
+test("the reveal lasts about three seconds, replays, skips and respects reduced motion", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    let started;
+    new MutationObserver(() => {
+      const reveal = document.querySelector(".brand-reveal[open]");
+      if (reveal && started === undefined) started = performance.now();
+      else if (
+        !reveal &&
+        started !== undefined &&
+        !window.welloraRevealDuration
+      ) {
+        window.welloraRevealDuration = performance.now() - started;
+      }
+    }).observe(document, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["open"],
+    });
+  });
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Skip intro" })).toBeVisible();
+  await expect(page.locator(".brand-reveal")).toHaveCSS(
+    "animation-duration",
+    "3s",
+  );
+  await expect(page.locator(".brand-reveal")).toHaveCount(0, { timeout: 4500 });
+  const duration = await page.evaluate(() => window.welloraRevealDuration);
+  expect(duration).toBeGreaterThanOrEqual(2800);
+  expect(duration).toBeLessThanOrEqual(3100);
+  console.log(`Observed reveal duration: ${Math.round(duration)} ms`);
+  await page.reload();
+  await page.getByRole("button", { name: "Skip intro" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Eat well. Move well." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /explore.*demo/i }),
+  ).toHaveCount(0);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Eat well. Move well." }),
+  ).toBeVisible();
+  await expect(page.locator(".brand-reveal")).toHaveCount(0);
+});
+
+test("an isolated account can finish setup and use the main features", async ({
+  page,
+  browser,
+}) => {
+  const id = `browser-${randomUUID().slice(0, 8)}`;
+  const email = `${id}@example.com`;
+  const password = "wellora-browser-test-123";
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Get started" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("First name").fill("Browser");
+  await dialog.getByLabel("Username").fill(id);
+  await dialog.getByLabel("Email address").fill(email);
+  await dialog.getByLabel("Password", { exact: true }).fill(password);
+  await dialog.getByLabel(/at least 18/).check();
+  await dialog.getByLabel("Remember me").check();
+  await dialog
+    .getByRole("button", { name: "Create account", exact: true })
+    .click();
+  await expect(page).toHaveURL(/\/today$/);
+  try {
+    const cookie = (await page.context().cookies()).find(
+      (row) => row.name === "wellora_session",
+    );
+    expect(cookie.httpOnly).toBe(true);
+    expect(cookie.expires).toBeGreaterThan(Date.now() / 1000);
+    await page.getByRole("link", { name: "Finish setup" }).last().click();
+    await expect(
+      page.getByRole("heading", { name: "Finish setup" }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Finish setup" }).last().click();
+    await page.getByLabel("Last name").fill("Verification");
+    await page.getByLabel("Date of birth").fill("2000-05-18");
+    await page.getByLabel("Sex used for energy estimates").selectOption("male");
+    await page.getByLabel("Height (cm)").fill("175");
+    await page.getByLabel("Current weight (kg)").fill("75");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Maintain" }).click();
+    await page.getByLabel("Target weight (kg)").fill("75");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: "Finish setup" }).click();
+    await expect(page).toHaveURL(/\/profile$/);
+    await expect(
+      page.getByRole("heading", { name: "Profile and preferences" }),
+    ).toBeVisible();
+
+    await page.goto("/recipes");
+    await expect(page.getByText("191 recipes", { exact: true })).toBeVisible();
+    await page
+      .getByRole("button", { name: "View Tunisian Ojja with Eggs" })
+      .click();
+    await expect(
+      dialog.getByRole("heading", { name: "The story behind the dish" }),
+    ).toBeVisible();
+    await expect(dialog.getByText(/Sodium is unknown/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.goto("/planner");
+    await page.getByRole("button", { name: "Next week" }).click();
+    await page.getByRole("button", { name: "Generate week" }).click();
+    await dialog.getByLabel("Days from Monday").fill("1");
+    for (const slot of ["Lunch", "Dinner", "Snack"])
+      await dialog.getByLabel(slot, { exact: true }).uncheck();
+    await dialog.getByRole("button", { name: "Preview plan" }).click();
+    await expect(
+      dialog.getByRole("heading", { name: "Review your checkout estimate" }),
+    ).toBeVisible();
+    const accept = dialog.getByLabel("Save with incomplete pricing");
+    if (await accept.isVisible()) await accept.check();
+    await dialog.getByRole("button", { name: "Confirm and save" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByRole("status")).toContainText("Meal plan saved.");
+
+    await page.goto("/groceries");
+    await page.getByLabel("Store", { exact: true }).selectOption("Monoprix");
+    await expect(
+      page.getByText("272 products.", { exact: false }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Dated Monoprix promotion/).first(),
+    ).toBeVisible();
+    await page.goto("/pantry");
+    await page.getByRole("button", { name: "Add pantry stock" }).click();
+    await dialog.getByLabel("Quantity").fill("200");
+    await dialog.getByRole("button", { name: "Confirm" }).click();
+    await expect(
+      page.getByText(/200 g|200 ml|200 piece/).first(),
+    ).toBeVisible();
+
+    await page.goto("/shopping");
+    await page.getByRole("button", { name: "Add item" }).click();
+    await dialog.getByLabel("Item name").fill("Browser sample grocery");
+    await dialog.getByLabel("Price per item in TND (optional)").fill("2.15");
+    await dialog.getByRole("button", { name: "Confirm" }).click();
+    await page
+      .getByRole("button", { name: "Mark Browser sample grocery purchased" })
+      .click();
+    await dialog.getByRole("button", { name: "Confirm" }).click();
+    await expect(
+      page.getByText("Paid 2.150 TND", { exact: true }),
+    ).toBeVisible();
+    for (const format of ["PDF", "XLSX"]) {
+      const downloading = page.waitForEvent("download");
+      await page.getByRole("button", { name: `Export ${format}` }).click();
+      expect((await downloading).suggestedFilename()).toMatch(
+        /wellora-shopping\.(pdf|xlsx)/i,
+      );
+    }
+
+    await page.goto("/food-log");
+    await page.getByRole("button", { name: "Log food" }).click();
+    await dialog.getByLabel("Meal or drink name").fill("Browser lunch");
+    await dialog.getByLabel("Calories (kcal)").fill("340");
+    await dialog.getByLabel("Save this meal for next time").check();
+    await dialog.getByRole("button", { name: "Add to food log" }).click();
+    await expect(
+      page.getByText("Browser lunch", { exact: true }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "AI estimate" }).click();
+    await expect(
+      dialog.getByText(/AI food estimation is unavailable/),
+    ).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.goto("/activity");
+    await page
+      .getByRole("button", { name: /update.*steps|log steps|record steps/i })
+      .first()
+      .click();
+    await dialog.getByLabel(/total steps/i).fill("3100");
+    await dialog.getByRole("button", { name: "Save steps" }).click();
+    await expect(
+      page.getByText("3,100", { exact: true }).first(),
+    ).toBeVisible();
+    await page.goto("/progress");
+    await page.getByRole("button", { name: "Add check-in" }).click();
+    await dialog.getByLabel("Weight (kg)").fill("74.5");
+    await dialog.getByRole("button", { name: "Save my check-in" }).click();
+    await expect(
+      page.getByText("74.5", { exact: false }).first(),
+    ).toBeVisible();
+    await page.goto("/coach");
+    await expect(
+      page.getByRole("heading", { name: "Coach is unavailable in this setup" }),
+    ).toBeVisible();
+    await page.goto("/");
+    await expect(page).toHaveURL(/\/today$/);
+    await expect(page.locator(".brand-reveal")).toHaveCount(0);
+    await expect(page.getByText(/3100|3,100/).first()).toBeVisible();
+
+    const mobile = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      reducedMotion: "reduce",
+    });
+    try {
+      const second = await mobile.newPage();
+      await second.goto("/");
+      await second.getByRole("button", { name: "Sign in" }).first().click();
+      const signIn = second.getByRole("dialog");
+      await signIn.getByLabel("Email or username").fill(id);
+      await signIn.getByLabel("Password", { exact: true }).fill(password);
+      await signIn
+        .getByRole("button", { name: "Sign in", exact: true })
+        .click();
+      await expect(second).toHaveURL(/\/today$/);
+      await second.getByRole("button", { name: "Open navigation" }).click();
+      await expect(
+        second.getByRole("navigation", { name: "Mobile navigation" }),
+      ).toBeVisible();
+      await second
+        .getByRole("link", { name: "Food log", exact: true })
+        .first()
+        .click();
+      await expect(
+        second.getByText("Browser lunch", { exact: true }),
+      ).toBeVisible();
+      expect(
+        await second.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(392);
+    } finally {
+      await mobile.close();
+    }
+    expect(errors).toEqual([]);
+  } finally {
+    await page.request.delete("/api/account");
+  }
+});
+
+test("the seed is shared and the administration data is role-protected", async ({
+  page,
+}) => {
+  const login = await page.request.post("/api/auth/login", {
+    data: { identifier: "amine@wellora.com", password: "12345678" },
+  });
+  expect(login.ok()).toBe(true);
+  const { user } = await login.json();
+  expect(user.demo).toBe(true);
+  expect(user.plan.length).toBeGreaterThan(0);
+  expect((await page.request.get("/api/admin")).status()).toBe(403);
+  await page.goto("/today");
+  await expect(
+    page.getByText("Shared classroom account", { exact: false }).first(),
+  ).toBeVisible();
+  if (process.env.WELLORA_CAPTURE === "1") {
+    await mkdir(".wellora/qa", { recursive: true });
+    await page.screenshot({ path: ".wellora/qa/today.png" });
+    await page.goto("/recipes");
+    await expect(page.getByText("191 recipes", { exact: true })).toBeVisible();
+    await page
+      .getByRole("button", { name: "View Tunisian Ojja with Eggs" })
+      .click();
+    await page.screenshot({ path: ".wellora/qa/recipe.png" });
+  }
+});

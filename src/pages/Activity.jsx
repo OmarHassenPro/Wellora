@@ -39,10 +39,10 @@ export default function Activity() {
     [steps, setSteps] = useState("");
   const daySteps = user.stepLogs.find((s) => s.date === date)?.steps || 0,
     rows = user.activities.filter((a) => a.date === date),
-    stepGoal = user.profile.stepGoal || 8000,
+    stepGoal = user.profile?.stepGoal || 8000,
     monday = weekStart(date),
     week = Array.from({ length: 7 }, (_, i) => addDays(monday, i)),
-    height = user.profile.height,
+    height = user.profile?.height,
     weight = activityWeight(user, form?.date || date, form?.weight),
     isCustom = form?.type === "other",
     calories = isCustom
@@ -83,7 +83,7 @@ export default function Activity() {
   return (
     <>
       <PageHeading
-        title="Fitness tracker"
+        title="Activity tracker"
         description="Track daily steps, activity time and active calories."
         action={
           <button
@@ -192,9 +192,11 @@ export default function Activity() {
               Update steps
             </button>
           </div>
-          <span className="tracker-distance">
-            <strong>{stepDistance(daySteps, height)}</strong> km est.
-          </span>
+          {height && (
+            <span className="tracker-distance">
+              <strong>{stepDistance(daySteps, height)}</strong> km est.
+            </span>
+          )}
         </section>
         <section className="panel activity-number">
           <span className="icon-tile">

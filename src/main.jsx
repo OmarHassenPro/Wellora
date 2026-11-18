@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { HashRouter } from "react-router-dom";
+import { BrowserRouter } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "@fontsource/poppins/latin-400.css";
 import "@fontsource/poppins/latin-500.css";
@@ -10,6 +10,7 @@ import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "./styles.css";
 import "./editorial.css";
+import "./integration.css";
 import App from "./App";
 import { AppProvider } from "./context/AppContext";
 class ErrorBoundary extends React.Component {
@@ -27,7 +28,7 @@ class ErrorBoundary extends React.Component {
           <h1>Let’s take a little pause.</h1>
           <p>
             Something interrupted this page. Reload to try again. Your saved
-            records remain on this browser.
+            records are saved on the Wellora server.
           </p>
           <button onClick={() => window.location.reload()}>
             Reload Wellora
@@ -37,14 +38,17 @@ class ErrorBoundary extends React.Component {
     return this.props.children;
   }
 }
+if (location.pathname === "/" && location.hash.startsWith("#/")) {
+  history.replaceState(null, "", location.hash.slice(1));
+}
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <HashRouter>
+      <BrowserRouter>
         <AppProvider>
           <App />
         </AppProvider>
-      </HashRouter>
+      </BrowserRouter>
     </ErrorBoundary>
   </React.StrictMode>,
 );

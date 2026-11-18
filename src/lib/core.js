@@ -73,6 +73,7 @@ export function scaleNutrition(n, factor) {
   return Object.fromEntries(nutrients.map((k) => [k, round(n[k] * factor, 1)]));
 }
 export function recipeNutrition(recipe, foods, servings = 1) {
+  if (recipe.nutrition) return scaleNutrition(recipe.nutrition, servings);
   const total = emptyNutrition();
   for (const ingredient of recipe.ingredients) {
     const food = foods.find((item) => item.id === ingredient.foodId);
@@ -82,6 +83,7 @@ export function recipeNutrition(recipe, foods, servings = 1) {
   return scaleNutrition(total, servings / recipe.servings);
 }
 export function recipeAllergens(recipe, foods) {
+  if (recipe.knownAllergens) return recipe.knownAllergens;
   return [
     ...new Set(
       recipe.ingredients.flatMap(
@@ -91,6 +93,7 @@ export function recipeAllergens(recipe, foods) {
   ];
 }
 export function isSafeRecipe(recipe, foods, allergies = []) {
+  if (recipe.allergenUncertainty && allergies.length) return false;
   return !recipeAllergens(recipe, foods).some((a) =>
     allergies.map((v) => v.toLowerCase()).includes(a.toLowerCase()),
   );

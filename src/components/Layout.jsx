@@ -9,7 +9,7 @@ const nav = [
   ["/recipes", "Recipes", "book"],
   ["/shopping", "Shopping", "bag"],
   ["/food-log", "Food log", "food"],
-  ["/activity", "Fitness", "steps"],
+  ["/activity", "Activity", "steps"],
   ["/progress", "Progress", "chart"],
 ];
 export default function Layout() {
@@ -34,10 +34,9 @@ export default function Layout() {
     return () => window.removeEventListener("keydown", escape);
   }, []);
   if (!user) return <Navigate to="/" replace />;
-  if (!user.onboarded) return <Navigate to="/onboarding" replace />;
   if (
     user.role === "admin" &&
-    !["/admin", "/settings"].includes(location.pathname)
+    !["/admin", "/settings", "/profile"].includes(location.pathname)
   )
     return <Navigate to="/admin" replace />;
   const links =
@@ -92,7 +91,7 @@ export default function Layout() {
                 {user.profile?.avatar ? (
                   <Photo id={user.profile.avatar} alt="Profile" />
                 ) : (
-                  user.firstName[0] + user.lastName[0]
+                  user.firstName.slice(0, 1) + user.lastName.slice(0, 1)
                 )}
               </button>
               {menu && (
@@ -107,6 +106,16 @@ export default function Layout() {
                       {user.firstName} {user.lastName}
                     </strong>
                     <small>{user.email}</small>
+                    {user.role !== "admin" && (
+                      <Link to="/profile" onClick={() => setMenu(false)}>
+                        <Icon name="users" /> Profile
+                      </Link>
+                    )}
+                    {user.role !== "admin" && (
+                      <Link to="/coach" onClick={() => setMenu(false)}>
+                        <Icon name="spark" /> Coach
+                      </Link>
+                    )}
                     <Link to="/settings" onClick={() => setMenu(false)}>
                       <Icon name="settings" />
                       Settings
@@ -144,28 +153,43 @@ export default function Layout() {
               </NavLink>
             ))}
             {user.role !== "admin" && (
-              <NavLink to="/settings" onClick={() => setMobile(false)}>
-                <Icon name="settings" />
-                Settings
-              </NavLink>
+              <>
+                <NavLink to="/pantry" onClick={() => setMobile(false)}>
+                  <Icon name="food" /> My kitchen
+                </NavLink>
+                <NavLink to="/coach" onClick={() => setMobile(false)}>
+                  <Icon name="spark" /> Coach
+                </NavLink>
+                <NavLink to="/profile" onClick={() => setMobile(false)}>
+                  <Icon name="users" /> Profile
+                </NavLink>
+              </>
             )}
           </nav>
         )}
       </header>
-      <div className="demo-strip">
-        <span>
-          <span className="live-dot" /> FRONTEND DEMO
-        </span>
-        <p>
-          {user.id === "demo"
-            ? "You’re exploring Amine’s sample journey."
-            : "Your demo profile is saved on this browser."}{" "}
-          Prices & nutrition are sample data.
-        </p>
-        <Link to="/settings">
-          Manage demo <Icon name="arrow" size={14} />
-        </Link>
-      </div>
+      {user.demo && (
+        <div className="demo-strip">
+          <span>
+            <span className="live-dot" /> SHARED CLASSROOM ACCOUNT
+          </span>
+          <p>
+            Amine is fictional. Changes are visible to everyone who signs in to
+            this account.
+          </p>
+        </div>
+      )}
+      {!user.onboarded && (
+        <div className="demo-strip">
+          <p>
+            Finish your profile to unlock personalised planning and progress
+            check-ins.
+          </p>
+          <Link to="/profile">
+            Finish setup <Icon name="arrow" size={14} />
+          </Link>
+        </div>
+      )}
       {storageError && (
         <div className="alert-banner" role="alert">
           {storageError}

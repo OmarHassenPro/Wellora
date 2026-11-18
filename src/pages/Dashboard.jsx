@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Empty, Icon, WeightChart } from "../components/UI";
 import { LogRecipeDialog, RecipeDetails } from "../components/RecipeDetails";
-import { foods } from "../data/catalog";
 import {
   addDays,
   currentStreak,
@@ -12,7 +11,6 @@ import {
   niceDate,
   recipeNutrition,
   round,
-  shoppingTotals,
   sumNutrition,
   today,
 } from "../lib/core";
@@ -180,6 +178,7 @@ function Movement({ user, date, days, selectDate }) {
 
 export default function Dashboard() {
   const { user, db } = useApp();
+  const { foods } = db;
   const current = today();
   const [date, setDate] = useState(current);
   const [detail, setDetail] = useState(null);
@@ -188,12 +187,20 @@ export default function Dashboard() {
     return (
       <div className="panel">
         <Empty
-          title="Administrator workspace"
-          text="Manage accounts, review reports and edit the catalogue."
+          title={`Welcome, ${user.firstName}`}
+          text="Finish setup to see your targets, meal plan and weight trend here. You can already browse recipes and record food or steps."
           action={
-            <Link className="btn-primary" to="/admin">
-              Open administration <Icon name="arrow" />
-            </Link>
+            <div className="action-row">
+              <Link className="btn-primary" to="/profile">
+                Finish setup <Icon name="arrow" />
+              </Link>
+              <Link className="btn-soft" to="/recipes">
+                Browse recipes
+              </Link>
+              <Link className="btn-soft" to="/food-log">
+                Food log
+              </Link>
+            </div>
           }
         />
       </div>
@@ -207,13 +214,12 @@ export default function Dashboard() {
     a.date.localeCompare(b.date),
   );
   const latest = progress.at(-1);
-  const shopping = user.shopping && shoppingTotals(user.shopping.items);
+  const shopping = user.shopping?.totals;
   const target =
     [...(user.targetHistory || [])]
       .reverse()
       .filter((revision) => revision.date > date && revision.before)
-      .sort((a, b) => a.date.localeCompare(b.date))
-      [0]?.before || user.targets;
+      .sort((a, b) => a.date.localeCompare(b.date))[0]?.before || user.targets;
   return (
     <div className="journal">
       <header className="journal-heading">
@@ -378,7 +384,11 @@ export default function Dashboard() {
               <>
                 <div className="journal-basket-value">
                   <strong>{money(shopping.estimated)}</strong>
-                  <span>estimated</span>
+                  <span>
+                    {shopping.total === null
+                      ? "known costs only"
+                      : "remaining estimate"}
+                  </span>
                 </div>
                 <Meter
                   value={shopping.estimated}
@@ -386,7 +396,8 @@ export default function Dashboard() {
                   color="var(--journal-gold)"
                 />
                 <small>
-                  {money(user.shopping.budget)} budget · {shopping.purchased}{" "}
+                  {money(user.shopping.budget)} budget ·{" "}
+                  {user.shopping.items.filter((item) => item.purchased).length}{" "}
                   checked off
                 </small>
               </>
