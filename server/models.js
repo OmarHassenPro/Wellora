@@ -73,3 +73,38 @@ export const Session = model("Session", {
   credentialVersion: { type: Number, required: true },
   expires: { type: Date, expires: 0, required: true },
 });
+
+export const Store = model("Store", {
+  name: { type: String, required: true, unique: true },
+  country: { type: String, default: "Tunisia" },
+});
+export const Product = model("Product", {
+  sourceId: { type: String, unique: true, required: true },
+  store: { type: String, required: true, index: true },
+  name: { type: String, required: true, index: true },
+  category: String,
+  raw: Schema.Types.Mixed,
+  source: Schema.Types.Mixed,
+  price: Schema.Types.Mixed,
+  priceOverride: Schema.Types.Mixed,
+  priceHistory: [Schema.Types.Mixed],
+  active: { type: Boolean, default: true },
+});
+export const Recipe = model("Recipe", {
+  recipeId: { type: String, unique: true, required: true },
+  name: { type: String, required: true },
+  mealType: { type: String, index: true },
+  raw: Schema.Types.Mixed,
+  source: Schema.Types.Mixed,
+  contentVersion: String,
+  reviewStatus: { type: String, default: "draft" },
+  active: { type: Boolean, default: true },
+});
+export const IngredientLink = model("IngredientLink", {
+  key: { type: String, unique: true, required: true },
+  ingredientId: { type: String, index: true, required: true },
+  unit: String,
+  basis: String,
+  status: String,
+  candidates: [Schema.Types.Mixed],
+});

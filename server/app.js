@@ -8,6 +8,7 @@ import { authRouter } from "./auth.js";
 import { config } from "./config.js";
 import { HttpError } from "./http.js";
 import { profileRouter } from "./profile.js";
+import { catalogueRouter } from "./catalogue.js";
 
 export function createApp() {
   if (!config.secret || config.secret.length < 32) throw new Error("Set SESSION_SECRET to at least 32 random characters.");
@@ -34,6 +35,7 @@ export function createApp() {
   });
   app.use("/api/auth", authRouter);
   app.use("/api/profile", profileRouter);
+  app.use("/api/catalogue", catalogueRouter);
   app.use("/api", (_req, _res, next) => next(new HttpError(404, "This API route does not exist.")));
   const dist = resolve("dist");
   if (existsSync(dist)) {
