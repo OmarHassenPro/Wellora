@@ -1,0 +1,75 @@
+import mongoose from "mongoose";
+
+const { Schema } = mongoose;
+const options = { timestamps: true };
+const model = (name, fields, settings = options) =>
+  mongoose.model(name, new Schema(fields, settings));
+const owner = { type: Schema.Types.ObjectId, ref: "User", required: true };
+const record = new Schema({
+  id: { type: String, required: true },
+  date: String,
+}, { _id: false, strict: false });
+const pantryRecord = new Schema({
+  id: { type: String, required: true },
+  foodId: { type: String, required: true },
+  quantity: { type: Number, min: 0, required: true },
+  unit: { type: String, enum: ["g", "ml", "piece", "kg", "l"], required: true },
+  expiry: String,
+}, { _id: false, strict: false });
+const notification = new Schema({
+  id: { type: String, required: true },
+  date: String,
+  title: String,
+  text: String,
+  read: { type: Boolean, default: false },
+}, { _id: false });
+const profile = new Schema({
+  firstName: String, lastName: String, birthDate: String, sex: String,
+  height: Number, weight: Number, startingWeight: Number, targetWeight: Number,
+  goal: String, targetDate: String, activity: String, diet: String,
+  allergies: [String], dislikes: String, budget: Number, stores: [String],
+  storePolicy: String, checkinFrequency: String, checkinDay: String,
+  monthlyDay: Number, stepGoal: Number, professionalGuidance: String, avatar: String,
+  autoTargets: Boolean,
+}, { _id: false });
+const targets = new Schema({
+  calories: Number, protein: Number, carbs: Number, fat: Number,
+}, { _id: false });
+
+export const User = model("User", {
+  firstName: { type: String, required: true },
+  lastName: { type: String, default: "" },
+  email: { type: String, required: true, unique: true },
+  username: { type: String, required: true, unique: true },
+  passwordHash: { type: String, required: true, select: false },
+  role: { type: String, enum: ["user", "admin"], default: "user" },
+  status: { type: String, enum: ["active", "suspended", "deleted"], default: "active" },
+  demo: { type: Boolean, default: false },
+  adultConfirmedAt: Date,
+  credentialVersion: { type: Number, default: 0 },
+  resetDigest: { type: String, select: false },
+  resetExpiry: { type: Date, select: false },
+});
+
+// Keep each member's personal records together so a receipt and its pantry change
+// can succeed in the same atomic write on standalone local MongoDB.
+export const Journal = model("Journal", {
+  owner: { ...owner, unique: true },
+  revision: { type: Number, default: 0 },
+  onboarded: { type: Boolean, default: false },
+  profile: { type: profile, default: null },
+  targets: { type: targets, default: null },
+  logs: [record], activities: [record], stepLogs: [record], progress: [record],
+  pantry: [pantryRecord], plan: [record], planHistory: [record],
+  shopping: { type: Schema.Types.Mixed, default: null },
+  shoppingHistory: [Schema.Types.Mixed],
+  targetHistory: [record], goalHistory: [record], notifications: [notification],
+  favorites: [String], savedMeals: [record],
+});
+
+export const Session = model("Session", {
+  owner: { ...owner, index: true },
+  digest: { type: String, unique: true, required: true },
+  credentialVersion: { type: Number, required: true },
+  expires: { type: Date, expires: 0, required: true },
+});
