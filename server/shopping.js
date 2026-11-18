@@ -1,0 +1,164 @@
+import { Router } from "express";
+import { z } from "zod";
+import { toMillimes, uid, weekStart } from "../src/lib/core.js";
+import { memberState, requireUser } from "./auth.js";
+import { loadCatalogue, normalUnit } from "./catalogue.js";
+import { HttpError, parse } from "./http.js";
+import { saveJournal } from "./journal.js";
+import { rememberShopping, revisionField, verifyRevision } from "./planner.js";
+import { assertBudget, availablePrices, checkoutTotal, quoteBasket } from "./planning-service.js";
+
+const idField = z.string().min(1).max(440);
+const store = z.enum(["Carrefour", "Monoprix"]);
+const unit = z.enum(["g", "kg", "ml", "l", "piece"]);
+const countField = z.number().int().min(1).max(999);
+const moneyField = z.number().int().min(0).max(5_000_000);
+const edit = z.object({
+  id: idField, count: countField, productId: idField.optional(), revision: revisionField,
+  approveOverBudget: z.boolean().default(false),
+});
+const buy = z.object({
+  id: idField, count: countField, actualCost: moneyField,
+  requestId: z.uuid(),
+  addPantry: z.boolean(), approveOverBudget: z.boolean().default(false), revision: revisionField,
+});
+
+function priceUpdate(list, items, needsRefresh = false) {
+  return { ...list, items, totals: checkoutTotal(items), needsRefresh };
+}
+
+async function refreshList(state, week, stores, policy, budget, shopping = state.shopping) {
+  return quoteBasket({ plan: state.plan, logs: state.logs, pantry: state.pantry, prices: await availablePrices(),
+    stores, policy, week, previous: shopping, budget });
+}
+
+function listFor(state) {
+  if (!state.shopping) throw new HttpError(404, "Create a shopping list first.");
+  return state.shopping;
+}
+
+function approve(list, flag) {
+  if (flag || list.totals.actual + list.totals.estimated <= list.budget) return list;
+  assertBudget(list, true);
+}
+
+export const shoppingRouter = Router();
+shoppingRouter.use(requireUser);
+shoppingRouter.post("/refresh", async (req, res) => {
+  const input = parse(z.object({
+    revision: revisionField, stores: z.array(store).min(1).max(2).optional(),
+    policy: z.enum(["single", "multiple"]).optional(), cheapest: z.boolean().default(false),
+  }), req.body);
+  const state = await memberState(req.user);
+  verifyRevision(state, input.revision);
+  const week = state.shopping?.week || weekStart();
+  const previous = input.cheapest && state.shopping ? {
+    ...state.shopping, items: state.shopping.items.map((item) => ({ ...item, preferredProduct: undefined, requestedCount: undefined })),
+  } : state.shopping;
+  const next = await refreshList(state, week,
+    [...new Set(input.stores || previous?.stores || state.profile?.stores || ["Carrefour", "Monoprix"])],
+    input.policy || previous?.storePolicy || state.profile?.storePolicy || "multiple",
+    toMillimes(state.profile?.budget || 120), previous);
+  // A refresh is an estimate of the existing plan. It does not approve spending.
+  return res.json({ user: await saveJournal(req.user, state.revision, {
+    shopping: next, shoppingHistory: state.shopping ? [state.shopping, ...state.shoppingHistory].slice(0, 14) : [],
+  }) });
+});
+
+shoppingRouter.post("/item", async (req, res) => {
+  const input = parse(edit, req.body);
+  const state = await memberState(req.user);
+  verifyRevision(state, input.revision);
+  const list = listFor(state);
+  const original = list.items.find((item) => item.id === input.id && !item.purchased);
+  if (!original || original.missing || !original.count) throw new HttpError(404, "This shopping item cannot be changed.");
+  const option = (original.options || [original]).find((row) => row.productId === (input.productId ?? original.productId));
+  if (!option || input.count < (option.count && !original.custom ? option.count : 1)) {
+    throw new HttpError(422, "Use enough packages to cover the remaining meal requirement.");
+  }
+  const selected = { ...original, ...option, count: input.count, subtotal: option.unitPrice === null ? null : input.count * option.unitPrice,
+    preferredProduct: option.productId, requestedCount: input.count };
+  const next = approve(priceUpdate(list, list.items.map((item) => item.id === original.id ? selected : item)), input.approveOverBudget);
+  return res.json({ user: await saveJournal(req.user, state.revision, { shopping: next }) });
+});
+
+shoppingRouter.post("/custom", async (req, res) => {
+  const input = parse(z.object({ name: z.string().trim().min(1).max(100), count: countField,
+    unitPrice: moneyField.nullable(), revision: revisionField, approveOverBudget: z.boolean().default(false),
+  }), req.body);
+  const state = await memberState(req.user);
+  verifyRevision(state, input.revision);
+  const list = state.shopping || await refreshList(state, weekStart(), state.profile?.stores || ["Carrefour", "Monoprix"],
+    state.profile?.storePolicy || "multiple", toMillimes(state.profile?.budget || 120));
+  const item = { id: uid(), name: input.name, count: input.count, unit: "piece", packageSize: 1,
+    unitPrice: input.unitPrice, missing: input.unitPrice === null, reason: "No manual price entered.",
+    subtotal: input.unitPrice === null ? null : input.count * input.unitPrice, custom: true };
+  const next = approve(priceUpdate(list, [...list.items, item]), input.approveOverBudget);
+  return res.json({ user: await saveJournal(req.user, state.revision, { shopping: next }) });
+});
+
+shoppingRouter.post("/purchase", async (req, res) => {
+  const input = parse(buy, req.body);
+  const state = await memberState(req.user);
+  const list = listFor(state);
+  if (list.items.some((item) => item.purchased && item.requestId === input.requestId)) return res.json({ user: state });
+  const original = list.items.find((item) => item.id === input.id);
+  if (!original) throw new HttpError(404, "This shopping item is unavailable.");
+  if (original.purchased) return res.json({ user: state });
+  verifyRevision(state, input.revision);
+  if (!original.count) throw new HttpError(422, "This ingredient needs a known package size before it can be marked purchased.");
+  const pantry = [...state.pantry];
+  const receiptId = uid();
+  const batchId = input.addPantry && original.key ? `purchase-${receiptId}` : null;
+  if (batchId) pantry.push({ id: batchId, foodId: original.foodId, unit: original.unit,
+    quantity: input.count * original.packageSize, key: original.key, expiry: "" });
+  const receipt = { ...original, id: receiptId, originalId: original.id, requestId: input.requestId, purchased: true,
+    actualCost: input.actualCost, actualCount: input.count, addedToPantry: Boolean(batchId), pantryBatchId: batchId, options: undefined };
+  const temporary = priceUpdate(list, list.items.map((item) => item.id === original.id ? receipt : item), true);
+  const next = approve(await refreshList({ ...state, pantry }, list.week, list.stores, list.storePolicy, list.budget, temporary), input.approveOverBudget);
+  return res.json({ user: await saveJournal(req.user, state.revision, { shopping: next, pantry }) });
+});
+
+shoppingRouter.post("/remove", async (req, res) => {
+  const input = parse(z.object({ id: idField, revision: revisionField }), req.body);
+  const state = await memberState(req.user);
+  const list = listFor(state);
+  const item = list.items.find((row) => row.id === input.id);
+  if (!item) return res.json({ user: state });
+  verifyRevision(state, input.revision);
+  if (!item.purchased && !item.custom) throw new HttpError(422, "Change the meal plan to remove a required ingredient.");
+  const linkedBatch = state.pantry.find((batch) => batch.id === item.pantryBatchId);
+  if (item.pantryBatchId && linkedBatch?.quantity !== item.actualCount * item.packageSize) {
+    throw new HttpError(422, "This receipt's pantry stock has changed. Keep the receipt and adjust stock in My kitchen.");
+  }
+  const pantry = state.pantry.filter((batch) => batch.id !== item.pantryBatchId);
+  const items = list.items.filter((row) => row.id !== input.id);
+  if (item.purchased && item.custom) items.push({ ...item, id: item.originalId, purchased: false, actualCost: null, actualCount: null });
+  const shopping = priceUpdate(list, items, Boolean(item.purchased));
+  const next = item.purchased ? await refreshList({ ...state, pantry }, list.week, list.stores, list.storePolicy, list.budget, shopping) : shopping;
+  return res.json({ user: await saveJournal(req.user, state.revision, { shopping: next, pantry }) });
+});
+
+shoppingRouter.post("/pantry", async (req, res) => {
+  const input = parse(z.object({
+    id: idField.optional(), key: idField, unit, quantity: z.number().positive().max(100_000),
+    expiry: z.union([z.iso.date(), z.literal("")]), revision: revisionField,
+  }), req.body);
+  const state = await memberState(req.user);
+  verifyRevision(state, input.revision);
+  const { recipes } = await loadCatalogue();
+  const part = recipes.flatMap((recipe) => recipe.ingredients).find((ingredient) => ingredient.key === input.key);
+  if (!part || normalUnit(input.unit) !== part.unit) throw new HttpError(422, "Choose a compatible ingredient preparation and unit.");
+  if (input.id && !state.pantry.some((row) => row.id === input.id)) throw new HttpError(404, "This pantry batch is unavailable.");
+  const batch = { id: input.id || uid(), key: part.key, foodId: part.foodId, quantity: input.quantity, unit: input.unit, expiry: input.expiry };
+  const pantry = [...state.pantry.filter((row) => row.id !== batch.id), batch];
+  return res.json({ user: await saveJournal(req.user, state.revision, { pantry, ...(state.shopping ? { shopping: { ...state.shopping, needsRefresh: true } } : {}) }) });
+});
+
+shoppingRouter.post("/pantry/remove", async (req, res) => {
+  const input = parse(z.object({ id: idField, revision: revisionField }), req.body);
+  const state = await memberState(req.user);
+  verifyRevision(state, input.revision);
+  const pantry = state.pantry.filter((row) => row.id !== input.id);
+  return res.json({ user: await saveJournal(req.user, state.revision, { pantry, ...(state.shopping ? { shopping: { ...state.shopping, needsRefresh: true } } : {}) }) });
+});

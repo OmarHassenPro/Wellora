@@ -4,8 +4,9 @@ import { after, before, test } from "node:test";
 import mongoose from "mongoose";
 import { config, connectDatabase } from "../server/config.js";
 import { createApp } from "../server/app.js";
-import { User, Session, Journal } from "../server/models.js";
-import { addDays, today } from "../src/lib/core.js";
+import { User, Session, Journal, IngredientLink, Product, Recipe } from "../server/models.js";
+import { ingredientKey } from "../server/catalogue.js";
+import { addDays, today, weekStart } from "../src/lib/core.js";
 
 let server;
 let base;
@@ -76,4 +77,70 @@ test("Finish setup rejects minors and stores profile and targets across independ
   assert.equal(ready.data.user.goalHistory.length, 1);
   const second = await request("/auth/login", { identifier: member.email, password: member.password });
   assert.deepEqual(second.data.user.targets, ready.data.user.targets);
+});
+
+test("planning, whole packs and purchase retries use private, atomic MongoDB records", async () => {
+  const member = { ...input, username: "planner-member", email: "planner@example.com" };
+  const login = await request("/auth/register", member);
+  const owner = login.data.user.id;
+  const auth = login.cookie;
+  const week = addDays(weekStart(), 7);
+  assert.equal((await request("/planner/preview", { week, slots: ["Breakfast"] }, auth)).status, 422);
+  const part = {
+    ingredient_id: "fixture-oats", name: "Oats", unit: "g", quantity: 600, weight_basis: "as sold",
+    known_allergens: [], reference_nutrients_per_100g: { calories_kcal: 100, protein_g: 4, carbohydrates_g: 15, fat_g: 3 },
+  };
+  const key = ingredientKey(part);
+  const raw = {
+    name: "Fixture porridge", meal_type: "breakfast", emoji: "🥣", country_of_origin: { country: "Tunisia" },
+    cultural_background: { paragraph: "Synthetic test story." }, yield: { servings: 1 }, prep_time_minutes: 5, cook_time_minutes: 5,
+    ingredients: [part], instructions: [{ text: "Cook." }], dietary_tags: ["vegan"], known_allergens: [],
+    nutrition_per_serving: { calories_kcal: 600, protein_g: 25, carbohydrates_g: 90, fat_g: 19 },
+    suggested_portions: { maintenance: { servings_of_base_portion: 1 } },
+  };
+  await Recipe.create({ recipeId: "WEL-B-TEST", name: raw.name, mealType: raw.meal_type, raw, contentVersion: "fixture" });
+  await Product.create({ sourceId: "fixture", store: "Carrefour", name: "Fixture pack",
+    price: { millimes: 6250, unit: "g", quantity: 500, kind: "site" } });
+  await IngredientLink.create({ key, ingredientId: part.ingredient_id, status: "reviewed_basis",
+    candidates: [{ status: "reviewed_basis", productId: "fixture", allergensVerified: false }] });
+  await Journal.updateOne({ owner }, { $set: { onboarded: true, profile: {
+    diet: "Balanced", stores: ["Carrefour"], storePolicy: "single", budget: 10, goal: "maintenance", dislikes: "",
+  }, targets: { calories: 2400, protein: 100, carbs: 290, fat: 80 } } });
+  const batch = await request("/shopping/pantry", { key, unit: "g", quantity: 200, expiry: "", revision: 0 }, auth);
+  assert.equal(batch.status, 200, JSON.stringify(batch.data));
+  const entry = { date: week, slot: "Breakfast", recipeId: "WEL-B-TEST", servings: 1 };
+  const generated = await request("/planner/preview", { week, days: 1, slots: ["Breakfast"], repeat: true }, auth);
+  assert.equal(generated.status, 200, JSON.stringify(generated.data));
+  assert.equal(generated.data.entries.length, 1);
+  const preview = await request("/planner/entry/preview", entry, auth);
+  assert.equal(preview.status, 200, JSON.stringify(preview.data));
+  assert.equal(preview.data.quote.items[0].count, 1);
+  assert.equal(preview.data.quote.items[0].needed, 400);
+  assert.equal(preview.data.quote.totals.total, 6250);
+  const over = await request("/planner/entry", { ...entry, servings: 2, revision: preview.data.revision }, auth);
+  assert.equal(over.status, 422);
+  assert.equal(over.data.details.shortfall, 2500);
+  const saved = await request("/planner/entry", { ...entry, revision: preview.data.revision }, auth);
+  assert.equal(saved.status, 200, JSON.stringify(saved.data));
+  const item = saved.data.user.shopping.items[0];
+  const buy = { id: item.id, requestId: randomUUID(), count: 1, actualCost: 6250, addPantry: true, revision: saved.data.user.revision };
+  assert.equal((await request("/shopping/purchase", { ...buy, actualCost: 11000 }, auth)).status, 422);
+  const purchased = await request("/shopping/purchase", buy, auth);
+  assert.equal(purchased.status, 200, JSON.stringify(purchased.data));
+  const retry = await request("/shopping/purchase", buy, auth);
+  assert.equal(retry.status, 200);
+  assert.equal(retry.data.user.pantry.reduce((sum, row) => sum + row.quantity, 0), 700);
+  assert.equal(retry.data.user.shopping.totals.actual, 6250);
+  const second = await request("/auth/login", { identifier: member.email, password: member.password });
+  assert.deepEqual(second.data.user.pantry, retry.data.user.pantry);
+  const other = await request("/auth/register", { ...input, username: "different", email: "different@example.com" });
+  assert.equal((await request("/shopping/purchase", buy, other.cookie)).status, 404);
+  assert.equal(other.data.user.pantry.length, 0);
+  await Journal.updateOne({ owner }, { $set: { "profile.allergies": ["soy"] } });
+  assert.equal((await request("/planner/preview", { week, days: 1, slots: ["Breakfast"] }, auth)).status, 422);
+  await Journal.updateOne({ owner }, { $set: { "profile.allergies": [] } });
+  await Product.updateOne({ sourceId: "fixture" }, { $set: { active: false } });
+  const incomplete = await request("/planner/entry/preview", { ...entry, date: addDays(week, 1) }, auth);
+  assert.equal(incomplete.data.quote.totals.total, null);
+  assert.equal((await request("/planner/entry", { ...entry, date: addDays(week, 1), revision: incomplete.data.revision }, auth)).status, 422);
 });
