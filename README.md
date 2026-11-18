@@ -1,83 +1,111 @@
 # Wellora
 
-Wellora is an English-language nutrition and fitness tracker for adults **18 and over** in Tunisia. Plan meals around local foods, compare a grocery basket in TND, record steps and activities, and follow progress over time.
+Wellora is Omar Hassen’s SMU MedTech MERN project for adults in Tunisia. It connects a meal planner, grocery basket and pantry with a food, activity and progress journal. The local build uses React and Vite, Express, and MongoDB with Mongoose. Core features run with zero paid services or AI keys.
 
-This release is a **React frontend demo**. Recipes, nutrition values, retailer prices and Amine’s example records are sample data. Your own entries stay in the browser where you create them.
+## Open and run in VS Code
 
-## Run the project
+Use Node.js 22.12 or newer, npm, and MongoDB Community Server. The bundled Windows task finds a standard MongoDB installation. Python is optional for the catalogue cross-check and project PDF.
 
-Use Node.js **22.12 or newer** and npm. Extract the project ZIP or clone the private repository with a GitHub account that has access.
-
-```sh
-git clone https://github.com/OmarHassenPro/Wellora.git
-cd Wellora
-code .
+```powershell
+code Wellora.code-workspace
+npm.cmd ci
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-If you extracted the ZIP, open the folder containing `package.json` in VS Code. In the integrated terminal, run the following commands.
+Paste the generated value into `SESSION_SECRET` in the local `.env`. For the fictional classroom account, set `SEED_DEMO=true`. Set `SEED_ADMIN=true` to enable the local administration seed. Use `Terminal → Run Task → Wellora: run local app` in VS Code, or run the following in its terminal.
 
-```sh
-npm ci
-npm run dev
+```powershell
+npm.cmd run mongo:windows
+npm.cmd run dev
 ```
 
-Open the localhost URL printed by Vite, normally `http://localhost:5173`. Keep the terminal running during use. Press **Ctrl+C** to stop. VS Code also provides **Terminal → Run Task → Wellora: start**. No environment file, database or API key is required. `.env.example` identifies configuration reserved for a future server.
+Open [Wellora locally](http://127.0.0.1:5173). The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. MongoDB runs on loopback port 27017. On macOS or Linux, start your local MongoDB instance before running `npm run dev`. If MongoDB on Windows is installed in a custom location, set `MONGOD_PATH` to its binary.
 
-| Command | Result |
+Run `npm run build` followed by `npm start` to serve the compiled frontend and API together on port 5000. Stop the dev task first if it already holds that port. `npm run api:watch` and `npm run web` are available as separate processes. Set `APP_ORIGIN` and `RESET_URL` to the actual browser origin and reset page URL when changing the local address.
+
+## Import the catalogues and seed accounts
+
+Place the original attachments in `private/sources/` using the names below. This folder is ignored by Git. The four attachments, local database, cross-check output, private uploads, and credentials stay on the local PC.
+
+| Local source name | Purpose |
 | --- | --- |
-| `npm test` | Run the Node test suite. |
-| `npm run build` | Build the production frontend into `dist/`. |
-| `npm run preview` | Serve an existing production build locally, normally at `http://localhost:4173`. |
-| `npm run format` | Format the frontend, tests and README with Prettier. |
+| `grocery_database.xlsx` | Import the `ALL` sheet only |
+| `Wellora_Recipe_Catalogue_191.json` | Import recipes by stable recipe ID |
+| `monoprix_carrefour_products.pdf` | Independently extract and compare existing text |
+| `Wellora_Illustrated_Recipe_Cookbook_191.pdf` | Verify recipe IDs and use as a presentation reference |
 
-The static build uses hash-based navigation. Serve `dist/` at the root of an HTTP or HTTPS site. Local password verification requires localhost or HTTPS.
+```powershell
+npm.cmd run import:grocery -- private/sources/grocery_database.xlsx --dry-run
+npm.cmd run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json --dry-run
+npm.cmd run import:grocery -- private/sources/grocery_database.xlsx
+npm.cmd run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json
+npm.cmd run import:links
+npm.cmd run seed
+```
 
-## Try a profile
+The workbook import validates headers and types, preserves distinct duplicates and missing cells, stores BSON doubles for raw monetary and quantity values, and separates import provenance from the app’s price data. The displayed Excel `#N/A` in one text cell remains a literal string. Imports upsert by stable keys and rerunning the delivered source files inserted zero new documents. The recipe JSON is stored intact as `raw`. Approved admin presentation or price changes live alongside the source records.
 
-- **Explore demo** opens Amine Ben Ali’s fictional profile. It includes a sample week of meals, a pantry, purchases to plan, steps and weight history. Changing a serving updates the linked shopping list. Use the sample member’s Settings to reset the example records.
-- **Get started** creates a local profile with first name, last name, email and a practice password of at least eight characters. Onboarding collects the date of birth, measurements, goal, diet, allergies, dislikes, stores, budget, step goal and check-in preferences. New profiles can add recipes to their own planner.
-- **Sign in** uses the email and password from registration. The development administrator is available through `npm run dev` with **admin@wellora.com** and **12345678**. Development also accepts the `admin` username. Production builds disable administrator sign-in and administrator session restoration.
+Run the comparison independently of MongoDB. It reads PDF text and table geometry without OCR.
 
-New profiles use Web Crypto PBKDF2-SHA-256 with a random 16-byte salt and 600,000 iterations. The browser stores the resulting password verifier. A per-tab session survives page refreshes. This frontend stores health records locally and can be inspected by someone with access to the browser. Use example records when demonstrating the app.
+```powershell
+py -m pip install -r scripts/catalogue-requirements.txt
+py scripts/crosscheck_catalogue.py private/sources/grocery_database.xlsx private/sources/monoprix_carrefour_products.pdf private/sources/Wellora_Recipe_Catalogue_191.json private/sources/Wellora_Illustrated_Recipe_Cookbook_191.pdf .wellora/catalogue-crosscheck.json
+```
 
-**Upgrading an older copy.** Earlier versions accepted practice passwords without saving a verifier. Those personal records stay in browser storage, but the previous sign-in cannot authenticate them. Create a new profile with a different email to use password-verified sign-in. The public sample remains available through **Explore demo**. Old remembered sessions are cleared. Previously onboarded profiles with a missing or under-18 birth date must complete the current age check.
+- The 223-page grocery PDF reconciled all 5,507 rows and each section count. Compared fields differ in 99 Monoprix notes. Workbook-only fields and extracted rows are recorded in the local report.
+- The import included 5,235 Carrefour rows and 272 Monoprix rows, with 279 low-confidence rows and 624 Carrefour rows with unknown sold-by-weight price bases. Monoprix flyer prices are stored as dated promotions. A current checkout estimate needs confirmed promotion start and end dates.
+- The 205-page cookbook and JSON contain the same 191 stable IDs. The catalogue has 54 breakfasts, 52 lunches, 54 dinners and 31 snacks. It includes 1,230 ingredient entries and 161 distinct ingredient, unit and preparation combinations. Of those, 16 have reviewed package bases, nine have uncertain candidates and 136 are unresolved. Package review does not establish allergen or cross-contact safety.
 
-## Features
+## Classroom walkthrough
 
-| Screen | Actions |
-| --- | --- |
-| Welcome | Skip the animated introduction, switch between System, Light and Dark, open the featured recipe, or explore a tool in the sample profile. |
-| Today | Review consumed and remaining calories/macros, meals, activity, shopping and weight trend. Navigate to a record to update it. |
-| Planner and recipes | Browse day/week views. Pick an approved recipe, change servings, swap meals and log completed meals. Recipe details show emoji artwork, portions, nutrition, ingredients and ordered instructions. Plan edits retain earlier snapshots. |
-| Food log | Record catalogue foods, drinks and custom meals, edit portions on past dates and save confirmed meals for reuse. Nutrition totals come from recorded ingredients and servings. |
-| Shopping and pantry | Compare chain-level sample prices from Carrefour and Monoprix. Deduct usable pantry stock, round up to whole packages, add items, change quantities and record actual purchases. Review cheaper store prices or adjust the budget. Export PDF or XLSX. |
-| Fitness | Replace the daily step total or log a timed activity. Listed activities display an approximate energy estimate. For other activities, enter a device reading or leave calories blank. Edit or delete past entries. |
-| Progress | Make weekly or monthly weight check-ins with optional waist, notes and a real photo. Review trends, milestones, target revisions and goal history. |
-| Settings | Edit your profile, targets and appearance. Replay the introduction, export your own records as JSON or delete a personal profile. |
-| Development administration | Review local account status, products and price history, recipes, sample reports and statistics derived from browser records. |
+| Sign-in | Classroom password | Scope |
+| --- | --- | --- |
+| `amine@wellora.com` or `amine` | `12345678` | Shared, fictional member. Edits persist for other sessions. |
+| `admin@wellora.com` or `admin` | `12345678` | Development-only administrator default. |
 
-The primary surfaces are white in light mode and near-black in dark mode. The navbar saves the selected theme. System mode follows the operating system. The app adapts navigation for smaller screens and honors the reduced-motion preference.
+1. Open the welcome screen and let the three-second logo reveal finish, or select **Skip intro**. A restored session opens directly into the app. Reduced-motion mode bypasses the reveal.
+2. Sign in as Amine, then visit Today, Recipes, and Planner. Open **Tunisian Ojja with Eggs** to see the cultural story, source, original recipe portions and nutrition estimate.
+3. Preview a future week from Planner. Choose meals and servings. Inspect the missing ingredients before saving a partially priced plan. When the known cost already exceeds the budget, change the budget in Profile or choose fewer meals.
+4. Open Shopping, My kitchen, and Grocery catalogue. Record a receipt and choose whether to add matching packages to pantry stock. Use the PDF or XLSX export to see known estimates and actual spending. Imported promotional prices, card prices and loyalty credits are presented separately.
+5. Log a meal and choose whether to deduct matching pantry stock. Log steps or completed exercise, then add a progress check-in. Use your own account to test private photos. Amine’s publicly known classroom credentials are designed for fictional records.
+6. Register a new account to demonstrate the 18+ checkbox, browsing with an incomplete profile, and the separate Finish setup checklist. An administrator can review reports and recipes, verify prices, and manage account access.
 
-## How the calculations work
+## How the application works
 
-- **Nutrition.** Catalogue foods define nutrients per 100 g or ml. The recipe calculation sums ingredient amounts, divides by recipe yield and scales to the chosen servings. Food logs retain the nutrition snapshot at confirmation. Known catalogue allergens are checked against the profile. Custom meals depend on the ingredients and nutrition you enter.
-- **Shopping.** Prices and totals use integer millimes, with 1,000 millimes per TND. Basket generation subtracts usable pantry quantities and compares the cost of whole packages. Missing catalogue prices are identified in the list. Sample prices describe a chain and carry no stock information.
-- **Targets.** The demo uses the Mifflin–St Jeor resting-energy equation with activity and goal adjustments. Settings supports manual overrides. Revisions preserve history, and upcoming unlogged meal portions can adjust to a new calorie target. [Original equation](https://pubmed.ncbi.nlm.nih.gov/2305711/)
-- **Active energy.** For a listed activity the estimate is `(MET − 1) × recorded weight in kg × duration in hours`. Steps are recorded separately to avoid double-counting timed walks. The calculation is approximate and uses no AI service. [Adult Compendium of Physical Activities](https://pacompendium.com/)
+```text
+React pages + AppProvider  →  same-origin Express API  →  Mongoose / MongoDB
+                                    └──────────────────→  private WebP directory
+```
 
-## Source and storage
+`src/components` contains shared UI and profile forms. `src/pages` contains the feature screens. `src/context/AppContext.jsx` restores the cookie-based session, fetches the recipe catalogue, serializes record changes, and refreshes shared records on focus. Local storage holds appearance preferences. Each protected route derives the user from the server session.
 
-- `src/pages/` holds the visitor experience and member screens. `src/components/` holds the brand, navigation, dialogs, fields and recipe details.
-- `src/context/AppContext.jsx` manages local profiles, session selection, the theme and notifications. `src/lib/auth.js` handles password verification and demo access checks.
-- `src/lib/core.js` implements nutrition, grocery, date and activity calculations. `src/lib/plans.js` manages plan versions and linked shopping updates.
-- `src/data/catalog.js` defines the sample foods, recipes, products and store prices. `src/data/seed.js` creates the fictional member’s records relative to the current date in Tunisia.
-- `src/lib/photos.js` stores avatar and check-in image files in IndexedDB, with a 5 MB limit per file. `src/lib/exports.js` generates downloads. JSON exports omit password verifiers and include photo references. Keep original images separately.
-- `public/brand/` contains the supplied logo assets. `public/editorial/` contains the landing-page food image. Typography is bundled with the project.
+`server/app.js` mounts the routers. `server/planning-service.js` ranks saved recipes against meal slots, nutrition targets and dietary preferences, then tries a lower-cost candidate plan. `server/journal.js` uses an owner and revision condition for every personal write. The MongoDB journal intentionally embeds the plan, grocery list, pantry and personal records so a purchase and its pantry update use one atomic document write on local standalone MongoDB. Plan snapshots retain their recipe version and goal reference. Checkout stores the package and price snapshot separately.
 
-Profile data is stored under `wellora-data-v1` in localStorage. The current tab uses `wellora-session-v2` in sessionStorage. Appearance, intro and onboarding draft preferences are stored per browser origin. A different hostname or port opens separate data. Clearing site data removes the local records and photo files.
+Prices use integer millimes. For example, 600 g needed minus 200 g usable stock leaves 400 g. A 500 g pack at 6.250 TND means paying 6.250 TND at checkout. The 100 g surplus stays available if the user adds the purchase to My kitchen. A basket with an unknown price has an incomplete budget estimate even when the known subtotal falls below the budget.
 
-## Verification and next phase
+Targets start with a Mifflin–St Jeor resting-energy estimate, adjusted by usual activity and the user’s goal. Nutrition from the recipe catalogue is an illustrative proxy. Allergy safety requires verified package labels and cross-contact information. Members with saved allergies can browse these drafts and log manually after checking their ingredients. Steps and completed activity are tracked separately, with active calories estimated from logged exercise. [Original resting-energy study](https://pubmed.ncbi.nlm.nih.gov/2305711/)
 
-`npm test` exercises password verification, development-role restrictions, owner-scoped profile updates, the exact 18th birthday, allergy filtering, portion totals, pantry deductions, package rounding, store budgets and activity estimates. For a browser walkthrough, open **Explore demo**, adjust a meal serving, inspect Shopping, log steps and a timed activity, then switch themes and open the same views at a mobile width.
+## Optional email and AI
 
-The planned backend uses Express and MongoDB/Mongoose with server-enforced ownership, role checks, secure sessions and protected uploads. AI meal generation, calorie-burn estimation by AI, photo estimates and coach chat belong to that phase. Community and family sharing are future features. The current tracker focuses on recorded movement and steps.
+- Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, optional SMTP credentials, `RESET_FROM`, and `RESET_URL` in `.env`. Recovery responses do not disclose whether a member exists. A reset link is valid for 30 minutes, works once, and invalidates earlier sessions. The live sender stays off until it is configured. The test suite exercises delivery through a local SMTP capture.
+- AI providers are tried in order. Gemini handles the general coach topics first. Two optional HTTPS chat-completions-compatible fallback endpoints are server-configurable. Each provider requires an explicit zero-cost confirmation and keeps its key in `.env`. Text or food-only photo sharing requires an eligible fallback and the member’s consent. Gemini receives whitelisted topics without account data. The app bounds request times, validates JSON responses, and limits AI requests per member per day. An explicit provider safety refusal ends the request. An editable food estimate enters daily totals only after confirmation. [Gemini API terms](https://ai.google.dev/gemini-api/terms)
+
+## Tests and verification
+
+Run these commands from the repository root. The MongoDB integration suite creates and drops an isolated test database, and the browser suite uses a temporary classroom member that it deletes. For the browser suite, run the app with the catalogues and Amine seed loaded.
+
+```powershell
+npm.cmd test
+npm.cmd run test:api
+npm.cmd run build
+$env:WELLORA_BROWSER_CHANNEL = "msedge"
+npm.cmd run test:browser
+npm.cmd audit --omit=dev
+```
+
+The browser test task defaults to Edge on Windows. To use Playwright Chromium, run `npx.cmd playwright install chromium` and set `WELLORA_BROWSER_CHANNEL=chromium`. Override `WELLORA_TEST_URL` to run against the built app served by Express. Browser captures for the project guide can be regenerated by setting `WELLORA_CAPTURE=1` and running the browser suite. Install the PDF requirements with `py -m pip install -r docs/requirements.txt`, then run `py docs/build_guide.py` to produce the project guide under `output/pdf/`.
+
+## Future public release
+
+Deployment is a separate, strictly **$0** phase. Evaluate a `vercel.app` Hobby frontend and a same-origin Express API on a supported free runtime, MongoDB Atlas Free, and Supabase Free private object storage as a candidate for photos. Keep owner checks and same-origin cookies, replace the local filesystem implementation with a private storage adapter, and use a configured HTTPS origin. Check free-tier eligibility, quotas, backup, inactivity, privacy and payload limits before enabling services. Vercel Functions provide writable temporary scratch space, which cannot hold persistent uploads. Keep SMTP and AI disabled until the intended account, data terms, and no-overage behavior are verified. If a free allowance runs out, pause the affected feature and keep manual workflows available. [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Vercel Functions runtime](https://vercel.com/docs/functions/runtimes) · [Atlas Free](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) · [Supabase Storage pricing](https://supabase.com/docs/guides/storage/pricing) · [Supabase private storage](https://supabase.com/docs/guides/storage/buckets/fundamentals)

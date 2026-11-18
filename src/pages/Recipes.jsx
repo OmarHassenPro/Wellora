@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { PageHeading, Icon, Empty } from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
@@ -6,12 +7,23 @@ import { recipeNutrition, isSafeRecipe, round } from "../lib/core";
 export default function Recipes() {
   const { user, db, updateUser, catalogueLoading } = useApp();
   const { foods } = db;
+  const [params, setParams] = useSearchParams();
+  const selected = db.recipes.find(
+    (recipe) =>
+      recipe.id === params.get("recipe") && recipe.reviewStatus !== "rejected",
+  );
+  const setSelected = (recipe) =>
+    setParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (recipe) next.set("recipe", recipe.id);
+      else next.delete("recipe");
+      return next;
+    });
   const [search, setSearch] = useState(""),
     [category, setCategory] = useState("All recipes"),
     [favorites, setFavorites] = useState(false),
     [quick, setQuick] = useState(false),
     [safeOnly, setSafeOnly] = useState(false),
-    [selected, setSelected] = useState(null),
     [logging, setLogging] = useState(null);
   const rows = db.recipes.filter(
     (r) =>

@@ -9,6 +9,7 @@ import mongoose from "mongoose";
 import sharp from "sharp";
 import { config, connectDatabase } from "../server/config.js";
 import { createApp } from "../server/app.js";
+import { hashPassword } from "../server/auth.js";
 import {
   User,
   Session,
@@ -341,6 +342,33 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     password: member.password,
   });
   assert.deepEqual(second.data.user.pantry, retry.data.user.pantry);
+  const plannedToday = {
+    ...saved.data.user.plan[0],
+    id: "fixture-today",
+    date: today(),
+  };
+  await Journal.updateOne({ owner }, { $push: { plan: plannedToday } });
+  const eaten = {
+    id: randomUUID(),
+    mode: "recipe",
+    planId: plannedToday.id,
+    recipeId: plannedToday.recipeId,
+    date: plannedToday.date,
+    slot: plannedToday.slot,
+    servings: 1,
+    deduct: true,
+    revision: retry.data.user.revision,
+  };
+  const firstMeal = await request("/records/food", eaten, auth);
+  assert.equal(firstMeal.status, 200, JSON.stringify(firstMeal.data));
+  const mealRetry = await request("/records/food", eaten, auth);
+  assert.equal(mealRetry.status, 200);
+  assert.equal(mealRetry.data.user.logs.length, 1);
+  assert.equal(mealRetry.data.user.logs[0].foods[0].quantity, 600);
+  assert.equal(
+    mealRetry.data.user.pantry.reduce((sum, row) => sum + row.quantity, 0),
+    100,
+  );
   const other = await request("/auth/register", {
     ...input,
     username: "different",
@@ -586,4 +614,127 @@ test("password recovery sends a one-time link and revokes existing sessions", as
     }
     smtp.close();
   }
+});
+
+test("administration updates roles, review status and price history without exposing journals", async () => {
+  const adminPassword = "test-administrator-password";
+  await User.create({
+    firstName: "Test administrator",
+    username: "test-operator",
+    email: "operator@example.com",
+    passwordHash: await hashPassword(adminPassword),
+    role: "admin",
+  });
+  const operator = await request("/auth/login", {
+    identifier: "test-operator",
+    password: adminPassword,
+  });
+  const member = await request("/auth/register", {
+    ...input,
+    username: "reporter-test",
+    email: "reporter@example.com",
+  });
+  assert.equal(
+    (
+      await request(
+        "/records/report",
+        {
+          recipeId: "WEL-B-TEST",
+          reason: "Check the fixture ingredient wording.",
+        },
+        member.cookie,
+      )
+    ).status,
+    204,
+  );
+  const overview = await request("/admin", undefined, operator.cookie);
+  assert.equal(overview.status, 200);
+  assert.equal(overview.data.reports[0].status, "open");
+  assert.ok(
+    overview.data.users.every(
+      (row) =>
+        row.profile === undefined &&
+        row.logs === undefined &&
+        row.passwordHash === undefined,
+    ),
+  );
+  assert.equal(
+    (
+      await request(
+        "/admin/report",
+        {
+          id: overview.data.reports[0].id,
+          status: "resolved",
+          notes: "Reviewed fixture.",
+        },
+        operator.cookie,
+      )
+    ).status,
+    204,
+  );
+  assert.equal(
+    (
+      await request(
+        "/admin/recipe",
+        {
+          id: "WEL-B-TEST",
+          reviewStatus: "approved",
+          reason: "Reviewed fixture source.",
+        },
+        operator.cookie,
+      )
+    ).status,
+    204,
+  );
+  const edited = await request(
+    "/admin/product",
+    {
+      id: "fixture",
+      name: "Fixture pack",
+      store: "Carrefour",
+      category: "breakfast",
+      millimes: 6400,
+      unit: "g",
+      quantity: 500,
+      reason: "Checked updated site price.",
+    },
+    operator.cookie,
+  );
+  assert.equal(edited.status, 200, JSON.stringify(edited.data));
+  assert.equal(edited.data.product.price, 6400);
+  assert.equal(edited.data.product.priceHistory[0].prior.millimes, 6250);
+  const account = { id: member.data.user.id };
+  assert.equal(
+    (
+      await request(
+        "/admin/account",
+        { ...account, action: "suspended" },
+        operator.cookie,
+      )
+    ).status,
+    204,
+  );
+  assert.equal(
+    (await request("/auth/session", undefined, member.cookie)).status,
+    401,
+  );
+  assert.equal(
+    (
+      await request(
+        "/admin/account",
+        { ...account, action: "active" },
+        operator.cookie,
+      )
+    ).status,
+    204,
+  );
+  assert.equal(
+    (
+      await request("/auth/login", {
+        identifier: "reporter-test",
+        password: input.password,
+      })
+    ).status,
+    200,
+  );
 });

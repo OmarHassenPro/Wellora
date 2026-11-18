@@ -1,0 +1,369 @@
+"""Build the professor overview, live demo walkthrough and developer guide."""
+from pathlib import Path
+import argparse
+import os
+from xml.sax.saxutils import escape
+
+from reportlab.lib import colors
+from reportlab.lib.enums import TA_LEFT
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.platypus import Image, PageBreak, Paragraph, Preformatted, SimpleDocTemplate, Spacer, Table, TableStyle
+
+
+ROOT = Path(__file__).resolve().parents[1]
+GREEN = colors.HexColor("#22A652")
+INK = colors.HexColor("#1F2937")
+MUTED = colors.HexColor("#4C5B58")
+FOREST = colors.HexColor("#185736")
+PALE = colors.HexColor("#ECF7EE")
+LINE = colors.HexColor("#D6E5DB")
+PAPER = colors.HexColor("#F7FAF8")
+PAGE_WIDTH, PAGE_HEIGHT = A4
+MARGIN = 50
+WIDTH = PAGE_WIDTH - 2 * MARGIN - 12
+PAGE_COUNT = 10
+
+
+def fonts():
+    windows = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
+    linux = Path("/usr/share/fonts/truetype/dejavu")
+    for name, local, alternative, fallback in [
+        ("Body", "segoeui.ttf", "DejaVuSans.ttf", "Helvetica"),
+        ("Bold", "segoeuib.ttf", "DejaVuSans-Bold.ttf", "Helvetica-Bold"),
+        ("Display", "georgia.ttf", "DejaVuSerif.ttf", "Times-Roman"),
+        ("Mono", "consola.ttf", "DejaVuSansMono.ttf", "Courier"),
+    ]:
+        candidate = next((path for path in (windows / local, linux / alternative) if path.is_file()), None)
+        if candidate:
+            pdfmetrics.registerFont(TTFont(name, str(candidate)))
+            yield name, name
+        else:
+            yield name, fallback
+
+
+FONT = dict(fonts())
+pdfmetrics.registerFontFamily(FONT["Body"], normal=FONT["Body"], bold=FONT["Bold"],
+                             italic=FONT["Body"], boldItalic=FONT["Bold"])
+
+
+def style(name, font, size, line, color, **kwargs):
+    return ParagraphStyle(name, fontName=FONT[font], fontSize=size, leading=line,
+                          textColor=color, alignment=TA_LEFT, **kwargs)
+
+
+STYLES = {
+    "cover": style("cover", "Display", 65, 69, INK, spaceAfter=11),
+    "hero": style("hero", "Display", 25, 32, INK, spaceAfter=14),
+    "title": style("title", "Display", 32, 38, INK, spaceAfter=13),
+    "kicker": style("kicker", "Bold", 9, 14, FOREST, spaceAfter=8),
+    "section": style("section", "Bold", 13, 17, FOREST, spaceBefore=10, spaceAfter=5, keepWithNext=True),
+    "body": style("body", "Body", 10.4, 15.2, INK, spaceAfter=9),
+    "compact": style("compact", "Body", 9.55, 13.35, INK),
+    "small": style("small", "Body", 8.65, 12.1, MUTED, spaceAfter=7),
+    "cell": style("cell", "Bold", 9.1, 12.5, FOREST),
+    "code": style("code", "Mono", 8.4, 12.2, INK, spaceAfter=3),
+    "metric": style("metric", "Display", 25, 31, FOREST),
+}
+
+
+def p(text, kind="body"):
+    return Paragraph(text, STYLES[kind])
+
+
+def heading(section, title, deck=None):
+    result = [p(section.upper(), "kicker"), p(title, "title")]
+    if deck:
+        result.append(p(deck))
+    return result
+
+
+def table(rows, widths=None):
+    widths = widths or [135, WIDTH - 135]
+    values = [[p(escape(a), "cell"), p(b, "compact")] for a, b in rows]
+    widget = Table(values, colWidths=widths, hAlign="LEFT")
+    widget.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), PALE),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LINEBELOW", (0, 0), (-1, -1), .35, LINE),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+    ]))
+    return widget
+
+
+def callout(title, body):
+    widget = Table([[p(title, "cell")], [p(body, "compact")]], colWidths=[WIDTH], hAlign="LEFT")
+    widget.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (0, -1), PALE),
+        ("LINEBEFORE", (0, 0), (0, -1), 2, GREEN),
+        ("LEFTPADDING", (0, 0), (-1, -1), 13),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 13),
+        ("TOPPADDING", (0, 0), (-1, -1), 7),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+    ]))
+    return widget
+
+
+def steps(items):
+    return [p(f"<b>{index}. {title}</b> {text}") for index, (title, text) in enumerate(items, 1)]
+
+
+def screenshot(captures, name, caption):
+    path = captures / name
+    if not path.exists():
+        return []
+    image = Image(str(path), width=WIDTH, height=242, kind="proportional")
+    image.hAlign = "LEFT"
+    return [Spacer(1, 8), image, Spacer(1, 5), p(caption, "small")]
+
+
+def source(text, url):
+    return f'<link href="{escape(url)}" color="#185736"><u>{escape(text)}</u></link>'
+
+
+def commands(text):
+    box = Table([[Preformatted(text, STYLES["code"])]], colWidths=[WIDTH], hAlign="LEFT")
+    box.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), PAPER), ("BOX", (0, 0), (-1, -1), .5, LINE),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12), ("TOPPADDING", (0, 0), (-1, -1), 9),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+    ]))
+    return box
+
+
+def frame(canvas, doc):
+    page = doc.page
+    canvas.saveState()
+    canvas.setTitle("Wellora | Project overview and developer guide")
+    canvas.setAuthor("Omar Hassen | SMU MedTech")
+    canvas.setSubject("A locally running nutrition, groceries and activity application")
+    canvas.setFillColor(GREEN)
+    canvas.rect(MARGIN + 6, PAGE_HEIGHT - 47, 27, 2.4, fill=1, stroke=0)
+    canvas.setFillColor(MUTED)
+    canvas.setFont(FONT["Bold"], 8)
+    canvas.drawRightString(PAGE_WIDTH - MARGIN - 6, PAGE_HEIGHT - 46, "SMU MEDTECH  /  WEB DEVELOPMENT")
+    canvas.setStrokeColor(LINE)
+    canvas.line(MARGIN + 6, 49, PAGE_WIDTH - MARGIN - 6, 49)
+    canvas.setFont(FONT["Body"], 8)
+    canvas.drawString(MARGIN + 6, 34, "WELLORA    /    CLASSROOM EDITION")
+    canvas.drawRightString(PAGE_WIDTH - MARGIN - 6, 34, f"{page:02d} / {PAGE_COUNT:02d}")
+    if page == 1:
+        mark = ImageReader(str(ROOT / "public/brand/mark.png"))
+        canvas.drawImage(mark, MARGIN + 6, PAGE_HEIGHT - 158, width=49, height=37, mask="auto")
+    canvas.restoreState()
+
+
+def project_overview():
+    metrics = Table([
+        [p("191", "metric"), p("5,507", "metric"), p("2", "metric"), p("$0", "metric")],
+        [p(label, "small") for label in ("Saved recipes", "Grocery rows", "Tunisian retailers", "Local service fees")],
+    ], colWidths=[WIDTH / 4] * 4, hAlign="LEFT")
+    metrics.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), PALE), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("TOPPADDING", (0, 0), (-1, 0), 11), ("BOTTOMPADDING", (0, 1), (-1, 1), 7),
+        ("LEFTPADDING", (0, 0), (-1, -1), 12),
+    ]))
+    return [Spacer(1, 114), p("PROJECT OVERVIEW AND DEVELOPER GUIDE", "kicker"),
+            p("Wellora", "cover"), p("Meal planning, grocery budgets and a daily journal for adults in Tunisia.", "hero"),
+            p("<b>Omar Hassen</b> &nbsp; | &nbsp; South Mediterranean University, MedTech &nbsp; | &nbsp; November 2026", "small"),
+            Spacer(1, 14), metrics, Spacer(1, 21),
+            p("A person plans meals from a Tunisian and international catalogue, checks what is already in the kitchen, and sees how many whole packages the shopping trip will require. The same account stores food, completed exercise, steps and weight check-ins."),
+            p("The core app runs locally from VS Code with React, Express and MongoDB. The catalogue keeps the source evidence visible, including uncertain ingredient matches, historical promotions and draft nutrition estimates."),
+            p("READING MAP", "kicker"),
+            p("02-03 &nbsp; Classroom demonstration &nbsp;&nbsp; 04-06 &nbsp; React components<br/>07-08 &nbsp; API and data model &nbsp;&nbsp; 09-10 &nbsp; Calculation, setup and verification", "small")]
+
+
+def demo_one(captures):
+    return heading("Professor walkthrough", "Start with the member journey",
+                   "Use Amine’s fictional classroom account to show an existing journal, then register a separate account to explain profile setup.") + steps([
+        ("Open Wellora.", "Launch <b>Wellora: run local app</b> in VS Code and open <b>127.0.0.1:5173</b>. The wordmark reveal takes three seconds. Skip intro and reduced motion are both supported."),
+        ("Sign in as Amine.", "Use <b>amine@wellora.com</b> and the classroom password <b>12345678</b>. Today shows the planned meals, food totals, activity, next basket and weight trend."),
+        ("Show a new account.", "In a separate browser session, register with a first name, username, email, password and the 18+ confirmation. Browse Recipes, then open Profile and its separate Finish setup checklist."),
+        ("Show persistence.", "Open the same fictional account in a second browser session after making a small permitted edit. The server returns the same MongoDB journal. Use personal accounts for private photos."),
+    ]) + screenshot(captures, "today.png", "Wellora running locally. Today presents Amine’s fictional journal and daily targets.") + [
+        callout("Suggested presentation time", "Spend about two minutes here. Use the next page for the main planning, checkout and logging demonstration.")]
+
+
+def demo_two(captures):
+    return heading("Professor walkthrough", "Plan, price and record",
+                   "Show how the grocery estimate responds to recipes and pantry stock, then connect the plan to the daily journal.") + steps([
+        ("Open a recipe.", "Find <b>Tunisian Ojja with Eggs</b>. Point to the dish story and its source, the full-batch ingredient amounts, and the estimate and allergen labels."),
+        ("Preview a plan.", "Select next week in Planner, generate a small plan, and open the checkout preview. Show the missing items before explicitly confirming a partial budget estimate."),
+        ("Follow the products.", "Open Grocery catalogue and filter to Monoprix. Read a flyer’s label. In Shopping, record the cost of a purchase and choose whether to save its packs to My kitchen."),
+        ("Close the loop.", "Log a planned or manual meal, then record steps and a completed exercise. Add a check-in and show its effect on the progress chart. Open Coach to show the no-key state."),
+    ]) + screenshot(captures, "recipe.png", "The recipe detail dialog displays the cultural source, draft status, estimated nutrition and preparation basis.") + [
+        callout("What the grocery estimate means", "The basket can be incomplete. The app shows exactly which ingredients are missing a usable price, and lists known costs separately.")]
+
+
+def react_pages():
+    sections = [
+        ("main.jsx · ErrorBoundary", "Bootstraps React, Bootstrap and local fonts. BrowserRouter supports direct URLs. The boundary gives a recovery link if a render fails."),
+        ("App.jsx · App, RouteEffects", "App waits for session restoration, then selects the screen. RouteEffects updates the document title and scroll position on navigation."),
+        ("AppContext.jsx · AppProvider, useApp", "Cookie-session bootstrap, catalogue loading, theme state and success toasts. Queues mutations, passes the owner’s revision, and refreshes on focus or a timer."),
+        ("Auth.jsx · Auth, AccountDialog", "Public landing and imported featured recipe. The dialog handles registration, username or email login, Remember me and recovery."),
+        ("ResetPassword.jsx · ResetPassword", "Reads the reset token from the URL fragment; submits it with the new password. The fragment stays out of the initial HTTP request."),
+        ("Onboarding.jsx · Onboarding", "Guides adult members through profile, goals, budget, check-in preferences and daily targets. Sends one validated setup request."),
+        ("Dashboard.jsx · Dashboard", "Today’s view joins the member’s plans, logs, exercise, steps, shopping and check-ins. Meter, Nutrition and Movement are private components in the same file."),
+        ("Planner.jsx · Planner", "Day/week view, recipe picker, swaps, servings and leftovers. Preview and confirmation are separate requests. The prior week version is available in history."),
+        ("Recipes.jsx · Recipes", "Searches catalogue names, ingredients and diet tags. Shows draft recipes, favourites and quick filters, and opens recipe details and meal logging."),
+        ("Shopping.jsx · Shopping", "Three routes for the basket, My kitchen and catalogue. Supports package choices, actual spend, receipt undo, pantry edits, price provenance and exports."),
+        ("FoodLog.jsx · FoodLog", "Logs foods, drinks, custom meals, reusable meals and approved estimates. Shows daily macros, remaining targets when available, and private meal photos."),
+        ("Activity.jsx · Activity", "Records one daily step total and completed timed exercise. Uses activity type, intensity, duration and recorded weight for estimated active calories."),
+        ("Progress.jsx · Progress", "Weekly/monthly check-in editing, private progress photos, trends, achievements, goal history and target revisions."),
+        ("Settings.jsx · Settings", "Profile checklist and editable preferences, starting weight, targets, avatar, appearance, account export and deletion."),
+        ("Coach.jsx · Coach", "Shows AI availability and the owner’s coach conversation. Sends a general topic or a consented question to an eligible provider."),
+        ("Admin.jsx · Admin", "Role-gated management of accounts, products, manual price verification, recipe reviews, ingredient flags, reports and aggregate counts."),
+    ]
+    first = heading("Developer guide 01 / React", "From login to meal planning",
+                    "React uses the active session to load member data and turns each screen action into a validated request.") + [
+        table(sections[:9], [157, WIDTH - 157]), Spacer(1, 16),
+        callout("Follow a change in the planner", "Planner calls /api/planner/preview. Express calculates a quote from recipe snapshots, product links and pantry stock. The user confirms the quote with its revision. AppProvider then adopts the new journal.")
+    ]
+    second = heading("Developer guide 02 / React", "Journal and administration") + [
+        table(sections[9:], [157, WIDTH - 157]), Spacer(1, 16),
+        p("Client modules", "section"),
+        p("api.js handles JSON, multipart uploads and API errors. core.js contains date, energy, nutrition and money calculations. planningRules.js shares recipe eligibility with Express. photos.js wraps photo routes. exports.js loads the shopping PDF and XLSX writers on demand."),
+        p("State ownership", "section"),
+        p("The journal and receipts live in MongoDB. React holds form inputs, the active view and fetched data in memory. The device theme is the browser’s one persistent UI preference."),
+    ]
+    return first, second
+
+
+def react_components():
+    return heading("Developer guide 03 / React", "Shared interface components") + [
+        table([
+            ("Layout", "Protected outlet, desktop links, mobile top navigation, account and notification menus, classroom banner and toast actions."),
+            ("ProfileFields", "Reuses form sections across Finish setup and Settings. initialProfile supplies a starting form shape, including store and check-in defaults."),
+            ("ThemeControl", "Three-way system/light/dark control. AppProvider applies the chosen mode and public/theme.js sets it before React renders."),
+            ("RecipeDetails", "Recipe story and source links, prep/cook time, ingredient bases, substitutions and allergen uncertainty. Posts reports."),
+            ("LogRecipeDialog", "Confirms servings, date, private meal photo, pantry deduction and save-for-reuse for a catalogue recipe."),
+            ("FoodEstimate", "Checks provider capabilities, presents consent controls and returns an editable text/photo estimate draft."),
+            ("PhotoField", "File picker, temporary preview, optional centre crop and removal controls. The local server validates, processes and stores the image."),
+            ("Icon · Brand", "Icon draws the existing UI glyphs. Brand places the supplied PNG mark beside a theme-coloured wordmark."),
+            ("PageHeading · Empty · Field", "Consistent screen headings and actions, helpful empty states, accessible labelled inputs, errors and hints."),
+            ("Dialog · Confirm · Pill", "Modal wrapper around React Bootstrap, reusable confirmation action, and compact status label."),
+            ("ProgressLine · NutritionRing", "Render accessible quantities against nutrient or activity targets."),
+            ("WeightChart · Photo", "WeightChart draws a labelled trend of stored check-ins. Photo renders an owner-scoped server URL."),
+            ("Intro", "Skippable native dialog. CSS draws the orbit, reveals the full lockup and fades to the landing screen. A 3,000 ms timer closes it."),
+            ("Meter · Nutrition · Movement", "Dashboard helpers for target bars, the nutrition and macro panel, and a week of step logs and completed activity."),
+        ], [150, WIDTH - 150]),
+    ]
+
+
+def express_routes():
+    return heading("Developer guide 04 / Express", "Routes and server services",
+                   "Every protected request resolves the member from the active cookie and server-side session. Admin routes additionally check the member’s role.") + [
+        table([
+            ("app.js · config.js · index.js", "Compose middleware and routers, load server-only settings, connect Mongoose and listen. GET /api/health reports connection readiness."),
+            ("auth.js · /api/auth", "POST register, login, logout, forgot-password and reset-password. GET session. Password hashing, token digests, rate limits, reset delivery and owner checks."),
+            ("profile.js · /api/profile", "POST setup and save. Validates age, goals and target ranges, updates histories, and marks upcoming plans for review after relevant changes."),
+            ("catalogue.js · /api/catalogue", "GET featured, recipes, products and ingredient-links. Returns a public featured recipe and authenticated catalogue views, prices and package links."),
+            ("planner.js · /api/planner", "POST preview, apply, entry/preview and entry. Checks setup and revision, ranks recipes, computes a fresh estimate and commits an approved plan."),
+            ("shopping.js · /api/shopping", "POST refresh, item, custom, purchase, remove, pantry and pantry/remove. Rebuilds estimates, updates packages, records receipts and atomically changes stock."),
+            ("records.js · /api/records", "POST update, food, food/remove, progress and report. Validates member changes, computes nutrition and exercise estimates, and updates check-in history."),
+            ("photos.js · /api/photos", "POST an image, GET or DELETE by ID. Sharp validates format and dimensions, rotates, crops, resizes and writes metadata-free WebP. Owners retrieve their own files."),
+            ("admin.js · /api/admin, /api/account", "GET aggregate counts and protected queues. POST account, product, product/hide, recipe and report moderation. DELETE /api/account removes the caller’s normal account."),
+            ("ai.js · /api/ai", "GET capabilities and conversation. POST coach, food and food-photo. Filters providers by capability and permission; bounds time and validates results."),
+        ], [153, WIDTH - 153]),
+        Spacer(1, 11),
+        p("<b>Shared server services.</b> journal.js performs the owner/revision update. planning-service.js normalizes pantry quantities, ranks meals and computes whole-package checkout. http.js converts validation failures into HTTP responses. seed.js creates local classroom users while preserving edits on reruns.", "small"),
+    ]
+
+
+def data_model():
+    layout = Table(
+        [[p("React and browser cookie", "cell"), p("Express sessions and routes", "cell"), p("MongoDB and private files", "cell")],
+         [p("Form or button sends a same-origin API request.", "compact"),
+          p("Resolve user, validate input and check owner/role.", "compact"),
+          p("Persist record, return updated user or catalogue projection.", "compact")]],
+        colWidths=[WIDTH / 3] * 3, hAlign="LEFT")
+    layout.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), PALE), ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("INNERGRID", (0, 0), (-1, -1), .5, LINE), ("BOX", (0, 0), (-1, -1), .5, LINE),
+        ("LEFTPADDING", (0, 0), (-1, -1), 10), ("TOPPADDING", (0, 0), (-1, -1), 8),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+    ]))
+    return heading("Developer guide 05 / MongoDB", "Collections and relationships") + [layout, Spacer(1, 12),
+        table([
+            ("users and sessions", "User has unique normalized username/email, role, status and a scrypt hash. Each Session references User and has a unique digest and TTL. One-time reset digest and expiry live on User."),
+            ("journals", "One Journal per owner. It embeds Profile, Goals, Progress, MealPlan, FoodLog, Activity, daily Steps, ShoppingList, Pantry, SavedMeals, favourites, notifications and histories."),
+            ("recipes", "Unique recipeId, immutable source payload for that import, deterministic content version, and editorial review state/history. A plan stores the selected recipe version plus a snapshot."),
+            ("products and stores", "Store entries represent the two retailer names. Every Product carries its store, stable import identity, raw cells, source coordinates, derived price and admin price history."),
+            ("ingredientlinks", "Unique ingredient ID, quantity unit and preparation basis key. Each candidate references a Product source ID and tracks matching status separately from allergen verification."),
+            ("photofiles", "Unique opaque photo ID, owner, kind and rendered size. A journal entry references the ID. The actual file sits in the ignored upload directory."),
+            ("reports", "Owned reports link to a recipe ID. Admins see the issue and moderation status, without reading anyone’s private journal."),
+            ("coachthreads and aiusages", "One bounded CoachThread per owner. AiUsage uses owner/day uniqueness for the quota and expires with a TTL."),
+        ], [155, WIDTH - 155]), Spacer(1, 12),
+        callout("Why embed the private journal?", "One revision-checked MongoDB write can save a receipt and its pantry batch together. Plan entries reference goal revisions and versioned recipes. Receipts, logs and previous versions keep their own snapshots."),
+    ]
+
+
+def import_and_budget():
+    return heading("Developer guide 06 / Data", "Sources, rules and checkout") + [
+        p("Imports and cross-check", "section"),
+        p("scripts/import-catalogue.js imports the workbook ALL sheet by named headers. Source keys include store and row provenance plus an ordinal for duplicate identities. Raw prices and quantities remain distinct from normalized millimes and package bases."),
+        p("The grocery PDF comparison extracted its existing text and reconciled 5,507 rows across all category sections. It found 99 Monoprix note differences. The cookbook comparison verified the same 191 IDs in the JSON and PDF."),
+        table([
+            ("5,235 Carrefour", "Site-price snapshots. The 624 Carrefour sold-by-weight rows with unknown units are kept and excluded from automatic pricing."),
+            ("272 Monoprix", "Dated flyer prices. Non-card price, card price, discount, loyalty credit and reference are separate. A price enters a current quote only within a confirmed validity window."),
+            ("191 recipes", "54 breakfast, 52 lunch, 54 dinner and 31 snack. Stable IDs, per-serving estimates, uncertainties, ingredient amounts and cultural sources are preserved."),
+            ("161 ingredient bases", "16 reviewed bases, 9 with uncertain candidates and 136 unresolved. No cross-contact labels are verified. Unpriced ingredients stay visible."),
+        ], [128, WIDTH - 128]),
+        p("Whole-package example", "section"),
+        commands("Need 600 g - use 200 g from pantry = 400 g remaining\nceil(400 / 500) = 1 pack\n1 × 6,250 millimes = 6.250 TND at checkout"),
+        Spacer(1, 8),
+        p("The quote allocates compatible stock on the planned date, consumes earliest applicable expiries first, and compares whole-pack costs at allowed stores. Checkout combines actual receipts and remaining estimates. An unknown item leaves the full total unknown."),
+        p("Nutrition and revisions", "section"),
+        p("Generated meals use saved recipes, portion guidance, daily targets, diet and dislikes. The service tries a cheaper alternative within a nutrition tolerance. It blocks a save above the budget and requests a revised budget or fewer meals. Log snapshots keep what was eaten when future plans change."),
+        p("Goal estimates use the Mifflin-St Jeor equation as a starting point. Logged steps stay separate from completed exercise estimates. " + source("Original resting-energy study", "https://pubmed.ncbi.nlm.nih.gov/2305711/"), "small"),
+    ]
+
+
+def operations():
+    return heading("Developer guide 07 / Operations", "Run, verify and present") + [
+        p("Run locally from the project root", "section"),
+        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:links\nnpm run seed\nnpm run dev"),
+        Spacer(1, 8),
+        p("In VS Code, Wellora: run local app opens the terminal task. The dev app is on port 5173. npm run build and npm start serve the production frontend and API from port 5000. In Windows PowerShell, use npm.cmd. See README.md for cross-check commands and source placement.", "small"),
+        p("Verification", "section"),
+        commands("npm test           # Unit and deterministic calculation checks\nnpm run test:api   # Real MongoDB, isolation, uploads and local SMTP\nnpm run build      # Vite production bundle\nnpm run test:browser  # Browser-to-API flow on the running app"),
+        Spacer(1, 8),
+        p("The checked flow covers signup, separate setup, recipe stories, checkout, exports, food and movement records, progress, shared sessions, responsive navigation and the three-second reveal. SMTP was exercised with a local capture. AI fallback and refusal logic was tested with simulated responses."),
+        p("Optional online services and the $0 requirement", "section"),
+        p("SMTP configuration stays server-side. Gemini can handle whitelisted coach topics, while two optional fallback endpoints can handle eligible text or photo requests. All hosted credentials, SMTP delivery and live AI providers are still unconfigured. Verified data permissions and hard free allowances are required before activation."),
+        p("For a future classroom release, evaluate a Vercel Hobby subdomain, MongoDB Atlas Free, and Supabase Free private storage. Replace local disk uploads before any stateless deployment. Check eligibility and allowance behavior, and pause affected features when quotas run out to avoid charges. "
+          + " · ".join([source("Vercel Hobby", "https://vercel.com/docs/plans/hobby"),
+                        source("Atlas Free", "https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/"),
+                        source("Supabase private buckets", "https://supabase.com/docs/guides/storage/buckets/fundamentals"),
+                        source("Gemini terms", "https://ai.google.dev/gemini-api/terms")]), "small"),
+    ]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path, default=ROOT / "output/pdf/Wellora_Project_and_Developer_Guide.pdf")
+    parser.add_argument("--captures", type=Path, default=ROOT / ".wellora/qa")
+    args = parser.parse_args()
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    document = SimpleDocTemplate(str(args.output), pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN,
+                                 topMargin=70, bottomMargin=65, title="Wellora | Project overview and developer guide",
+                                 author="Omar Hassen | SMU MedTech")
+    pages = [project_overview(), demo_one(args.captures), demo_two(args.captures), *react_pages(),
+             react_components(), express_routes(), data_model(), import_and_budget(), operations()]
+    content = []
+    for index, page in enumerate(pages):
+        if index:
+            content.append(PageBreak())
+        content.extend(page)
+    document.build(content, onFirstPage=frame, onLaterPages=frame)
+    print(args.output)
+
+
+if __name__ == "__main__":
+    main()

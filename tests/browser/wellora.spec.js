@@ -107,6 +107,7 @@ test("an isolated account can finish setup and use the main features", async ({
     await page
       .getByRole("button", { name: "View Tunisian Ojja with Eggs" })
       .click();
+    await expect(page).toHaveURL(/\?recipe=WEL-B-001$/);
     await expect(
       dialog.getByRole("heading", { name: "The story behind the dish" }),
     ).toBeVisible();
@@ -188,6 +189,12 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(
       page.getByText("3,100", { exact: true }).first(),
     ).toBeVisible();
+    await page
+      .getByRole("button", { name: "Log activity", exact: true })
+      .click();
+    await dialog.getByLabel("Duration (minutes)").fill("25");
+    await dialog.getByRole("button", { name: "Save activity" }).click();
+    await expect(page.getByText("25 minutes", { exact: true })).toBeVisible();
     await page.goto("/progress");
     await page.getByRole("button", { name: "Add check-in" }).click();
     await dialog.getByLabel("Weight (kg)").fill("74.5");
@@ -265,6 +272,10 @@ test("the seed is shared and the administration data is role-protected", async (
     await page
       .getByRole("button", { name: "View Tunisian Ojja with Eggs" })
       .click();
-    await page.screenshot({ path: ".wellora/qa/recipe.png" });
+    await expect(page.getByRole("dialog")).toHaveCSS("opacity", "1");
+    await page.screenshot({
+      path: ".wellora/qa/recipe.png",
+      animations: "disabled",
+    });
   }
 });
