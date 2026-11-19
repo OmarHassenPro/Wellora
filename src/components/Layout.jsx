@@ -11,6 +11,7 @@ const nav = [
   ["/food-log", "Food log", "food"],
   ["/activity", "Activity", "steps"],
   ["/progress", "Progress", "chart"],
+  ["/coach", "Coach", "spark"],
 ];
 export default function Layout() {
   const { user, logout, toast, dismissToast, storageError, updateUser } =
@@ -111,11 +112,6 @@ export default function Layout() {
                         <Icon name="users" /> Profile
                       </Link>
                     )}
-                    {user.role !== "admin" && (
-                      <Link to="/coach" onClick={() => setMenu(false)}>
-                        <Icon name="spark" /> Coach
-                      </Link>
-                    )}
                     <Link to="/settings" onClick={() => setMenu(false)}>
                       <Icon name="settings" />
                       Settings
@@ -156,9 +152,6 @@ export default function Layout() {
               <>
                 <NavLink to="/pantry" onClick={() => setMobile(false)}>
                   <Icon name="food" /> My kitchen
-                </NavLink>
-                <NavLink to="/coach" onClick={() => setMobile(false)}>
-                  <Icon name="spark" /> Coach
                 </NavLink>
                 <NavLink to="/profile" onClick={() => setMobile(false)}>
                   <Icon name="users" /> Profile

@@ -134,6 +134,7 @@ export default function FoodLog() {
               <Icon name="plus" size={18} /> Log food
             </button>
             <button className="btn-soft" onClick={() => setEstimating(true)}>
+              <Icon name="spark" size={18} />
               AI estimate
             </button>
           </div>
@@ -618,6 +619,10 @@ export default function FoodLog() {
       {estimating && (
         <FoodEstimate
           onHide={() => setEstimating(false)}
+          onManual={() => {
+            setEstimating(false);
+            open();
+          }}
           onDraft={(draft) => {
             open();
             setMode("custom");

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Field, Photo } from "./UI";
 
 export default function PhotoField({
@@ -10,27 +10,31 @@ export default function PhotoField({
   existing,
   onRemove,
   label = "Optional photo",
+  error,
 }) {
   const [preview, setPreview] = useState(null);
+  const input = useRef(null);
   useEffect(() => {
     if (!file) return;
     const source = URL.createObjectURL(file);
-    setPreview(source);
+    setPreview({ file, source });
     return () => URL.revokeObjectURL(source);
   }, [file]);
   return (
     <div className="photo-field">
       <Field
+        ref={input}
         label={label}
         name={name}
         type="file"
         accept="image/jpeg,image/png,image/webp"
         onChange={(event) => onChange(event.target.files[0] || null)}
         hint="JPEG, PNG or WebP up to 8 MB."
+        error={error}
       />
-      {file && preview && (
+      {file && preview?.file === file && (
         <img
-          src={preview}
+          src={preview.source}
           className={`photo-preview${crop ? " square-crop" : ""}`}
           alt="Selected photo preview"
         />
@@ -49,7 +53,15 @@ export default function PhotoField({
         <Photo id={existing} className="photo-preview" alt="Saved photo" />
       )}
       {(file || existing) && (
-        <button type="button" className="text-button" onClick={onRemove}>
+        <button
+          type="button"
+          className="text-button"
+          onClick={() => {
+            if (input.current) input.current.value = "";
+            onRemove();
+            input.current?.focus();
+          }}
+        >
           Remove photo
         </button>
       )}

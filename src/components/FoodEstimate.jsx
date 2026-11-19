@@ -1,135 +1,272 @@
-import { useEffect, useState } from "react";
-import { Dialog, Field } from "./UI";
+import { useEffect, useRef, useState } from "react";
+import { Dialog, Field, Icon } from "./UI";
 import PhotoField from "./PhotoField";
-import { api, post } from "../lib/api";
+import { api } from "../lib/api";
 
-export default function FoodEstimate({ onHide, onDraft }) {
+const maxPhotoSize = 8 * 1024 * 1024;
+
+export default function FoodEstimate({ onHide, onDraft, onManual }) {
   const [availability, setAvailability] = useState(null);
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);
-  const [mode, setMode] = useState("text");
+  const [preset, setPreset] = useState("");
+  const [mode, setMode] = useState("");
   const [consent, setConsent] = useState(false);
-  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  const [loadError, setLoadError] = useState("");
+  const [estimateError, setEstimateError] = useState("");
+  const [photoError, setPhotoError] = useState("");
   const [busy, setBusy] = useState(false);
+  const request = useRef(null);
+
   useEffect(() => {
     const controller = new AbortController();
     api("/ai", { signal: controller.signal })
-      .then((data) => {
-        setAvailability(data);
-        if (!data.text && data.photos) setMode("photo");
-      })
+      .then(setAvailability)
       .catch((error) => {
-        if (error.name !== "AbortError") setError(error.message);
+        if (error.name !== "AbortError") setLoadError(error.message);
       });
     return () => controller.abort();
-  }, []);
+  }, [attempt]);
+
+  useEffect(() => () => request.current?.abort(), []);
+
+  const presets = availability?.foodPresets || [];
+  const methods = [
+    ["preset", "Common meals", presets.length > 0],
+    ["text", "Description", availability?.text],
+    ["photo", "Photo", availability?.photos],
+  ].filter(([, , enabled]) => enabled);
+  const activeMode = mode || methods[0]?.[0];
+  const activePreset = preset || presets[0]?.id;
+  const ready =
+    activeMode === "preset"
+      ? Boolean(activePreset)
+      : consent &&
+        (activeMode === "photo"
+          ? Boolean(file)
+          : description.trim().length >= 4);
+
+  function dismiss() {
+    request.current?.abort();
+    onHide();
+  }
+
+  function logManually() {
+    request.current?.abort();
+    onManual();
+  }
+
+  function selectPhoto(nextFile) {
+    const tooLarge = nextFile?.size > maxPhotoSize;
+    setFile(tooLarge ? null : nextFile);
+    setPhotoError(tooLarge ? "Choose an image 8 MB or smaller." : "");
+    setConsent(false);
+    setEstimateError("");
+  }
 
   async function analyze(event) {
     event.preventDefault();
-    setError("");
+    if (!ready || request.current) return;
+
+    const controller = new AbortController();
+    request.current = controller;
+    setEstimateError("");
     setBusy(true);
     try {
-      if (mode === "photo") {
-        const body = new FormData();
+      let body;
+      let path = "/ai/food";
+      if (activeMode === "photo") {
+        path = "/ai/food-photo";
+        body = new FormData();
         body.set("photo", file);
         body.set("consent", String(consent));
-        onDraft(await post("/ai/food-photo", body));
-      } else onDraft(await post("/ai/food", { description, consent }));
+      } else {
+        body =
+          activeMode === "preset"
+            ? { preset: activePreset }
+            : { description: description.trim(), consent };
+      }
+      const draft = await api(path, {
+        method: "POST",
+        signal: controller.signal,
+        body,
+      });
+      if (!controller.signal.aborted) onDraft(draft);
     } catch (error) {
-      setError(error.message);
+      if (!controller.signal.aborted) setEstimateError(error.message);
     } finally {
-      setBusy(false);
+      request.current = null;
+      if (!controller.signal.aborted) setBusy(false);
     }
   }
 
   return (
-    <Dialog show onHide={onHide} title="Estimate a meal with AI">
-      {!availability && !error && (
-        <p role="status">Checking eligible providers…</p>
+    <Dialog show onHide={dismiss} title="Estimate a meal with AI">
+      {!availability && (
+        <div className="ai-panel">
+          {loadError ? (
+            <>
+              <p role="alert" className="form-error">
+                {loadError}
+              </p>
+              <button
+                className="btn-soft"
+                type="button"
+                onClick={() => {
+                  setLoadError("");
+                  setAttempt((previous) => previous + 1);
+                }}
+              >
+                Try again
+              </button>
+            </>
+          ) : (
+            <p role="status">Checking eligible providers…</p>
+          )}
+          <button className="text-button" type="button" onClick={logManually}>
+            Log manually
+          </button>
+        </div>
       )}
-      {availability && !availability.text && !availability.photos && (
-        <p>
-          AI food estimation is unavailable in this setup. You can still enter
-          meals manually or use the recipe catalogue.
-        </p>
+      {availability && methods.length === 0 && (
+        <div className="ai-panel">
+          <p>AI food estimation is unavailable in this setup.</p>
+          <button className="btn-primary" type="button" onClick={logManually}>
+            Log manually
+          </button>
+        </div>
       )}
-      {availability && (availability.text || availability.photos) && (
-        <form onSubmit={analyze}>
-          <div className="action-row">
-            {[
-              ["text", "Food description"],
-              ["photo", "Food photo"],
-            ]
-              .filter(([key]) =>
-                key === "text" ? availability.text : availability.photos,
-              )
-              .map(([key, label]) => (
+      {availability && methods.length > 0 && (
+        <form className="ai-panel estimate-form" onSubmit={analyze}>
+          {methods.length > 1 && (
+            <div
+              className="ai-mode-picker"
+              role="group"
+              aria-label="Estimate method"
+            >
+              {methods.map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
-                  className={mode === key ? "btn-primary" : "btn-soft"}
+                  disabled={busy}
+                  aria-pressed={activeMode === key}
                   onClick={() => {
                     setMode(key);
                     setConsent(false);
+                    setEstimateError("");
                   }}
                 >
                   {label}
                 </button>
               ))}
-          </div>
-          {mode === "photo" ? (
-            <>
-              <p>
-                Choose a food-only photo with the meal centred in the square
-                preview.
-              </p>
-              <PhotoField
-                name="estimate-photo"
-                file={file}
-                onChange={setFile}
-                crop
-                onRemove={() => setFile(null)}
-                label="Food-only photo"
-              />
-            </>
-          ) : (
-            <Field
-              label="Food and approximate quantity"
-              name="ai-food-description"
-              value={description}
-              maxLength={300}
-              minLength={4}
-              onChange={(event) => setDescription(event.target.value)}
-              required
-            />
+            </div>
           )}
-          <label className="check-label">
-            <input
-              type="checkbox"
-              checked={consent}
-              onChange={(event) => setConsent(event.target.checked)}
-              required
-            />
-            Share this{" "}
-            {mode === "photo" ? "cropped food-only photo" : "food description"}{" "}
-            with an eligible AI provider.
-          </label>
-          <p className="form-hint">
-            The result is an editable estimate. Review and confirm it before it
-            enters your daily totals.
+          <fieldset className="ai-controls" disabled={busy}>
+            {activeMode === "preset" && (
+              <Field label="Common meal" id="ai-food-preset">
+                <select
+                  id="ai-food-preset"
+                  value={activePreset}
+                  aria-describedby="ai-food-preset-hint"
+                  onChange={(event) => {
+                    setPreset(event.target.value);
+                    setEstimateError("");
+                  }}
+                >
+                  {presets.map(({ id, label }) => (
+                    <option value={id} key={id}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <small id="ai-food-preset-hint">
+                  Get a reference estimate for a standard portion.
+                </small>
+              </Field>
+            )}
+            {activeMode === "photo" && (
+              <>
+                <PhotoField
+                  name="estimate-photo"
+                  file={file}
+                  onChange={selectPhoto}
+                  crop
+                  onRemove={() => selectPhoto(null)}
+                  label="Food-only photo"
+                  error={photoError}
+                />
+                <p className="form-hint">
+                  Centre the portion in the square preview.
+                </p>
+              </>
+            )}
+            {activeMode === "text" && (
+              <Field
+                label="Food and approximate quantity"
+                id="ai-food-description"
+              >
+                <textarea
+                  id="ai-food-description"
+                  value={description}
+                  rows={3}
+                  maxLength={300}
+                  minLength={4}
+                  placeholder="1 cup of lentil soup and 1 slice of bread"
+                  required
+                  onChange={(event) => {
+                    setDescription(event.target.value);
+                    setConsent(false);
+                    setEstimateError("");
+                  }}
+                />
+              </Field>
+            )}
+            {activeMode !== "preset" && (
+              <label className="check-label ai-consent">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(event) => setConsent(event.target.checked)}
+                  required
+                />
+                Share this{" "}
+                {activeMode === "photo"
+                  ? "cropped food-only photo"
+                  : "food description"}{" "}
+                with an eligible AI provider.
+              </label>
+            )}
+          </fieldset>
+          <p className="form-hint ai-sharing">
+            <Icon name="info" size={16} />
+            Review the estimate and adjust the portions before adding it to your
+            log.
           </p>
-          <button
-            className="btn-primary"
-            disabled={busy || !consent || (mode === "photo" && !file)}
-          >
-            {busy ? "Analyzing…" : "Analyze"}
-          </button>
+          {busy && (
+            <p role="status" className="form-hint">
+              Estimating nutrition…
+            </p>
+          )}
+          {estimateError && (
+            <p role="alert" className="form-error">
+              {estimateError}
+            </p>
+          )}
+          <div className="action-row">
+            <button
+              className="btn-primary"
+              type="submit"
+              disabled={busy || !ready}
+            >
+              <Icon name="spark" size={17} />
+              {activeMode === "preset" ? "Get estimate" : "Analyze"}
+            </button>
+            <button className="btn-soft" type="button" onClick={logManually}>
+              Log manually
+            </button>
+          </div>
         </form>
-      )}
-      {error && (
-        <p role="alert" className="form-error">
-          {error}
-        </p>
       )}
     </Dialog>
   );

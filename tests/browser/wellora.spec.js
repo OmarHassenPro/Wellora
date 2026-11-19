@@ -2,6 +2,27 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/ai", (route) =>
+    route.fulfill({
+      json: {
+        publicCoach: false,
+        text: false,
+        photos: false,
+        foodPresets: [],
+        topics: [],
+        entries: [],
+      },
+    }),
+  );
+  await page.route("**/api/ai/**", (route) =>
+    route.fulfill({
+      status: 503,
+      json: { error: "AI is disabled for this test." },
+    }),
+  );
+});
+
 test("the reveal lasts about three seconds, replays, skips and respects reduced motion", async ({
   page,
 }) => {
@@ -178,6 +199,10 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(
       dialog.getByText(/AI food estimation is unavailable/),
     ).toBeVisible();
+    await dialog.getByRole("button", { name: "Log manually" }).click();
+    await expect(
+      dialog.getByRole("heading", { name: "Log food" }),
+    ).toBeVisible();
     await page.keyboard.press("Escape");
     await page.goto("/activity");
     await page
@@ -278,4 +303,117 @@ test("the seed is shared and the administration data is role-protected", async (
       animations: "disabled",
     });
   }
+});
+
+test("AI coach and food estimates handle retries, consent and editable drafts", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const login = await page.request.post("/api/auth/login", {
+    data: { identifier: "amine@wellora.com", password: "12345678" },
+  });
+  expect(login.ok()).toBe(true);
+
+  const availability = {
+    publicCoach: true,
+    text: false,
+    photos: false,
+    foodPresets: [{ id: "lentil-soup", label: "Lentil soup · 1 bowl" }],
+    topics: ["meals", "pantry"],
+    entries: [],
+  };
+  await page.route("**/api/ai", (route) =>
+    route.fulfill({ json: availability }),
+  );
+
+  const coachRequests = [];
+  await page.route("**/api/ai/coach", (route) => {
+    coachRequests.push(route.request().postDataJSON());
+    if (coachRequests.length === 1)
+      return route.fulfill({
+        status: 503,
+        json: { error: "Coach is temporarily unavailable." },
+      });
+    return route.fulfill({
+      json: {
+        entry: {
+          topic: "Using pantry staples",
+          topicKey: "pantry",
+          answer: "Try **lentils** with rice and the vegetables you have.",
+          provider: "Groq",
+          date: "2026-11-19T12:00:00.000Z",
+        },
+      },
+    });
+  });
+
+  let draftRequest;
+  await page.route("**/api/ai/food", (route) => {
+    draftRequest = route.request().postDataJSON();
+    return route.fulfill({
+      json: {
+        name: "Lentil soup",
+        assumptions: "One bowl without a side.",
+        nutrition: { calories: 230, protein: 12, carbs: 29, fat: 7 },
+        provider: "OpenRouter",
+      },
+    });
+  });
+
+  await page.goto("/coach");
+  await expect(
+    page.getByRole("heading", { name: "Wellness coach" }),
+  ).toBeVisible();
+  await page.getByText("Use pantry staples", { exact: true }).click();
+  await expect(
+    page.getByRole("radio", { name: "Use pantry staples" }),
+  ).toBeChecked();
+  await expect(
+    page.getByRole("button", { name: "Write a question" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Ask coach" }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Coach is temporarily unavailable.",
+  );
+  await page.getByRole("button", { name: "Ask coach" }).click();
+  const reply = page.getByRole("log", { name: "Latest coach reply" });
+  await expect(reply.getByText("AI response · Groq")).toBeVisible();
+  await expect(reply.locator("strong")).toHaveText("lentils");
+  expect(coachRequests).toEqual([
+    { topic: "pantry", contextTopics: [] },
+    { topic: "pantry", contextTopics: [] },
+  ]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(392);
+
+  await page.goto("/food-log");
+  await page.getByRole("button", { name: "AI estimate" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Common meal")).toHaveValue("lentil-soup");
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Get estimate" }).click();
+  await expect(dialog.getByRole("heading", { name: "Log food" })).toBeVisible();
+  await expect(dialog.getByLabel("Meal or drink name")).toHaveValue(
+    "Lentil soup",
+  );
+  await expect(dialog.getByLabel("Calories (kcal)")).toHaveValue("230");
+  await expect(dialog.getByText(/One bowl without a side/)).toBeVisible();
+  expect(draftRequest).toEqual({ preset: "lentil-soup" });
+  await page.keyboard.press("Escape");
+
+  availability.text = true;
+  await page.getByRole("button", { name: "AI estimate" }).click();
+  await dialog.getByRole("button", { name: "Description" }).click();
+  const description = dialog.getByLabel("Food and approximate quantity");
+  await description.fill("One bowl of lentil soup");
+  const analyze = dialog.getByRole("button", { name: "Analyze" });
+  const consent = dialog.getByRole("checkbox");
+  await expect(analyze).toBeDisabled();
+  await consent.check();
+  await expect(analyze).toBeEnabled();
+  await description.fill("Two bowls of lentil soup");
+  await expect(consent).not.toBeChecked();
+  await expect(analyze).toBeDisabled();
 });
