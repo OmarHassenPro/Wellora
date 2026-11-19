@@ -6,13 +6,8 @@ import {
   uid,
   weekStart,
 } from "../src/lib/core.js";
-import { Recipe } from "./models.js";
-import {
-  loadCatalogue,
-  normalQuantity,
-  normalUnit,
-  recipeView,
-} from "./catalogue.js";
+import { loadCatalogue, normalQuantity, normalUnit } from "./catalogue.js";
+export { findRecipe } from "./catalogue.js";
 import { HttpError } from "./http.js";
 import {
   availablePrices,
@@ -449,11 +444,6 @@ export async function plannerInputs() {
     availablePrices(),
   ]);
   return { recipes, prices };
-}
-
-export async function findRecipe(recipeId) {
-  const doc = await Recipe.findOne({ recipeId, active: true }).lean();
-  return doc ? recipeView(doc) : null;
 }
 
 export function assertPlannerProfile(state) {

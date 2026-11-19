@@ -58,7 +58,7 @@ py scripts/crosscheck_catalogue.py private/sources/grocery_database.xlsx private
 
 - The 223-page grocery PDF reconciled all 5,507 rows and each section count. Compared fields differ in 99 Monoprix notes. Workbook-only fields and extracted rows are recorded in the local report.
 - The import included 5,235 Carrefour rows and 272 Monoprix rows, with 279 low-confidence rows and 624 Carrefour rows with unknown sold-by-weight price bases. Monoprix flyer prices are stored as dated promotions. A current checkout estimate needs confirmed promotion start and end dates.
-- The 205-page cookbook and JSON contain the same 191 stable IDs. The catalogue has 54 breakfasts, 52 lunches, 54 dinners and 31 snacks. It includes 1,230 ingredient entries and 161 distinct ingredient, unit and preparation combinations. The base import reviewed package bases for 16. Retail observations can add reviewed matches independently. Package review does not establish allergen or cross-contact safety.
+- The 205-page cookbook and JSON contain the same 191 stable IDs. The source catalogue has 54 breakfasts, 52 lunches, 54 dinners and 31 snacks. It includes 1,230 ingredient entries and 161 distinct ingredient, unit and preparation combinations. The grocery link importer checks these preparations and the ingredients used in curated editions. Retail observations can add reviewed matches independently. Package review does not establish allergen or cross-contact safety.
 
 ### Retail checkout prices
 
@@ -67,6 +67,8 @@ The retail price import records the seller, source URL, date checked, sale quant
 The November 19 snapshot contains Carrefour Tunisia's online listings, Monoprix's November 2–29 flyer, and selected Monoprix Tunis delivery listings. Published prices depend on the listing's channel, location and stock. For undated online listings, Wellora uses the observed price for up to seven calendar days including the day checked. Replace expired observations with a newly verified snapshot in the same JSON format. Flyer prices use their printed dates. A reference rate without an order quantity remains visible in Groceries and is excluded from checkout. [Carrefour Tunisia tomato listing](https://www.carrefour.tn/tomate-allongee-2800233000000.html) · [Monoprix November flyer](https://fliphtml5.com/hgrm/evoz/Catalogue_Monoprix_OC17_du_02_11_2026_au_29_11_2026/) · [Monoprix Tunis delivery listings](https://glovoapp.com/en/tn/tunis/stores/monoprix-tis)
 
 The collection and planner only offer recipes whose ingredients have usable prices at the selected stores. A single-store plan must be priceable at one store. Existing plans, logs and original recipes remain in MongoDB. Remove an upcoming meal or generate a replacement week if an older basket still has unpriced lines. A government ceiling is a separate reference. For example, the November 11 announcement reported a 3.480 TND/kg retail ceiling for imported tomatoes. [Tunisian National Radio interview](https://www.radionationale.tn/article/6af454a424f658fa46f871aa/نائب-رئيس-المجمع-المهني-للخضر-الطماطم-الموردة-من-مصر-مراقبة-صحيا-وخلال-أسبوع-سيتوفر-المنتوج-الوطني-في-الأسواق)
+
+Recipe ingredients link to matching grocery listings. Selected recipes use grocery adaptations with updated cooking steps and freshly calculated nutrition estimates. The original import and previous meal snapshots retain their original quantities and instructions. Recipe cards use the catalogue's cultural association and local public-domain flag images. [Flagpedia assets](https://flagpedia.net/download)
 
 ## Classroom walkthrough
 

@@ -10,6 +10,7 @@ import {
   normalQuantity,
   normalUnit,
 } from "../server/catalogue.js";
+import { groceryEditionIngredients } from "../server/recipe-editions.js";
 
 export const headers = [
   "store",
@@ -251,6 +252,10 @@ const rules = {
   red_lentils_dry: ["vegetables", /^lentilles rouges$/],
   almonds: ["snacks", /^amandes decortiquees bio$/],
   peanut_butter: ["biscuits", /^beurre de cacahuetes$/],
+  cocoa_powder: ["coffee", /^cacao en poudre sans sucre( mille recettes)?$/],
+  chickpeas_dry: ["vegetables", /^pois chiches$/],
+  oregano: ["spices_olives_and_condiments", /^origan$/],
+  water: ["water", /^eau minerale (?:aqualine|brima|cristaline|safia)$/],
 };
 const ambiguous = {
   egg: /\b(?:oeuf|oeufs)\b/,
@@ -277,6 +282,8 @@ async function links() {
   for (const recipe of recipeDocs)
     for (const ingredient of recipe.raw.ingredients)
       ingredients.set(ingredientKey(ingredient), ingredient);
+  for (const ingredient of groceryEditionIngredients)
+    ingredients.set(ingredientKey(ingredient), ingredient);
   for (const [key, part] of ingredients) {
     const rule = rules[part.ingredient_id];
     const exact = rule

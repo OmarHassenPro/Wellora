@@ -544,6 +544,62 @@
   gap: 5px;
   padding-left: 1.35rem;
 }
+.recipe-flag {
+  display: inline-block;
+  width: 1.65rem;
+  height: auto;
+  max-height: 1.2rem;
+  object-fit: contain;
+  vertical-align: middle;
+}
+.recipe-image-flag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 2.55rem;
+  height: 1.95rem;
+  max-height: none;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.plan-emoji {
+  position: relative;
+}
+.plan-image-flag {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 1.25rem;
+  height: 0.9rem;
+  padding: 2px;
+  border-radius: 3px;
+  background: var(--surface);
+}
+.recipe-card-body .recipe-story-preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.recipe-origin {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.ingredient-grocery-link {
+  display: block;
+  width: fit-content;
+  margin-top: 0.25rem;
+  color: var(--green-ink);
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 600px) {
   .auth-reset {
     margin: 8vh 14px;

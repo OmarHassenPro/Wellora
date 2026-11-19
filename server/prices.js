@@ -91,6 +91,7 @@ export function recipeCanBePriced(
   stores = retailStores,
   policy = "multiple",
 ) {
+  if (!recipe.ingredients.length) return false;
   const selections =
     policy === "single" ? stores.map((store) => [store]) : [stores];
   return selections.some((selection) =>

@@ -12,6 +12,7 @@ import {
   WorkingStatus,
 } from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
+import RecipeFlag from "../components/RecipeFlag";
 import {
   today,
   weekStart,
@@ -194,7 +195,8 @@ export default function Planner() {
           onClick={() => setSelected({ ...p, snapshot: r })}
           aria-label={`View ${r.name}`}
         >
-          {r.emoji}
+          <span aria-hidden="true">{r.emoji}</span>
+          <RecipeFlag recipe={r} className="plan-image-flag" />
         </button>
         <div className="plan-card-copy">
           <span className="eyebrow">{p.slot}</span>

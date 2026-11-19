@@ -83,6 +83,30 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
     page.getByRole("heading", { name: "Eat well. Move well." }),
   ).toBeVisible();
   await expect(page.locator(".brand-reveal")).toHaveCount(0);
+  const couscous = "Tunisian Roasted Pumpkin Chickpea Couscous";
+  const feature = page.getByRole("button", {
+    name: `View recipe for ${couscous}`,
+  });
+  await expect(feature.locator("img")).toHaveAttribute(
+    "src",
+    "/editorial/couscous.webp",
+  );
+  await feature.click();
+  const featuredRecipe = page.getByRole("dialog", { name: couscous });
+  await expect(featuredRecipe).toBeVisible();
+  await expect(
+    featuredRecipe
+      .locator(".ingredient-list li")
+      .filter({ hasText: "dried chickpeas" }),
+  ).toBeVisible();
+
+  await page.route("**/api/catalogue/featured", (route) =>
+    route.fulfill({ json: { recipe: null } }),
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("button", { name: couscous, exact: true }),
+  ).toBeDisabled();
 });
 
 test("an isolated account can finish setup and use the main features", async ({
@@ -142,6 +166,18 @@ test("an isolated account can finish setup and use the main features", async ({
     ).json();
     expect(recipes).toHaveLength(191);
     expect(pricedRecipeIds).toContain("WEL-B-001");
+    const active = recipes.filter((recipe) =>
+      pricedRecipeIds.includes(recipe.id),
+    );
+    expect(
+      active.every((recipe) =>
+        recipe.ingredients.every((part) => part.groceryProducts.length),
+      ),
+    ).toBe(true);
+    const toast = active.find((recipe) => recipe.id === "WEL-B-011");
+    expect(toast?.ingredients.map((part) => part.foodId)).toContain("parsley");
+    expect(toast.ingredients.map((part) => part.foodId)).not.toContain("basil");
+    expect(toast.instructions.join(" ")).toContain("chopped parsley");
     await expect(
       page.getByText(`${pricedRecipeIds.length} recipes`, { exact: true }),
     ).toBeVisible();
@@ -155,15 +191,37 @@ test("an isolated account can finish setup and use the main features", async ({
           exact: true,
         }),
       ).toHaveCount(0);
-    await page
-      .getByRole("button", { name: "View Tunisian Ojja with Eggs" })
-      .click();
+    const ojja = page.getByRole("button", {
+      name: "View Tunisian Ojja with Eggs",
+    });
+    const flag = ojja.locator("img.recipe-image-flag");
+    await expect(flag).toHaveAttribute("src", "/flags/tn.png");
+    await expect
+      .poll(() => flag.evaluate((image) => image.naturalWidth))
+      .toBeGreaterThan(0);
+    await expect(
+      page
+        .locator(".recipe-card")
+        .filter({ has: ojja })
+        .locator(".recipe-story-preview"),
+    ).toContainText("Bread is part of the ritual");
+    await ojja.click();
     await expect(page).toHaveURL(/\?recipe=WEL-B-001$/);
     await expect(
       dialog.getByRole("heading", { name: "The story behind the dish" }),
     ).toBeVisible();
     await expect(dialog.getByText(/Sodium is unknown/)).toBeVisible();
-    await page.keyboard.press("Escape");
+    const productLink = dialog.locator(".ingredient-grocery-link").first();
+    const groceryPath = await productLink.getAttribute("href");
+    expect(groceryPath).toMatch(/^\/groceries\?product=/);
+    await productLink.click();
+    await expect(
+      page.getByRole("link", { name: "Browse all groceries" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Add to list" }),
+    ).toBeVisible();
+    await expect(page.locator(".shopping-record")).toHaveCount(1);
     await page.goto("/planner");
     await page.getByRole("button", { name: "Next week" }).click();
     await page.getByRole("button", { name: "Generate week" }).click();

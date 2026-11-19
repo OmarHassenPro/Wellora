@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { PageHeading, Icon, Empty } from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
+import RecipeFlag from "../components/RecipeFlag";
 import { recipeNutrition, isSafeRecipe, round } from "../lib/core";
 export default function Recipes() {
   const { user, db, updateUser, catalogueLoading } = useApp();
@@ -30,8 +31,13 @@ export default function Recipes() {
     [logging, setLogging] = useState(null);
   const rows = pricedRecipes.filter(
     (r) =>
-      [r.name, ...r.tags, ...r.ingredients.map((part) => part.name)].some(
-        (name) => name.toLowerCase().includes(search.trim().toLowerCase()),
+      [
+        r.name,
+        r.origin,
+        ...r.tags,
+        ...r.ingredients.map((part) => part.name),
+      ].some((name) =>
+        name.toLowerCase().includes(search.trim().toLowerCase()),
       ) &&
       (category === "All recipes" || r.category === category) &&
       (!quick || r.time <= 20) &&
@@ -114,7 +120,8 @@ export default function Recipes() {
                 onClick={() => setSelected(r)}
                 aria-label={`View ${r.name}`}
               >
-                <span>{r.emoji}</span>
+                <span aria-hidden="true">{r.emoji}</span>
+                <RecipeFlag recipe={r} className="recipe-image-flag" />
                 <span className="recipe-time">
                   <Icon name="clock" size={13} />
                   {r.time} min
@@ -136,11 +143,13 @@ export default function Recipes() {
                 <Icon name="heart" size={18} />
               </button>
               <div className="recipe-card-body">
-                <span className="eyebrow">{r.category}</span>
+                <span className="eyebrow">
+                  {r.category} · {r.origin}
+                </span>
                 <button className="recipe-title" onClick={() => setSelected(r)}>
                   {r.name}
                 </button>
-                <p>{r.description}</p>
+                <p className="recipe-story-preview">{r.culture?.paragraph}</p>
                 <div className="recipe-card-footer">
                   <span>
                     <strong>{round(n.calories)}</strong> kcal <i />{" "}

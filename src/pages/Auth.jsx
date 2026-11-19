@@ -6,6 +6,8 @@ import ThemeControl from "../components/ThemeControl";
 import { RecipeDetails } from "../components/RecipeDetails";
 import { api, post } from "../lib/api";
 
+const couscousTitle = "Tunisian Roasted Pumpkin Chickpea Couscous";
+
 const toolkit = [
   {
     title: "Meal planner",
@@ -371,7 +373,7 @@ export default function Auth() {
             aria-label={
               featuredRecipe
                 ? `View recipe for ${featuredRecipe.name}`
-                : "Couscous with chickpeas"
+                : couscousTitle
             }
           >
             <img
@@ -379,7 +381,7 @@ export default function Auth() {
               fetchPriority="high"
               width="1402"
               height="1122"
-              alt="A ceramic bowl of couscous with chickpeas, harissa, vegetables, and lemon"
+              alt="A bowl of couscous with chickpeas, vegetables and a lemon wedge"
             />
             <span className="feature-badge">
               <Icon name="book" size={14} /> FROM THE RECIPE BOX
@@ -396,13 +398,13 @@ export default function Auth() {
                     "Tunisian kitchen"
                   )}
                 </small>
-                <strong>
-                  {featuredRecipe?.name || "Couscous with chickpeas"}
-                </strong>
+                <strong>{featuredRecipe?.name || couscousTitle}</strong>
               </span>
-              <span className="feature-open">
-                <Icon name="diagonal" size={21} />
-              </span>
+              {featuredRecipe && (
+                <span className="feature-open">
+                  <Icon name="diagonal" size={21} />
+                </span>
+              )}
             </span>
           </button>
         </section>

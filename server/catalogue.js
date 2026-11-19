@@ -4,8 +4,14 @@ import { memberState, requireUser } from "./auth.js";
 import {
   availablePrices,
   recipeCanBePriced,
+  retailStores,
   usableProductPrice,
 } from "./prices.js";
+import {
+  applyRecipeEdition,
+  editionIngredientIds,
+  editionIngredientReferences,
+} from "./recipe-editions.js";
 export { priceIsUsable } from "./prices.js";
 
 export const normalUnit = (unit) => ({ kg: "g", l: "ml" })[unit] || unit;
@@ -18,7 +24,9 @@ export const ingredientKey = (ingredient) =>
     ingredient.weight_basis,
   ]);
 
-export function recipeView({ raw, recipeId, contentVersion, reviewStatus }) {
+function recipeView(record, references) {
+  const { raw, recipeId, contentVersion, reviewStatus, adaptations } =
+    applyRecipeEdition(record, references);
   const n = raw.nutrition_per_serving;
   const servingCount = raw.yield.servings;
   return {
@@ -42,6 +50,7 @@ export function recipeView({ raw, recipeId, contentVersion, reviewStatus }) {
       key: ingredientKey(part),
     })),
     instructions: raw.instructions.map((part) => part.text),
+    adaptations,
     tags: raw.dietary_tags,
     reviewStatus,
     nutrition: {
@@ -114,27 +123,63 @@ export async function loadCatalogue() {
   const records = await Recipe.find({ active: true })
     .sort({ recipeId: 1 })
     .lean();
-  const recipes = records.map(recipeView);
+  const references = editionIngredientReferences(records);
+  const recipes = records.map((record) => recipeView(record, references));
   return { recipes, foods: catalogueFoods(recipes) };
+}
+
+export async function findRecipe(recipeId) {
+  const record = await Recipe.findOne({ recipeId, active: true }).lean();
+  if (!record) return null;
+  const ids = editionIngredientIds(recipeId);
+  if (!ids.length) return recipeView(record);
+  const ingredients = await Recipe.find({
+    active: true,
+    "raw.ingredients.ingredient_id": { $in: ids },
+  })
+    .sort({ recipeId: 1 })
+    .select("raw.ingredients")
+    .lean();
+  return recipeView(record, editionIngredientReferences(ingredients, ids));
+}
+
+function withGroceryProducts(
+  recipe,
+  prices,
+  stores = retailStores,
+  policy = "multiple",
+) {
+  const eligibleStores =
+    policy === "single"
+      ? stores.filter((store) => recipeCanBePriced(recipe, prices, [store]))
+      : stores;
+  return {
+    ...recipe,
+    ingredients: recipe.ingredients.map((part) => ({
+      ...part,
+      groceryProducts: eligibleStores.flatMap((store) => {
+        const product = prices
+          .get(part.key)
+          ?.find((row) => row.store === store && row.unit === part.unit);
+        return product
+          ? [{ id: product.productId, name: product.name, store }]
+          : [];
+      }),
+    })),
+  };
 }
 
 export const catalogueRouter = Router();
 catalogueRouter.get("/featured", async (_req, res) => {
-  const [{ recipes }, prices] = await Promise.all([
-    loadCatalogue(),
+  const [recipe, prices] = await Promise.all([
+    findRecipe("WEL-D-053"),
     availablePrices(),
   ]);
-  const rows = recipes.filter(
-    (recipe) =>
-      recipe.reviewStatus !== "rejected" && recipeCanBePriced(recipe, prices),
-  );
-  res.json({
-    recipe:
-      rows.find((recipe) => recipe.id === "WEL-D-053") ||
-      rows.find((recipe) => recipe.category === "Dinner") ||
-      rows[0] ||
-      null,
-  });
+  const available =
+    recipe &&
+    recipe.reviewStatus !== "rejected" &&
+    recipeCanBePriced(recipe, prices);
+  res.json({ recipe: available ? recipe : null });
 });
 catalogueRouter.use(requireUser);
 catalogueRouter.get("/recipes", async (req, res) => {
@@ -144,17 +189,22 @@ catalogueRouter.get("/recipes", async (req, res) => {
     memberState(req.user),
   ]);
   const { stores, storePolicy } = state.profile || {};
-  const pricedRecipeIds = catalogue.recipes
-    .filter(
-      (recipe) =>
-        recipe.reviewStatus !== "rejected" &&
-        recipeCanBePriced(recipe, prices, stores, storePolicy),
+  const pricedRecipeIds = [];
+  const recipes = catalogue.recipes.map((recipe) => {
+    if (
+      recipe.reviewStatus === "rejected" ||
+      !recipeCanBePriced(recipe, prices, stores, storePolicy)
     )
-    .map((recipe) => recipe.id);
-  res.json({ ...catalogue, pricedRecipeIds });
+      return recipe;
+    pricedRecipeIds.push(recipe.id);
+    return withGroceryProducts(recipe, prices, stores, storePolicy);
+  });
+  res.json({ ...catalogue, recipes, pricedRecipeIds });
 });
 catalogueRouter.get("/products", async (req, res) => {
   const where = { active: true };
+  if (typeof req.query.product === "string" && req.query.product.trim())
+    where.sourceId = req.query.product.trim().slice(0, 100);
   const search =
     typeof req.query.q === "string" ? req.query.q.trim().slice(0, 90) : "";
   if (search) {

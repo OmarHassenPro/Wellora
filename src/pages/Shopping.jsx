@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -29,6 +29,8 @@ export default function Shopping({ initialTab = "list" }) {
   const [catalogue, setCatalogue] = useState(null);
   const [catalogueError, setCatalogueError] = useState("");
   const [catalogueLoading, setCatalogueLoading] = useState(false);
+  const [params] = useSearchParams();
+  const productId = initialTab === "catalogue" && params.get("product");
   const list = user.shopping;
   const totals = list?.totals;
   const parts = useMemo(
@@ -50,12 +52,16 @@ export default function Shopping({ initialTab = "list" }) {
     setCatalogueLoading(true);
     setCatalogueError("");
     const timer = setTimeout(() => {
-      const params = new URLSearchParams({
-        q: search,
-        store,
-        page: String(page),
-      });
-      api(`/catalogue/products?${params}`, { signal: controller.signal })
+      const query = new URLSearchParams(
+        productId
+          ? { product: productId }
+          : {
+              q: search,
+              store,
+              page: String(page),
+            },
+      );
+      api(`/catalogue/products?${query}`, { signal: controller.signal })
         .then(setCatalogue)
         .catch((error) => {
           if (error.name !== "AbortError") setCatalogueError(error.message);
@@ -68,7 +74,7 @@ export default function Shopping({ initialTab = "list" }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [initialTab, search, store, page]);
+  }, [initialTab, productId, search, store, page]);
 
   function open(fields) {
     setError("");
@@ -530,32 +536,48 @@ export default function Shopping({ initialTab = "list" }) {
       )}
       {initialTab === "catalogue" && (
         <>
-          <div className="form-grid grocery-notice">
-            <Field
-              label="Search product names"
-              name="grocery-search"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setPage(1);
-              }}
-            />
-            <Field label="Store" id="grocery-store">
-              <select
-                id="grocery-store"
-                value={store}
-                onChange={(event) => {
-                  setStore(event.target.value);
+          {productId ? (
+            <div className="action-row mb-3">
+              <Link
+                className="btn-soft"
+                to="/groceries"
+                onClick={() => {
+                  setSearch("");
+                  setStore("");
                   setPage(1);
                 }}
               >
-                <option value="">Both stores</option>
-                {stores.map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </select>
-            </Field>
-          </div>
+                Browse all groceries
+              </Link>
+            </div>
+          ) : (
+            <div className="form-grid grocery-notice">
+              <Field
+                label="Search product names"
+                name="grocery-search"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setPage(1);
+                }}
+              />
+              <Field label="Store" id="grocery-store">
+                <select
+                  id="grocery-store"
+                  value={store}
+                  onChange={(event) => {
+                    setStore(event.target.value);
+                    setPage(1);
+                  }}
+                >
+                  <option value="">Both stores</option>
+                  {stores.map((name) => (
+                    <option key={name}>{name}</option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          )}
           {catalogueError && (
             <p role="alert" className="form-error">
               {catalogueError}
@@ -666,26 +688,32 @@ export default function Shopping({ initialTab = "list" }) {
                   );
                 })}
                 {!catalogue.products.length && (
-                  <p>No product names match your search.</p>
+                  <p>
+                    {productId
+                      ? "This grocery product is no longer listed."
+                      : "No product names match your search."}
+                  </p>
                 )}
               </section>
-              <div className="action-row mt-3">
-                <button
-                  className="btn-soft"
-                  disabled={page <= 1}
-                  onClick={() => setPage(page - 1)}
-                >
-                  Previous page
-                </button>
-                <span>Page {page}</span>
-                <button
-                  className="btn-soft"
-                  disabled={page * 50 >= catalogue.total}
-                  onClick={() => setPage(page + 1)}
-                >
-                  Next page
-                </button>
-              </div>
+              {!productId && (
+                <div className="action-row mt-3">
+                  <button
+                    className="btn-soft"
+                    disabled={page <= 1}
+                    onClick={() => setPage(page - 1)}
+                  >
+                    Previous page
+                  </button>
+                  <span>Page {page}</span>
+                  <button
+                    className="btn-soft"
+                    disabled={page * 50 >= catalogue.total}
+                    onClick={() => setPage(page + 1)}
+                  >
+                    Next page
+                  </button>
+                </div>
+              )}
             </>
           )}
         </>

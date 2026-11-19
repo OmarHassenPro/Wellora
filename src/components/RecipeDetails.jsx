@@ -1,18 +1,27 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Dialog, Field, Icon, Pill } from "./UI";
 import PhotoField from "./PhotoField";
+import RecipeFlag from "./RecipeFlag";
 import { useApp } from "../context/AppContext";
 import { today, scaleNutrition, round, uid } from "../lib/core";
 import { post } from "../lib/api";
 import { savePhoto, removePhoto } from "../lib/photos";
 
 export function RecipeDetails({ recipe, onHide, onLog }) {
-  const { user, notify } = useApp();
+  const { user, notify, db } = useApp();
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   if (!recipe) return null;
   const blocked = Boolean(user?.profile?.allergies?.length);
   const story = recipe.culture;
+  const currentRecipe = db.recipes.find((row) => row.id === recipe.id);
+  const productsByIngredient = new Map(
+    (currentRecipe?.ingredients || recipe.ingredients).map((part) => [
+      part.key,
+      part.groceryProducts,
+    ]),
+  );
   async function report() {
     try {
       await post("/records/report", { recipeId: recipe.id, reason });
@@ -33,9 +42,9 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
               ? "Editorial draft"
               : recipe.reviewStatus}
           </Pill>
-          <p>
-            {recipe.originDetails?.flag_emoji} {recipe.origin} ·{" "}
-            {recipe.category}
+          <p className="recipe-origin">
+            <RecipeFlag recipe={recipe} />
+            {recipe.origin} · {recipe.category}
           </p>
           <span className="detail-meta">
             <Icon name="clock" size={17} />
@@ -85,6 +94,13 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
           ? " Sodium is unknown."
           : ` Sodium ${recipe.nutritionDetails.sodium_mg} mg.`}
       </p>
+      {recipe.adaptations?.length > 0 && (
+        <p className="note-box">
+          <strong>Grocery adaptation</strong>
+          <br />
+          {recipe.adaptations.join(" ")}
+        </p>
+      )}
       <div className={blocked ? "alert-banner" : "note-box"}>
         <div>
           {recipe.knownAllergens?.length > 0 && (
@@ -111,17 +127,18 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
                 <div>
                   {item.name}
                   <small className="d-block muted">{item.weight_basis}</small>
-                  {item.substitutions?.length > 0 && (
-                    <details>
-                      <summary>Substitution notes</summary>
-                      {item.substitutions.map((sub) => (
-                        <p key={sub.replacement}>
-                          {sub.replacement}. {sub.allergen_note}{" "}
-                          {sub.nutrition_note}
-                        </p>
-                      ))}
-                    </details>
-                  )}
+                  {user &&
+                    (productsByIngredient.get(item.key) || []).map(
+                      (product) => (
+                        <Link
+                          className="ingredient-grocery-link"
+                          key={product.id}
+                          to={`/groceries?${new URLSearchParams({ product: product.id })}`}
+                        >
+                          {product.store} · {product.name}
+                        </Link>
+                      ),
+                    )}
                 </div>
                 <strong>
                   {item.quantity} {item.unit}
