@@ -20,6 +20,39 @@ const topics = {
   meals:
     "Explain how to assemble a balanced meal using familiar affordable ingredients in Tunisia.",
 };
+const foodPresets = {
+  lablabi: {
+    label: "Lablabi · 1 bowl",
+    description:
+      "one 350 g bowl of Tunisian lablabi with chickpeas, broth, bread and a teaspoon of olive oil, without egg or tuna",
+  },
+  ojja: {
+    label: "Egg ojja · 1 plate",
+    description:
+      "one serving of Tunisian ojja with two eggs, 150 g tomato and pepper sauce, and one teaspoon of oil, without bread",
+  },
+  couscous: {
+    label: "Vegetable couscous · 1 cup",
+    description:
+      "one 240 g cup of prepared Tunisian couscous with cooked semolina, carrots, zucchini, chickpeas and a small amount of oil",
+  },
+  mechouia: {
+    label: "Mechouia salad · 1 cup",
+    description:
+      "one 150 g cup of Tunisian mechouia made with grilled pepper and tomato, with one teaspoon of olive oil, without tuna or egg",
+  },
+  chickpeas: {
+    label: "Cooked chickpeas · 100 g",
+    description:
+      "100 g of cooked, drained plain chickpeas without added oil or salt",
+  },
+};
+const foodPresetChoices = Object.entries(foodPresets).map(
+  ([id, { label }]) => ({
+    id,
+    label,
+  }),
+);
 const coachShape = z.object({ answer: z.string().trim().min(20).max(2400) });
 const estimateShape = z.object({
   name: z.string().trim().min(2).max(100),
@@ -32,9 +65,8 @@ const estimateShape = z.object({
   }),
 });
 
-function providers() {
-  const env = process.env;
-  const list = [
+export function providers(env = process.env) {
+  return [
     {
       id: "Gemini",
       protocol: "gemini",
@@ -44,26 +76,31 @@ function providers() {
       privateText: false,
       photos: false,
     },
-  ];
-  for (const number of [2, 3]) {
-    const prefix = `AI_FALLBACK_${number}_`;
-    list.push({
-      id: `Fallback ${number}`,
-      protocol: "compatible",
-      url: env[prefix + "URL"],
-      key: env[prefix + "KEY"],
-      model: env[prefix + "MODEL"],
-      enabled: env[prefix + "ZERO_COST_CONFIRMED"] === "true",
-      privateText: env[prefix + "ALLOW_PRIVATE_TEXT"] === "true",
-      photos: env[prefix + "ALLOW_FOOD_PHOTOS"] === "true",
-    });
-  }
-  return list.filter(
-    (p) =>
-      p.enabled &&
-      p.key &&
-      p.model &&
-      (p.protocol === "gemini" || /^https:\/\//.test(p.url || "")),
+    {
+      id: "Groq",
+      protocol: "groq",
+      url: "https://api.groq.com/openai/v1/chat/completions",
+      model: env.GROQ_MODEL,
+      key: env.GROQ_API_KEY,
+      enabled: env.GROQ_ZERO_COST_CONFIRMED === "true",
+      privateText: env.GROQ_ALLOW_PRIVATE_TEXT === "true",
+      photos: false,
+    },
+    {
+      id: "OpenRouter",
+      protocol: "openrouter",
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      model: env.OPENROUTER_MODEL,
+      key: env.OPENROUTER_API_KEY,
+      enabled:
+        env.OPENROUTER_ZERO_COST_CONFIRMED === "true" &&
+        env.OPENROUTER_MODEL === "openrouter/free",
+      privateText: env.OPENROUTER_ALLOW_PRIVATE_TEXT === "true",
+      photos: env.OPENROUTER_ALLOW_FOOD_PHOTOS === "true",
+    },
+  ].filter(
+    (provider) =>
+      provider.enabled && provider.key?.trim() && provider.model?.trim(),
   );
 }
 
@@ -91,12 +128,26 @@ export async function fallback(providers, runProvider, shape) {
   );
 }
 
-async function providerCall(provider, prompt, image) {
-  const timeout = Number(process.env.AI_TIMEOUT_MS || 5000);
-  const signal = AbortSignal.timeout(
-    Math.min(7000, Math.max(1000, Number.isFinite(timeout) ? timeout : 5000)),
-  );
+export async function providerCall(provider, prompt, image, fetcher = fetch) {
   const gemini = provider.protocol === "gemini";
+  const groq = provider.protocol === "groq";
+  const router = provider.protocol === "openrouter";
+  const defaultTimeout = router ? 15000 : 8000;
+  const timeout = Number(
+    (router ? process.env.OPENROUTER_TIMEOUT_MS : process.env.AI_TIMEOUT_MS) ||
+      defaultTimeout,
+  );
+  const signal = AbortSignal.timeout(
+    Math.min(
+      router ? 20000 : 12000,
+      Math.max(
+        1000,
+        Number.isFinite(timeout) ? Math.floor(timeout) : defaultTimeout,
+      ),
+    ),
+  );
+  if (image && !provider.photos)
+    throw new Error("This provider does not accept food photos.");
   const url = gemini
     ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(provider.model)}:generateContent`
     : provider.url;
@@ -109,6 +160,9 @@ async function providerCall(provider, prompt, image) {
         generationConfig: {
           responseMimeType: "application/json",
           maxOutputTokens: 1500,
+          ...(provider.model === "gemini-4-hydrogen"
+            ? { thinkingConfig: { thinkingLevel: "LOW" } }
+            : {}),
         },
       }
     : {
@@ -131,9 +185,27 @@ async function providerCall(provider, prompt, image) {
           },
         ],
         response_format: { type: "json_object" },
-        max_tokens: 1500,
+        ...(groq
+          ? {
+              max_completion_tokens: 1500,
+              ...(/^openai\/gpt-oss-(20b|120b)$/.test(provider.model)
+                ? { reasoning_effort: "low", include_reasoning: false }
+                : {}),
+            }
+          : { max_tokens: 1500 }),
+        ...(router
+          ? {
+              provider: {
+                require_parameters: true,
+                max_price: { prompt: 0, completion: 0, image: 0, request: 0 },
+                ...(provider.privateInput
+                  ? { data_collection: "deny", zdr: true }
+                  : {}),
+              },
+            }
+          : {}),
       };
-  const response = await fetch(url, {
+  const response = await fetcher(url, {
     method: "POST",
     redirect: "error",
     signal,
@@ -217,6 +289,7 @@ aiRouter.get("/", async (req, res) => {
     publicCoach: list.length > 0,
     text: list.some((p) => p.privateText),
     photos: list.some((p) => p.photos),
+    foodPresets: list.length ? foodPresetChoices : [],
     topics: Object.keys(topics),
     entries: thread?.entries || [],
   });
@@ -249,12 +322,12 @@ aiRouter.post("/coach", async (req, res) => {
     list,
     (provider) =>
       providerCall(
-        provider,
-        `Answer this wellness question in {"answer":"..."}. Previous general topics in this conversation: ${context}. Current question: ${topic}`,
+        { ...provider, privateInput: Boolean(input.message) },
+        `Answer this general wellness question in 2 to 5 short sentences as {"answer":"..."}. Previous general topics in this conversation: ${context}. Current question: ${topic}`,
       ),
     coachShape,
   );
-  const entry = { topic, ...result, date: new Date() };
+  const entry = { topic, topicKey: input.topic, ...result, date: new Date() };
   await CoachThread.findOneAndUpdate(
     { owner: req.user._id },
     { $push: { entries: { $each: [entry], $slice: -20 } } },
@@ -264,25 +337,36 @@ aiRouter.post("/coach", async (req, res) => {
 });
 
 aiRouter.post("/food", async (req, res) => {
-  const { description } = parse(
-    z.object({
-      description: z.string().trim().min(4).max(300),
-      consent: z.literal(true),
-    }),
+  const input = parse(
+    z.union([
+      z.strictObject({ preset: z.enum(Object.keys(foodPresets)) }),
+      z.strictObject({
+        description: z.string().trim().min(4).max(300),
+        consent: z.literal(true),
+      }),
+    ]),
     req.body,
   );
-  const list = providers().filter((provider) => provider.privateText);
+  const list = providers().filter(
+    (provider) => input.preset || provider.privateText,
+  );
   if (!list.length)
     throw new HttpError(
       503,
       "No eligible provider is configured for food descriptions. Enter nutrition manually.",
     );
   await useQuota(req.user._id);
+  const description = input.preset
+    ? foodPresets[input.preset].description
+    : input.description;
   res.json(
     await fallback(
       list,
       (provider) =>
-        providerCall(provider, `${foodSchemaPrompt} Food: ${description}`),
+        providerCall(
+          { ...provider, privateInput: !input.preset },
+          `${foodSchemaPrompt} Reference portion: ${description}`,
+        ),
       estimateShape,
     ),
   );
@@ -316,7 +400,12 @@ aiRouter.post("/food-photo", imageUpload.single("photo"), async (req, res) => {
   res.json(
     await fallback(
       list,
-      (provider) => providerCall(provider, foodSchemaPrompt, photo),
+      (provider) =>
+        providerCall(
+          { ...provider, privateInput: true },
+          foodSchemaPrompt,
+          photo,
+        ),
       estimateShape,
     ),
   );

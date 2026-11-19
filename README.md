@@ -28,11 +28,11 @@ Run `npm run build` followed by `npm start` to serve the compiled frontend and A
 
 Place the original attachments in `private/sources/` using the names below. This folder is ignored by Git. The four attachments, local database, cross-check output, private uploads, and credentials stay on the local PC.
 
-| Local source name | Purpose |
-| --- | --- |
-| `grocery_database.xlsx` | Import the `ALL` sheet only |
-| `Wellora_Recipe_Catalogue_191.json` | Import recipes by stable recipe ID |
-| `monoprix_carrefour_products.pdf` | Independently extract and compare existing text |
+| Local source name                             | Purpose                                               |
+| --------------------------------------------- | ----------------------------------------------------- |
+| `grocery_database.xlsx`                       | Import the `ALL` sheet only                           |
+| `Wellora_Recipe_Catalogue_191.json`           | Import recipes by stable recipe ID                    |
+| `monoprix_carrefour_products.pdf`             | Independently extract and compare existing text       |
 | `Wellora_Illustrated_Recipe_Cookbook_191.pdf` | Verify recipe IDs and use as a presentation reference |
 
 ```powershell
@@ -59,10 +59,10 @@ py scripts/crosscheck_catalogue.py private/sources/grocery_database.xlsx private
 
 ## Classroom walkthrough
 
-| Sign-in | Classroom password | Scope |
-| --- | --- | --- |
-| `amine@wellora.com` or `amine` | `12345678` | Shared, fictional member. Edits persist for other sessions. |
-| `admin@wellora.com` or `admin` | `12345678` | Development-only administrator default. |
+| Sign-in                        | Classroom password | Scope                                                       |
+| ------------------------------ | ------------------ | ----------------------------------------------------------- |
+| `amine@wellora.com` or `amine` | `12345678`         | Shared, fictional member. Edits persist for other sessions. |
+| `admin@wellora.com` or `admin` | `12345678`         | Development-only administrator default.                     |
 
 1. Open the welcome screen and let the three-second logo reveal finish, or select **Skip intro**. A restored session opens directly into the app. Reduced-motion mode bypasses the reveal.
 2. Sign in as Amine, then visit Today, Recipes, and Planner. Open **Tunisian Ojja with Eggs** to see the cultural story, source, original recipe portions and nutrition estimate.
@@ -89,7 +89,18 @@ Targets start with a Mifflin–St Jeor resting-energy estimate, adjusted by usua
 ## Optional email and AI
 
 - Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, optional SMTP credentials, `RESET_FROM`, and `RESET_URL` in `.env`. Recovery responses do not disclose whether a member exists. A reset link is valid for 30 minutes, works once, and invalidates earlier sessions. The live sender stays off until it is configured. The test suite exercises delivery through a local SMTP capture.
-- AI providers are tried in order. Gemini handles the general coach topics first. Two optional HTTPS chat-completions-compatible fallback endpoints are server-configurable. Each provider requires an explicit zero-cost confirmation and keeps its key in `.env`. Text or food-only photo sharing requires an eligible fallback and the member’s consent. Gemini receives whitelisted topics without account data. The app bounds request times, validates JSON responses, and limits AI requests per member per day. An explicit provider safety refusal ends the request. An editable food estimate enters daily totals only after confirmation. [Gemini API terms](https://ai.google.dev/gemini-api/terms)
+
+### AI for Coach and food estimates
+
+| Priority | Provider   | Model in `.env.example` |
+| -------- | ---------- | ----------------------- |
+| 1        | Gemini     | `gemini-4-hydrogen`     |
+| 2        | Groq       | `openai/gpt-oss-120b`   |
+| 3        | OpenRouter | `openrouter/free`       |
+
+Add keys to the ignored server `.env` without a `VITE_` prefix and restart the API. Each provider requires its own `*_ZERO_COST_CONFIRMED=true`. Gemini and Groq offer free usage but also have billed tiers. Confirm that the Gemini project and Groq organization are on Free with paid billing disabled before enabling them. OpenRouter requests are restricted to its free router and sent with zero price ceilings for prompts, completions, images, and requests. The API skips disabled providers, tries the next one on errors or invalid replies, and stops on explicit safety refusals. Each member has a daily AI allowance. [Gemini Developer API pricing](https://aistudio.google.com/docs/pricing#gemini-4-hydrogen) · [Groq Free Plan limits](https://console.groq.com/docs/rate-limits) · [OpenRouter free routing](https://openrouter.ai/openrouter/free)
+
+Coach topics and food reference portions use preset prompts. They carry no profile, journal, account or photo data. Custom descriptions and food photos remain off by default and require an eligible provider and the member’s consent. OpenRouter private-input requests additionally require zero retention and deny data collection. Food estimates stay editable until the member confirms them in the log. Recipes, meal planning and manual logging work without any providers. [Gemini API terms](https://ai.google.dev/gemini-api/terms) · [OpenRouter routing controls](https://openrouter.ai/docs/guides/routing/provider-selection)
 
 ## Tests and verification
 

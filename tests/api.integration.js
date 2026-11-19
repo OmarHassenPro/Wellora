@@ -36,7 +36,7 @@ mongoUrl.pathname = `/wellora_test_${randomUUID().replaceAll("-", "")}`;
 
 before(async () => {
   config.secret = "local-integration-tests-only-session-secret";
-  for (const key of ["GEMINI", "AI_FALLBACK_2", "AI_FALLBACK_3"])
+  for (const key of ["GEMINI", "GROQ", "OPENROUTER"])
     process.env[`${key}_ZERO_COST_CONFIRMED`] = "false";
   uploads = await mkdtemp(join(tmpdir(), "wellora-test-photos-"));
   config.uploadDir = uploads;

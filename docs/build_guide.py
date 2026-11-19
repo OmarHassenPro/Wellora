@@ -336,7 +336,7 @@ def operations():
         Spacer(1, 8),
         p("The checked flow covers signup, separate setup, recipe stories, checkout, exports, food and movement records, progress, shared sessions, responsive navigation and the three-second reveal. SMTP was exercised with a local capture. AI fallback and refusal logic was tested with simulated responses."),
         p("Optional online services and the $0 requirement", "section"),
-        p("SMTP configuration stays server-side. Gemini can handle whitelisted coach topics, while two optional fallback endpoints can handle eligible text or photo requests. All hosted credentials, SMTP delivery and live AI providers are still unconfigured. Verified data permissions and hard free allowances are required before activation."),
+        p("Provider order is Gemini 4 Hydrogen, Groq GPT-OSS 120B, then OpenRouter Free Models Router. Preset coach topics and food portions carry no private records. Custom text and photos stay disabled by default. Gemini and Groq require confirmed Free accounts. OpenRouter requests have zero price ceilings. SMTP and provider credentials belong in the ignored server environment."),
         p("For a future classroom release, evaluate a Vercel Hobby subdomain, MongoDB Atlas Free, and Supabase Free private storage. Replace local disk uploads before any stateless deployment. Check eligibility and allowance behavior, and pause affected features when quotas run out to avoid charges. "
           + " · ".join([source("Vercel Hobby", "https://vercel.com/docs/plans/hobby"),
                         source("Atlas Free", "https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/"),

@@ -198,7 +198,13 @@ export const CoachThread = model("CoachThread", {
   owner: { ...owner, unique: true },
   entries: [
     new Schema(
-      { topic: String, answer: String, provider: String, date: Date },
+      {
+        topic: String,
+        topicKey: String,
+        answer: String,
+        provider: String,
+        date: Date,
+      },
       { _id: false },
     ),
   ],

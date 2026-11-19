@@ -1,39 +1,249 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { z } from "zod";
-import { fallback, SafetyRefusal } from "../server/ai.js";
+import {
+  fallback,
+  providerCall,
+  providers,
+  SafetyRefusal,
+} from "../server/ai.js";
 
-const providers = [
-  { id: "Gemini" },
-  { id: "Fallback 2" },
-  { id: "Fallback 3" },
-];
+const localConfig = {
+  GEMINI_API_KEY: "fake-gemini-key",
+  GEMINI_MODEL: "gemini-4-hydrogen",
+  GEMINI_ZERO_COST_CONFIRMED: "true",
+  GROQ_API_KEY: "fake-groq-key",
+  GROQ_MODEL: "openai/gpt-oss-120b",
+  GROQ_ZERO_COST_CONFIRMED: "true",
+  OPENROUTER_API_KEY: "fake-openrouter-key",
+  OPENROUTER_MODEL: "openrouter/free",
+  OPENROUTER_ZERO_COST_CONFIRMED: "true",
+};
+const providerOrder = ["Gemini", "Groq", "OpenRouter"];
 const shape = z.object({ answer: z.string() });
 
-test("AI skips an unavailable provider and uses the next validated result after malformed output", async () => {
-  const visited = [];
+test("AI configures Gemini, Groq, and OpenRouter in order with private inputs disabled by default", () => {
+  const configured = providers(localConfig);
+  assert.deepEqual(
+    configured.map((provider) => provider.id),
+    providerOrder,
+  );
+  assert.ok(
+    configured.every((provider) => !provider.privateText && !provider.photos),
+  );
+  assert.deepEqual(providers({}), []);
+  assert.deepEqual(
+    providers({
+      ...localConfig,
+      GEMINI_API_KEY: "",
+      GROQ_ZERO_COST_CONFIRMED: "false",
+    }).map((provider) => provider.id),
+    ["OpenRouter"],
+  );
+});
+
+test("AI excludes OpenRouter models outside the free router", () => {
+  assert.deepEqual(
+    providers({
+      ...localConfig,
+      OPENROUTER_MODEL: "openai/gpt-oss-120b",
+    }).map((provider) => provider.id),
+    ["Gemini", "Groq"],
+  );
+});
+
+test("AI uses Groq after an HTTP quota response and stops when the answer validates", async () => {
+  const requests = [];
   const result = await fallback(
-    providers,
+    providers(localConfig),
+    (provider) =>
+      providerCall(
+        provider,
+        "General cooking question",
+        undefined,
+        async (url, request) => {
+          const host = new URL(url).hostname;
+          requests.push({
+            url,
+            host,
+            ...request,
+            body: JSON.parse(request.body),
+          });
+          if (host === "generativelanguage.googleapis.com") {
+            return Response.json(
+              { error: { status: "RESOURCE_EXHAUSTED" } },
+              { status: 429 },
+            );
+          }
+          return Response.json({
+            choices: [{ message: { content: '{"answer":"Ready"}' } }],
+          });
+        },
+      ),
+    shape,
+  );
+  assert.deepEqual(result, { answer: "Ready", provider: "Groq" });
+  assert.deepEqual(
+    requests.map((request) => request.host),
+    ["generativelanguage.googleapis.com", "api.groq.com"],
+  );
+  const [gemini, groq] = requests;
+  assert.match(
+    new URL(gemini.url).pathname,
+    /\/gemini-4-hydrogen:generateContent$/,
+  );
+  assert.equal(gemini.redirect, "error");
+  assert.equal(
+    new Headers(gemini.headers).get("x-goog-api-key"),
+    localConfig.GEMINI_API_KEY,
+  );
+  assert.equal(
+    gemini.body.generationConfig.responseMimeType,
+    "application/json",
+  );
+  assert.equal(groq.redirect, "error");
+  assert.equal(
+    new Headers(groq.headers).get("authorization"),
+    `Bearer ${localConfig.GROQ_API_KEY}`,
+  );
+  assert.equal(groq.body.model, localConfig.GROQ_MODEL);
+  assert.equal(groq.body.response_format.type, "json_object");
+  assert.ok(groq.body.max_completion_tokens > 0);
+  assert.equal(groq.body.reasoning_effort, "low");
+  assert.equal(groq.body.include_reasoning, false);
+});
+
+test("AI reaches OpenRouter after upstream failures and sends zero price ceilings", async () => {
+  const visited = [];
+  let sent;
+  const result = await fallback(
+    providers(localConfig),
     async (provider) => {
       visited.push(provider.id);
       if (provider.id === "Gemini") throw new Error("Quota unavailable");
-      if (provider.id === "Fallback 2") return '{"answer": 1}';
-      return '{"answer":"Valid"}';
+      if (provider.id === "Groq") return '{"answer": 1}';
+      return providerCall(
+        provider,
+        "General cooking question",
+        undefined,
+        async (url, request) => {
+          sent = { url, ...request, body: JSON.parse(request.body) };
+          return Response.json({
+            choices: [{ message: { content: '{"answer":"Valid"}' } }],
+          });
+        },
+      );
     },
     shape,
   );
-  assert.deepEqual(result, { answer: "Valid", provider: "Fallback 3" });
-  assert.deepEqual(
-    visited,
-    providers.map((row) => row.id),
+  assert.deepEqual(result, { answer: "Valid", provider: "OpenRouter" });
+  assert.deepEqual(visited, providerOrder);
+  assert.equal(new URL(sent.url).hostname, "openrouter.ai");
+  assert.equal(sent.redirect, "error");
+  assert.equal(
+    new Headers(sent.headers).get("authorization"),
+    `Bearer ${localConfig.OPENROUTER_API_KEY}`,
   );
+  assert.equal(sent.body.model, "openrouter/free");
+  assert.equal(sent.body.response_format.type, "json_object");
+  assert.equal(sent.body.provider.require_parameters, true);
+  assert.equal(sent.body.provider.max_price.prompt, 0);
+  assert.equal(sent.body.provider.max_price.completion, 0);
+  assert.ok(
+    Object.values(sent.body.provider.max_price).every((price) => price === 0),
+  );
+});
+
+test("AI never sends food photos to text-only models", async () => {
+  const configured = providers({
+    ...localConfig,
+    GROQ_ALLOW_FOOD_PHOTOS: "true",
+  });
+  let sent = false;
+  for (const provider of configured.slice(0, 2)) {
+    await assert.rejects(
+      providerCall(
+        provider,
+        "Estimate a meal",
+        Buffer.from("test image"),
+        async () => {
+          sent = true;
+        },
+      ),
+      /does not accept food photos/,
+    );
+  }
+  assert.equal(sent, false);
+});
+
+test("AI restricts private OpenRouter inputs to providers that do not retain data", async () => {
+  const openRouter = providers({
+    ...localConfig,
+    OPENROUTER_ALLOW_PRIVATE_TEXT: "true",
+  }).at(-1);
+  let routing;
+  await providerCall(
+    { ...openRouter, privateInput: true },
+    "A sample question",
+    undefined,
+    async (_, request) => {
+      routing = JSON.parse(request.body).provider;
+      return Response.json({
+        choices: [{ message: { content: '{"answer":"Valid"}' } }],
+      });
+    },
+  );
+  assert.equal(routing.data_collection, "deny");
+  assert.equal(routing.zdr, true);
+});
+
+test("AI returns the same actionable error when all providers fail", async () => {
+  const attempted = [];
+  await assert.rejects(
+    fallback(
+      providers(localConfig),
+      async (provider) => {
+        attempted.push(provider.id);
+        throw new Error("Provider diagnostics are private");
+      },
+      shape,
+    ),
+    (error) =>
+      error.status === 503 &&
+      /manual/i.test(error.message) &&
+      !error.message.includes("diagnostics"),
+  );
+  assert.deepEqual(attempted, providerOrder);
+});
+
+test("AI stops at a provider safety refusal after an earlier provider fails", async () => {
+  const attempted = [];
+  await assert.rejects(
+    fallback(
+      providers(localConfig),
+      async (provider) => {
+        attempted.push(provider.id);
+        if (provider.id === "Gemini") throw new Error("Unavailable");
+        return providerCall(
+          provider,
+          "General cooking question",
+          undefined,
+          async () =>
+            Response.json({ choices: [{ finish_reason: "content_filter" }] }),
+        );
+      },
+      shape,
+    ),
+    { status: 422 },
+  );
+  assert.deepEqual(attempted, ["Gemini", "Groq"]);
 });
 
 test("explicit AI safety refusals stop the fallback chain", async () => {
   let calls = 0;
   await assert.rejects(
     fallback(
-      providers,
+      providers(localConfig),
       async () => {
         calls++;
         throw new SafetyRefusal();
