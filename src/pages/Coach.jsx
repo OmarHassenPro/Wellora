@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Empty, Field, Icon, PageHeading } from "../components/UI";
+import { Empty, Field, Icon, PageHeading, WorkingStatus } from "../components/UI";
 import { api } from "../lib/api";
 
 const topics = {
@@ -286,9 +286,9 @@ export default function Coach() {
               className="coach-latest"
             >
               {busy && (
-                <p className="coach-waiting" role="status">
+                <WorkingStatus className="coach-waiting">
                   The coach is preparing a reply…
-                </p>
+                </WorkingStatus>
               )}
               {latest ? (
                 <CoachReply entry={latest} />

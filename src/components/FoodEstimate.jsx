@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Dialog, Field, Icon } from "./UI";
+import { Dialog, Field, Icon, WorkingStatus } from "./UI";
 import PhotoField from "./PhotoField";
 import { api } from "../lib/api";
 
@@ -243,11 +243,7 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
             Review the estimate and adjust the portions before adding it to your
             log.
           </p>
-          {busy && (
-            <p role="status" className="form-hint">
-              Estimating nutrition…
-            </p>
-          )}
+          {busy && <WorkingStatus>Estimating nutrition…</WorkingStatus>}
           {estimateError && (
             <p role="alert" className="form-error">
               {estimateError}

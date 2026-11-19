@@ -14,7 +14,7 @@ import Activity from "./pages/Activity";
 import Progress from "./pages/Progress";
 import Settings from "./pages/Settings";
 import Admin from "./pages/Admin";
-import { Empty } from "./components/UI";
+import { Brand, Empty } from "./components/UI";
 import ResetPassword from "./pages/ResetPassword";
 import Coach from "./pages/Coach";
 function RouteEffects() {
@@ -36,8 +36,14 @@ export default function App() {
   const { ready } = useApp();
   if (!ready)
     return (
-      <main className="session-loading" role="status">
-        Opening Wellora…
+      <main className="session-loading">
+        <div className="session-loading-content">
+          <div aria-hidden="true">
+            <Brand large />
+          </div>
+          <p role="status">Opening Wellora…</p>
+          <div className="session-loading-track" aria-hidden="true" />
+        </div>
       </main>
     );
   return (

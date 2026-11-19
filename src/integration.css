@@ -198,7 +198,50 @@
   display: grid;
   place-items: center;
   min-height: 100svh;
+  padding: 24px;
+  background: radial-gradient(
+    ellipse at center,
+    var(--green-pale),
+    var(--background) 68%
+  );
+}
+.session-loading-content {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.session-loading-content p {
+  margin: 0;
   color: var(--muted);
+  font-size: 0.875rem;
+}
+.session-loading-track {
+  width: 96px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+}
+.session-loading-track::after {
+  display: block;
+  width: 44%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--leaf);
+  content: "";
+  animation: session-loading-sweep 1.2s ease-in-out infinite alternate;
+}
+@keyframes session-loading-sweep {
+  to {
+    transform: translateX(127%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .session-loading-track::after {
+    transform: translateX(64%);
+    animation: none;
+  }
 }
 .auth-reset {
   max-width: 470px;
@@ -464,6 +507,32 @@
 }
 .estimate-form .action-row {
   gap: 10px;
+}
+.working-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.working-indicator {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border: 2px solid var(--line);
+  border-top-color: var(--green-ink);
+  border-radius: 50%;
+  animation: working-spin 0.85s linear infinite;
+}
+@keyframes working-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .working-indicator {
+    animation: none;
+  }
 }
 @media (max-width: 720px) {
   .coach-layout {

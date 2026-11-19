@@ -26,6 +26,11 @@ test.beforeEach(async ({ page }) => {
 test("the reveal lasts about three seconds, replays, skips and respects reduced motion", async ({
   page,
 }) => {
+  const sessionResponse = Promise.withResolvers();
+  await page.route("**/api/auth/session", async (route) => {
+    await sessionResponse.promise;
+    return route.continue();
+  });
   await page.addInitScript(() => {
     let started;
     new MutationObserver(() => {
@@ -46,6 +51,14 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
     });
   });
   await page.goto("/");
+  const loading = page.locator(".session-loading");
+  try {
+    await expect(loading.getByRole("status")).toHaveText("Opening Wellora…");
+    await expect(loading.locator(".brand-wordmark")).toBeVisible();
+  } finally {
+    sessionResponse.resolve();
+  }
+  await expect(loading).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Skip intro" })).toBeVisible();
   await expect(page.locator(".brand-reveal")).toHaveCSS(
     "animation-duration",
@@ -328,13 +341,15 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   );
 
   const coachRequests = [];
-  await page.route("**/api/ai/coach", (route) => {
+  const coachResponse = Promise.withResolvers();
+  await page.route("**/api/ai/coach", async (route) => {
     coachRequests.push(route.request().postDataJSON());
     if (coachRequests.length === 1)
       return route.fulfill({
         status: 503,
         json: { error: "Coach is temporarily unavailable." },
       });
+    await coachResponse.promise;
     return route.fulfill({
       json: {
         entry: {
@@ -349,8 +364,10 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   });
 
   let draftRequest;
-  await page.route("**/api/ai/food", (route) => {
+  const estimateResponse = Promise.withResolvers();
+  await page.route("**/api/ai/food", async (route) => {
     draftRequest = route.request().postDataJSON();
+    await estimateResponse.promise;
     return route.fulfill({
       json: {
         name: "Lentil soup",
@@ -378,7 +395,18 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   );
   await page.getByRole("button", { name: "Ask coach" }).click();
   const reply = page.getByRole("log", { name: "Latest coach reply" });
+  try {
+    const waiting = reply.getByRole("status");
+    await expect(waiting).toHaveText("The coach is preparing a reply…");
+    await expect(waiting.locator(".working-indicator")).toHaveCSS(
+      "animation-name",
+      "none",
+    );
+  } finally {
+    coachResponse.resolve();
+  }
   await expect(reply.getByText("AI response · Groq")).toBeVisible();
+  await expect(reply.getByRole("status")).toHaveCount(0);
   await expect(reply.locator("strong")).toHaveText("lentils");
   expect(coachRequests).toEqual([
     { topic: "pantry", contextTopics: [] },
@@ -394,6 +422,11 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   await expect(dialog.getByLabel("Common meal")).toHaveValue("lentil-soup");
   await expect(dialog.getByRole("checkbox")).toHaveCount(0);
   await dialog.getByRole("button", { name: "Get estimate" }).click();
+  try {
+    await expect(dialog.getByRole("status")).toHaveText("Estimating nutrition…");
+  } finally {
+    estimateResponse.resolve();
+  }
   await expect(dialog.getByRole("heading", { name: "Log food" })).toBeVisible();
   await expect(dialog.getByLabel("Meal or drink name")).toHaveValue(
     "Lentil soup",

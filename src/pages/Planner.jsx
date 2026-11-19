@@ -8,6 +8,7 @@ import {
   Empty,
   Dialog,
   Field,
+  WorkingStatus,
 } from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
 import {
@@ -401,6 +402,7 @@ export default function Planner() {
             <p className="muted small-text">
               Recipes that match your diet, allergies and ingredient dislikes.
             </p>
+            {busy && <WorkingStatus>Pricing the basket…</WorkingStatus>}
             <div className="planner-picker">
               {choices.map((recipe) => (
                 <button
@@ -481,6 +483,7 @@ export default function Planner() {
             This updates the plan and its weekly shopping quantities. Past food
             logs keep the portions you ate.
           </p>
+          {busy && <WorkingStatus>Pricing the basket…</WorkingStatus>}
           {error && (
             <p role="alert" className="form-error">
               {error}
@@ -579,11 +582,12 @@ export default function Planner() {
               {error}
             </p>
           )}
+          {busy && <WorkingStatus>Pricing the basket…</WorkingStatus>}
           <button
             className="btn-primary"
             disabled={busy || !options.slots.length}
           >
-            {busy ? "Pricing the basket…" : "Preview plan"}
+            Preview plan
           </button>
         </form>
       </Dialog>
