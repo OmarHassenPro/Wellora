@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { api, post } from "../lib/api.js";
 
 const AppContext = createContext(null);
-const emptyCatalogue = { recipes: [], foods: [] };
+const emptyCatalogue = { recipes: [], foods: [], pricedRecipeIds: [] };
 
 export function AppProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -63,21 +63,27 @@ export function AppProvider({ children }) {
     };
   }, []);
 
-  async function refreshCatalogue() {
+  async function refreshCatalogue(signal) {
     const attempt = generation.current;
+    const current = () => attempt === generation.current && !signal?.aborted;
     setCatalogueLoading(true);
     try {
-      const next = await api("/catalogue/recipes");
-      if (attempt === generation.current) setDb(next);
+      const next = await api("/catalogue/recipes", { signal });
+      if (current()) setDb(next);
     } catch (error) {
-      if (attempt === generation.current) setStorageError(error.message);
+      if (current()) setStorageError(error.message);
     } finally {
-      if (attempt === generation.current) setCatalogueLoading(false);
+      if (current()) setCatalogueLoading(false);
     }
   }
+  const preferredStores = user?.profile?.stores?.join("|");
+  const storePolicy = user?.profile?.storePolicy;
   useEffect(() => {
-    if (user?.id) void refreshCatalogue();
-  }, [user?.id]);
+    if (!user?.id) return;
+    const controller = new AbortController();
+    void refreshCatalogue(controller.signal);
+    return () => controller.abort();
+  }, [user?.id, preferredStores, storePolicy]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");

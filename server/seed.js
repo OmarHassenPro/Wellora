@@ -5,6 +5,7 @@ import { config, connectDatabase } from "./config.js";
 import { Journal, User } from "./models.js";
 import { loadCatalogue } from "./catalogue.js";
 import { availablePrices, quoteBasket } from "./planning-service.js";
+import { recipeCanBePriced } from "./prices.js";
 import { addDays, estimateTargets, profileSnapshot, scaleNutrition, today, weekStart } from "../src/lib/core.js";
 
 async function seedDemoJournal(owner) {
@@ -25,10 +26,25 @@ async function seedDemoJournal(owner) {
     professionalGuidance: "", autoTargets: true,
   };
   const targets = estimateTargets(profile);
-  const plan = Array.from({ length: 7 }, (_, i) => ["Breakfast", "Lunch", "Dinner", "Snack"].map((slot, j) => {
-    const recipe = recipes.filter((row) => row.category === slot)[i + j];
-    return { id: `demo-plan-${i}-${j}`, date: addDays(week, i), slot, recipeId: recipe.id, recipeVersion: recipe.version,
-      goalRevisionId: "demo-goal", servings: 1, extra: 0, snapshot: recipe };
+  const prices = await availablePrices();
+  const pricedRecipes = recipes.filter((recipe) =>
+    recipe.reviewStatus !== "rejected" && recipeCanBePriced(recipe, prices, profile.stores, profile.storePolicy),
+  );
+  if (!pricedRecipes.length) {
+    console.log("Import current retail prices and run seed again to populate the Amine plan.");
+    return;
+  }
+  const meals = ["Breakfast", "Lunch", "Dinner", "Snack"].map((slot) =>
+    pricedRecipes.filter((recipe) => recipe.category === slot),
+  );
+  const plan = Array.from({ length: 7 }, (_, day) => meals.flatMap((choices, slot) => {
+    if (!choices.length) return [];
+    const recipe = choices[(day + slot) % choices.length];
+    return [{
+      id: `demo-plan-${day}-${slot}`, date: addDays(week, day), slot: recipe.category,
+      recipeId: recipe.id, recipeVersion: recipe.version, goalRevisionId: "demo-goal",
+      servings: 1, extra: 0, snapshot: recipe,
+    }];
   })).flat();
   const logs = plan.filter((item) => item.date === day).slice(0, 2).map((item) => ({
     id: `log-${item.id}`, planId: item.id, date: item.date, slot: item.slot, name: item.snapshot.name,
@@ -42,13 +58,13 @@ async function seedDemoJournal(owner) {
     const part = recipes.flatMap((recipe) => recipe.ingredients).find((ingredient) => ingredient.foodId === foodId);
     return part ? [{ id: `demo-pantry-${foodId}`, foodId, key: part.key, unit: part.unit, quantity, expiry: addDays(day, 60) }] : [];
   });
-  const shopping = quoteBasket({ plan, logs, pantry, prices: await availablePrices(),
+  const shopping = quoteBasket({ plan, logs, pantry, prices,
     stores: profile.stores, policy: profile.storePolicy, week, budget: 140000 });
   await Journal.findOneAndUpdate({ owner, onboarded: { $ne: true } }, { $set: {
     owner, profile, targets, onboarded: true, plan, logs, progress, pantry, shopping,
     stepLogs: [{ id: "demo-steps", date: day, steps: 6240 }],
     activities: [{ id: "demo-activity", date: addDays(day, -1), type: "walk", minutes: 35, calories: 134, weight: 82, notes: "Evening walk" }],
-    favorites: recipes.slice(0, 3).map((row) => row.id),
+    favorites: pricedRecipes.slice(0, 3).map((row) => row.id),
     goalHistory: [{ id: "demo-goal", date: addDays(day, -35), ...profileSnapshot(profile) }],
     targetHistory: [{ id: "demo-target", date: addDays(day, -35), targets, reason: "Fictional setup" }],
     notifications: [{ id: "demo-welcome", title: "Welcome to Wellora", text: "Amine is a shared, fictional classroom account.", date: day, read: false }],

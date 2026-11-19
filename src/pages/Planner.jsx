@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
@@ -7,6 +7,7 @@ import {
   Pill,
   Empty,
   Dialog,
+  Confirm,
   Field,
   WorkingStatus,
 } from "../components/UI";
@@ -21,9 +22,16 @@ import {
   round,
   money,
 } from "../lib/core";
-import { post } from "../lib/api";
-import { allowRecipe } from "../lib/planningRules";
+import { api, post } from "../lib/api";
 const slots = ["Breakfast", "Lunch", "Dinner", "Snack"];
+
+function plannerError(error) {
+  const missing = error.details?.missing;
+  return Array.isArray(missing) && missing.length
+    ? `${error.message} Check the prices for ${missing.join(", ")}.`
+    : error.message;
+}
+
 export default function Planner() {
   const { user, db, mutate, notify } = useApp();
   const { foods } = db;
@@ -46,7 +54,8 @@ export default function Planner() {
   });
   const [extra, setExtra] = useState(0);
   const [preview, setPreview] = useState(null);
-  const [acceptPartial, setAcceptPartial] = useState(false);
+  const [removal, setRemoval] = useState(null);
+  const [choiceResult, setChoiceResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const monday = weekStart(date),
@@ -55,11 +64,16 @@ export default function Planner() {
   const openSlots = slots.filter(
     (slot) => !dayPlan.some((entry) => entry.slot === slot),
   );
+  const currentChoices =
+    choiceResult?.picker === picker && choiceResult?.revision === user.revision
+      ? choiceResult
+      : null;
+  const availableIds = new Set(currentChoices?.recipeIds);
   const choices = picker
     ? db.recipes
         .filter(
           (recipe) =>
-            recipe.id !== picker.recipeId && allowRecipe(recipe, user.profile),
+            availableIds.has(recipe.id) && recipe.id !== picker.recipeId,
         )
         .sort(
           (a, b) =>
@@ -67,10 +81,42 @@ export default function Planner() {
             Number(a.category === picker.slot),
         )
     : [];
+
+  useEffect(() => {
+    if (!picker) return;
+    const controller = new AbortController();
+    const revision = user.revision;
+    api("/planner/choices", {
+      method: "POST",
+      signal: controller.signal,
+      body: {
+        id: picker.id,
+        date: picker.date,
+        slot: picker.slot,
+        servings: picker.servings || 1,
+        extra: picker.extra || 0,
+      },
+    })
+      .then(({ recipeIds }) => {
+        if (!controller.signal.aborted)
+          setChoiceResult({ picker, revision, recipeIds });
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted)
+          setChoiceResult({ picker, revision, error: plannerError(error) });
+      });
+    return () => controller.abort();
+  }, [picker, user.revision]);
+
+  function openPicker(nextPicker) {
+    setError("");
+    setChoiceResult(null);
+    setPicker(nextPicker);
+  }
+
   async function quote(kind, input) {
     setBusy(true);
     setError("");
-    setAcceptPartial(false);
     try {
       const result = await post(
         kind === "week" ? "/planner/preview" : "/planner/entry/preview",
@@ -81,7 +127,7 @@ export default function Planner() {
       setPortion(null);
       setPreview({ ...result, input, kind });
     } catch (error) {
-      setError(error.message);
+      setError(plannerError(error));
     } finally {
       setBusy(false);
     }
@@ -95,13 +141,12 @@ export default function Planner() {
         {
           ...preview.input,
           revision: preview.revision,
-          acceptPartial,
         },
       );
       setPreview(null);
       notify("Meal plan saved.");
     } catch (error) {
-      setError(error.message);
+      setError(plannerError(error));
     } finally {
       setBusy(false);
     }
@@ -115,6 +160,15 @@ export default function Planner() {
       extra: picker.extra || 0,
       recipeId: recipe.id,
     });
+  }
+  async function removeMeal() {
+    const { id } = removal;
+    try {
+      await mutate("/planner/entry/remove", { id });
+      notify("Meal removed from your plan.");
+    } catch (error) {
+      notify(plannerError(error));
+    }
   }
   function editPortion(e) {
     e.preventDefault();
@@ -173,13 +227,22 @@ export default function Planner() {
             )}
             {p.extra > 0 && <Pill>+{p.extra} for leftovers</Pill>}
             {!done && p.date >= today() && (
-              <button
-                className="text-button"
-                onClick={() => setPicker(p)}
-                aria-label={`Swap ${r.name}`}
-              >
-                Swap
-              </button>
+              <>
+                <button
+                  className="text-button"
+                  onClick={() => openPicker(p)}
+                  aria-label={`Swap ${r.name}`}
+                >
+                  Swap
+                </button>
+                <button
+                  className="text-button"
+                  onClick={() => setRemoval({ id: p.id, name: r.name })}
+                  aria-label={`Remove ${r.name} from plan`}
+                >
+                  <Icon name="trash" size={16} />
+                </button>
+              </>
             )}
             {done ? (
               <Pill>
@@ -332,10 +395,9 @@ export default function Planner() {
           {date >= today() && openSlots.length > 0 && (
             <button
               className="btn-soft planner-add"
-              onClick={() => (
-                setError(""),
-                setPicker({ date, slot: openSlots[0], servings: 1 })
-              )}
+              onClick={() =>
+                openPicker({ date, slot: openSlots[0], servings: 1 })
+              }
             >
               <Icon name="plus" size={16} /> Plan a meal
             </button>
@@ -353,7 +415,7 @@ export default function Planner() {
                   onClick={() => {
                     setDate(d);
                     setView("day");
-                    setPicker({ date: d, slot: slots[0], servings: 1 });
+                    openPicker({ date: d, slot: slots[0], servings: 1 });
                   }}
                 >
                   <Icon name="plus" size={14} /> Plan a meal
@@ -390,7 +452,7 @@ export default function Planner() {
                   id="planned-slot"
                   value={picker.slot}
                   onChange={(event) =>
-                    setPicker({ ...picker, slot: event.target.value })
+                    openPicker({ ...picker, slot: event.target.value })
                   }
                 >
                   {openSlots.map((slot) => (
@@ -400,8 +462,17 @@ export default function Planner() {
               </Field>
             )}
             <p className="muted small-text">
-              Recipes that match your diet, allergies and ingredient dislikes.
+              Recipes with priced ingredients for your selected stores and a
+              complete checkout estimate.
             </p>
+            {!currentChoices && (
+              <WorkingStatus>Checking recipe prices…</WorkingStatus>
+            )}
+            {currentChoices?.error && (
+              <p role="alert" className="form-error">
+                {currentChoices.error}
+              </p>
+            )}
             {busy && <WorkingStatus>Pricing the basket…</WorkingStatus>}
             <div className="planner-picker">
               {choices.map((recipe) => (
@@ -420,7 +491,7 @@ export default function Planner() {
                     <small>
                       {recipe.category} · {recipe.time} min ·{" "}
                       {round(
-                        recipeNutrition(recipe, foods, picker.servings)
+                        recipeNutrition(recipe, foods, picker.servings || 1)
                           .calories,
                       )}{" "}
                       kcal
@@ -430,9 +501,11 @@ export default function Planner() {
                 </button>
               ))}
             </div>
-            {!choices.length && (
+            {currentChoices && !currentChoices.error && !choices.length && (
               <p role="status" className="muted">
-                No matching recipes are available in the catalogue.
+                No matching recipes have a complete basket price for this meal.
+                Try another meal or review your{" "}
+                <Link to="/profile">store preferences</Link>.
               </p>
             )}
             {error && (
@@ -628,18 +701,6 @@ export default function Planner() {
                     </li>
                   ))}
                 </ul>
-                {!shortfall && (
-                  <label className="check-label">
-                    <input
-                      type="checkbox"
-                      checked={acceptPartial}
-                      onChange={(event) =>
-                        setAcceptPartial(event.target.checked)
-                      }
-                    />{" "}
-                    Save with incomplete pricing
-                  </label>
-                )}
               </>
             )}
             {preview.entries && (
@@ -666,9 +727,7 @@ export default function Planner() {
               className="btn-primary"
               onClick={savePreview}
               disabled={
-                busy ||
-                shortfall > 0 ||
-                (preview.quote.totals.missing.length > 0 && !acceptPartial)
+                busy || shortfall > 0 || preview.quote.totals.total === null
               }
             >
               Confirm and save
@@ -676,6 +735,17 @@ export default function Planner() {
           </>
         )}
       </Dialog>
+      <Confirm
+        show={Boolean(removal)}
+        onHide={() => setRemoval(null)}
+        onConfirm={removeMeal}
+        title="Remove planned meal?"
+        text={
+          removal &&
+          `${removal.name} will be removed from your plan and the shopping list will be recalculated.`
+        }
+        button="Remove meal"
+      />
       <Dialog
         show={history}
         onHide={() => setHistory(false)}

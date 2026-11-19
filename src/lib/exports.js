@@ -1,4 +1,5 @@
 import { money } from "./core";
+import { priceBasis, priceSourceLabel } from "./shoppingPrices";
 export function downloadJSON(data, name) {
   const blob = new Blob([JSON.stringify(data, null, 2)], {
     type: "application/json",
@@ -14,25 +15,38 @@ export function downloadBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export async function exportShopping(list, type) {
-  const rows = list.items.map((i) => [
-    i.name || i.foodId,
-    i.store || (i.custom ? "Manual entry" : ""),
-    i.count || 0,
-    i.packageSize ? `${i.packageSize} ${i.unit}` : "",
-    i.unitPrice == null ? null : i.unitPrice / 1000,
-    i.subtotal == null ? null : i.subtotal / 1000,
-    i.purchased ? "Yes" : "No",
-    i.actualCost === null || i.actualCost === undefined
-      ? ""
-      : i.actualCost / 1000,
-    i.reason || i.priceDetails?.flyer || i.priceDetails?.kind || "",
-  ]);
+  const rows = list.items.map((item) => {
+    const byWeight = item.priceDetails?.sale === "by-weight";
+    const quantity = item.purchased
+      ? (item.actualCount ?? item.count ?? 0)
+      : (item.purchaseQuantity ?? item.count ?? 0);
+    const basis = byWeight
+      ? `Rate per ${priceBasis(item.priceDetails.quantity, item.unit)}`
+      : item.packageSize
+        ? priceBasis(item.packageSize, item.unit)
+        : "";
+    return [
+      item.name || item.foodId,
+      item.store || (item.custom ? "Manual entry" : ""),
+      byWeight ? `${quantity} g` : item.purchased ? quantity : item.count || 0,
+      basis,
+      item.unitPrice == null ? null : item.unitPrice / 1000,
+      item.subtotal == null ? null : item.subtotal / 1000,
+      item.purchased ? "Yes" : "No",
+      item.actualCost == null ? "" : item.actualCost / 1000,
+      item.reason || priceSourceLabel(item.priceDetails),
+    ];
+  });
+  const remainingLabel =
+    list.totals.total === null
+      ? "Known remaining estimate"
+      : "Remaining estimate";
   const headers = [
     "Product",
     "Store",
-    "Packages",
-    "Package size",
-    "Price (TND)",
+    "Quantity",
+    "Package or weight basis",
+    "Price per basis (TND)",
     "Subtotal (TND)",
     "Purchased",
     "Actual (TND)",
@@ -47,7 +61,7 @@ export async function exportShopping(list, type) {
     sheet.addRow(headers);
     rows.forEach((r) => sheet.addRow(r));
     sheet.addRow([
-      "Known remaining estimate",
+      remainingLabel,
       "",
       "",
       "",
@@ -106,7 +120,10 @@ export async function exportShopping(list, type) {
       doc.setFont("helvetica", "normal");
       const details = [
         r[1],
-        r[3] && `${r[2]} x ${r[3]}`,
+        r[3] &&
+          (typeof r[2] === "number"
+            ? `${r[2]} x ${r[3]}`
+            : `${r[2]} | ${r[3]}`),
         r[5] === null ? "Price unavailable" : `${r[5].toFixed(3)} TND`,
         r[7] === "" ? "" : `Paid ${r[7].toFixed(3)} TND`,
         r[8],
@@ -121,11 +138,7 @@ export async function exportShopping(list, type) {
       doc.addPage();
       y = 20;
     }
-    doc.text(
-      `Known remaining estimate: ${money(list.totals.estimated)}`,
-      14,
-      y + 5,
-    );
+    doc.text(`${remainingLabel}: ${money(list.totals.estimated)}`, 14, y + 5);
     doc.text(
       `Actual spend: ${money(list.totals.actual)} | Budget: ${money(list.budget)}`,
       14,

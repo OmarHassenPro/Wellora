@@ -1,0 +1,1601 @@
+[
+  {
+    "id": "6191451002355",
+    "store": "Carrefour",
+    "name": "Brocoli en barquette",
+    "category": "Vegetables",
+    "millimes": 13500,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/brocoli-en-barquette-6191451002355.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "broccoli",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Raw ORTO broccoli in a fixed tray. Carrefour package label: La barquette de 500g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191309700112",
+    "store": "Carrefour",
+    "name": "Dattes dénoyautées",
+    "category": "Fruit",
+    "millimes": 11900,
+    "unit": "g",
+    "quantity": 800,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/dattes-denoyautees-6191309700112.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "dates",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Pitted KARTAGO dates in a fixed tray. Carrefour package label: La barquette de 800g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194003050194",
+    "store": "Carrefour",
+    "name": "levure boulangère instantanée",
+    "category": "Baking",
+    "millimes": 2390,
+    "unit": "g",
+    "quantity": 55,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/levure-boulangere-instantanee-6194003050194.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "yeast",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "LA PÂTISSIÈRE instant baker’s yeast, sold as 5 × 11 g. Carrefour package label: le paquet de 5 sachets de 11g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191402805202",
+    "store": "Carrefour",
+    "name": "Bsissa de  blé Vanoise",
+    "category": "Grains",
+    "millimes": 4200,
+    "unit": "g",
+    "quantity": 250,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/bsissa-de-ble-vanoise-6191402805202.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "bsissa",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Dry DR.OETKER Vanoise traditional wheat bsissa. Carrefour package label: Le paquet de 250g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191402805646",
+    "store": "Carrefour",
+    "name": "Bsissa d'orge",
+    "category": "Grains",
+    "millimes": 3490,
+    "unit": "g",
+    "quantity": 250,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/bsissa-d-orge-6191402805646.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "bsissa",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Dry DR.OETKER traditional barley bsissa. Carrefour package label: Le paquet de 250g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191451002447",
+    "store": "Carrefour",
+    "name": "Ail pelé",
+    "category": "Vegetables",
+    "millimes": 5100,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/ail-pele-6191451002447.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "garlic",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "ORTO raw fresh peeled garlic. Carrefour package label: Le sachet de 100g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191513504759",
+    "store": "Carrefour",
+    "name": "Mozzarella",
+    "category": "Dairy",
+    "millimes": 5280,
+    "unit": "g",
+    "quantity": 130,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/mozzarella-6191513504759.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "mozzarella",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "KAISER plain mozzarella. Carrefour package label: Le boyau de 130g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2023230047650",
+    "store": "Carrefour",
+    "name": "Pain complet",
+    "category": "Bakery",
+    "millimes": 1050,
+    "unit": "g",
+    "quantity": 220,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/pain-complet-2023230047650.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "whole_wheat_bread",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain wholemeal bread. Carrefour package label: Le pain de 220g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2000000139920",
+    "store": "Carrefour",
+    "name": "Pain complet intégral",
+    "category": "Bakery",
+    "millimes": 1700,
+    "unit": "g",
+    "quantity": 300,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/pain-complet-integral-2000000139920.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "whole_wheat_bread",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain wholemeal bread. Carrefour package label: Le pain de 300g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191492100591",
+    "store": "Carrefour",
+    "name": "Paprika",
+    "category": "Spices",
+    "millimes": 7990,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/paprika-6191492100591.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "paprika",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "SENIATNA paprika in a fixed jar. Carrefour package label: Le pot de 100g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191522923091",
+    "store": "Carrefour",
+    "name": "Paprika",
+    "category": "Spices",
+    "millimes": 7890,
+    "unit": "g",
+    "quantity": 80,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/paprika-6191522923091.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "paprika",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "EL KHABIA paprika in a fixed bag. Carrefour package label: Le sachet de 80g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191451000573",
+    "store": "Carrefour",
+    "name": "Persil haché en barquette",
+    "category": "Herbs",
+    "millimes": 2000,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/persil-hache-en-barquette-6191451000573.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "parsley",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Fresh ORTO chopped parsley in a fixed tray. Carrefour package label: La barquette de 100g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194003800317",
+    "store": "Carrefour",
+    "name": "Yaourt nature",
+    "category": "Dairy",
+    "millimes": 540,
+    "unit": "g",
+    "quantity": 110,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/yaourt-nature-6194003800317.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "plain_yogurt",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "DÉLICE DANONE plain yogurt. Carrefour package label: Le pot de 110g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191352100013",
+    "store": "Carrefour",
+    "name": "Yaourt nature",
+    "category": "Dairy",
+    "millimes": 540,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/yaourt-nature-6191352100013.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "plain_yogurt",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "BLEDNA plain yogurt. Carrefour package label: Le pot de 100 g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191446700044",
+    "store": "Carrefour",
+    "name": "Lentilles rouges",
+    "category": "Pulses",
+    "millimes": 11590,
+    "unit": "g",
+    "quantity": 750,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/lentilles-rouges-6191446700044.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "red_lentils_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "REINE DES GRAINES dry red lentils. Carrefour package label: Le paquet de 750g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "8906000595800",
+    "store": "Carrefour",
+    "name": "Riz Basmati",
+    "category": "Grains",
+    "millimes": 6900,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/riz-basmati-8906000595800.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "basmati_rice_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "MAHARANI uncooked dry basmati rice. Carrefour package label: Le paquet de 1kg."
+      },
+      {
+        "ingredientId": "rice_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "MAHARANI uncooked dry basmati rice. Carrefour package label: Le paquet de 1kg."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194043002016",
+    "store": "Carrefour",
+    "name": "Lait demi écrémé U.H.T",
+    "category": "Dairy",
+    "millimes": 1350,
+    "unit": "ml",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/lait-demi-ecreme-u-h-t-6194043002016.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "milk",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "DÉLICE UHT semi-skimmed unsweetened milk. Carrefour package label: La bouteille de 1L."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191504100090",
+    "store": "Carrefour",
+    "name": "Miel de Romarin",
+    "category": "Baking",
+    "millimes": 13750,
+    "unit": "g",
+    "quantity": 250,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/miel-de-romarin-6191504100090.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "honey",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "EL MANHALAH rosemary flower honey. Carrefour package label: Le pot de 250g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194004008217",
+    "store": "Carrefour",
+    "name": "Huile de sésame",
+    "category": "Oil",
+    "millimes": 7880,
+    "unit": "ml",
+    "quantity": 125,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/huile-de-sesame-6194004008217.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "sesame_oil",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain LOTUS sesame oil. Carrefour package label: Le flacon de 125ml."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6974835981220",
+    "store": "Carrefour",
+    "name": "Sauce Soja",
+    "category": "Sauces",
+    "millimes": 12260,
+    "unit": "ml",
+    "quantity": 200,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/sauce-soja-6974835981220.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "soy_sauce",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain bottled soy sauce. Carrefour package label: Le pot de 200ml."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "3800740035389",
+    "store": "Carrefour",
+    "name": "Sauce soja classique",
+    "category": "Sauces",
+    "millimes": 12790,
+    "unit": "ml",
+    "quantity": 130,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/sauce-soja-classique-3800740035389.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "soy_sauce",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "DERONI classic soy sauce. Carrefour package label: Le bocal de 130ml."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194023500655",
+    "store": "Carrefour",
+    "name": "Cumin moulu 50 g",
+    "category": "Spices",
+    "millimes": 3390,
+    "unit": "g",
+    "quantity": 50,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/cumin-moulu-50-g-6194023500655.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "cumin",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Ground EL DHAWAKA cumin. Carrefour package label: Le sachet de 50g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194011891109",
+    "store": "Carrefour",
+    "name": "Semoule fine",
+    "category": "Grains",
+    "millimes": 790,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/semoule-fine-6194011891109.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "semolina",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "DIARI fine dry wheat semolina. Carrefour package label: Le paquet de 1Kg."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191564600028",
+    "store": "Carrefour",
+    "name": "Semoule fine",
+    "category": "Grains",
+    "millimes": 790,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/semoule-fine-6191564600028.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "semolina",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "WARDA fine dry wheat semolina. Carrefour package label: Le paquet de 1Kg."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191430602149",
+    "store": "Carrefour",
+    "name": "Pomme de terre grenaille en barquette",
+    "category": "Vegetables",
+    "millimes": 4400,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/pomme-de-terre-grenaille-en-barquette-6191430602149.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "potato",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Raw fresh small potatoes in a fixed tray. Carrefour package label: La barquette de 500g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800233000000",
+    "store": "Carrefour",
+    "name": "Tomate allongée",
+    "category": "Vegetables",
+    "millimes": 3220,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/tomate-allongee-2800233000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "tomato",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Fresh Roma tomato, suitable for recipes that call for plain fresh tomatoes. Carrefour regularly listed 3220 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2822236000000",
+    "store": "Carrefour",
+    "name": "Tomate cerise",
+    "category": "Vegetables",
+    "millimes": 9200,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/tomate-cerise-2822236000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 250,
+    "ingredients": [
+      {
+        "ingredientId": "tomato",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Plain fresh cherry tomatoes are a reviewed fresh-tomato alternative. Carrefour regularly listed 9200 millimes by declared kg price unit and 250 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191430601937",
+    "store": "Carrefour",
+    "name": "Tomate cerise en barquette",
+    "category": "Vegetables",
+    "millimes": 5900,
+    "unit": "g",
+    "quantity": 250,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/tomate-cerise-en-barquette-6191430601937.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "tomato",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Fresh cherry tomatoes are a reviewed fresh-tomato alternative in a fixed tray. Carrefour package label: La barquette 250g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191451000443",
+    "store": "Carrefour",
+    "name": "Tomate cerise en barquette",
+    "category": "Vegetables",
+    "millimes": 5900,
+    "unit": "g",
+    "quantity": 250,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/tomate-cerise-en-barquette-6191451000443.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "tomato",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Fresh cherry tomatoes are a reviewed fresh-tomato alternative in a fixed tray. Carrefour package label: La barquette de 250g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800429000000",
+    "store": "Carrefour",
+    "name": "Concombre",
+    "category": "Vegetables",
+    "millimes": 4600,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/concombre-2800429000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "cucumber",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Fresh whole cucumber with edible peel; trim the ends when preparing. Carrefour regularly listed 4600 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2822872000000",
+    "store": "Carrefour",
+    "name": "Oignon blanc",
+    "category": "Vegetables",
+    "millimes": 1725,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/oignon-blanc-2822872000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "onion",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Plain raw white onion; the order weight includes the peel. Carrefour regularly listed 1725 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2822222000000",
+    "store": "Carrefour",
+    "name": "Oignon vert",
+    "category": "Vegetables",
+    "millimes": 1725,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/oignon-vert-2822222000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "spring_onion",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Fresh green or spring onion, sold unprocessed. Carrefour regularly listed 1725 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800463000000",
+    "store": "Carrefour",
+    "name": "Oignon rouge sans fanes",
+    "category": "Vegetables",
+    "millimes": 1725,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/oignon-rouge-sans-fanes-2800463000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "red_onion",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Fresh red onion without leaves. Carrefour regularly listed 1725 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2856867000000",
+    "store": "Carrefour",
+    "name": "Poivron carré",
+    "category": "Vegetables",
+    "millimes": 9200,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/poivron-carre-2856867000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "bell_pepper",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Plain fresh sweet bell pepper. The order weight includes skin, seeds and stem. Carrefour regularly listed 9200 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800405000000",
+    "store": "Carrefour",
+    "name": "Carotte sans fanes",
+    "category": "Vegetables",
+    "millimes": 2875,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/carotte-sans-fanes-2800405000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "carrot",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Fresh carrots without green tops; the peel is edible. Carrefour regularly listed 2875 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800152000000",
+    "store": "Carrefour",
+    "name": "Pomme de terre",
+    "category": "Vegetables",
+    "millimes": 2300,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/pomme-de-terre-2800152000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "potato",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Plain fresh potatoes; retailer rates by unpeeled weight. Carrefour regularly listed 2300 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800447000000",
+    "store": "Carrefour",
+    "name": "Courgette",
+    "category": "Vegetables",
+    "millimes": 2875,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/courgette-2800447000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "zucchini",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Plain raw zucchini with edible peel. Carrefour regularly listed 2875 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800443000000",
+    "store": "Carrefour",
+    "name": "Aubergine",
+    "category": "Vegetables",
+    "millimes": 1150,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/aubergine-2800443000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "eggplant",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Plain raw eggplant with edible skin. Carrefour regularly listed 1150 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191493700608",
+    "store": "Carrefour",
+    "name": "Navets sans fanes en barquette",
+    "category": "Vegetables",
+    "millimes": 5900,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/navets-sans-fanes-en-barquette-6191493700608.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "turnip",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Fresh turnips without tops, fixed labelled pack. Carrefour package label: La barquette de 400g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191451000481",
+    "store": "Carrefour",
+    "name": "Courge nettoyée en barquette",
+    "category": "Vegetables",
+    "millimes": 3300,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/courge-nettoyee-en-barquette-6191451000481.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "pumpkin",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Raw cleaned pumpkin in a fixed tray. Carrefour package label: La barquette de 500g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2822541000000",
+    "store": "Carrefour",
+    "name": "Pomme de terre douce",
+    "category": "Vegetables",
+    "millimes": 6900,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/pomme-de-terre-douce-2822541000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "sweet_potato",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Plain raw sweet potatoes. Carrefour regularly listed 6900 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800092000000",
+    "store": "Carrefour",
+    "name": "Pomme",
+    "category": "Fruit",
+    "millimes": 7000,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/pomme-2800092000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "apple",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Fresh apple with edible skin; the order weight includes the core. Carrefour regularly listed 7000 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2824575000000",
+    "store": "Carrefour",
+    "name": "Pomme rouge",
+    "category": "Fruit",
+    "millimes": 5750,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/pomme-rouge-2824575000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "apple",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Fresh red apple with edible skin; the order weight includes the core. Carrefour regularly listed 5750 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800028000000",
+    "store": "Carrefour",
+    "name": "Orange Thomson New Hall grand calibre",
+    "category": "Fruit",
+    "millimes": 3450,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/orange-thomson-new-hall-grand-calibre-2800028000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "orange",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Fresh navel oranges. The unit price is for weight as sold with peel. Carrefour regularly listed 3450 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800064000000",
+    "store": "Carrefour",
+    "name": "Citron",
+    "category": "Fruit",
+    "millimes": 3450,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/citron-2800064000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "lemon",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Fresh lemons charged by whole weight, for recipes using fresh lemon as sold. Carrefour regularly listed 3450 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2824367000000",
+    "store": "Carrefour",
+    "name": "Blanc de poulet",
+    "category": "Meat",
+    "millimes": 19400,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/blanc-de-poulet-2824367000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "chicken_breast",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Plain El Mazraa chicken breast cut, distinct from smoked breast and breaded pieces. Carrefour regularly listed 19400 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2410702000000",
+    "store": "Carrefour",
+    "name": "Escalope de poulet",
+    "category": "Meat",
+    "millimes": 22690,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/escalope-de-poulet-2410702000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 500,
+    "ingredients": [
+      {
+        "ingredientId": "chicken_breast",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Plain Cuisto chicken-breast escalope, distinct from breaded and marinated variants. Carrefour regularly listed 22690 millimes by declared kg price unit and 500 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2852999000000",
+    "store": "Carrefour",
+    "name": "Viande hachée de boeuf",
+    "category": "Meat",
+    "millimes": 39500,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/viande-hachee-de-boeuf-2852999000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 250,
+    "ingredients": [
+      {
+        "ingredientId": "ground_beef",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Raw bulk minced beef. Carrefour regularly listed 39500 millimes by declared kg price unit and 250 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191561500147",
+    "store": "Carrefour",
+    "name": "Merguez",
+    "category": "Meat",
+    "millimes": 12860,
+    "unit": "g",
+    "quantity": 280,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/merguez-6191561500147.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "merguez",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Fresh merguez sausages in a fixed tray. Carrefour package label: La barquette de 280g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2856678000000",
+    "store": "Carrefour",
+    "name": "Gingembre frais",
+    "category": "Vegetables",
+    "millimes": 32200,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/gingembre-frais-2856678000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 100,
+    "ingredients": [
+      {
+        "ingredientId": "ginger",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Fresh raw ginger root. Carrefour regularly listed 32200 millimes by declared kg price unit and 100 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2800566000000",
+    "store": "Carrefour",
+    "name": "Graines de sésame doré",
+    "category": "Spices",
+    "millimes": 9900,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/graines-de-sesame-dore-2800566000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 100,
+    "ingredients": [
+      {
+        "ingredientId": "sesame_seeds",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain golden sesame seeds, charged by order weight. Carrefour regularly listed 9900 millimes by declared kg price unit and 100 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2828140000000",
+    "store": "Carrefour",
+    "name": "Cannelle moulue",
+    "category": "Spices",
+    "millimes": 35000,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/cannelle-moulue-2828140000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 100,
+    "ingredients": [
+      {
+        "ingredientId": "cinnamon",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain ground cinnamon, charged by order weight. Carrefour regularly listed 35000 millimes by declared kg price unit and 100 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191482700039",
+    "store": "Carrefour",
+    "name": "Raisins secs Golden Jumbo",
+    "category": "Fruit",
+    "millimes": 7750,
+    "unit": "g",
+    "quantity": 200,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/raisins-secs-golden-jumbo-6191482700039.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "raisins",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain Golden Jumbo raisins in a fixed pack. Carrefour package label: Le sachet de 200g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194003050170",
+    "store": "Carrefour",
+    "name": "Levure chimique",
+    "category": "Baking",
+    "millimes": 1390,
+    "unit": "g",
+    "quantity": 65,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/levure-chimique-6194003050170.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "baking_powder",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain baking powder, 13 sachets of 5 g. Carrefour package label: Le paquet de 13 sachets de 5g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194003001219",
+    "store": "Carrefour",
+    "name": "Levure chimique LA PÂTISSIÈRE",
+    "category": "Baking",
+    "millimes": 2200,
+    "unit": "g",
+    "quantity": 130,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/levure-chimique-la-patissiere-6194003001219.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "baking_powder",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain baking powder, 10 sachets of 13 g. Carrefour package label: Le paquet de 10 sachets de 13g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "3563490010814",
+    "store": "Carrefour",
+    "name": "Moutarde de Dijon",
+    "category": "Sauces",
+    "millimes": 5900,
+    "unit": "g",
+    "quantity": 200,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/moutarde-de-dijon-3563490010814.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "mustard",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain Dijon mustard priced by jar net weight. Carrefour package label: Le bocal de 200g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "3036810999033",
+    "store": "Carrefour",
+    "name": "Mayonnaise",
+    "category": "Sauces",
+    "millimes": 6020,
+    "unit": "g",
+    "quantity": 235,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/mayonnaise-3036810999033.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "mayonnaise",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain ready-to-use mayonnaise in a 235 g bottle. Carrefour package label: La bouteille de 235g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194004400653",
+    "store": "Carrefour",
+    "name": "Vinaigre blanc",
+    "category": "Sauces",
+    "millimes": 2830,
+    "unit": "ml",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/vinaigre-blanc-6194004400653.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "white_vinegar",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain white vinegar in a 50 cl bottle. Carrefour package label: La bouteille de 50cl."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191436200981",
+    "store": "Carrefour",
+    "name": "Fromage frais",
+    "category": "Dairy",
+    "millimes": 3690,
+    "unit": "g",
+    "quantity": 150,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/fromage-frais-6191436200981.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "fresh_cheese",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain fresh cheese in a fixed written 150 g pack. Carrefour package label: Le paquet de 150g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191513503035",
+    "store": "Carrefour",
+    "name": "Ricotta traditionnelle",
+    "category": "Dairy",
+    "millimes": 3620,
+    "unit": "g",
+    "quantity": 180,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/ricotta-traditionnelle-6191513503035.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "ricotta",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Traditional ricotta in a fixed written 180 g tub. Carrefour package label: Le pot de 180g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2810000000000",
+    "store": "Carrefour",
+    "name": "Ricotta traditionnelle",
+    "category": "Dairy",
+    "millimes": 20500,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/ricotta-traditionnelle-2810000000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 100,
+    "ingredients": [
+      {
+        "ingredientId": "ricotta",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Traditional unflavoured ricotta sold by weight. Carrefour regularly listed 20500 millimes by declared kg price unit and 100 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2821343000000",
+    "store": "Carrefour",
+    "name": "Mozzarella filone",
+    "category": "Dairy",
+    "millimes": 45900,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/mozzarella-filone-2821343000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 100,
+    "ingredients": [
+      {
+        "ingredientId": "mozzarella",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain FIORE mozzarella filone sold by weight. Carrefour regularly listed 45900 millimes by declared kg price unit and 100 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191475500011",
+    "store": "Carrefour",
+    "name": "Amandes décortiquées bio",
+    "category": "Baking",
+    "millimes": 19990,
+    "unit": "g",
+    "quantity": 200,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/amandes-decortiquees-bio-6191475500011.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "almonds",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Raw shelled organic almonds, declared pack weight. Carrefour package label: Le paquet de 200g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "2828963000000",
+    "store": "Carrefour",
+    "name": "Noix  décortiquées",
+    "category": "Baking",
+    "millimes": 42900,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/noix-decortiquees-2828963000000.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "increment": 50,
+    "ingredients": [
+      {
+        "ingredientId": "walnuts",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain shelled walnuts sold by weight. Carrefour regularly listed 42900 millimes by declared kg price unit and 50 g order increments."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191519400604",
+    "store": "Carrefour",
+    "name": "Pâtes coude rigate",
+    "category": "Grains",
+    "millimes": 410,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/pates-coude-rigate-6191519400604.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Dry small elbow pasta in a fixed bag. Carrefour package label: Le sachet de 500g."
+      },
+      {
+        "ingredientId": "small_pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Dry small elbow pasta in a fixed bag. Carrefour package label: Le sachet de 500g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194011863397",
+    "store": "Carrefour",
+    "name": "Pâtes ressort complet",
+    "category": "Grains",
+    "millimes": 1220,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/pates-ressort-complet-6194011863397.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Dry wholegrain spiral pasta in a fixed package. Carrefour package label: Le paquet de 500g."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191523800339",
+    "store": "Carrefour",
+    "name": "Huile d'olive",
+    "category": "Oil",
+    "millimes": 6490,
+    "unit": "ml",
+    "quantity": 250,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/huile-d-olive-6191523800339.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "olive_oil",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain olive oil with a declared 250 ml net volume. Carrefour package label: La bouteille de 250ml."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6194017401357",
+    "store": "Carrefour",
+    "name": "Huile d'olive extra vierge",
+    "category": "Oil",
+    "millimes": 12990,
+    "unit": "ml",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/huile-d-olive-extra-vierge-6194017401357.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "olive_oil",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain extra-virgin olive oil with a declared 500 ml net volume. Carrefour package label: La bouteille de 500ml."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191542000147",
+    "store": "Carrefour",
+    "name": "Œufs frais jaune orange+",
+    "category": "Dairy",
+    "millimes": 3380,
+    "unit": "piece",
+    "quantity": 6,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/oeufs-frais-jaune-orange-6191542000147.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Six fresh shell eggs. Recipe nutrition uses one edible egg per piece. Carrefour package label: Le plateau de 6 oeufs."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6199009004028",
+    "store": "Carrefour",
+    "name": "Œufs frais jaune-orange",
+    "category": "Dairy",
+    "millimes": 6420,
+    "unit": "piece",
+    "quantity": 15,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/oeufs-frais-jaune-orange-6199009004028.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Fifteen fresh shell eggs. Recipe nutrition uses one edible egg per piece. Carrefour package label: Le plateau de 15 pièces."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  },
+  {
+    "id": "6191597900119",
+    "store": "Carrefour",
+    "name": "Œufs frais",
+    "category": "Dairy",
+    "millimes": 12550,
+    "unit": "piece",
+    "quantity": 30,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/oeufs-frais-6191597900119.html",
+    "observedAt": "2026-11-19",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Thirty fresh shell eggs. Recipe nutrition uses one edible egg per piece. Carrefour package label: Le plateau de 30 oeufs."
+      }
+    ],
+    "availability": "Listed in stock in the default online view when checked"
+  }
+]

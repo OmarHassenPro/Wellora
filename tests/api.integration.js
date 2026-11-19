@@ -251,6 +251,7 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   await IngredientLink.create({
     key,
     ingredientId: part.ingredient_id,
+    unit: part.unit,
     status: "reviewed_basis",
     candidates: [
       {
@@ -289,6 +290,9 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     recipeId: "WEL-B-TEST",
     servings: 1,
   };
+  const choices = await request("/planner/choices", entry, auth);
+  assert.equal(choices.status, 200);
+  assert.deepEqual(choices.data.recipeIds, [entry.recipeId]);
   const generated = await request(
     "/planner/preview",
     { week, days: 1, slots: ["Breakfast"], repeat: true },
@@ -400,7 +404,22 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     { ...entry, date: addDays(week, 1) },
     auth,
   );
-  assert.equal(incomplete.data.quote.totals.total, null);
+  assert.equal(incomplete.status, 422);
+  assert.deepEqual(incomplete.data.details.missing, ["Oats"]);
+  assert.deepEqual(
+    (
+      await request(
+        "/planner/choices",
+        { ...entry, date: addDays(week, 1) },
+        auth,
+      )
+    ).data.recipeIds,
+    [],
+  );
+  assert.deepEqual(
+    (await request("/catalogue/recipes", undefined, auth)).data.pricedRecipeIds,
+    [],
+  );
   assert.equal(
     (
       await request(
@@ -408,12 +427,47 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
         {
           ...entry,
           date: addDays(week, 1),
-          revision: incomplete.data.revision,
+          revision: mealRetry.data.user.revision,
+          acceptPartial: true,
         },
         auth,
       )
     ).status,
     422,
+  );
+  assert.equal(
+    (
+      await request(
+        "/shopping/custom",
+        {
+          name: "Unknown price",
+          count: 1,
+          unitPrice: null,
+          revision: mealRetry.data.user.revision,
+        },
+        auth,
+      )
+    ).status,
+    422,
+  );
+  const removed = await request(
+    "/planner/entry/remove",
+    {
+      id: saved.data.user.plan[0].id,
+      revision: mealRetry.data.user.revision,
+    },
+    auth,
+  );
+  assert.equal(removed.status, 200, JSON.stringify(removed.data));
+  assert.equal(
+    removed.data.user.plan.some(
+      (item) => item.id === saved.data.user.plan[0].id,
+    ),
+    false,
+  );
+  assert.equal(
+    removed.data.user.plan.some((item) => item.id === plannedToday.id),
+    true,
   );
 });
 

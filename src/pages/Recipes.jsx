@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { PageHeading, Icon, Empty } from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
@@ -7,10 +7,13 @@ import { recipeNutrition, isSafeRecipe, round } from "../lib/core";
 export default function Recipes() {
   const { user, db, updateUser, catalogueLoading } = useApp();
   const { foods } = db;
+  const pricedIds = new Set(db.pricedRecipeIds);
+  const pricedRecipes = db.recipes.filter(
+    (recipe) => pricedIds.has(recipe.id) && recipe.reviewStatus !== "rejected",
+  );
   const [params, setParams] = useSearchParams();
-  const selected = db.recipes.find(
-    (recipe) =>
-      recipe.id === params.get("recipe") && recipe.reviewStatus !== "rejected",
+  const selected = pricedRecipes.find(
+    (recipe) => recipe.id === params.get("recipe"),
   );
   const setSelected = (recipe) =>
     setParams((previous) => {
@@ -25,9 +28,8 @@ export default function Recipes() {
     [quick, setQuick] = useState(false),
     [safeOnly, setSafeOnly] = useState(false),
     [logging, setLogging] = useState(null);
-  const rows = db.recipes.filter(
+  const rows = pricedRecipes.filter(
     (r) =>
-      r.reviewStatus !== "rejected" &&
       [r.name, ...r.tags, ...r.ingredients.map((part) => part.name)].some(
         (name) => name.toLowerCase().includes(search.trim().toLowerCase()),
       ) &&
@@ -41,8 +43,17 @@ export default function Recipes() {
       <PageHeading
         eyebrow="Nutrition"
         title="Recipe collection"
-        description="Browse Tunisian and international dishes. Each recipe includes a cultural story, portions and cooking steps."
+        description="Find Tunisian and international dishes with priced ingredients at your selected stores."
       />
+      {params.has("recipe") &&
+        !catalogueLoading &&
+        db.recipes.length > 0 &&
+        !selected && (
+          <p className="note-box" role="status">
+            This recipe is outside the priced collection for your selected
+            stores. <Link to="/profile">Review store preferences</Link>
+          </p>
+        )}
       <div className="filter-toolbar">
         <div className="search-input">
           <Icon name="search" />
@@ -158,20 +169,34 @@ export default function Recipes() {
       {!catalogueLoading && !rows.length && (
         <Empty
           emoji="🍃"
-          title="No matching recipes"
-          text="Try another ingredient or clear your search filters."
+          title={
+            pricedRecipes.length
+              ? "No matching recipes"
+              : "No fully priced recipes for your stores"
+          }
+          text={
+            pricedRecipes.length
+              ? "Try another ingredient or clear your search filters."
+              : "Recipes appear here once every ingredient has a usable price at your selected stores."
+          }
           action={
-            <button
-              className="btn-soft"
-              onClick={() => {
-                setSearch("");
-                setCategory("All recipes");
-                setFavorites(false);
-                setQuick(false);
-              }}
-            >
-              Clear search filters
-            </button>
+            pricedRecipes.length ? (
+              <button
+                className="btn-soft"
+                onClick={() => {
+                  setSearch("");
+                  setCategory("All recipes");
+                  setFavorites(false);
+                  setQuick(false);
+                }}
+              >
+                Clear search filters
+              </button>
+            ) : (
+              <Link className="btn-soft" to="/profile">
+                Review store preferences
+              </Link>
+            )
           }
         />
       )}

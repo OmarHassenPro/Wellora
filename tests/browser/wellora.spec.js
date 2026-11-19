@@ -137,7 +137,24 @@ test("an isolated account can finish setup and use the main features", async ({
     ).toBeVisible();
 
     await page.goto("/recipes");
-    await expect(page.getByText("191 recipes", { exact: true })).toBeVisible();
+    const { recipes, pricedRecipeIds } = await (
+      await page.request.get("/api/catalogue/recipes")
+    ).json();
+    expect(recipes).toHaveLength(191);
+    expect(pricedRecipeIds).toContain("WEL-B-001");
+    await expect(
+      page.getByText(`${pricedRecipeIds.length} recipes`, { exact: true }),
+    ).toBeVisible();
+    const unavailableRecipe = recipes.find(
+      (recipe) => !pricedRecipeIds.includes(recipe.id),
+    );
+    if (unavailableRecipe)
+      await expect(
+        page.getByRole("button", {
+          name: `View ${unavailableRecipe.name}`,
+          exact: true,
+        }),
+      ).toHaveCount(0);
     await page
       .getByRole("button", { name: "View Tunisian Ojja with Eggs" })
       .click();
@@ -157,20 +174,30 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(
       dialog.getByRole("heading", { name: "Review your checkout estimate" }),
     ).toBeVisible();
-    const accept = dialog.getByLabel("Save with incomplete pricing");
-    if (await accept.isVisible()) await accept.check();
+    await expect(dialog.getByText(/estimated total/)).toBeVisible();
+    await expect(dialog.getByLabel("Save with incomplete pricing")).toHaveCount(
+      0,
+    );
     await dialog.getByRole("button", { name: "Confirm and save" }).click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByRole("status")).toContainText("Meal plan saved.");
 
     await page.goto("/groceries");
     await page.getByLabel("Store", { exact: true }).selectOption("Monoprix");
-    await expect(
-      page.getByText("272 products.", { exact: false }),
-    ).toBeVisible();
-    await expect(
-      page.getByText(/Dated Monoprix promotion/).first(),
-    ).toBeVisible();
+    await page.getByLabel("Search product names").fill("Ricotta");
+    await expect(page.getByText(/Dated promotion/).first()).toBeVisible();
+    await page.getByLabel("Store", { exact: true }).selectOption("Carrefour");
+    await page.getByLabel("Search product names").fill("Tomate allongée");
+    const tomato = page
+      .locator(".shopping-record")
+      .filter({ hasText: "3.220 TND" })
+      .first();
+    await expect(tomato.getByText("Sold in 500 g increments")).toBeVisible();
+    await tomato.getByRole("button", { name: "Add to list" }).click();
+    await expect(dialog.getByLabel("Weight to buy (g)")).toHaveValue("500");
+    await dialog.getByLabel("Weight to buy (g)").fill("1000");
+    await dialog.getByRole("button", { name: "Confirm" }).click();
+    await expect(dialog).toHaveCount(0);
     await page.goto("/pantry");
     await page.getByRole("button", { name: "Add pantry stock" }).click();
     await dialog.getByLabel("Quantity").fill("200");
@@ -180,9 +207,16 @@ test("an isolated account can finish setup and use the main features", async ({
     ).toBeVisible();
 
     await page.goto("/shopping");
+    const tomatoLine = page.locator(".shopping-record").filter({
+      has: page.getByRole("heading", { name: "Tomate allongée", exact: true }),
+    });
+    await expect(tomatoLine.getByText(/1000 g by weight/)).toBeVisible();
+    await expect(
+      tomatoLine.getByText("3.220 TND", { exact: true }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Add item" }).click();
     await dialog.getByLabel("Item name").fill("Browser sample grocery");
-    await dialog.getByLabel("Price per item in TND (optional)").fill("2.15");
+    await dialog.getByLabel("Price per item in TND").fill("2.15");
     await dialog.getByRole("button", { name: "Confirm" }).click();
     await page
       .getByRole("button", { name: "Mark Browser sample grocery purchased" })
@@ -306,7 +340,6 @@ test("the seed is shared and the administration data is role-protected", async (
     await mkdir(".wellora/qa", { recursive: true });
     await page.screenshot({ path: ".wellora/qa/today.png" });
     await page.goto("/recipes");
-    await expect(page.getByText("191 recipes", { exact: true })).toBeVisible();
     await page
       .getByRole("button", { name: "View Tunisian Ojja with Eggs" })
       .click();
@@ -423,7 +456,9 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   await expect(dialog.getByRole("checkbox")).toHaveCount(0);
   await dialog.getByRole("button", { name: "Get estimate" }).click();
   try {
-    await expect(dialog.getByRole("status")).toHaveText("Estimating nutrition…");
+    await expect(dialog.getByRole("status")).toHaveText(
+      "Estimating nutrition…",
+    );
   } finally {
     estimateResponse.resolve();
   }

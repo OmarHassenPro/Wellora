@@ -269,7 +269,7 @@ const ambiguous = {
 async function links() {
   const [recipeDocs, products] = await Promise.all([
     Recipe.find({ active: true }).lean(),
-    Product.find({ active: true }).lean(),
+    Product.find({ active: true, "source.sheet": "ALL" }).lean(),
   ]);
   if (!recipeDocs.length || !products.length)
     throw new Error("Import the recipe and grocery sources first.");

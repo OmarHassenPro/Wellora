@@ -12,17 +12,10 @@ import {
 import { api } from "../lib/api";
 import { money, niceDate, round, toMillimes, today, uid } from "../lib/core";
 import { exportShopping } from "../lib/exports";
+import { priceBasis, priceSourceLabel } from "../lib/shoppingPrices";
 
 const stores = ["Carrefour", "Monoprix"];
 const unitChoices = { g: ["g", "kg"], ml: ["ml", "l"], piece: ["piece"] };
-
-function priceLabel(price) {
-  if (price?.kind === "dated-promotion")
-    return `Dated Monoprix promotion · ${price.flyer || "Flyer date unavailable"}`;
-  if (price?.kind === "dated-manual")
-    return `Verified price · ${price.validFrom} to ${price.validUntil}`;
-  return price?.kind === "site" ? "Site price snapshot" : "";
-}
 
 export default function Shopping({ initialTab = "list" }) {
   const { user, db, mutate, notify } = useApp();
@@ -100,7 +93,8 @@ export default function Shopping({ initialTab = "list" }) {
   }
   function submit(event) {
     event.preventDefault();
-    const { type, ...body } = dialog;
+    const { type, byWeight, increment, minimum, options, canAdd, ...body } =
+      dialog;
     if (type === "pantry") return save("/pantry", body, "Pantry stock saved.");
     if (type === "purchase")
       return save(
@@ -154,7 +148,7 @@ export default function Shopping({ initialTab = "list" }) {
             ? "Track what you have and its preparation and expiry."
             : initialTab === "catalogue"
               ? "Search the Carrefour and Monoprix source catalogue."
-              : "See which whole packages you need, what is already in your kitchen, and what you spent."
+              : "See which packages and weights you need, what is in your kitchen, and what you spent."
         }
       />
       <div className="action-row tab-row">
@@ -255,7 +249,11 @@ export default function Shopping({ initialTab = "list" }) {
                     <strong>{money(list.budget)}</strong>
                   </div>
                   <div>
-                    <span>Known remaining estimate</span>
+                    <span>
+                      {totals.total === null
+                        ? "Known remaining estimate"
+                        : "Remaining estimate"}
+                    </span>
                     <strong>{money(totals.estimated)}</strong>
                   </div>
                   <div>
@@ -307,104 +305,124 @@ export default function Shopping({ initialTab = "list" }) {
                 </div>
               </section>
               <section className="panel shopping-table">
-                {list.items.map((item) => (
-                  <article key={item.id} className="shopping-record">
-                    <div>
-                      <h3>{item.ingredientName || item.name}</h3>
-                      {item.required != null && (
-                        <p>
-                          {item.required} {item.unit} needed · {item.pantryUsed}{" "}
-                          {item.unit} from pantry · {item.needed} {item.unit}{" "}
-                          remaining
-                        </p>
-                      )}
-                      {!item.missing && item.count > 0 && (
-                        <p>
-                          {item.purchased ? item.actualCount : item.count} ×{" "}
-                          {item.packageSize} {item.unit} · {item.name}
-                          {item.store ? ` · ${item.store}` : ""}
-                        </p>
-                      )}
-                      {item.priceDetails && (
-                        <small className="muted">
-                          {priceLabel(item.priceDetails)}
-                        </small>
-                      )}
-                      {item.missing && !item.purchased && (
-                        <p className="field-error">{item.reason}</p>
-                      )}
-                    </div>
-                    <div className="shopping-record-actions">
-                      {item.purchased ? (
-                        <>
-                          <Pill>Paid {money(item.actualCost)}</Pill>
-                          <button
-                            className="btn-soft"
-                            onClick={() =>
-                              open({ type: "remove", id: item.id })
-                            }
-                          >
-                            Uncheck purchase
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          {!item.missing && item.count > 0 && (
-                            <strong>{money(item.subtotal)}</strong>
-                          )}
-                          {item.count > 0 && (
+                {list.items.map((item) => {
+                  const byWeight = item.priceDetails?.sale === "by-weight";
+                  const increment = item.priceDetails?.increment || 1;
+                  const sourceLabel = priceSourceLabel(item.priceDetails);
+                  return (
+                    <article key={item.id} className="shopping-record">
+                      <div>
+                        <h3>{item.ingredientName || item.name}</h3>
+                        {item.required != null && (
+                          <p>
+                            {item.required} {item.unit} needed ·{" "}
+                            {item.pantryUsed} {item.unit} from pantry ·{" "}
+                            {item.needed} {item.unit} remaining
+                          </p>
+                        )}
+                        {!item.missing && item.count > 0 && (
+                          <p>
+                            {byWeight
+                              ? `${item.purchased ? (item.actualCount ?? item.count) : (item.purchaseQuantity ?? item.count)} g by weight`
+                              : `${item.purchased ? (item.actualCount ?? item.count) : item.count} × ${priceBasis(item.packageSize, item.unit)}`}{" "}
+                            · {item.name}
+                            {item.store ? ` · ${item.store}` : ""}
+                          </p>
+                        )}
+                        {sourceLabel && (
+                          <small className="muted">{sourceLabel}</small>
+                        )}
+                        {byWeight && item.unitPrice != null && (
+                          <p className="muted">
+                            {money(item.unitPrice)} per{" "}
+                            {priceBasis(item.priceDetails.quantity, item.unit)}
+                          </p>
+                        )}
+                        {item.missing && !item.purchased && (
+                          <p className="field-error">{item.reason}</p>
+                        )}
+                      </div>
+                      <div className="shopping-record-actions">
+                        {item.purchased ? (
+                          <>
+                            <Pill>Paid {money(item.actualCost)}</Pill>
                             <button
                               className="btn-soft"
-                              aria-label={`Mark ${item.ingredientName || item.name} purchased`}
-                              onClick={() =>
-                                open({
-                                  type: "purchase",
-                                  id: item.id,
-                                  requestId: uid(),
-                                  count: item.count,
-                                  actualCost:
-                                    item.subtotal == null
-                                      ? ""
-                                      : item.subtotal / 1000,
-                                  addPantry: Boolean(item.key),
-                                  canAdd: Boolean(item.key),
-                                })
-                              }
-                            >
-                              Mark purchased
-                            </button>
-                          )}
-                          {!item.missing && item.count > 0 && (
-                            <button
-                              className="text-button"
-                              onClick={() =>
-                                open({
-                                  type: "edit",
-                                  id: item.id,
-                                  count: item.count,
-                                  productId: item.productId,
-                                  options: item.options || [],
-                                })
-                              }
-                            >
-                              Edit packages
-                            </button>
-                          )}
-                          {item.custom && (
-                            <button
-                              className="text-button"
                               onClick={() =>
                                 open({ type: "remove", id: item.id })
                               }
                             >
-                              Remove
+                              Uncheck purchase
                             </button>
-                          )}
-                        </>
-                      )}
-                    </div>
-                  </article>
-                ))}
+                          </>
+                        ) : (
+                          <>
+                            {!item.missing && item.count > 0 && (
+                              <strong>{money(item.subtotal)}</strong>
+                            )}
+                            {item.count > 0 && (
+                              <button
+                                className="btn-soft"
+                                aria-label={`Mark ${item.ingredientName || item.name} purchased`}
+                                onClick={() =>
+                                  open({
+                                    type: "purchase",
+                                    id: item.id,
+                                    requestId: uid(),
+                                    count: byWeight
+                                      ? (item.purchaseQuantity ?? item.count)
+                                      : item.count,
+                                    byWeight,
+                                    actualCost:
+                                      item.subtotal == null
+                                        ? ""
+                                        : item.subtotal / 1000,
+                                    addPantry: Boolean(item.key),
+                                    canAdd: Boolean(item.key),
+                                  })
+                                }
+                              >
+                                Mark purchased
+                              </button>
+                            )}
+                            {!item.missing && item.count > 0 && (
+                              <button
+                                className="text-button"
+                                onClick={() =>
+                                  open({
+                                    type: "edit",
+                                    id: item.id,
+                                    count: item.count,
+                                    productId: item.productId,
+                                    options: item.options || [],
+                                    byWeight,
+                                    increment,
+                                    minimum: item.options?.find(
+                                      (option) =>
+                                        option.productId === item.productId,
+                                    )?.count,
+                                  })
+                                }
+                              >
+                                Edit quantity
+                              </button>
+                            )}
+                            {item.custom && (
+                              <button
+                                className="text-button"
+                                onClick={() =>
+                                  open({ type: "remove", id: item.id })
+                                }
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
                 {!list.items.length && (
                   <p className="muted">
                     No items yet. Add an item or generate a meal plan.
@@ -551,60 +569,102 @@ export default function Shopping({ initialTab = "list" }) {
                 snapshots do not confirm store availability.
               </p>
               <section className="panel shopping-table">
-                {catalogue.products.map((product) => (
-                  <article className="shopping-record" key={product.id}>
-                    <div>
-                      <h3>{product.name}</h3>
-                      <p>
-                        {product.store} · {product.brand || "Brand not listed"}
-                      </p>
-                      <small>
-                        {priceLabel(product.priceDetails)}
-                        {product.confidence === "low"
-                          ? " · Low confidence"
-                          : ""}
-                      </small>
-                      {product.raw?.loyalty_credit_tnd != null && (
+                {catalogue.products.map((product) => {
+                  const byWeight = product.priceDetails?.sale === "by-weight";
+                  const increment = product.priceDetails?.increment || 1;
+                  const initialWeight =
+                    product.priceDetails?.minQuantity || increment;
+                  const rateOnly = product.priceDetails?.sale === "rate-only";
+                  const sourceLabel = priceSourceLabel(product.priceDetails);
+                  return (
+                    <article className="shopping-record" key={product.id}>
+                      <div>
+                        <h3>{product.name}</h3>
                         <p>
-                          Loyalty credit{" "}
-                          {money(toMillimes(product.raw.loyalty_credit_tnd))}
+                          {product.store} ·{" "}
+                          {product.brand || "Brand not listed"}
                         </p>
-                      )}
-                      {product.raw?.card_price_tnd != null && (
-                        <p>
-                          Card price{" "}
-                          {money(toMillimes(product.raw.card_price_tnd))}
-                        </p>
-                      )}
-                    </div>
-                    <div className="shopping-record-actions">
-                      <span>
-                        {product.price === null
-                          ? "Price unavailable"
-                          : money(product.price)}
-                        {product.packageSize
-                          ? ` / ${product.packageSize} ${product.unit}`
-                          : " · Package basis unknown"}
-                      </span>
-                      {!user.profile?.allergies?.length && (
-                        <button
-                          className="btn-soft"
-                          onClick={() =>
-                            open({
-                              type: "custom",
-                              name: product.name,
-                              productId: product.id,
-                              count: 1,
-                              unitPrice: "",
-                            })
-                          }
-                        >
-                          Add to list
-                        </button>
-                      )}
-                    </div>
-                  </article>
-                ))}
+                        {(sourceLabel || product.confidence === "low") && (
+                          <small>
+                            {[
+                              sourceLabel,
+                              product.confidence === "low" && "Low confidence",
+                            ]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </small>
+                        )}
+                        {product.priceDetails?.url && (
+                          <p>
+                            <a
+                              href={product.priceDetails.url}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              View price source
+                            </a>
+                          </p>
+                        )}
+                        {product.raw?.loyalty_credit_tnd != null && (
+                          <p>
+                            Loyalty credit{" "}
+                            {money(toMillimes(product.raw.loyalty_credit_tnd))}
+                          </p>
+                        )}
+                        {product.raw?.card_price_tnd != null && (
+                          <p>
+                            Card price{" "}
+                            {money(toMillimes(product.raw.card_price_tnd))}
+                          </p>
+                        )}
+                      </div>
+                      <div className="shopping-record-actions">
+                        <span>
+                          {product.price == null
+                            ? "Price unavailable"
+                            : money(product.price)}
+                          {product.price != null &&
+                            ((byWeight || rateOnly) &&
+                            product.priceDetails.quantity
+                              ? ` / ${priceBasis(product.priceDetails.quantity, product.unit)}${byWeight ? " · Loose weight" : " · Reference rate"}`
+                              : product.packageSize
+                                ? ` / ${priceBasis(product.packageSize, product.unit)}`
+                                : " · Package basis unknown")}
+                        </span>
+                        {byWeight && product.priceDetails?.increment > 1 && (
+                          <small className="muted">
+                            Sold in {increment} g increments
+                          </small>
+                        )}
+                        {!product.currentEstimate && product.price != null && (
+                          <small className="muted">
+                            Unavailable for current checkout
+                          </small>
+                        )}
+                        {product.currentEstimate &&
+                          !user.profile?.allergies?.length && (
+                            <button
+                              className="btn-soft"
+                              onClick={() =>
+                                open({
+                                  type: "custom",
+                                  name: product.name,
+                                  productId: product.id,
+                                  count: byWeight ? initialWeight : 1,
+                                  byWeight,
+                                  increment,
+                                  minimum: byWeight ? initialWeight : 1,
+                                  unitPrice: "",
+                                })
+                              }
+                            >
+                              Add to list
+                            </button>
+                          )}
+                      </div>
+                    </article>
+                  );
+                })}
                 {!catalogue.products.length && (
                   <p>No product names match your search.</p>
                 )}
@@ -638,7 +698,7 @@ export default function Shopping({ initialTab = "list" }) {
             pantry: "Pantry stock",
             purchase: "Record the purchase",
             custom: "Add shopping item",
-            edit: "Edit packages",
+            edit: "Edit quantity",
             store: "Choose where to shop",
             remove: "Change shopping list",
             "remove-pantry": "Remove pantry stock",
@@ -719,7 +779,7 @@ export default function Shopping({ initialTab = "list" }) {
                 />
                 {!dialog.productId && (
                   <Field
-                    label="Price per item in TND (optional)"
+                    label="Price per item in TND"
                     name="manual-price"
                     type="number"
                     min="0"
@@ -728,6 +788,7 @@ export default function Shopping({ initialTab = "list" }) {
                     onChange={(event) =>
                       update("unitPrice", event.target.value)
                     }
+                    required
                   />
                 )}
               </>
@@ -735,15 +796,28 @@ export default function Shopping({ initialTab = "list" }) {
             {["custom", "edit", "purchase"].includes(dialog.type) && (
               <Field
                 label={
-                  dialog.type === "purchase"
-                    ? "Packages purchased"
-                    : "Packages or items"
+                  dialog.byWeight
+                    ? dialog.type === "purchase"
+                      ? "Weight purchased (g)"
+                      : "Weight to buy (g)"
+                    : dialog.type === "purchase"
+                      ? "Packages purchased"
+                      : "Packages or items"
                 }
                 name="package-count"
                 type="number"
-                min="1"
-                max="999"
-                step="1"
+                min={
+                  dialog.type === "purchase"
+                    ? 1
+                    : dialog.minimum ||
+                      (dialog.byWeight ? dialog.increment || 1 : 1)
+                }
+                max={dialog.byWeight ? 100000 : 999}
+                step={
+                  dialog.byWeight && dialog.type !== "purchase"
+                    ? dialog.increment || 1
+                    : 1
+                }
                 value={dialog.count}
                 onChange={(event) =>
                   update("count", Number(event.target.value))
@@ -752,7 +826,7 @@ export default function Shopping({ initialTab = "list" }) {
               />
             )}
             {dialog.type === "edit" && dialog.options.length > 1 && (
-              <Field label="Package and store" id="package-option">
+              <Field label="Product and store" id="package-option">
                 <select
                   id="package-option"
                   value={dialog.productId}
@@ -764,13 +838,22 @@ export default function Shopping({ initialTab = "list" }) {
                       ...dialog,
                       productId: option.productId,
                       count: option.count,
+                      byWeight: option.priceDetails?.sale === "by-weight",
+                      increment: option.priceDetails?.increment || 1,
+                      minimum: option.count,
                     });
                   }}
                 >
                   {dialog.options.map((option) => (
                     <option key={option.productId} value={option.productId}>
-                      {option.name} · {option.store} · {option.packageSize}{" "}
-                      {option.unit} · {money(option.unitPrice)}
+                      {option.name} · {option.store} · {money(option.unitPrice)}{" "}
+                      /{" "}
+                      {priceBasis(
+                        option.priceDetails?.sale === "by-weight"
+                          ? option.priceDetails.quantity
+                          : option.packageSize,
+                        option.unit,
+                      )}
                     </option>
                   ))}
                 </select>
@@ -797,7 +880,7 @@ export default function Shopping({ initialTab = "list" }) {
                         update("addPantry", event.target.checked)
                       }
                     />{" "}
-                    Add these packages to My kitchen
+                    Add this purchase to My kitchen
                   </label>
                 )}
               </>

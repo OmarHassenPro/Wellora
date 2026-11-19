@@ -138,6 +138,7 @@ export const Product = model("Product", {
   raw: Schema.Types.Mixed,
   source: Schema.Types.Mixed,
   price: Schema.Types.Mixed,
+  observedPrice: Schema.Types.Mixed,
   priceOverride: Schema.Types.Mixed,
   displayOverride: Schema.Types.Mixed,
   priceHistory: [Schema.Types.Mixed],
@@ -161,6 +162,7 @@ export const IngredientLink = model("IngredientLink", {
   basis: String,
   status: String,
   candidates: [Schema.Types.Mixed],
+  reviewedCandidates: [Schema.Types.Mixed],
 });
 export const PhotoFile = model("PhotoFile", {
   owner: { ...owner, index: true },

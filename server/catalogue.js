@@ -1,7 +1,12 @@
 import { Router } from "express";
 import { IngredientLink, Product, Recipe } from "./models.js";
-import { requireUser } from "./auth.js";
-import { today } from "../src/lib/core.js";
+import { memberState, requireUser } from "./auth.js";
+import {
+  availablePrices,
+  recipeCanBePriced,
+  usableProductPrice,
+} from "./prices.js";
+export { priceIsUsable } from "./prices.js";
 
 export const normalUnit = (unit) => ({ kg: "g", l: "ml" })[unit] || unit;
 export const normalQuantity = (value, unit) =>
@@ -83,23 +88,10 @@ export function catalogueFoods(recipes) {
   return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export function priceIsUsable(price, date = today()) {
-  return Boolean(
-    price &&
-    Number.isSafeInteger(price.millimes) &&
-    price.millimes > 0 &&
-    price.quantity > 0 &&
-    ["g", "ml", "piece"].includes(price.unit) &&
-    (price.kind === "site" ||
-      (price.validFrom &&
-        price.validUntil &&
-        price.validFrom <= date &&
-        date <= price.validUntil)),
-  );
-}
-
 export function productView(product, date) {
-  const price = product.priceOverride || product.price;
+  const usable = usableProductPrice(product, date);
+  const price =
+    usable || product.priceOverride || product.observedPrice || product.price;
   return {
     id: product.sourceId,
     store: product.store,
@@ -110,9 +102,7 @@ export function productView(product, date) {
     unit: price?.unit,
     price: price?.millimes ?? null,
     priceDetails: price,
-    currentEstimate:
-      priceIsUsable(price, date) &&
-      Boolean(product.priceOverride || product.raw?.confidence !== "low"),
+    currentEstimate: Boolean(usable),
     confidence: product.raw?.confidence,
     raw: product.raw,
     source: product.source,
@@ -130,17 +120,39 @@ export async function loadCatalogue() {
 
 export const catalogueRouter = Router();
 catalogueRouter.get("/featured", async (_req, res) => {
-  const row = await Recipe.findOne({
-    recipeId: "WEL-D-053",
-    active: true,
-    reviewStatus: { $ne: "rejected" },
-  }).lean();
-  res.json({ recipe: row ? recipeView(row) : null });
+  const [{ recipes }, prices] = await Promise.all([
+    loadCatalogue(),
+    availablePrices(),
+  ]);
+  const rows = recipes.filter(
+    (recipe) =>
+      recipe.reviewStatus !== "rejected" && recipeCanBePriced(recipe, prices),
+  );
+  res.json({
+    recipe:
+      rows.find((recipe) => recipe.id === "WEL-D-053") ||
+      rows.find((recipe) => recipe.category === "Dinner") ||
+      rows[0] ||
+      null,
+  });
 });
 catalogueRouter.use(requireUser);
-catalogueRouter.get("/recipes", async (_req, res) =>
-  res.json(await loadCatalogue()),
-);
+catalogueRouter.get("/recipes", async (req, res) => {
+  const [catalogue, prices, state] = await Promise.all([
+    loadCatalogue(),
+    availablePrices(),
+    memberState(req.user),
+  ]);
+  const { stores, storePolicy } = state.profile || {};
+  const pricedRecipeIds = catalogue.recipes
+    .filter(
+      (recipe) =>
+        recipe.reviewStatus !== "rejected" &&
+        recipeCanBePriced(recipe, prices, stores, storePolicy),
+    )
+    .map((recipe) => recipe.id);
+  res.json({ ...catalogue, pricedRecipeIds });
+});
 catalogueRouter.get("/products", async (req, res) => {
   const where = { active: true };
   const search =
@@ -174,5 +186,22 @@ catalogueRouter.get("/products", async (req, res) => {
 });
 catalogueRouter.get("/ingredient-links", async (_req, res) => {
   const links = await IngredientLink.find().sort({ ingredientId: 1 }).lean();
-  res.json({ links });
+  res.json({
+    links: links.map(({ reviewedCandidates, ...link }) =>
+      reviewedCandidates?.length
+        ? {
+            ...link,
+            status: "reviewed_basis",
+            candidates: [
+              ...new Map(
+                [...link.candidates, ...reviewedCandidates].map((candidate) => [
+                  candidate.productId,
+                  candidate,
+                ]),
+              ).values(),
+            ],
+          }
+        : link,
+    ),
+  });
 });

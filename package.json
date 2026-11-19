@@ -11,6 +11,7 @@
     "import:grocery": "node scripts/import-catalogue.js grocery",
     "import:recipes": "node scripts/import-catalogue.js recipes",
     "import:links": "node scripts/import-catalogue.js links",
+    "import:retail-prices": "node scripts/import-retail-prices.js",
     "dev": "node scripts/dev.js",
     "web": "vite",
     "start": "node server/index.js",

@@ -6,6 +6,7 @@ import { loadCatalogue, normalUnit, productView } from "./catalogue.js";
 import { Product } from "./models.js";
 import { HttpError, parse } from "./http.js";
 import { saveJournal } from "./journal.js";
+import { lineSubtotal, priceIsUsable } from "./prices.js";
 import { rememberShopping, revisionField, verifyRevision } from "./planner.js";
 import {
   assertBudget,
@@ -17,7 +18,7 @@ import {
 const idField = z.string().min(1).max(440);
 const store = z.enum(["Carrefour", "Monoprix"]);
 const unit = z.enum(["g", "kg", "ml", "l", "piece"]);
-const countField = z.number().int().min(1).max(999);
+const countField = z.number().int().min(1).max(100_000);
 const moneyField = z.number().int().min(0).max(5_000_000);
 const edit = z.object({
   id: idField,
@@ -35,6 +36,21 @@ const buy = z.object({
   approveOverBudget: z.boolean().default(false),
   revision: revisionField,
 });
+
+function checkQuantity(item, count) {
+  const weight = item.priceDetails?.sale === "by-weight";
+  if (
+    weight &&
+    (count < (item.priceDetails.minQuantity || 1) ||
+      count % item.priceDetails.increment !== 0)
+  )
+    throw new HttpError(
+      422,
+      `Choose at least ${item.priceDetails.minQuantity || item.priceDetails.increment} g in ${item.priceDetails.increment} g increments.`,
+    );
+  if (!weight && count > 999)
+    throw new HttpError(422, "Choose up to 999 packages.");
+}
 
 function priceUpdate(list, items, needsRefresh = false) {
   return { ...list, items, totals: checkoutTotal(items), needsRefresh };
@@ -72,7 +88,7 @@ function listFor(state) {
 function approve(list, flag) {
   if (flag || list.totals.actual + list.totals.estimated <= list.budget)
     return list;
-  assertBudget(list, true);
+  assertBudget(list);
 }
 
 export const shoppingRouter = Router();
@@ -151,11 +167,18 @@ shoppingRouter.post("/item", async (req, res) => {
       "Use enough packages to cover the remaining meal requirement.",
     );
   }
+  if (option.productId && !priceIsUsable(option.priceDetails))
+    throw new HttpError(
+      422,
+      "Refresh your list for a currently verified price.",
+    );
+  checkQuantity(option, input.count);
   const selected = {
     ...original,
     ...option,
     count: input.count,
-    subtotal: option.unitPrice === null ? null : input.count * option.unitPrice,
+    purchaseQuantity: input.count * option.packageSize,
+    subtotal: lineSubtotal(option, input.count),
     preferredProduct: option.productId,
     requestedCount: input.count,
   };
@@ -185,6 +208,8 @@ shoppingRouter.post("/custom", async (req, res) => {
   );
   const state = await memberState(req.user);
   verifyRevision(state, input.revision);
+  if (!input.productId && input.unitPrice === null)
+    throw new HttpError(422, "Enter the known price before adding this item.");
   const list =
     state.shopping ||
     (await refreshList(
@@ -201,9 +226,6 @@ shoppingRouter.post("/custom", async (req, res) => {
     unit: "piece",
     packageSize: 1,
     unitPrice: input.unitPrice,
-    missing: input.unitPrice === null,
-    reason: "No manual price entered.",
-    subtotal: input.unitPrice === null ? null : input.count * input.unitPrice,
     custom: true,
   };
   if (input.productId) {
@@ -227,22 +249,27 @@ shoppingRouter.post("/custom", async (req, res) => {
         "Choose a product in the shopping list's selected store(s).",
       );
     }
-    const price = product.currentEstimate ? product.price : null;
+    if (!product.currentEstimate)
+      throw new HttpError(
+        422,
+        "This product has no usable current price and sale quantity.",
+      );
+    const price = product.price;
     item = {
       ...item,
       name: product.name,
       productId: product.id,
       store: product.store,
       unit: product.unit,
-      packageSize: product.packageSize,
+      packageSize:
+        product.priceDetails.sale === "by-weight" ? 1 : product.packageSize,
       unitPrice: price,
-      subtotal: price === null ? null : input.count * price,
-      missing: price === null,
-      reason:
-        price === null ? "Price or package basis is unverified." : undefined,
       priceDetails: product.priceDetails,
     };
   }
+  checkQuantity(item, input.count);
+  item.subtotal = lineSubtotal(item, input.count);
+  item.purchaseQuantity = input.count * item.packageSize;
   const next = approve(
     priceUpdate(list, [...list.items, item]),
     input.approveOverBudget,
@@ -276,6 +303,8 @@ shoppingRouter.post("/purchase", async (req, res) => {
       422,
       "This ingredient needs a known package size before it can be marked purchased.",
     );
+  if (original.priceDetails?.sale !== "by-weight")
+    checkQuantity(original, input.count);
   const pantry = [...state.pantry];
   const receiptId = uid();
   const batchId =
@@ -297,6 +326,7 @@ shoppingRouter.post("/purchase", async (req, res) => {
     purchased: true,
     actualCost: input.actualCost,
     actualCount: input.count,
+    purchaseQuantity: input.count * original.packageSize,
     addedToPantry: Boolean(batchId),
     pantryBatchId: batchId,
     options: undefined,

@@ -1,0 +1,866 @@
+[
+  {
+    "id": "sante-peanut-butter-350-g",
+    "store": "Monoprix",
+    "name": "Beurre de cacahuète SANTÉ",
+    "category": "breakfast",
+    "millimes": 10990,
+    "unit": "g",
+    "quantity": 350,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=6",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": [
+      {
+        "ingredientId": "peanut_butter",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix OC17 p. 6 names peanut butter and prints 350 g per jar."
+      }
+    ]
+  },
+  {
+    "id": "al-shifa-miel-toutes-fleurs-500-g",
+    "store": "Monoprix",
+    "name": "Miel toutes fleurs AL SHIFA",
+    "category": "breakfast",
+    "millimes": 25900,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=7",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": [
+      {
+        "ingredientId": "honey",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix OC17 p. 7 names multiflower honey and prints 500 g per bottle. Used the advertised price without a loyalty card."
+      }
+    ]
+  },
+  {
+    "id": "sicam-harissa-du-cap-bon-380-g",
+    "store": "Monoprix",
+    "name": "Harissa du Cap Bon SICAM",
+    "category": "sauces_and_seasonings",
+    "millimes": 3690,
+    "unit": "g",
+    "quantity": 380,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=9",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": [
+      {
+        "ingredientId": "harissa",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix OC17 p. 9 labels this can Harissa du Cap Bon and prints 380 g. Used the advertised price without a loyalty card."
+      }
+    ]
+  },
+  {
+    "id": "carthage-double-concentre-tomates-800-g",
+    "store": "Monoprix",
+    "name": "Double concentré de tomates CARTHAGE",
+    "category": "sauces_and_seasonings",
+    "millimes": 4190,
+    "unit": "g",
+    "quantity": 800,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=9",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "jouda-tomates-concassees-ail-piments-400-g",
+    "store": "Monoprix",
+    "name": "Tomates concassées à l’ail et aux piments JOUDA",
+    "category": "sauces_and_seasonings",
+    "millimes": 1990,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=9",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "sicam-tomates-pelees-entieres-400-g",
+    "store": "Monoprix",
+    "name": "Tomates pelées entières SICAM",
+    "category": "vegetables",
+    "millimes": 2190,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=10",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "ruspina-huile-d-olive-1-l",
+    "store": "Monoprix",
+    "name": "Huile d’olive RUSPINA",
+    "category": "oils",
+    "millimes": 13990,
+    "unit": "ml",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=10",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": [
+      {
+        "ingredientId": "olive_oil",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix OC17 p. 10 specifically lists olive oil and prints one litre. Used the advertised price without a loyalty card."
+      }
+    ]
+  },
+  {
+    "id": "delice-fromage-tartare-130-g",
+    "store": "Monoprix",
+    "name": "Fromage tartare DÉLICE",
+    "category": "cheese",
+    "millimes": 4490,
+    "unit": "g",
+    "quantity": 130,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=12",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "majeste-fromage-frais-tarti-doux-250-g",
+    "store": "Monoprix",
+    "name": "Fromage frais Tarti Doux MAJESTÉ",
+    "category": "cheese",
+    "millimes": 4490,
+    "unit": "g",
+    "quantity": 250,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=12",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "kaiser-ricotta-traditionnelle-340-g",
+    "store": "Monoprix",
+    "name": "Ricotta traditionnelle KAISER",
+    "category": "cheese",
+    "millimes": 5490,
+    "unit": "g",
+    "quantity": 340,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=12",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": [
+      {
+        "ingredientId": "ricotta",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix OC17 p. 12 specifically names traditional ricotta and prints 340 g. Used the advertised price without a loyalty card."
+      }
+    ]
+  },
+  {
+    "id": "kaiser-fromage-rape-le-grand-mix-280-g",
+    "store": "Monoprix",
+    "name": "Fromage râpé Le Grand Mix KAISER",
+    "category": "cheese",
+    "millimes": 12490,
+    "unit": "g",
+    "quantity": 280,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=12",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "el-mazraa-oeufs-frais-ovita-15",
+    "store": "Monoprix",
+    "name": "Œufs frais Ovita EL MAZRAA",
+    "category": "eggs",
+    "millimes": 8290,
+    "unit": "piece",
+    "quantity": 15,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=12",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Monoprix OC17 p. 12 shows 15 shell egg pieces sold as a pack. Recipe needs are counted in pieces."
+      }
+    ]
+  },
+  {
+    "id": "ovolina-oeufs-frais-jaune-orange-30",
+    "store": "Monoprix",
+    "name": "Œufs frais jaune orange OVOLINA",
+    "category": "eggs",
+    "millimes": 11990,
+    "unit": "piece",
+    "quantity": 30,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=12",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Monoprix OC17 p. 12 shows 30 shell egg pieces sold as a pack. Recipe needs are counted in pieces."
+      }
+    ]
+  },
+  {
+    "id": "navarra-petits-pois-fins-surgeles-400-g",
+    "store": "Monoprix",
+    "name": "Petits pois fins surgelés NAVARRA",
+    "category": "vegetables",
+    "millimes": 7490,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=13",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "el-mazraa-escalope-poulet-panee-surgelee-700-g",
+    "store": "Monoprix",
+    "name": "Escalope de poulet panée surgelée EL MAZRAA",
+    "category": "poultry",
+    "millimes": 16900,
+    "unit": "g",
+    "quantity": 700,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=13",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "el-mazraa-cuisses-de-poulet-rate-kg",
+    "store": "Monoprix",
+    "name": "Cuisses de poulet EL MAZRAA",
+    "category": "poultry",
+    "millimes": 14490,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "rate-only",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=13",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "el-mazraa-poulet-pac-dhahabia-rate-kg",
+    "store": "Monoprix",
+    "name": "Poulet PAC Dhahabia EL MAZRAA",
+    "category": "poultry",
+    "millimes": 11490,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "rate-only",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=13",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "kaiser-fromage-demi-sel-rate-100-g",
+    "store": "Monoprix",
+    "name": "Fromage demi-sel KAISER",
+    "category": "cheese",
+    "millimes": 3290,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "rate-only",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=14",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "le-fort-fromage-gouda-rate-100-g",
+    "store": "Monoprix",
+    "name": "Fromage gouda LE FORT",
+    "category": "cheese",
+    "millimes": 4190,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "rate-only",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=14",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "meriah-fromage-de-campagne-rate-100-g",
+    "store": "Monoprix",
+    "name": "Fromage de campagne MERIAH",
+    "category": "cheese",
+    "millimes": 5690,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "rate-only",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=14",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "majeste-fromage-sicilien-affine-rate-100-g",
+    "store": "Monoprix",
+    "name": "Fromage sicilien affiné MAJESTÉ",
+    "category": "cheese",
+    "millimes": 4590,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "rate-only",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=14",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "majeste-fromage-rape-aux-4-fromages-rate-100-g",
+    "store": "Monoprix",
+    "name": "Fromage râpé aux 4 fromages MAJESTÉ",
+    "category": "cheese",
+    "millimes": 4290,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "rate-only",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=14",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "souani-fromage-raclette-rate-100-g",
+    "store": "Monoprix",
+    "name": "Fromage raclette SOUANI",
+    "category": "cheese",
+    "millimes": 5490,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "rate-only",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=14",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "el-mazraa-steak-de-poulet-marine-rate-kg",
+    "store": "Monoprix",
+    "name": "Steak de poulet mariné EL MAZRAA",
+    "category": "poultry",
+    "millimes": 18900,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "rate-only",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=14",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "el-mazraa-poulet-roti-piece",
+    "store": "Monoprix",
+    "name": "Poulet rôti EL MAZRAA",
+    "category": "poultry",
+    "millimes": 13490,
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://online.fliphtml5.com/hgrm/evoz/#p=14",
+    "observedAt": "2026-11-19",
+    "validFrom": "2026-11-02",
+    "validUntil": "2026-11-29",
+    "location": "Participating Monoprix stores in Tunisia",
+    "availability": "Advertised while stocks last",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-el-mazraa-orange-eggs-15",
+    "store": "Monoprix",
+    "name": "Œufs jaune orange EL MAZRAA 15 pièces",
+    "category": "Dairy",
+    "millimes": 8080,
+    "unit": "piece",
+    "quantity": 15,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "unit": "piece",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-el-mazraa-orange-eggs-30",
+    "store": "Monoprix",
+    "name": "Œufs jaune orange EL MAZRAA 30 pièces",
+    "category": "Dairy",
+    "millimes": 14700,
+    "unit": "piece",
+    "quantity": 30,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "unit": "piece",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-tlj-yellow-eggs-15",
+    "store": "Monoprix",
+    "name": "Œufs frais jaune TOUS LES JOURS 15Pièces",
+    "category": "Dairy",
+    "millimes": 6440,
+    "unit": "piece",
+    "quantity": 15,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "unit": "piece",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-president-fraidoux-240-g",
+    "store": "Monoprix",
+    "name": "Fromage frais fraidoux PRESIDENT 240GR",
+    "category": "Dairy",
+    "millimes": 5980,
+    "unit": "g",
+    "quantity": 240,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "fresh_cheese",
+        "basis": "as sold or ready to use",
+        "unit": "g",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-golden-natural-raisins-100-g",
+    "store": "Monoprix",
+    "name": "Raisin sec GOLDEN NATUREL 100GR",
+    "category": "Fruit",
+    "millimes": 5890,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=dattes-fruits-secs-c.37012265&section=dattes-s.39040659",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "raisins",
+        "basis": "as sold or ready to use",
+        "unit": "g",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-natural-sesame-100-g",
+    "store": "Monoprix",
+    "name": "Sésame NATUREL 100g",
+    "category": "Spices",
+    "millimes": 4890,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=dattes-fruits-secs-c.37012265&section=dattes-s.39040659",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "sesame_seeds",
+        "basis": "as sold or ready to use",
+        "unit": "g",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-palmalina-dates-250-g",
+    "store": "Monoprix",
+    "name": "Dattes raviers PALMALINA La barquette - 250g",
+    "category": "Fruit",
+    "millimes": 2500,
+    "unit": "g",
+    "quantity": 250,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=dattes-fruits-secs-c.37012265&section=dattes-s.39040659",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-rose-blanche-flour-1-kg",
+    "store": "Monoprix",
+    "name": "Farine patissière LA ROSE BLANCHE 1kg",
+    "category": "Baking",
+    "millimes": 850,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=farines-et-levures-c.37011971&section=levures-s.37012324",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "flour",
+        "basis": "dry/uncooked",
+        "unit": "g",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-vanoise-baking-powder-50-g",
+    "store": "Monoprix",
+    "name": "Levure chimique VANOISE 5X10GR",
+    "category": "Baking",
+    "millimes": 1130,
+    "unit": "g",
+    "quantity": 50,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=farines-et-levures-c.37011971&section=levures-s.37012324",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "baking_powder",
+        "basis": "as sold or ready to use",
+        "unit": "g",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-vanoise-dry-yeast-50-g",
+    "store": "Monoprix",
+    "name": "Levure sèche VANOISE 5X10GR",
+    "category": "Baking",
+    "millimes": 1980,
+    "unit": "g",
+    "quantity": 50,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=farines-et-levures-c.37011971&section=levures-s.37012324",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "yeast",
+        "basis": "as sold or ready to use",
+        "unit": "g",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-safi-sunflower-oil-900-ml",
+    "store": "Monoprix",
+    "name": "Huile de tournesol SAFI 0.9L",
+    "category": "Oil",
+    "millimes": 4910,
+    "unit": "ml",
+    "quantity": 900,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=huiles-et-vinaigres-c.37012181&section=huiles-d-olive-s.37011959",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "sunflower_oil",
+        "basis": "as sold or ready to use",
+        "unit": "ml",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-safi-sunflower-oil-1800-ml",
+    "store": "Monoprix",
+    "name": "Huile de tournesol SAFI 1.8L",
+    "category": "Oil",
+    "millimes": 9620,
+    "unit": "ml",
+    "quantity": 1800,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=huiles-et-vinaigres-c.37012181&section=huiles-d-olive-s.37011959",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "sunflower_oil",
+        "basis": "as sold or ready to use",
+        "unit": "ml",
+        "evidence": "The Monoprix Tunis Glovo menu lists this exact item and its sale quantity in the product title."
+      }
+    ]
+  },
+  {
+    "id": "glovo-delice-semi-skimmed-milk-1-l",
+    "store": "Monoprix",
+    "name": "Lait demi écrémé DELICE 1L",
+    "category": "Dairy",
+    "millimes": 1350,
+    "unit": "ml",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=laits-et-boissons-lactees-c.37012238&section=laits-s.37012315",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "milk",
+        "basis": "as sold or ready to use",
+        "unit": "ml",
+        "evidence": "Plain semi-skimmed milk in a fixed one-litre pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-natilait-semi-skimmed-milk-1-l",
+    "store": "Monoprix",
+    "name": "Lait 1/2 écrémé NATILAIT 1L",
+    "category": "Dairy",
+    "millimes": 1350,
+    "unit": "ml",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=laits-et-boissons-lactees-c.37012238&section=laits-s.37012315",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "milk",
+        "basis": "as sold or ready to use",
+        "unit": "ml",
+        "evidence": "Plain semi-skimmed milk in a fixed one-litre pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-el-abed-cassonade-500-g",
+    "store": "Monoprix",
+    "name": "Sucre Roux de canne Poudre cassonade EL ABED 500GR",
+    "category": "Baking",
+    "millimes": 5250,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=aides-a-la-patisserie-c.37012156&section=sucres-s.37012028",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "sugar",
+        "basis": "as sold or ready to use",
+        "unit": "g",
+        "evidence": "Plain powdered cane sugar with a declared 500 g weight."
+      }
+    ]
+  },
+  {
+    "id": "glovo-majeste-ricotta-300-g",
+    "store": "Monoprix",
+    "name": "Ricotta Majeste 300 Gr",
+    "category": "Dairy",
+    "millimes": 5590,
+    "unit": "g",
+    "quantity": 300,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromage-emballe-c.39038549&section=fromages-emballes-s.37012172",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": [
+      {
+        "ingredientId": "ricotta",
+        "basis": "as sold or ready to use",
+        "unit": "g",
+        "evidence": "Plain ricotta with a declared net package weight."
+      }
+    ]
+  },
+  {
+    "id": "glovo-majeste-gouda-80-g",
+    "store": "Monoprix",
+    "name": "Fromage gouda MAJESTE 80GR",
+    "category": "Dairy",
+    "millimes": 4880,
+    "unit": "g",
+    "quantity": 80,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromage-emballe-c.39038549&section=fromages-emballes-s.37012172",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-majeste-edam-80-g",
+    "store": "Monoprix",
+    "name": "Fromage edam MAJESTE 80GR",
+    "category": "Dairy",
+    "millimes": 4880,
+    "unit": "g",
+    "quantity": 80,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromage-emballe-c.39038549&section=fromages-emballes-s.37012172",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-kaiser-emmental-100-g",
+    "store": "Monoprix",
+    "name": "Fromage à l'emmental KAISER 100GR",
+    "category": "Dairy",
+    "millimes": 7920,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromage-emballe-c.39038549&section=fromages-emballes-s.37012172",
+    "observedAt": "2026-11-19",
+    "location": "Monoprix Tunis delivery menu via Glovo",
+    "availability": "Listed without a delivery address when checked",
+    "ingredients": []
+  }
+]

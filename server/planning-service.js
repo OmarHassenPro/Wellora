@@ -6,17 +6,23 @@ import {
   uid,
   weekStart,
 } from "../src/lib/core.js";
-import { IngredientLink, Product, Recipe } from "./models.js";
+import { Recipe } from "./models.js";
 import {
   loadCatalogue,
   normalQuantity,
   normalUnit,
-  priceIsUsable,
   recipeView,
 } from "./catalogue.js";
 import { HttpError } from "./http.js";
+import {
+  availablePrices,
+  lineSubtotal,
+  priceIsUsable,
+  recipeCanBePriced,
+} from "./prices.js";
 import { allowRecipe } from "../src/lib/planningRules.js";
 export { allowRecipe } from "../src/lib/planningRules.js";
+export { availablePrices } from "./prices.js";
 
 export const slots = ["Breakfast", "Lunch", "Dinner", "Snack"];
 const goalKeys = {
@@ -72,49 +78,6 @@ export function deductRecipe(pantry, recipe, servings, date) {
       ),
     }))
     .filter((entry) => entry.quantity > 0);
-}
-
-export async function availablePrices(date = today()) {
-  const links = await IngredientLink.find({ status: "reviewed_basis" }).lean();
-  const ids = [
-    ...new Set(
-      links.flatMap((link) =>
-        link.candidates
-          .filter((part) => part.status === "reviewed_basis")
-          .map((part) => part.productId),
-      ),
-    ),
-  ];
-  const products = await Product.find({
-    sourceId: { $in: ids },
-    active: true,
-  }).lean();
-  const byId = new Map(products.map((p) => [p.sourceId, p]));
-  return new Map(
-    links.map((link) => [
-      link.key,
-      link.candidates.flatMap((candidate) => {
-        const product = byId.get(candidate.productId);
-        const price = product?.priceOverride || product?.price;
-        if (
-          candidate.status !== "reviewed_basis" ||
-          !priceIsUsable(price, date)
-        )
-          return [];
-        return [
-          {
-            productId: product.sourceId,
-            name: product.name,
-            store: product.store,
-            packageSize: price.quantity,
-            unit: price.unit,
-            unitPrice: price.millimes,
-            priceDetails: price,
-          },
-        ];
-      }),
-    ]),
-  );
 }
 
 export function checkoutTotal(items) {
@@ -204,13 +167,17 @@ export function quoteBasket({
           (item) => allowed.includes(item.store) && item.unit === row.unit,
         )
         .map((item) => {
-          const count = Math.ceil(row.needed / item.packageSize - almostZero);
-          return { ...item, count, subtotal: count * item.unitPrice };
+          const step = item.priceDetails?.increment || 1;
+          const count = Math.max(
+            item.priceDetails?.minQuantity || step,
+            Math.ceil(row.needed / item.packageSize / step - almostZero) * step,
+          );
+          return { ...item, count, subtotal: lineSubtotal(item, count) };
         })
         .sort(
           (a, b) =>
             a.subtotal - b.subtotal ||
-            a.count - b.count ||
+            a.count * a.packageSize - b.count * b.packageSize ||
             a.productId.localeCompare(b.productId),
         );
       const old = prior.find((item) => item.id === row.id && !item.purchased);
@@ -227,23 +194,43 @@ export function quoteBasket({
           reason:
             "No reviewed product with a usable price and a matching package basis at your selected stores.",
         };
-      const count = Math.max(chosen.count, old?.requestedCount || 0);
+      const requested =
+        chosen.productId === old?.preferredProduct
+          ? old.requestedCount
+          : undefined;
+      const step = chosen.priceDetails?.increment || 1;
+      const count = Math.max(
+        chosen.count,
+        Math.ceil((requested || 0) / step) * step,
+      );
       return {
         ...details,
         ...chosen,
         ingredientName: details.name,
         count,
-        subtotal: count * chosen.unitPrice,
+        purchaseQuantity: count * chosen.packageSize,
+        subtotal: lineSubtotal(chosen, count),
         options: alternatives.slice(0, 15),
-        requestedCount: old?.requestedCount,
+        requestedCount: requested,
         preferredProduct: old?.preferredProduct,
       };
     });
     const manualEstimates = manual.map((item) => {
       if (!item.store || allowed.includes(item.store)) {
-        return item.storeMismatch
+        const activeItem = item.storeMismatch
           ? { ...item, ...item.originalPrice, storeMismatch: false }
           : item;
+        if (activeItem.productId && !priceIsUsable(activeItem.priceDetails)) {
+          return {
+            ...activeItem,
+            unitPrice: null,
+            subtotal: null,
+            missing: true,
+            reason:
+              "The saved price needs a current retailer listing. Remove this item or replace it with a priced product.",
+          };
+        }
+        return activeItem;
       }
       return {
         ...item,
@@ -294,7 +281,7 @@ export function quoteBasket({
   };
 }
 
-function choiceList(recipes, state, options, slot, date, prices, pantry) {
+function choiceList(recipes, state, options, slot) {
   const profile = state.profile;
   const targetShare =
     shares[slot] / options.slots.reduce((sum, item) => sum + shares[item], 0);
@@ -321,27 +308,11 @@ function choiceList(recipes, state, options, slot, date, prices, pantry) {
         (Math.abs(recipe.nutrition.protein * each - targetProtein) /
           Math.max(10, targetProtein)) *
           0.35;
-      const preview = quoteBasket({
-        plan: [{ date, snapshot: recipe, servings, extra: options.extra }],
-        logs: [],
-        pantry,
-        prices,
-        stores: profile.stores,
-        policy: profile.storePolicy,
-        week: weekStart(date),
-        budget: 0,
-      });
-      return {
-        recipe,
-        servings,
-        nutritionScore,
-        estimated: preview.totals.estimated,
-        missing: preview.totals.missing.length,
-      };
+      return { recipe, servings, nutritionScore };
     });
 }
 
-export function generatePlan(state, recipes, prices, options, makeId = uid) {
+function draftPlan(state, recipes, prices, options, cheaper, makeId) {
   const { week, days, slots: mealSlots, repeat, extra } = options;
   const logged = new Set(state.logs.map((row) => row.planId).filter(Boolean));
   const preserved = state.plan.filter(
@@ -351,54 +322,41 @@ export function generatePlan(state, recipes, prices, options, makeId = uid) {
   const preferences = state.profile;
   const budget = toMillimes(preferences.budget);
   const seen = new Set();
-  const pool = stockPool(state.pantry);
-  const nutritionFirst = [];
-  const priceFirst = [];
+  const generated = [];
+  const previous =
+    state.shopping?.week === week
+      ? state.shopping
+      : state.shoppingHistory.find((item) => item.week === week);
+  const makeQuote = (plan) =>
+    quoteBasket({
+      plan: [...preserved, ...plan],
+      logs: state.logs,
+      pantry: state.pantry,
+      prices,
+      stores: preferences.stores,
+      policy: preferences.storePolicy,
+      week,
+      budget,
+      previous,
+    });
   for (let i = 0; i < days; i++) {
     const date = addDays(week, i);
     if (date < today()) continue;
     for (const slot of mealSlots) {
       if (preserved.some((row) => row.date === date && row.slot === slot))
         continue;
-      const pantry = pool.map((row) => ({
-        ...row,
-        quantity: row.available,
-        unit: normalUnit(row.unit),
-      }));
-      const choices = choiceList(
-        recipes,
-        state,
-        options,
-        slot,
-        date,
-        prices,
-        pantry,
-      );
-      if (!choices.length)
+      const choices = choiceList(recipes, state, options, slot);
+      if (!choices.length) {
         throw new HttpError(
           422,
           preferences.allergies.length
             ? "The draft catalogue cannot verify allergen or cross-contact safety for your profile. Log a meal you verified yourself."
-            : `No saved ${slot.toLowerCase()} recipes match your diet and dislikes.`,
+            : `No fully priced ${slot.toLowerCase()} recipes match your preferences. Choose another meal type or change your selected stores.`,
+          { slot },
         );
-      const score = (item) =>
-        item.nutritionScore + (!repeat && seen.has(item.recipe.id) ? 2 : 0);
-      choices.sort(
-        (a, b) => score(a) - score(b) || a.recipe.id.localeCompare(b.recipe.id),
-      );
-      const normal = choices[0];
-      seen.add(normal.recipe.id);
-      const acceptable = choices.filter(
-        (item) => item.nutritionScore <= normal.nutritionScore + 0.35,
-      );
-      acceptable.sort(
-        (a, b) =>
-          a.missing - b.missing ||
-          a.estimated - b.estimated ||
-          score(a) - score(b),
-      );
-      const convert = ({ recipe, servings }) => ({
-        id: makeId(),
+      }
+      const makeEntry = ({ recipe, servings }, id) => ({
+        id,
         date,
         slot,
         recipeId: recipe.id,
@@ -408,52 +366,81 @@ export function generatePlan(state, recipes, prices, options, makeId = uid) {
         extra,
         snapshot: recipe,
       });
-      nutritionFirst.push(convert(normal));
-      priceFirst.push(convert(acceptable[0]));
-      for (const ingredient of normal.recipe.ingredients)
-        useStock(
-          pool,
-          ingredient,
-          (ingredient.quantity * (normal.servings + extra)) /
-            normal.recipe.servings,
-          date,
-        );
+      if (cheaper) {
+        for (const choice of choices) {
+          const { totals } = makeQuote([...generated, makeEntry(choice)]);
+          choice.missing = totals.missing.length;
+          choice.estimated = totals.estimated;
+        }
+      }
+      const score = (item) =>
+        item.nutritionScore + (!repeat && seen.has(item.recipe.id) ? 2 : 0);
+      choices.sort(
+        (a, b) =>
+          (cheaper ? a.missing - b.missing || a.estimated - b.estimated : 0) ||
+          score(a) - score(b) ||
+          a.recipe.id.localeCompare(b.recipe.id),
+      );
+      seen.add(choices[0].recipe.id);
+      generated.push(makeEntry(choices[0], makeId()));
     }
   }
-  if (!nutritionFirst.length)
+  if (!generated.length)
     throw new HttpError(
       422,
       "Choose a week with upcoming meal slots to generate.",
     );
-  const basket = (entries) =>
-    quoteBasket({
-      plan: entries,
-      logs: state.logs,
-      pantry: state.pantry,
-      prices,
-      stores: preferences.stores,
-      policy: preferences.storePolicy,
-      week,
-      budget,
-      previous:
-        state.shopping?.week === week
-          ? state.shopping
-          : state.shoppingHistory.find((item) => item.week === week),
-    });
-  const attempts = [
-    {
-      entries: [...preserved, ...nutritionFirst],
-      quote: basket(nutritionFirst),
-    },
-    { entries: [...preserved, ...priceFirst], quote: basket(priceFirst) },
+  return { entries: [...preserved, ...generated], quote: makeQuote(generated) };
+}
+
+export function generatePlan(state, recipes, prices, options, makeId = uid) {
+  const { stores, storePolicy } = state.profile;
+  const previous =
+    state.shopping?.week === options.week
+      ? state.shopping
+      : state.shoppingHistory.find((item) => item.week === options.week);
+  const purchasedStores = [
+    ...new Set(
+      (previous?.items || [])
+        .filter((item) => item.purchased && stores.includes(item.store))
+        .map((item) => item.store),
+    ),
   ];
+  const groups =
+    storePolicy !== "single"
+      ? [stores]
+      : (purchasedStores.length === 1 ? purchasedStores : stores).map(
+          (store) => [store],
+        );
+  const attempts = [];
+  let unavailable;
+  for (const group of groups) {
+    const eligible = recipes.filter((recipe) =>
+      recipeCanBePriced(recipe, prices, group, storePolicy),
+    );
+    const input = { ...state, profile: { ...state.profile, stores: group } };
+    try {
+      attempts.push(draftPlan(input, eligible, prices, options, false, makeId));
+      const normal = attempts.at(-1).quote;
+      if (normal.totals.total === null || normal.totals.total > normal.budget)
+        attempts.push(
+          draftPlan(input, eligible, prices, options, true, makeId),
+        );
+    } catch (error) {
+      if (!error.details?.slot) throw error;
+      unavailable ??= error;
+    }
+  }
+  if (!attempts.length) throw unavailable;
   attempts.sort(
     (a, b) =>
       a.quote.totals.missing.length - b.quote.totals.missing.length ||
-      (a.quote.totals.total > budget ? a.quote.totals.total - budget : 0) -
-        (b.quote.totals.total > budget ? b.quote.totals.total - budget : 0),
+      Math.max(0, a.quote.totals.total - a.quote.budget) -
+        Math.max(0, b.quote.totals.total - b.quote.budget),
   );
-  return attempts[0];
+  const selected = attempts[0];
+  assertCompleteQuote(selected.quote);
+  return { ...selected, quote: { ...selected.quote, stores } };
 }
 
 export async function plannerInputs() {
@@ -478,8 +465,8 @@ export function assertPlannerProfile(state) {
   }
 }
 
-export function assertBudget(quote, acceptPartial = false) {
-  const { total, actual, estimated, missing } = quote.totals;
+export function assertBudget(quote) {
+  const { total, actual, estimated } = quote.totals;
   if (actual + estimated > quote.budget) {
     throw new HttpError(
       422,
@@ -492,12 +479,17 @@ export function assertBudget(quote, acceptPartial = false) {
       },
     );
   }
-  if (missing.length && !acceptPartial) {
+}
+
+export function assertCompleteQuote(quote) {
+  if (quote.totals.missing.length) {
     throw new HttpError(
       422,
-      "Some ingredients could not be priced. Review the missing items before saving a plan with a partial estimate.",
+      "A complete checkout price is unavailable at your selected stores. Change the recipe, review your existing shopping items, or select another store.",
       {
-        missing: missing.map((item) => item.ingredientName || item.name),
+        missing: quote.totals.missing.map(
+          (item) => item.ingredientName || item.name,
+        ),
       },
     );
   }
