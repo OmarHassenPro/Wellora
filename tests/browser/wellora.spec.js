@@ -198,7 +198,7 @@ test("an isolated account can finish setup and use the main features", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Get started" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("First name").fill("Browser");
+  await dialog.getByLabel("Full name").fill("Browser Ben Ali");
   await dialog.getByLabel("Username").fill(id);
   await dialog.getByLabel("Email address").fill(email);
   await dialog.getByLabel("Password", { exact: true }).fill(password);
@@ -219,7 +219,8 @@ test("an isolated account can finish setup and use the main features", async ({
       page.getByRole("heading", { name: "Finish setup" }),
     ).toBeVisible();
     await page.getByRole("link", { name: "Finish setup" }).last().click();
-    await page.getByLabel("Last name").fill("Verification");
+    await expect(page.getByLabel("First name")).toHaveValue("Browser");
+    await expect(page.getByLabel("Last name")).toHaveValue("Ben Ali");
     await page.getByLabel("Date of birth").fill("2000-05-18");
     await page.getByLabel("Sex used for energy estimates").selectOption("male");
     await page.getByLabel("Height (cm)").fill("175");

@@ -51,7 +51,7 @@ const toolkit = [
 function AccountDialog({ mode, changeMode, close }) {
   const { login, register } = useApp();
   const [values, setValues] = useState({
-    firstName: "",
+    fullName: "",
     username: "",
     email: "",
     identifier: "",
@@ -85,8 +85,15 @@ function AccountDialog({ mode, changeMode, close }) {
           (await post("/auth/forgot-password", { email: values.email }))
             .message,
         );
-      else if (signingUp) await register(values);
-      else
+      else if (signingUp) {
+        const { fullName, ...credentials } = values;
+        const [firstName, ...surname] = fullName.trim().split(/\s+/u);
+        await register({
+          ...credentials,
+          firstName,
+          lastName: surname.join(" "),
+        });
+      } else
         await login({
           identifier: values.identifier,
           password: values.password,
@@ -114,10 +121,10 @@ function AccountDialog({ mode, changeMode, close }) {
         {signingUp && (
           <div className="form-grid">
             <Field
-              label="First name"
-              autoComplete="given-name"
-              maxLength={40}
-              {...fieldProps("firstName")}
+              label="Full name"
+              autoComplete="name"
+              maxLength={161}
+              {...fieldProps("fullName")}
             />
             <Field
               label="Username"

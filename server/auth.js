@@ -39,7 +39,7 @@ const password = z
   .string()
   .min(8, "Use at least 8 characters for your password.")
   .max(128);
-const firstName = z.string().trim().min(1, "Enter your first name.").max(80);
+const firstName = z.string().trim().min(1, "Enter your name.").max(80);
 
 export async function hashPassword(value) {
   const salt = randomBytes(16).toString("hex");
@@ -229,6 +229,7 @@ authRouter.post("/register", authLimit, async (req, res) => {
   const input = parse(
     z.object({
       firstName,
+      lastName: z.string().trim().max(80).optional(),
       username,
       email,
       password,
@@ -245,6 +246,7 @@ authRouter.post("/register", authLimit, async (req, res) => {
   }
   const user = await User.create({
     firstName: input.firstName,
+    lastName: input.lastName,
     username: input.username,
     email: input.email,
     passwordHash: await hashPassword(input.password),
