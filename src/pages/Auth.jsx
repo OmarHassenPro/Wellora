@@ -265,19 +265,15 @@ export default function Auth() {
   );
   const closeIntro = useCallback(() => setIntro(false), []);
   const [toolkitActive, setToolkitActive] = useState(false);
-  const [toolPreview, setToolPreview] = useState(null);
-  const previewButton = toolPreview?.button;
-  function showTool(button, pinned = false) {
-    setToolPreview({ button, pinned });
-  }
+  const [previewButton, setPreviewButton] = useState(null);
   useEffect(() => {
     if (!previewButton) return;
     const dismissOutside = (event) => {
       if (!previewButton.parentElement?.contains(event.target))
-        setToolPreview(null);
+        setPreviewButton(null);
     };
     const dismissOnEscape = (event) => {
-      if (event.key === "Escape") setToolPreview(null);
+      if (event.key === "Escape") setPreviewButton(null);
     };
     document.addEventListener("pointerdown", dismissOutside);
     document.addEventListener("keydown", dismissOnEscape);
@@ -341,11 +337,6 @@ export default function Auth() {
             >
               The toolkit
             </button>
-            {featuredRecipe && (
-              <button onClick={() => setRecipeOpen(true)}>
-                Featured recipe
-              </button>
-            )}
           </nav>
           <div className="visitor-tools">
             <ThemeControl />
@@ -453,19 +444,7 @@ export default function Auth() {
               const id = `tool-${tool.id}`;
               const open = previewButton?.id === id;
               return (
-                <div
-                  key={tool.id}
-                  className="tool-item"
-                  onPointerLeave={(event) => {
-                    if (
-                      open &&
-                      !toolPreview.pinned &&
-                      event.pointerType === "mouse" &&
-                      !previewButton.matches(":focus-visible")
-                    )
-                      setToolPreview(null);
-                  }}
-                >
+                <div key={tool.id} className="tool-item">
                   <button
                     type="button"
                     className="tool-card"
@@ -476,25 +455,12 @@ export default function Auth() {
                     }
                     aria-expanded={open}
                     aria-controls={open ? `${id}-preview` : undefined}
-                    onPointerEnter={(event) => {
-                      if (!open && event.pointerType === "mouse")
-                        showTool(event.currentTarget);
+                    onBlur={(event) => {
+                      if (open && event.relatedTarget) setPreviewButton(null);
                     }}
-                    onFocus={(event) => {
-                      if (
-                        !open &&
-                        event.currentTarget.matches(":focus-visible")
-                      )
-                        showTool(event.currentTarget);
-                    }}
-                    onBlur={() => {
-                      if (open) setToolPreview(null);
-                    }}
-                    onClick={(event) => {
-                      if (open && (toolPreview.pinned || event.detail === 0))
-                        setToolPreview(null);
-                      else showTool(event.currentTarget, true);
-                    }}
+                    onClick={(event) =>
+                      setPreviewButton(open ? null : event.currentTarget)
+                    }
                   >
                     <span className={`tool-icon tool-${tool.color}`}>
                       <Icon name={tool.icon} size={22} />
@@ -526,9 +492,7 @@ export default function Auth() {
                           }}
                           className="tool-preview"
                         >
-                          <p id={`${id}-preview`} role="tooltip">
-                            {tool.preview}
-                          </p>
+                          <p id={`${id}-preview`}>{tool.preview}</p>
                         </div>
                       )}
                     </Overlay>
