@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { NavLink, Outlet, Link, Navigate, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { Brand, Icon, Dialog, Photo } from "./UI";
+import { Brand, Icon, Dialog, Photo, WorkingStatus } from "./UI";
 import ThemeControl from "./ThemeControl";
 const nav = [
   ["/today", "Today", "home"],
@@ -194,7 +194,9 @@ export default function Layout() {
         className="app-main"
         key={location.pathname}
       >
-        <Outlet />
+        <Suspense fallback={<WorkingStatus>Loading this page…</WorkingStatus>}>
+          <Outlet />
+        </Suspense>
       </main>
       <footer className="site-footer">
         <span>

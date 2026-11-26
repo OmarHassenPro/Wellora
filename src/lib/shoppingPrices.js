@@ -1,4 +1,26 @@
-import { niceDate } from "./core";
+import { niceDate, today, weekStart } from "./core.js";
+
+export function shoppingIsPast(list, date = today()) {
+  return Boolean(list && list.week < weekStart(date));
+}
+
+export function shoppingEstimateStale(list, date = today()) {
+  if (!list) return false;
+  return (
+    list.needsRefresh ||
+    list.items.some(
+      (item) =>
+        !item.purchased &&
+        ((!item.missing &&
+          item.priceDetails?.validUntil &&
+          item.priceDetails.validUntil < date) ||
+          (item.required != null &&
+            list.week === weekStart(date) &&
+            list.estimatedOn &&
+            list.estimatedOn < date)),
+    )
+  );
+}
 
 export function priceBasis(quantity, unit) {
   if (quantity === 1000 && unit === "g") return "1 kg";

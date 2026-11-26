@@ -9,6 +9,11 @@ import {
 import { quoteBasket } from "../server/planning-service.js";
 import { recipeCanBePriced, usableProductPrice } from "../server/prices.js";
 import { today, weekStart } from "../src/lib/core.js";
+import {
+  shoppingEstimateStale,
+  shoppingIsPast,
+} from "../src/lib/shoppingPrices.js";
+import { checkedListing } from "../scripts/refresh-carrefour-prices.js";
 
 test("pack bases normalize kilograms and litres without treating null as zero", () => {
   assert.equal(normalUnit("kg"), "g");
@@ -79,6 +84,92 @@ test("a retailer observation expires and rate-only items cannot price quantities
   );
 });
 
+test("refreshing Carrefour prices verifies the regular price and the reviewed sale basis", () => {
+  const reviewed = {
+    name: "Tomate allongée",
+    sale: "by-weight",
+    unit: "g",
+    quantity: 1000,
+  };
+  const regular = { currency: "TND", value: 2.875 };
+  const listing = {
+    name: "Tomate allongée ",
+    stock_status: "IN_STOCK",
+    price_range: {
+      minimum_price: { regular_price: regular, final_price: regular },
+    },
+    extraData: [
+      {
+        sold_by_weight_attribute: "1",
+        weight_unit_attribute: "kg",
+        increment: "0.5",
+        item_min_allowed: "0.001",
+      },
+    ],
+  };
+  const day = "2026-11-26";
+  assert.deepEqual(checkedListing(reviewed, listing, day).row, {
+    ...reviewed,
+    millimes: 2875,
+    increment: 500,
+    minQuantity: 500,
+    observedAt: day,
+  });
+  assert.equal(
+    checkedListing(reviewed, { ...listing, stock_status: "OUT_OF_STOCK" }, day)
+      .row,
+    undefined,
+  );
+  const promo = {
+    ...listing,
+    price_range: {
+      minimum_price: {
+        regular_price: regular,
+        final_price: { ...regular, value: 2.5 },
+      },
+    },
+  };
+  assert.equal(checkedListing(reviewed, promo, day).row, undefined);
+  const pack = {
+    ...reviewed,
+    sale: "pack",
+    quantity: 500,
+    ingredients: [{ evidence: "Carrefour package label: Le sachet de 500g." }],
+  };
+  const fixed = {
+    ...listing,
+    short_description: { html: "Le sachet de 500g" },
+    extraData: [{ increment: "1", item_min_allowed: "1" }],
+  };
+  assert.equal(checkedListing(pack, fixed, day).row.quantity, 500);
+  assert.equal(
+    checkedListing(
+      pack,
+      { ...fixed, short_description: { html: "Le sachet de 300g" } },
+      day,
+    ).row,
+    undefined,
+  );
+});
+
+test("pending estimates expire while paid receipt prices remain historical facts", () => {
+  const basket = {
+    week: "2026-11-23",
+    estimatedOn: "2026-11-25",
+    items: [{ priceDetails: { validUntil: "2026-11-25" } }],
+  };
+  assert.equal(shoppingEstimateStale(basket, "2026-11-25"), false);
+  assert.equal(shoppingEstimateStale(basket, "2026-11-26"), true);
+  assert.equal(
+    shoppingEstimateStale(
+      { ...basket, items: [{ purchased: true, ...basket.items[0] }] },
+      "2026-11-26",
+    ),
+    false,
+  );
+  assert.equal(shoppingIsPast(basket, "2026-11-30"), true);
+});
+
 test("loose produce uses the retailer's order increment after deducting pantry stock", () => {
   const key = '["tomato","g","raw, edible portion"]';
   const recipe = {
@@ -124,4 +215,59 @@ test("loose produce uses the retailer's order increment after deducting pantry s
   const stores = ["Carrefour", "Monoprix"];
   assert.equal(recipeCanBePriced(mixed, prices, stores, "single"), false);
   assert.equal(recipeCanBePriced(mixed, prices, stores, "multiple"), true);
+});
+
+test("a receipt outside the pantry still covers upcoming meals after an unrelated log", () => {
+  const date = today();
+  const week = weekStart(date);
+  const tomato = {
+    key: "tomato",
+    foodId: "tomato",
+    name: "tomato",
+    unit: "g",
+    quantity: 500,
+  };
+  const receipt = {
+    ...tomato,
+    purchased: true,
+    actualCost: 2500,
+    actualCount: 500,
+    packageSize: 1,
+    recordedAt: `${date}T10:00:00Z`,
+  };
+  const logged = {
+    date,
+    deductedPantry: true,
+    recordedAt: `${date}T11:00:00Z`,
+  };
+  const quote = (log) =>
+    quoteBasket({
+      plan: [
+        { date, servings: 1, snapshot: { servings: 1, ingredients: [tomato] } },
+      ],
+      logs: [log],
+      pantry: [],
+      prices: new Map(),
+      week,
+      budget: 10000,
+      stores: ["Carrefour"],
+      policy: "single",
+      previous: { week, items: [receipt] },
+    });
+  const unrelated = quote({
+    ...logged,
+    uncoveredIngredients: [{ ...tomato, foodId: "onion", key: "onion" }],
+  });
+  assert.equal(unrelated.items[0].needed, 0);
+  assert.equal(unrelated.totals.total, 2500);
+  const sameIngredient = {
+    ...logged,
+    uncoveredIngredients: [{ ...tomato, quantity: 200 }],
+  };
+  assert.equal(quote(sameIngredient).items[0].needed, 200);
+  assert.equal(
+    quote({ ...sameIngredient, recordedAt: `${date}T09:00:00Z` }).items[0]
+      .needed,
+    0,
+  );
 });

@@ -4,10 +4,13 @@ import { mkdir, readdir } from "node:fs/promises";
 import { connect } from "node:net";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import mongoose from "mongoose";
+import { config, localMongoPort as port } from "../server/config.js";
 
-const port = Number(process.env.MONGO_LOCAL_PORT || 27017);
 const host = "127.0.0.1";
 const runtime = resolve(".wellora");
+const data = join(runtime, "mongo");
+const localUri = `mongodb://${host}:${port}`;
 
 function listening() {
   return new Promise((done) => {
@@ -43,10 +46,33 @@ async function findBinary() {
 
 if (!Number.isInteger(port) || port < 1024 || port > 65535)
   throw new Error("MONGO_LOCAL_PORT must be a valid local port.");
+if (!config.database.startsWith(`${localUri}/`))
+  throw new Error(
+    `To use Wellora's project database, set MONGODB_URI=${localUri}/wellora in .env. To use a MongoDB instance you manage, start it and run npm run dev.`,
+  );
 if (await listening()) {
-  console.log(`Reusing the local instance at ${host}:${port}.`);
+  const client = new mongoose.mongo.MongoClient(localUri, {
+    serverSelectionTimeoutMS: 2000,
+  });
+  let dataPath;
+  try {
+    const options = await client.db("admin").command({ getCmdLineOpts: 1 });
+    dataPath = options.parsed?.storage?.dbPath;
+  } catch {
+    throw new Error(
+      `Port ${port} is occupied. Wellora could not verify the MongoDB data folder.`,
+    );
+  } finally {
+    await client.close();
+  }
+  const normalized = (path) =>
+    process.platform === "win32" ? resolve(path).toLowerCase() : resolve(path);
+  if (!dataPath || normalized(dataPath) !== normalized(data))
+    throw new Error(
+      `Port ${port} is occupied by another instance. Choose a free MONGO_LOCAL_PORT and update MONGODB_URI to match.`,
+    );
+  console.log(`Reusing Wellora's project database at ${host}:${port}.`);
 } else {
-  const data = join(runtime, "mongo");
   const log = join(runtime, "mongo.log");
   await mkdir(data, { recursive: true });
   const child = spawn(

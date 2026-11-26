@@ -1,22 +1,23 @@
-import { Routes, Route, Navigate, Link } from "react-router-dom";
-import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { Routes, Route, Link, useLocation } from "react-router-dom";
+import { lazy, useEffect } from "react";
 import { useApp } from "./context/AppContext";
 import Layout from "./components/Layout";
 import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
-import Dashboard from "./pages/Dashboard";
-import Planner from "./pages/Planner";
-import Recipes from "./pages/Recipes";
-import Shopping from "./pages/Shopping";
-import FoodLog from "./pages/FoodLog";
-import Activity from "./pages/Activity";
-import Progress from "./pages/Progress";
-import Settings from "./pages/Settings";
-import Admin from "./pages/Admin";
 import { Brand, Empty } from "./components/UI";
 import ResetPassword from "./pages/ResetPassword";
-import Coach from "./pages/Coach";
+
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Planner = lazy(() => import("./pages/Planner"));
+const Recipes = lazy(() => import("./pages/Recipes"));
+const Shopping = lazy(() => import("./pages/Shopping"));
+const FoodLog = lazy(() => import("./pages/FoodLog"));
+const Activity = lazy(() => import("./pages/Activity"));
+const Progress = lazy(() => import("./pages/Progress"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Admin = lazy(() => import("./pages/Admin"));
+const Coach = lazy(() => import("./pages/Coach"));
+
 function RouteEffects() {
   const { pathname } = useLocation();
   useEffect(() => {

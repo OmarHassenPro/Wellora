@@ -12,6 +12,7 @@
     "import:recipes": "node scripts/import-catalogue.js recipes",
     "import:links": "node scripts/import-catalogue.js links",
     "import:retail-prices": "node scripts/import-retail-prices.js",
+    "refresh:carrefour": "node scripts/refresh-carrefour-prices.js",
     "dev": "node scripts/dev.js",
     "web": "vite",
     "start": "node server/index.js",

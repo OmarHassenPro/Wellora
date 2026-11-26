@@ -257,14 +257,14 @@ recordsRouter.post("/food", async (req, res) => {
       }));
   }
   const deduct = Boolean(!old && input.deduct && snapshot);
-  const pantry = deduct
+  const stock = deduct
     ? deductRecipe(
         state.pantry,
         snapshot,
         servings + (planned?.extra || 0),
         input.date,
       )
-    : state.pantry;
+    : null;
   const log = {
     id: input.id || uid(),
     date: input.date,
@@ -282,6 +282,8 @@ recordsRouter.post("/food", async (req, res) => {
     recipeId: input.recipeId || old?.recipeId,
     planId: planned?.id || old?.planId,
     deductedPantry: deduct || old?.deductedPantry,
+    uncoveredIngredients: stock?.uncovered ?? old?.uncoveredIngredients,
+    recordedAt: old ? old.recordedAt : new Date().toISOString(),
   };
   const logs = old
     ? state.logs.map((row) => (row.id === log.id ? log : row))
@@ -305,7 +307,7 @@ recordsRouter.post("/food", async (req, res) => {
   const user = await saveJournal(req.user, state.revision, {
     logs,
     savedMeals,
-    pantry,
+    pantry: stock?.pantry ?? state.pantry,
     ...(state.shopping && (deduct || planned)
       ? { shopping: { ...state.shopping, needsRefresh: true } }
       : {}),

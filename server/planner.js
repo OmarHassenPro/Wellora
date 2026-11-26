@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
 import { addDays, toMillimes, today, uid, weekStart } from "../src/lib/core.js";
@@ -14,11 +15,16 @@ import {
   generatePlan,
   plannerInputs,
   quoteBasket,
+  shoppingForPricing,
   slots,
 } from "./planning-service.js";
 import { recipeCanBePriced } from "./prices.js";
 
 export const revisionField = z.number().int().min(0);
+const previewField = z
+  .string()
+  .regex(/^[a-f0-9]{64}$/)
+  .optional();
 const weekField = z.iso
   .date()
   .refine(
@@ -38,6 +44,7 @@ const settings = z.object({
   repeat: z.boolean().default(false),
   extra: z.number().min(0).max(6).default(0),
   revision: revisionField.optional(),
+  checkoutVersion: previewField,
 });
 const entryChoice = z.object({
   id: z.string().max(100).optional(),
@@ -49,6 +56,7 @@ const entryChoice = z.object({
 const entrySettings = entryChoice.extend({
   recipeId: z.string().min(1).max(50),
   revision: revisionField.optional(),
+  checkoutVersion: previewField,
 });
 
 export function verifyRevision(state, revision) {
@@ -65,10 +73,46 @@ export function rememberShopping(state, next) {
     : state.shoppingHistory;
 }
 
-export function shoppingForWeek(state, week) {
-  return state.shopping?.week === week
-    ? state.shopping
-    : state.shoppingHistory.find((row) => row.week === week);
+function checkoutVersion(quote, entries) {
+  const selection = entries.map((entry) => [
+    entry.date,
+    entry.slot,
+    entry.recipeId,
+    entry.recipeVersion,
+    entry.servings,
+    entry.extra,
+  ]);
+  const pricing = quote.items.map((item) => [
+    item.id,
+    item.productId,
+    item.count,
+    item.store,
+    item.unit,
+    item.packageSize,
+    item.unitPrice,
+    item.subtotal,
+    item.actualCost,
+  ]);
+  return createHash("sha256")
+    .update(
+      JSON.stringify([
+        quote.week,
+        quote.budget,
+        quote.stores,
+        quote.chosenStore,
+        selection,
+        pricing,
+      ]),
+    )
+    .digest("hex");
+}
+
+function verifyCheckout(expected, latest) {
+  if (expected && expected !== latest)
+    throw new HttpError(
+      409,
+      "The checkout estimate changed. Refresh this preview before saving.",
+    );
 }
 
 function safeDate(date) {
@@ -128,7 +172,7 @@ function previousEntry(state, input) {
   return old;
 }
 
-function entryQuote(state, input, id, recipe, prices) {
+function entryQuote(state, input, id, recipe, prices, previous) {
   const entry = {
     id,
     date: input.date,
@@ -141,11 +185,17 @@ function entryQuote(state, input, id, recipe, prices) {
     snapshot: recipe,
   };
   const entries = [...state.plan.filter((row) => row.id !== id), entry];
-  const quote = quotePlanWeek(state, entries, weekStart(entry.date), prices);
+  const quote = quotePlanWeek(
+    state,
+    entries,
+    weekStart(entry.date),
+    prices,
+    previous,
+  );
   return { entry, entries, quote };
 }
 
-function quotePlanWeek(state, entries, week, prices) {
+function quotePlanWeek(state, entries, week, prices, previous) {
   return quoteBasket({
     plan: entries,
     logs: state.logs,
@@ -154,7 +204,7 @@ function quotePlanWeek(state, entries, week, prices) {
     stores: state.profile.stores,
     policy: state.profile.storePolicy,
     week,
-    previous: shoppingForWeek(state, week),
+    previous,
     budget: toMillimes(state.profile.budget),
   });
 }
@@ -165,15 +215,18 @@ plannerRouter.post("/choices", async (req, res) => {
   const state = await memberState(req.user);
   assertPlannerProfile(state);
   const id = previousEntry(state, input)?.id || uid();
-  const { recipes, prices } = await plannerInputs();
+  const [{ recipes, prices }, previous] = await Promise.all([
+    plannerInputs(),
+    shoppingForPricing(state, weekStart(input.date)),
+  ]);
   const { stores, storePolicy } = state.profile;
   const recipeIds = recipes
     .filter(
       (recipe) =>
         allowRecipe(recipe, state.profile) &&
         recipeCanBePriced(recipe, prices, stores, storePolicy) &&
-        entryQuote(state, input, id, recipe, prices).quote.totals.total !==
-          null,
+        entryQuote(state, input, id, recipe, prices, previous).quote.totals
+          .total !== null,
     )
     .map((recipe) => recipe.id);
   res.json({ recipeIds });
@@ -193,12 +246,12 @@ plannerRouter.post("/entry/remove", async (req, res) => {
   if (state.logs.some((log) => log.planId === id))
     throw new HttpError(422, "This meal is already in your food log.");
   const entries = state.plan.filter((entry) => entry.id !== id);
-  const quote = quotePlanWeek(
-    state,
-    entries,
-    weekStart(old.date),
-    await availablePrices(),
-  );
+  const week = weekStart(old.date);
+  const [prices, previous] = await Promise.all([
+    availablePrices(),
+    shoppingForPricing(state, week),
+  ]);
+  const quote = quotePlanWeek(state, entries, week, prices, previous);
   res.json({
     user: await saveJournal(
       req.user,
@@ -215,20 +268,49 @@ for (const save of [false, true]) {
     const state = await memberState(req.user);
     assertPlannerProfile(state);
     if (save) verifyRevision(state, input.revision);
-    const { recipes, prices } = await plannerInputs();
-    const { entries, quote } = generatePlan(state, recipes, prices, input);
+    const [{ recipes, prices }, previous] = await Promise.all([
+      plannerInputs(),
+      shoppingForPricing(state, input.week),
+    ]);
+    const { entries, quote } = generatePlan(
+      state,
+      recipes,
+      prices,
+      input,
+      previous,
+    );
+    const weeklyEntries = entries.filter(
+      (row) => weekStart(row.date) === input.week,
+    );
+    const version = checkoutVersion(quote, weeklyEntries);
     if (!save)
       return res.json({
-        entries: entries.filter((row) => weekStart(row.date) === input.week),
+        entries: weeklyEntries,
         quote,
         revision: state.revision,
+        checkoutVersion: version,
       });
+    verifyCheckout(input.checkoutVersion, version);
     assertBudget(quote);
+    const reviewComplete =
+      !state.planNeedsReview ||
+      !entries.some(
+        (entry) =>
+          state.plan.includes(entry) &&
+          entry.date >= today() &&
+          !state.logs.some((log) => log.planId === entry.id),
+      );
     return res.json({
       user: await saveJournal(
         req.user,
         state.revision,
-        planUpdate(state, entries, quote, "Previous weekly plan", true),
+        planUpdate(
+          state,
+          entries,
+          quote,
+          "Previous weekly plan",
+          reviewComplete,
+        ),
       ),
     });
   });
@@ -239,9 +321,10 @@ for (const save of [false, true]) {
     assertPlannerProfile(state);
     if (save) verifyRevision(state, input.revision);
     const old = previousEntry(state, input);
-    const [recipe, prices] = await Promise.all([
+    const [recipe, prices, previous] = await Promise.all([
       findRecipe(input.recipeId),
       availablePrices(),
+      shoppingForPricing(state, weekStart(input.date)),
     ]);
     if (!allowRecipe(recipe, state.profile))
       throw new HttpError(
@@ -275,9 +358,18 @@ for (const save of [false, true]) {
       old?.id || uid(),
       recipe,
       prices,
+      previous,
     );
     assertCompleteQuote(quote);
-    if (!save) return res.json({ entry, quote, revision: state.revision });
+    const version = checkoutVersion(quote, [entry]);
+    if (!save)
+      return res.json({
+        entry,
+        quote,
+        revision: state.revision,
+        checkoutVersion: version,
+      });
+    verifyCheckout(input.checkoutVersion, version);
     assertBudget(quote);
     return res.json({
       user: await saveJournal(

@@ -8,6 +8,7 @@ import {
   uid,
   validateProfile,
   validateTargets,
+  weekStart,
 } from "../src/lib/core.js";
 import { memberState, requireUser } from "./auth.js";
 import { HttpError, parse } from "./http.js";
@@ -81,6 +82,9 @@ export function profileChanges(state, profile, targets, reason) {
     (key) =>
       JSON.stringify(profile[key]) !== JSON.stringify(state.profile[key]),
   );
+  const changedStores =
+    profile.storePolicy !== state.profile.storePolicy ||
+    JSON.stringify(profile.stores) !== JSON.stringify(state.profile.stores);
   const revisedTargets = nutrients.some(
     (key) => targets[key] !== state.targets[key],
   );
@@ -95,7 +99,19 @@ export function profileChanges(state, profile, targets, reason) {
     targets,
     planNeedsReview: state.planNeedsReview || needsReview,
     ...(changed && state.shopping
-      ? { shopping: { ...state.shopping, needsRefresh: true } }
+      ? {
+          shopping: {
+            ...state.shopping,
+            ...(changedStores && state.shopping.week >= weekStart()
+              ? {
+                  stores: profile.stores,
+                  storePolicy: profile.storePolicy,
+                  chosenStore: null,
+                }
+              : {}),
+            needsRefresh: true,
+          },
+        }
       : {}),
     goalHistory: changed
       ? [

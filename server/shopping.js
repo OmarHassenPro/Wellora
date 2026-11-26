@@ -1,18 +1,29 @@
 import { Router } from "express";
 import { z } from "zod";
 import { toMillimes, uid, weekStart } from "../src/lib/core.js";
+import {
+  shoppingEstimateStale,
+  shoppingIsPast,
+} from "../src/lib/shoppingPrices.js";
 import { memberState, requireUser } from "./auth.js";
 import { loadCatalogue, normalUnit, productView } from "./catalogue.js";
 import { Product } from "./models.js";
 import { HttpError, parse } from "./http.js";
 import { saveJournal } from "./journal.js";
-import { lineSubtotal, priceIsUsable } from "./prices.js";
+import {
+  lineSubtotal,
+  priceIsUsable,
+  repriceSavedProducts,
+  retailStores,
+} from "./prices.js";
 import { rememberShopping, revisionField, verifyRevision } from "./planner.js";
 import {
   assertBudget,
   availablePrices,
+  cheapestProducts,
   checkoutTotal,
   quoteBasket,
+  shoppingForWeek,
 } from "./planning-service.js";
 
 const idField = z.string().min(1).max(440);
@@ -52,31 +63,40 @@ function checkQuantity(item, count) {
     throw new HttpError(422, "Choose up to 999 packages.");
 }
 
-function priceUpdate(list, items, needsRefresh = false) {
-  return { ...list, items, totals: checkoutTotal(items), needsRefresh };
+function priceUpdate(list, items) {
+  return { ...list, items, totals: checkoutTotal(items) };
 }
 
 async function refreshList(
   state,
   week,
-  stores,
-  policy,
-  budget,
-  shopping = state.shopping,
+  { stores, policy, cheapest, previous = shoppingForWeek(state, week) } = {},
 ) {
+  const profile = state.profile;
+  const [prices, saved] = await Promise.all([
+    profile?.allergies?.length ? new Map() : availablePrices(),
+    repriceSavedProducts(previous, profile?.allergies),
+  ]);
   return quoteBasket({
     plan: state.plan,
     logs: state.logs,
     pantry: state.pantry,
-    prices: state.profile?.allergies?.length
-      ? new Map()
-      : await availablePrices(),
-    stores,
-    policy,
+    prices,
+    stores: [
+      ...new Set(stores ?? saved?.stores ?? profile?.stores ?? retailStores),
+    ],
+    policy: policy ?? saved?.storePolicy ?? profile?.storePolicy ?? "multiple",
     week,
-    previous: shopping,
-    budget,
+    previous: cheapest ? cheapestProducts(saved) : saved,
+    budget: shoppingIsPast(saved)
+      ? saved.budget
+      : toMillimes(profile?.budget ?? 120),
   });
+}
+
+function workingWeek(state) {
+  const list = state.shopping;
+  return list && !shoppingIsPast(list) ? list.week : weekStart();
 }
 
 function listFor(state) {
@@ -105,42 +125,12 @@ shoppingRouter.post("/refresh", async (req, res) => {
   );
   const state = await memberState(req.user);
   verifyRevision(state, input.revision);
-  const week = state.shopping?.week || weekStart();
-  const previous =
-    input.cheapest && state.shopping
-      ? {
-          ...state.shopping,
-          items: state.shopping.items.map((item) => ({
-            ...item,
-            preferredProduct: undefined,
-            requestedCount: undefined,
-          })),
-        }
-      : state.shopping;
-  const next = await refreshList(
-    state,
-    week,
-    [
-      ...new Set(
-        input.stores ||
-          previous?.stores ||
-          state.profile?.stores || ["Carrefour", "Monoprix"],
-      ),
-    ],
-    input.policy ||
-      previous?.storePolicy ||
-      state.profile?.storePolicy ||
-      "multiple",
-    toMillimes(state.profile?.budget || 120),
-    previous,
-  );
+  const next = await refreshList(state, workingWeek(state), input);
   // A refresh is an estimate of the existing plan. It does not approve spending.
   return res.json({
     user: await saveJournal(req.user, state.revision, {
       shopping: next,
-      shoppingHistory: state.shopping
-        ? [state.shopping, ...state.shoppingHistory].slice(0, 14)
-        : [],
+      shoppingHistory: rememberShopping(state, next),
     }),
   });
 });
@@ -150,6 +140,11 @@ shoppingRouter.post("/item", async (req, res) => {
   const state = await memberState(req.user);
   verifyRevision(state, input.revision);
   const list = listFor(state);
+  if (shoppingIsPast(list) || shoppingEstimateStale(list))
+    throw new HttpError(
+      422,
+      "Refresh your shopping estimate before editing quantities.",
+    );
   const original = list.items.find(
     (item) => item.id === input.id && !item.purchased,
   );
@@ -210,15 +205,9 @@ shoppingRouter.post("/custom", async (req, res) => {
   verifyRevision(state, input.revision);
   if (!input.productId && input.unitPrice === null)
     throw new HttpError(422, "Enter the known price before adding this item.");
-  const list =
-    state.shopping ||
-    (await refreshList(
-      state,
-      weekStart(),
-      state.profile?.stores || ["Carrefour", "Monoprix"],
-      state.profile?.storePolicy || "multiple",
-      toMillimes(state.profile?.budget || 120),
-    ));
+  const week = workingWeek(state);
+  const previous = shoppingForWeek(state, week);
+  const stores = previous?.stores ?? state.profile?.stores ?? retailStores;
   let item = {
     id: uid(),
     name: input.name,
@@ -240,10 +229,7 @@ shoppingRouter.post("/custom", async (req, res) => {
     }).lean();
     if (!record) throw new HttpError(404, "This product is unavailable.");
     const product = productView(record);
-    if (
-      !list.stores.includes(product.store) ||
-      (list.chosenStore && list.chosenStore !== product.store)
-    ) {
+    if (!stores.includes(product.store)) {
       throw new HttpError(
         422,
         "Choose a product in the shopping list's selected store(s).",
@@ -270,12 +256,17 @@ shoppingRouter.post("/custom", async (req, res) => {
   checkQuantity(item, input.count);
   item.subtotal = lineSubtotal(item, input.count);
   item.purchaseQuantity = input.count * item.packageSize;
-  const next = approve(
-    priceUpdate(list, [...list.items, item]),
-    input.approveOverBudget,
-  );
+  const quote = await refreshList(state, week, {
+    previous: { ...previous, week, items: [...(previous?.items || []), item] },
+  });
+  const added = quote.items.find((row) => row.id === item.id);
+  if (added?.missing) throw new HttpError(422, added.reason);
+  const next = approve(quote, input.approveOverBudget);
   return res.json({
-    user: await saveJournal(req.user, state.revision, { shopping: next }),
+    user: await saveJournal(req.user, state.revision, {
+      shopping: next,
+      shoppingHistory: rememberShopping(state, next),
+    }),
   });
 });
 
@@ -284,11 +275,18 @@ shoppingRouter.post("/purchase", async (req, res) => {
   const state = await memberState(req.user);
   const list = listFor(state);
   if (
-    list.items.some(
-      (item) => item.purchased && item.requestId === input.requestId,
+    [list, ...state.shoppingHistory].some((basket) =>
+      basket.items.some(
+        (item) => item.purchased && item.requestId === input.requestId,
+      ),
     )
   )
     return res.json({ user: state });
+  if (shoppingIsPast(list))
+    throw new HttpError(
+      422,
+      "Start this week's list before recording a new purchase.",
+    );
   const original = list.items.find((item) => item.id === input.id);
   if (!original) throw new HttpError(404, "This shopping item is unavailable.");
   if (original.purchased) return res.json({ user: state });
@@ -324,6 +322,7 @@ shoppingRouter.post("/purchase", async (req, res) => {
     originalId: original.id,
     requestId: input.requestId,
     purchased: true,
+    recordedAt: new Date().toISOString(),
     actualCost: input.actualCost,
     actualCount: input.count,
     purchaseQuantity: input.count * original.packageSize,
@@ -334,17 +333,9 @@ shoppingRouter.post("/purchase", async (req, res) => {
   const temporary = priceUpdate(
     list,
     list.items.map((item) => (item.id === original.id ? receipt : item)),
-    true,
   );
   const next = approve(
-    await refreshList(
-      { ...state, pantry },
-      list.week,
-      list.stores,
-      list.storePolicy,
-      list.budget,
-      temporary,
-    ),
+    await refreshList({ ...state, pantry }, list.week, { previous: temporary }),
     input.approveOverBudget,
   );
   return res.json({
@@ -391,19 +382,13 @@ shoppingRouter.post("/remove", async (req, res) => {
       ...item,
       id: item.originalId,
       purchased: false,
+      recordedAt: undefined,
       actualCost: null,
       actualCount: null,
     });
-  const shopping = priceUpdate(list, items, Boolean(item.purchased));
+  const shopping = priceUpdate(list, items);
   const next = item.purchased
-    ? await refreshList(
-        { ...state, pantry },
-        list.week,
-        list.stores,
-        list.storePolicy,
-        list.budget,
-        shopping,
-      )
+    ? await refreshList({ ...state, pantry }, list.week, { previous: shopping })
     : shopping;
   return res.json({
     user: await saveJournal(req.user, state.revision, {

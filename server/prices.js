@@ -42,6 +42,18 @@ export function usableProductPrice(product, date) {
   );
 }
 
+function purchaseOption(product, price) {
+  return {
+    productId: product.sourceId,
+    name: product.displayOverride?.name || product.name,
+    store: product.store,
+    packageSize: price.sale === "by-weight" ? 1 : price.quantity,
+    unit: price.unit,
+    unitPrice: price.millimes,
+    priceDetails: price,
+  };
+}
+
 export async function availablePrices(date = today()) {
   const links = await IngredientLink.find({
     $or: [
@@ -69,20 +81,62 @@ export async function availablePrices(date = today()) {
         const product = byId.get(id);
         const price = usableProductPrice(product, date);
         if (!price || (link.unit && price.unit !== link.unit)) return [];
-        return [
-          {
-            productId: product.sourceId,
-            name: product.displayOverride?.name || product.name,
-            store: product.store,
-            packageSize: price.sale === "by-weight" ? 1 : price.quantity,
-            unit: price.unit,
-            unitPrice: price.millimes,
-            priceDetails: price,
-          },
-        ];
+        return [purchaseOption(product, price)];
       }),
     ]),
   );
+}
+
+export async function repriceSavedProducts(list, allergies = []) {
+  const isSavedProduct = (item) =>
+    item.custom && !item.purchased && item.productId;
+  const ids = list?.items.filter(isSavedProduct).map((item) => item.productId);
+  if (!ids?.length) return list;
+  const date = today();
+  const products = allergies.length
+    ? []
+    : await Product.find({ sourceId: { $in: ids }, active: true }).lean();
+  const options = new Map(
+    products.flatMap((product) => {
+      const price = usableProductPrice(product, date);
+      return price ? [[product.sourceId, purchaseOption(product, price)]] : [];
+    }),
+  );
+  return {
+    ...list,
+    items: list.items.map((item) => {
+      if (!isSavedProduct(item)) return item;
+      const current = options.get(item.productId);
+      const byWeight = current?.priceDetails.sale === "by-weight";
+      const savedByWeight = item.priceDetails?.sale === "by-weight";
+      const compatible =
+        current &&
+        current.unit === item.unit &&
+        byWeight === savedByWeight &&
+        (byWeight
+          ? item.count >= (current.priceDetails.minQuantity || 1) &&
+            item.count % current.priceDetails.increment === 0
+          : current.packageSize === item.packageSize);
+      const saved = { ...item, storeMismatch: false, originalPrice: undefined };
+      if (!compatible)
+        return {
+          ...saved,
+          unitPrice: null,
+          subtotal: null,
+          missing: true,
+          reason: allergies.length
+            ? "Check the product label for your allergies and add it as a manual item."
+            : "A current price for this sale quantity is unavailable. Review the product or replace this item.",
+        };
+      return {
+        ...saved,
+        ...current,
+        subtotal: lineSubtotal(current, item.count),
+        missing: false,
+        reason: undefined,
+      };
+    }),
+  };
 }
 
 export function recipeCanBePriced(

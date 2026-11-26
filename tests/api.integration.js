@@ -469,6 +469,135 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     removed.data.user.plan.some((item) => item.id === plannedToday.id),
     true,
   );
+
+  const preserved = [
+    { ...plannedToday, id: "unchosen-slot", date: week, slot: "Snack" },
+    { ...plannedToday, id: "unchosen-day", date: addDays(week, 1) },
+  ];
+  await Journal.updateOne(
+    { owner },
+    { $push: { plan: { $each: preserved } }, $set: { "profile.budget": 120 } },
+  );
+  await Product.updateOne({ sourceId: "fixture" }, { $set: { active: true } });
+  const scope = { week, days: 1, slots: ["Breakfast"] };
+  const scopedPreview = await request("/planner/preview", scope, auth);
+  assert.equal(scopedPreview.status, 200, JSON.stringify(scopedPreview.data));
+  for (const entry of preserved) {
+    assert.ok(scopedPreview.data.entries.some((row) => row.id === entry.id));
+  }
+  await Product.updateOne(
+    { sourceId: "fixture" },
+    { $set: { "price.millimes": 6350 } },
+  );
+  try {
+    const outdated = await request(
+      "/planner/apply",
+      {
+        ...scope,
+        revision: scopedPreview.data.revision,
+        checkoutVersion: scopedPreview.data.checkoutVersion,
+      },
+      auth,
+    );
+    assert.equal(outdated.status, 409);
+    const latest = await request("/planner/preview", scope, auth);
+    const applied = await request(
+      "/planner/apply",
+      {
+        ...scope,
+        revision: latest.data.revision,
+        checkoutVersion: latest.data.checkoutVersion,
+      },
+      auth,
+    );
+    assert.equal(applied.status, 200, JSON.stringify(applied.data));
+    for (const entry of preserved) {
+      assert.ok(applied.data.user.plan.some((row) => row.id === entry.id));
+    }
+  } finally {
+    await Product.updateOne(
+      { sourceId: "fixture" },
+      { $set: { "price.millimes": 6250 } },
+    );
+  }
+});
+
+test("shopping reprices catalogue items and carries past receipts into history", async () => {
+  const session = await request("/auth/register", {
+    ...input,
+    username: "shopper-member",
+    email: "shopper@example.com",
+  });
+  const auth = session.cookie;
+  const owner = session.data.user.id;
+  const product = await Product.create({
+    sourceId: "receipt-product",
+    store: "Monoprix",
+    name: "Synthetic 250 g pack",
+    price: { millimes: 3000, unit: "g", quantity: 250, kind: "site" },
+  });
+  await Journal.updateOne(
+    { owner },
+    {
+      $set: {
+        profile: { stores: ["Carrefour", "Monoprix"], storePolicy: "single" },
+      },
+    },
+  );
+  const added = await request(
+    "/shopping/custom",
+    {
+      name: product.name,
+      productId: product.sourceId,
+      count: 2,
+      unitPrice: null,
+      revision: session.data.user.revision,
+    },
+    auth,
+  );
+  assert.equal(added.status, 200, JSON.stringify(added.data));
+  assert.equal(added.data.user.shopping.chosenStore, "Monoprix");
+  assert.equal(added.data.user.shopping.totals.total, 6000);
+  await Product.updateOne(
+    { _id: product.id },
+    { $set: { "price.millimes": 3500 } },
+  );
+  const refreshed = await request(
+    "/shopping/refresh",
+    { revision: added.data.user.revision },
+    auth,
+  );
+  assert.equal(refreshed.status, 200, JSON.stringify(refreshed.data));
+  assert.equal(refreshed.data.user.shopping.totals.total, 7000);
+  const buy = {
+    id: refreshed.data.user.shopping.items[0].id,
+    requestId: randomUUID(),
+    count: 2,
+    actualCost: 7250,
+    addPantry: false,
+    revision: refreshed.data.user.revision,
+  };
+  const receipt = await request("/shopping/purchase", buy, auth);
+  assert.equal(receipt.status, 200, JSON.stringify(receipt.data));
+  const oldWeek = addDays(weekStart(), -7);
+  await Journal.updateOne({ owner }, { $set: { "shopping.week": oldWeek } });
+  const current = await request(
+    "/shopping/refresh",
+    { revision: receipt.data.user.revision },
+    auth,
+  );
+  assert.equal(current.status, 200, JSON.stringify(current.data));
+  assert.equal(current.data.user.shopping.week, weekStart());
+  assert.equal(current.data.user.shopping.totals.actual, 0);
+  assert.equal(current.data.user.shoppingHistory[0].week, oldWeek);
+  assert.equal(current.data.user.shoppingHistory[0].totals.actual, 7250);
+  assert.equal((await request("/shopping/purchase", buy, auth)).status, 200);
+  const again = await request(
+    "/shopping/refresh",
+    { revision: current.data.user.revision },
+    auth,
+  );
+  assert.equal(again.data.user.shoppingHistory.length, 1);
 });
 
 test("uploads are private, stripped of metadata, linked to a log, and removed with it", async () => {

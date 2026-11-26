@@ -14,7 +14,14 @@ export function downloadBlob(blob, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export async function exportShopping(list, type) {
+export async function exportShopping(list, type, historical = false) {
+  const caption = [
+    `Week of ${list.week}`,
+    historical ? "Saved estimate" : "Estimates in TND",
+    list.estimatedOn ? `Calculated ${list.estimatedOn}` : "",
+  ]
+    .filter(Boolean)
+    .join(" | ");
   const rows = list.items.map((item) => {
     const byWeight = item.priceDetails?.sale === "by-weight";
     const quantity = item.purchased
@@ -57,7 +64,7 @@ export async function exportShopping(list, type) {
     const book = new ExcelJS.Workbook();
     const sheet = book.addWorksheet("Shopping");
     sheet.addRow(["Wellora shopping list"]);
-    sheet.addRow([`Week of ${list.week}`]);
+    sheet.addRow([caption]);
     sheet.addRow(headers);
     rows.forEach((r) => sheet.addRow(r));
     sheet.addRow([
@@ -107,7 +114,7 @@ export async function exportShopping(list, type) {
     doc.setFontSize(22);
     doc.text("Wellora shopping list", 14, 20);
     doc.setFontSize(10);
-    doc.text(`Week of ${list.week} | Estimates in TND`, 14, 29);
+    doc.text(caption, 14, 29);
     let y = 42;
     rows.forEach((r) => {
       if (y > 265) {

@@ -142,11 +142,14 @@ export default function Planner() {
         {
           ...preview.input,
           revision: preview.revision,
+          checkoutVersion: preview.checkoutVersion,
         },
       );
       setPreview(null);
       notify("Meal plan saved.");
     } catch (error) {
+      if (error.status === 409)
+        setPreview((value) => value && { ...value, outdated: true });
       setError(plannerError(error));
     } finally {
       setBusy(false);
@@ -581,8 +584,8 @@ export default function Planner() {
           }}
         >
           <p>
-            Week of {niceDate(monday)}. Choose which meals to plan. Past and
-            logged entries are kept.
+            Week of {niceDate(monday)}. This replaces upcoming meals in the days
+            and slots you select. Other meals stay in your plan.
           </p>
           <div className="form-grid">
             <Field
@@ -645,12 +648,12 @@ export default function Planner() {
           <label className="check-label">
             <input
               type="checkbox"
-              checked={options.repeat}
+              checked={!options.repeat}
               onChange={(event) =>
-                setOptions({ ...options, repeat: event.target.checked })
+                setOptions({ ...options, repeat: !event.target.checked })
               }
             />{" "}
-            Allow repeated dishes
+            Prefer different dishes
           </label>
           {error && (
             <p role="alert" className="form-error">
@@ -674,7 +677,10 @@ export default function Planner() {
       >
         {preview && (
           <>
-            <p>Weekly budget {money(preview.quote.budget)}.</p>
+            <p>
+              {preview.quote.chosenStore || preview.quote.stores.join(" and ")}{" "}
+              · Weekly budget {money(preview.quote.budget)}
+            </p>
             <p>
               <strong>
                 {preview.quote.totals.total === null
@@ -725,15 +731,30 @@ export default function Planner() {
                 {error}
               </p>
             )}
-            <button
-              className="btn-primary"
-              onClick={savePreview}
-              disabled={
-                busy || shortfall > 0 || preview.quote.totals.total === null
-              }
-            >
-              Confirm and save
-            </button>
+            {busy && <WorkingStatus>Checking your estimate…</WorkingStatus>}
+            <div className="action-row">
+              <button
+                className="btn-primary"
+                onClick={savePreview}
+                disabled={
+                  busy ||
+                  preview.outdated ||
+                  shortfall > 0 ||
+                  preview.quote.totals.total === null
+                }
+              >
+                Confirm and save
+              </button>
+              {error && (
+                <button
+                  className="btn-soft"
+                  disabled={busy}
+                  onClick={() => quote(preview.kind, preview.input)}
+                >
+                  Refresh preview
+                </button>
+              )}
+            </div>
           </>
         )}
       </Dialog>

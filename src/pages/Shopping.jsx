@@ -12,7 +12,12 @@ import {
 import { api } from "../lib/api";
 import { money, niceDate, round, toMillimes, today, uid } from "../lib/core";
 import { exportShopping } from "../lib/exports";
-import { priceBasis, priceSourceLabel } from "../lib/shoppingPrices";
+import {
+  priceBasis,
+  priceSourceLabel,
+  shoppingEstimateStale,
+  shoppingIsPast,
+} from "../lib/shoppingPrices";
 
 const stores = ["Carrefour", "Monoprix"];
 const unitChoices = { g: ["g", "kg"], ml: ["ml", "l"], piece: ["piece"] };
@@ -33,6 +38,8 @@ export default function Shopping({ initialTab = "list" }) {
   const productId = initialTab === "catalogue" && params.get("product");
   const list = user.shopping;
   const totals = list?.totals;
+  const past = shoppingIsPast(list);
+  const stale = !past && shoppingEstimateStale(list);
   const parts = useMemo(
     () =>
       [
@@ -130,7 +137,7 @@ export default function Shopping({ initialTab = "list" }) {
   async function exportList(type) {
     setBusy(true);
     try {
-      await exportShopping(list, type);
+      await exportShopping(list, type, past);
     } catch {
       notify("The shopping export could not be created.");
     } finally {
@@ -187,6 +194,7 @@ export default function Shopping({ initialTab = "list" }) {
           <div className="action-row mb-3">
             <button
               className="btn-primary"
+              disabled={busy}
               onClick={() =>
                 open({ type: "custom", name: "", count: 1, unitPrice: "" })
               }
@@ -200,16 +208,18 @@ export default function Shopping({ initialTab = "list" }) {
                 save("/refresh", {}, "Shopping estimate refreshed.", false)
               }
             >
-              Refresh from plan
+              {past ? "Start this week’s list" : "Refresh from plan"}
             </button>
             <button
               className="btn-soft"
+              disabled={busy}
               onClick={() =>
                 open({
                   type: "store",
-                  stores: list?.stores || user.profile?.stores || stores,
+                  stores:
+                    (!past && list?.stores) || user.profile?.stores || stores,
                   policy:
-                    list?.storePolicy ||
+                    (!past && list?.storePolicy) ||
                     user.profile?.storePolicy ||
                     "multiple",
                 })
@@ -217,7 +227,7 @@ export default function Shopping({ initialTab = "list" }) {
             >
               Stores
             </button>
-            {list && (
+            {list && !past && (
               <button
                 className="btn-soft"
                 disabled={busy}
@@ -234,6 +244,7 @@ export default function Shopping({ initialTab = "list" }) {
               </button>
             )}
           </div>
+          {busy && !dialog && <p role="status">Updating your shopping list…</p>}
           {!list ? (
             <Empty
               title="Your list is empty"
@@ -242,9 +253,11 @@ export default function Shopping({ initialTab = "list" }) {
           ) : (
             <>
               <section className="panel mb-3">
-                <h2>Week of {niceDate(list.week)}</h2>
+                <h2>
+                  {past ? "Past list · " : ""}Week of {niceDate(list.week)}
+                </h2>
                 <p className="muted">
-                  {list.chosenStore || list.stores.join(" and ")} ·{" "}
+                  {(!stale && list.chosenStore) || list.stores.join(" and ")} ·{" "}
                   {list.storePolicy === "single"
                     ? "One store"
                     : "Selected stores"}
@@ -256,54 +269,63 @@ export default function Shopping({ initialTab = "list" }) {
                   </div>
                   <div>
                     <span>
-                      {totals.total === null
-                        ? "Known remaining estimate"
-                        : "Remaining estimate"}
+                      {past
+                        ? "Saved remaining estimate"
+                        : totals.total === null
+                          ? "Known remaining estimate"
+                          : "Remaining estimate"}
                     </span>
-                    <strong>{money(totals.estimated)}</strong>
+                    <strong>
+                      {stale ? "Refresh needed" : money(totals.estimated)}
+                    </strong>
                   </div>
                   <div>
                     <span>Actual spend</span>
                     <strong>{money(totals.actual)}</strong>
                   </div>
                   <div>
-                    <span>Full checkout</span>
+                    <span>{past ? "Saved checkout" : "Full checkout"}</span>
                     <strong>
-                      {totals.total === null
-                        ? "Incomplete"
-                        : money(totals.total)}
+                      {stale
+                        ? "Refresh needed"
+                        : totals.total === null
+                          ? "Incomplete"
+                          : money(totals.total)}
                     </strong>
                   </div>
                 </div>
-                {list.needsRefresh && (
-                  <p className="note-box">
-                    Your plan or pantry changed. Refresh this list to update the
-                    estimate.
+                {(past || stale) && (
+                  <p className="note-box" role="status">
+                    {past
+                      ? "This list shows a previous week. Start this week’s list to calculate a new estimate and keep this one in Shopping history."
+                      : "Refresh from plan to check today’s prices, pantry stock and upcoming meals."}
                   </p>
                 )}
-                {totals.missing.length > 0 && (
+                {!stale && totals.missing.length > 0 && (
                   <p className="note-box">
                     {totals.missing.length} item(s) lack a usable price. The
                     known subtotal cannot verify your full budget.
                   </p>
                 )}
-                {totals.actual + totals.estimated > list.budget && (
-                  <p className="alert-banner">
-                    Known costs exceed the budget. Try cheaper packages or{" "}
-                    <Link to="/profile">revise your budget</Link>.
-                  </p>
-                )}
+                {!past &&
+                  !stale &&
+                  totals.actual + totals.estimated > list.budget && (
+                    <p className="alert-banner">
+                      Known costs exceed the budget. Try cheaper packages or{" "}
+                      <Link to="/profile">revise your budget</Link>.
+                    </p>
+                  )}
                 <div className="action-row">
                   <button
                     className="btn-soft"
-                    disabled={busy}
+                    disabled={busy || stale}
                     onClick={() => exportList("pdf")}
                   >
                     Export PDF
                   </button>
                   <button
                     className="btn-soft"
-                    disabled={busy}
+                    disabled={busy || stale}
                     onClick={() => exportList("excel")}
                   >
                     Export XLSX
@@ -322,7 +344,7 @@ export default function Shopping({ initialTab = "list" }) {
                         {item.required != null && (
                           <p>
                             {item.required} {item.unit} needed ·{" "}
-                            {item.pantryUsed} {item.unit} from pantry ·{" "}
+                            {item.pantryUsed} {item.unit} already covered ·{" "}
                             {item.needed} {item.unit} remaining
                           </p>
                         )}
@@ -338,12 +360,17 @@ export default function Shopping({ initialTab = "list" }) {
                         {sourceLabel && (
                           <small className="muted">{sourceLabel}</small>
                         )}
-                        {byWeight && item.unitPrice != null && (
-                          <p className="muted">
-                            {money(item.unitPrice)} per{" "}
-                            {priceBasis(item.priceDetails.quantity, item.unit)}
-                          </p>
-                        )}
+                        {byWeight &&
+                          item.unitPrice != null &&
+                          !item.missing && (
+                            <p className="muted">
+                              {money(item.unitPrice)} per{" "}
+                              {priceBasis(
+                                item.priceDetails.quantity,
+                                item.unit,
+                              )}
+                            </p>
+                          )}
                         {item.missing && !item.purchased && (
                           <p className="field-error">{item.reason}</p>
                         )}
@@ -352,21 +379,23 @@ export default function Shopping({ initialTab = "list" }) {
                         {item.purchased ? (
                           <>
                             <Pill>Paid {money(item.actualCost)}</Pill>
-                            <button
-                              className="btn-soft"
-                              onClick={() =>
-                                open({ type: "remove", id: item.id })
-                              }
-                            >
-                              Uncheck purchase
-                            </button>
+                            {!past && (
+                              <button
+                                className="btn-soft"
+                                onClick={() =>
+                                  open({ type: "remove", id: item.id })
+                                }
+                              >
+                                Uncheck purchase
+                              </button>
+                            )}
                           </>
                         ) : (
                           <>
-                            {!item.missing && item.count > 0 && (
+                            {!stale && !item.missing && item.count > 0 && (
                               <strong>{money(item.subtotal)}</strong>
                             )}
-                            {item.count > 0 && (
+                            {!past && item.count > 0 && (
                               <button
                                 className="btn-soft"
                                 aria-label={`Mark ${item.ingredientName || item.name} purchased`}
@@ -380,7 +409,7 @@ export default function Shopping({ initialTab = "list" }) {
                                       : item.count,
                                     byWeight,
                                     actualCost:
-                                      item.subtotal == null
+                                      stale || item.subtotal == null
                                         ? ""
                                         : item.subtotal / 1000,
                                     addPantry: Boolean(item.key),
@@ -391,29 +420,32 @@ export default function Shopping({ initialTab = "list" }) {
                                 Mark purchased
                               </button>
                             )}
-                            {!item.missing && item.count > 0 && (
-                              <button
-                                className="text-button"
-                                onClick={() =>
-                                  open({
-                                    type: "edit",
-                                    id: item.id,
-                                    count: item.count,
-                                    productId: item.productId,
-                                    options: item.options || [],
-                                    byWeight,
-                                    increment,
-                                    minimum: item.options?.find(
-                                      (option) =>
-                                        option.productId === item.productId,
-                                    )?.count,
-                                  })
-                                }
-                              >
-                                Edit quantity
-                              </button>
-                            )}
-                            {item.custom && (
+                            {!past &&
+                              !stale &&
+                              !item.missing &&
+                              item.count > 0 && (
+                                <button
+                                  className="text-button"
+                                  onClick={() =>
+                                    open({
+                                      type: "edit",
+                                      id: item.id,
+                                      count: item.count,
+                                      productId: item.productId,
+                                      options: item.options || [],
+                                      byWeight,
+                                      increment,
+                                      minimum: item.options?.find(
+                                        (option) =>
+                                          option.productId === item.productId,
+                                      )?.count,
+                                    })
+                                  }
+                                >
+                                  Edit quantity
+                                </button>
+                              )}
+                            {!past && item.custom && (
                               <button
                                 className="text-button"
                                 onClick={() =>
@@ -449,12 +481,12 @@ export default function Shopping({ initialTab = "list" }) {
                     Actual spend {money(old.totals?.actual || 0)} ·{" "}
                     {old.totals?.total == null
                       ? "Incomplete basket"
-                      : money(old.totals.total)}
+                      : `${money(old.totals.total)} saved checkout`}
                   </p>
                   <button
                     className="btn-soft"
                     onClick={() =>
-                      exportShopping(old, "pdf").catch(() =>
+                      exportShopping(old, "pdf", true).catch(() =>
                         notify("Export failed."),
                       )
                     }

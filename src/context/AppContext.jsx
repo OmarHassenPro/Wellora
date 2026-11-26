@@ -9,6 +9,7 @@ export function AppProvider({ children }) {
   const [db, setDb] = useState(emptyCatalogue);
   const [ready, setReady] = useState(false);
   const [catalogueLoading, setCatalogueLoading] = useState(false);
+  const [catalogueError, setCatalogueError] = useState("");
   const [storageError, setStorageError] = useState("");
   const [toast, setToast] = useState(null);
   const [theme, setTheme] = useState(() => {
@@ -21,12 +22,17 @@ export function AppProvider({ children }) {
   });
   const member = useRef(null);
   const generation = useRef(0);
+  const catalogueRequests = useRef(0);
   const queue = useRef(Promise.resolve());
 
   function adopt(next) {
     member.current = next;
     setUser(next);
-    if (!next) setDb(emptyCatalogue);
+    if (!next) {
+      setDb(emptyCatalogue);
+      setCatalogueError("");
+      setCatalogueLoading(false);
+    }
   }
 
   async function refresh() {
@@ -64,14 +70,19 @@ export function AppProvider({ children }) {
   }, []);
 
   async function refreshCatalogue(signal) {
-    const attempt = generation.current;
-    const current = () => attempt === generation.current && !signal?.aborted;
+    const session = generation.current;
+    const request = ++catalogueRequests.current;
+    const current = () =>
+      session === generation.current &&
+      request === catalogueRequests.current &&
+      !signal?.aborted;
     setCatalogueLoading(true);
+    setCatalogueError("");
     try {
       const next = await api("/catalogue/recipes", { signal });
       if (current()) setDb(next);
     } catch (error) {
-      if (current()) setStorageError(error.message);
+      if (current()) setCatalogueError(error.message);
     } finally {
       if (current()) setCatalogueLoading(false);
     }
@@ -189,6 +200,7 @@ export function AppProvider({ children }) {
         db,
         ready,
         catalogueLoading,
+        catalogueError,
         refreshCatalogue,
         refresh,
         theme,

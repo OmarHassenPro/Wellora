@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { pathToFileURL } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 import mongoose from "mongoose";
 import { z } from "zod";
@@ -63,7 +64,7 @@ const ingredientKey = ({ ingredientId, unit: basisUnit, basis }) =>
 const sourceKey = ({ store, id }) =>
   `retail-${store.toLowerCase()}-${id.toLowerCase()}`;
 
-async function importPrices(paths, dryRun) {
+export async function importPrices(paths, dryRun = false) {
   const rows = (
     await Promise.all(
       paths.map(async (file) =>
@@ -183,20 +184,25 @@ async function importPrices(paths, dryRun) {
   return summary;
 }
 
-try {
-  const paths = process.argv.slice(2).filter((arg) => arg !== "--dry-run");
-  if (!paths.length)
-    throw new Error(
-      "Provide one or more retail price JSON files and optionally --dry-run.",
+if (
+  process.argv[1] &&
+  pathToFileURL(process.argv[1]).href === import.meta.url
+) {
+  try {
+    const paths = process.argv.slice(2).filter((arg) => arg !== "--dry-run");
+    if (!paths.length)
+      throw new Error(
+        "Provide one or more retail price JSON files and optionally --dry-run.",
+      );
+    console.log(
+      JSON.stringify(
+        await importPrices(paths, process.argv.includes("--dry-run")),
+      ),
     );
-  console.log(
-    JSON.stringify(
-      await importPrices(paths, process.argv.includes("--dry-run")),
-    ),
-  );
-} catch (error) {
-  console.error(error.message);
-  process.exitCode = 1;
-} finally {
-  await mongoose.disconnect();
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 1;
+  } finally {
+    await mongoose.disconnect();
+  }
 }

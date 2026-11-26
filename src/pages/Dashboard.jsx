@@ -14,6 +14,7 @@ import {
   sumNutrition,
   today,
 } from "../lib/core";
+import { shoppingEstimateStale, shoppingIsPast } from "../lib/shoppingPrices";
 import "../dashboard.css";
 
 const macros = [
@@ -215,6 +216,8 @@ export default function Dashboard() {
   );
   const latest = progress.at(-1);
   const shopping = user.shopping?.totals;
+  const pastBasket = shoppingIsPast(user.shopping);
+  const staleBasket = shoppingEstimateStale(user.shopping);
   const target =
     [...(user.targetHistory || [])]
       .reverse()
@@ -380,7 +383,13 @@ export default function Dashboard() {
                 List <Icon name="arrow" size={15} />
               </Link>
             </header>
-            {shopping ? (
+            {shopping && (pastBasket || staleBasket) ? (
+              <p className="journal-empty">
+                {pastBasket
+                  ? "Start this week’s shopping list."
+                  : "Refresh your shopping list to see the latest estimate."}
+              </p>
+            ) : shopping ? (
               <>
                 <div className="journal-basket-value">
                   <strong>{money(shopping.estimated)}</strong>
@@ -396,6 +405,7 @@ export default function Dashboard() {
                   color="var(--journal-gold)"
                 />
                 <small>
+                  Week of {niceDate(user.shopping.week)} ·{" "}
                   {money(user.shopping.budget)} budget ·{" "}
                   {user.shopping.items.filter((item) => item.purchased).length}{" "}
                   checked off

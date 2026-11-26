@@ -6,7 +6,14 @@ import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
 import RecipeFlag from "../components/RecipeFlag";
 import { recipeNutrition, isSafeRecipe, round } from "../lib/core";
 export default function Recipes() {
-  const { user, db, updateUser, catalogueLoading } = useApp();
+  const {
+    user,
+    db,
+    updateUser,
+    catalogueLoading,
+    catalogueError,
+    refreshCatalogue,
+  } = useApp();
   const { foods } = db;
   const pricedIds = new Set(db.pricedRecipeIds);
   const pricedRecipes = db.recipes.filter(
@@ -175,7 +182,15 @@ export default function Recipes() {
         })}
       </div>
       {catalogueLoading && <p role="status">Loading the recipe catalogue…</p>}
-      {!catalogueLoading && !rows.length && (
+      {catalogueError && (
+        <div className="note-box" role="alert">
+          <p>{catalogueError}</p>
+          <button className="btn-soft" onClick={() => refreshCatalogue()}>
+            Retry loading recipes
+          </button>
+        </div>
+      )}
+      {!catalogueLoading && !catalogueError && !rows.length && (
         <Empty
           emoji="🍃"
           title={
@@ -197,14 +212,20 @@ export default function Recipes() {
                   setCategory("All recipes");
                   setFavorites(false);
                   setQuick(false);
+                  setSafeOnly(false);
                 }}
               >
                 Clear search filters
               </button>
             ) : (
-              <Link className="btn-soft" to="/profile">
-                Review store preferences
-              </Link>
+              <div className="action-row justify-content-center">
+                <Link className="btn-soft" to="/profile">
+                  Review store preferences
+                </Link>
+                <button className="btn-soft" onClick={() => refreshCatalogue()}>
+                  Recheck prices
+                </button>
+              </div>
             )
           }
         />

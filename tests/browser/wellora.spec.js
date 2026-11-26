@@ -246,9 +246,19 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(page.getByText(/Dated promotion/).first()).toBeVisible();
     await page.getByLabel("Store", { exact: true }).selectOption("Carrefour");
     await page.getByLabel("Search product names").fill("Tomate allongée");
+    const { products } = await (
+      await page.request.get(
+        `/api/catalogue/products?${new URLSearchParams({ store: "Carrefour", q: "Tomate allongée" })}`,
+      )
+    ).json();
+    const tomatoProduct = products.find(
+      (row) => row.priceDetails?.retailerId === "2800233000000",
+    );
+    expect(tomatoProduct?.currentEstimate).toBe(true);
+    const tomatoPrice = `${(tomatoProduct.price / 1000).toFixed(3)} TND`;
     const tomato = page
       .locator(".shopping-record")
-      .filter({ hasText: "3.220 TND" })
+      .filter({ hasText: tomatoPrice })
       .first();
     await expect(tomato.getByText("Sold in 500 g increments")).toBeVisible();
     await tomato.getByRole("button", { name: "Add to list" }).click();
@@ -265,12 +275,22 @@ test("an isolated account can finish setup and use the main features", async ({
     ).toBeVisible();
 
     await page.goto("/shopping");
+    await expect(page.getByText("Refresh needed", { exact: true })).toHaveCount(
+      2,
+    );
+    await expect(
+      page.getByRole("button", { name: "Export PDF" }),
+    ).toBeDisabled();
+    await page.getByRole("button", { name: "Refresh from plan" }).click();
+    await expect(page.getByText("Refresh needed", { exact: true })).toHaveCount(
+      0,
+    );
     const tomatoLine = page.locator(".shopping-record").filter({
       has: page.getByRole("heading", { name: "Tomate allongée", exact: true }),
     });
     await expect(tomatoLine.getByText(/1000 g by weight/)).toBeVisible();
     await expect(
-      tomatoLine.getByText("3.220 TND", { exact: true }),
+      tomatoLine.getByText(tomatoPrice, { exact: true }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Add item" }).click();
     await dialog.getByLabel("Item name").fill("Browser sample grocery");

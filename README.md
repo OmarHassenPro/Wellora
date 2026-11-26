@@ -20,9 +20,9 @@ npm.cmd run mongo:windows
 npm.cmd run dev
 ```
 
-Open [Wellora locally](http://127.0.0.1:5173). The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. MongoDB runs on loopback port 27017. On macOS or Linux, start your local MongoDB instance before running `npm run dev`. If MongoDB on Windows is installed in a custom location, set `MONGOD_PATH` to its binary.
+Open [Wellora locally](http://127.0.0.1:5173). The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. On Windows, the project starts MongoDB on loopback port 27018 and keeps its existing database in `.wellora/mongo`. If an older local `.env` points to port 27017 and you use the project database, update `MONGODB_URI` to `mongodb://127.0.0.1:27018/wellora` and restart the app. Set `MONGOD_PATH` if MongoDB is installed in a custom location.
 
-MongoDB Compass can inspect the local `wellora` database with `mongodb://127.0.0.1:27017`. MongoDB Community Server runs the database. Atlas is optional for a future hosted deployment.
+To inspect the Windows project database in MongoDB Compass, connect to `mongodb://127.0.0.1:27018` and open `wellora`. On macOS or Linux, start your MongoDB instance on port 27017 before running `npm run dev`. To use a different server on any platform, set `MONGODB_URI`, start that server and run `npm run dev`. Atlas is optional for a future hosted deployment.
 
 Run `npm run build` followed by `npm start` to serve the compiled frontend and API together on port 5000. Stop the dev task first if it already holds that port. `npm run api:watch` and `npm run web` are available as separate processes. Set `APP_ORIGIN` and `RESET_URL` to the actual browser origin and reset page URL when changing the local address.
 
@@ -44,6 +44,7 @@ npm.cmd run import:grocery -- private/sources/grocery_database.xlsx
 npm.cmd run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json
 npm.cmd run import:links
 npm.cmd run import:retail-prices -- data/retail-prices/carrefour-2026-11-19.json data/retail-prices/monoprix-2026-11-19.json
+npm.cmd run refresh:carrefour
 npm.cmd run seed
 ```
 
@@ -64,7 +65,9 @@ py scripts/crosscheck_catalogue.py private/sources/grocery_database.xlsx private
 
 The retail price import records the seller, source URL, date checked, sale quantity, and applicable promotion dates. It uses a matching workbook product when there is a shared retailer ID or barcode. Rerunning either import retains the original source rows, the separate retail observations, and their reviewed links. Add `--dry-run` to validate new price files against the ingredient catalogue before writing to MongoDB.
 
-The November 19 snapshot contains Carrefour Tunisia's online listings, Monoprix's November 2–29 flyer, and selected Monoprix Tunis delivery listings. Published prices depend on the listing's channel, location and stock. For undated online listings, Wellora uses the observed price for up to seven calendar days including the day checked. Replace expired observations with a newly verified snapshot in the same JSON format. Flyer prices use their printed dates. A reference rate without an order quantity remains visible in Groceries and is excluded from checkout. [Carrefour Tunisia tomato listing](https://www.carrefour.tn/tomate-allongee-2800233000000.html) · [Monoprix November flyer](https://fliphtml5.com/hgrm/evoz/Catalogue_Monoprix_OC17_du_02_11_2026_au_29_11_2026/) · [Monoprix Tunis delivery listings](https://glovoapp.com/en/tn/tunis/stores/monoprix-tis)
+The November 19 snapshot contains Carrefour Tunisia's online listings, Monoprix's November 2–29 flyer, and selected Monoprix Tunis delivery listings. Published prices depend on the listing's channel, location and stock. For undated online listings, Wellora uses the observed price for up to seven calendar days including the day checked. Flyer prices use their printed dates. A reference rate without an order quantity remains visible in Groceries and is excluded from checkout. [Carrefour Tunisia tomato listing](https://www.carrefour.tn/tomate-allongee-2800233000000.html) · [Monoprix November flyer](https://fliphtml5.com/hgrm/evoz/Catalogue_Monoprix_OC17_du_02_11_2026_au_29_11_2026/) · [Monoprix Tunis delivery listings](https://glovoapp.com/en/tn/tunis/stores/monoprix-tis)
+
+With MongoDB running, use `npm run refresh:carrefour` or the VS Code task **Wellora: refresh Carrefour prices**. It checks reviewed SKUs against the retailer, keeps a dated copy in `.wellora/retail-prices`, and imports the verified regular prices. Changed package labels, unverified discounts and out-of-stock listings are reported for review. Add newly verified Monoprix snapshots with `npm run import:retail-prices -- path/to/snapshot.json`.
 
 The collection and planner only offer recipes whose ingredients have usable prices at the selected stores. A single-store plan must be priceable at one store. Existing plans, logs and original recipes remain in MongoDB. Remove an upcoming meal or generate a replacement week if an older basket still has unpriced lines. A government ceiling is a separate reference. For example, the November 11 announcement reported a 3.480 TND/kg retail ceiling for imported tomatoes. [Tunisian National Radio interview](https://www.radionationale.tn/article/6af454a424f658fa46f871aa/نائب-رئيس-المجمع-المهني-للخضر-الطماطم-الموردة-من-مصر-مراقبة-صحيا-وخلال-أسبوع-سيتوفر-المنتوج-الوطني-في-الأسواق)
 
@@ -95,7 +98,7 @@ React pages + AppProvider  →  same-origin Express API  →  Mongoose / MongoDB
 
 `server/app.js` mounts the routers. `server/planning-service.js` ranks saved recipes against meal slots, nutrition targets and dietary preferences, then tries a lower-cost candidate plan. `server/journal.js` uses an owner and revision condition for every personal write. The MongoDB journal intentionally embeds the plan, grocery list, pantry and personal records so a purchase and its pantry update use one atomic document write on local standalone MongoDB. Plan snapshots retain their recipe version and goal reference. Checkout stores the package and price snapshot separately.
 
-Prices use integer millimes. Packaged goods round up to whole packs after pantry stock is deducted. For loose goods, the estimate rounds up to the retailer's advertised order increment and multiplies that weight by the listed rate. Carrefour's tomato snapshot at 3.220 TND/kg with 500 g increments gives an estimated 3.220 TND for a 640 g requirement with an empty pantry. Retail weights are as sold, and trims can affect the usable portion. Old shopping lists can retain incomplete estimates until they are updated.
+Prices use integer millimes. Packaged goods round up to whole packs after pantry stock is deducted. For loose goods, the estimate rounds up to the retailer's advertised order increment and multiplies that weight by the listed rate. With 500 g order increments, a 640 g tomato requirement with an empty pantry needs 1 kg at checkout. Retail weights are as sold, and trims can affect the usable portion. Refresh stale checkout estimates from Shopping. Starting this week's list saves the previous list and receipts in Shopping history.
 
 Targets start with a Mifflin–St Jeor resting-energy estimate, adjusted by usual activity and the user’s goal. Nutrition from the recipe catalogue is an illustrative proxy. Allergy safety requires verified package labels and cross-contact information. Members with saved allergies can browse these drafts and log manually after checking their ingredients. Steps and completed activity are tracked separately, with active calories estimated from logged exercise. [Original resting-energy study](https://pubmed.ncbi.nlm.nih.gov/2305711/)
 

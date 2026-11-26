@@ -13,6 +13,7 @@ import {
   availablePrices,
   lineSubtotal,
   priceIsUsable,
+  repriceSavedProducts,
   recipeCanBePriced,
 } from "./prices.js";
 import { allowRecipe } from "../src/lib/planningRules.js";
@@ -20,6 +21,32 @@ export { allowRecipe } from "../src/lib/planningRules.js";
 export { availablePrices } from "./prices.js";
 
 export const slots = ["Breakfast", "Lunch", "Dinner", "Snack"];
+
+export function shoppingForWeek(state, week) {
+  return state.shopping?.week === week
+    ? state.shopping
+    : state.shoppingHistory.find((row) => row.week === week);
+}
+
+export function shoppingForPricing(state, week) {
+  return repriceSavedProducts(
+    shoppingForWeek(state, week),
+    state.profile?.allergies,
+  );
+}
+
+export function cheapestProducts(list) {
+  return (
+    list && {
+      ...list,
+      items: list.items.map((item) => ({
+        ...item,
+        preferredProduct: undefined,
+        requestedCount: undefined,
+      })),
+    }
+  );
+}
 const goalKeys = {
   loss: "weight_loss",
   gain: "weight_gain",
@@ -61,10 +88,19 @@ function useStock(pool, ingredient, amount, date) {
 
 export function deductRecipe(pantry, recipe, servings, date) {
   const pool = stockPool(pantry);
-  for (const part of recipe.ingredients)
-    useStock(pool, part, (part.quantity * servings) / recipe.servings, date);
+  const uncovered = recipe.ingredients.flatMap((part) => {
+    const quantity = useStock(
+      pool,
+      part,
+      (part.quantity * servings) / recipe.servings,
+      date,
+    );
+    return quantity > 0
+      ? [{ key: part.key, foodId: part.foodId, unit: part.unit, quantity }]
+      : [];
+  });
   const stock = new Map(pool.map((entry) => [entry.id, entry.available]));
-  return pantry
+  const remaining = pantry
     .map((entry) => ({
       ...entry,
       quantity: round(
@@ -73,6 +109,7 @@ export function deductRecipe(pantry, recipe, servings, date) {
       ),
     }))
     .filter((entry) => entry.quantity > 0);
+  return { pantry: remaining, uncovered };
 }
 
 export function checkoutTotal(items) {
@@ -102,30 +139,41 @@ export function quoteBasket({
   previous,
   budget,
 }) {
+  const date = today();
   const prior = previous?.week === week ? previous.items : [];
   const receipts = prior.filter((item) => item.purchased);
   const manual = prior.filter((item) => item.custom && !item.purchased);
-  const outside = receipts
-    .filter(
+  const outside = stockPool(
+    receipts
+      .filter((item) => !item.addedToPantry && item.key)
+      .map((item) => ({
+        foodId: item.foodId,
+        key: item.key,
+        unit: item.unit,
+        quantity: item.actualCount * item.packageSize,
+        recordedAt: item.recordedAt,
+      })),
+  );
+  for (const log of logs) {
+    if (!log.deductedPantry || weekStart(log.date) !== week) continue;
+    const available = outside.filter(
       (item) =>
-        !item.addedToPantry &&
-        item.key &&
-        !logs.some((log) => log.date >= week && log.deductedPantry),
-    )
-    .map((item) => ({
-      foodId: item.foodId,
-      key: item.key,
-      unit: item.unit,
-      quantity: item.actualCount * item.packageSize,
-    }));
-  const stock = stockPool([...pantry, ...outside]);
+        !item.recordedAt ||
+        !log.recordedAt ||
+        item.recordedAt <= log.recordedAt,
+    );
+    for (const part of log.uncoveredIngredients ?? log.foods ?? []) {
+      useStock(available, part, part.quantity, log.date);
+    }
+  }
+  const stock = [...stockPool(pantry), ...outside];
   const logged = new Set(logs.map((log) => log.planId).filter(Boolean));
   const needed = new Map();
   for (const entry of [...plan].sort((a, b) => a.date.localeCompare(b.date))) {
     if (
       weekStart(entry.date) !== week ||
       logged.has(entry.id) ||
-      entry.date < today()
+      entry.date < date
     )
       continue;
     const recipe = entry.snapshot;
@@ -215,7 +263,11 @@ export function quoteBasket({
         const activeItem = item.storeMismatch
           ? { ...item, ...item.originalPrice, storeMismatch: false }
           : item;
-        if (activeItem.productId && !priceIsUsable(activeItem.priceDetails)) {
+        if (
+          !activeItem.missing &&
+          activeItem.productId &&
+          !priceIsUsable(activeItem.priceDetails)
+        ) {
           return {
             ...activeItem,
             unitPrice: null,
@@ -272,7 +324,8 @@ export function quoteBasket({
     week,
     budget,
     needsRefresh: false,
-    createdAt: previous?.week === week ? previous.createdAt : today(),
+    estimatedOn: date,
+    createdAt: (previous?.week === week && previous.createdAt) || date,
   };
 }
 
@@ -307,21 +360,28 @@ function choiceList(recipes, state, options, slot) {
     });
 }
 
-function draftPlan(state, recipes, prices, options, cheaper, makeId) {
+function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
   const { week, days, slots: mealSlots, repeat, extra } = options;
+  const date = today();
+  const lastDay = addDays(week, days - 1);
   const logged = new Set(state.logs.map((row) => row.planId).filter(Boolean));
   const preserved = state.plan.filter(
     (row) =>
-      weekStart(row.date) !== week || row.date < today() || logged.has(row.id),
+      row.date < week ||
+      row.date > lastDay ||
+      row.date < date ||
+      !mealSlots.includes(row.slot) ||
+      logged.has(row.id),
   );
   const preferences = state.profile;
   const budget = toMillimes(preferences.budget);
-  const seen = new Set();
+  const seen = new Set(
+    preserved
+      .filter((row) => weekStart(row.date) === week)
+      .map((row) => row.recipeId),
+  );
   const generated = [];
-  const previous =
-    state.shopping?.week === week
-      ? state.shopping
-      : state.shoppingHistory.find((item) => item.week === week);
+  const prior = cheaper ? cheapestProducts(previous) : previous;
   const makeQuote = (plan) =>
     quoteBasket({
       plan: [...preserved, ...plan],
@@ -332,7 +392,7 @@ function draftPlan(state, recipes, prices, options, cheaper, makeId) {
       policy: preferences.storePolicy,
       week,
       budget,
-      previous,
+      previous: prior,
     });
   for (let i = 0; i < days; i++) {
     const date = addDays(week, i);
@@ -388,12 +448,15 @@ function draftPlan(state, recipes, prices, options, cheaper, makeId) {
   return { entries: [...preserved, ...generated], quote: makeQuote(generated) };
 }
 
-export function generatePlan(state, recipes, prices, options, makeId = uid) {
+export function generatePlan(
+  state,
+  recipes,
+  prices,
+  options,
+  previous,
+  makeId = uid,
+) {
   const { stores, storePolicy } = state.profile;
-  const previous =
-    state.shopping?.week === options.week
-      ? state.shopping
-      : state.shoppingHistory.find((item) => item.week === options.week);
   const purchasedStores = [
     ...new Set(
       (previous?.items || [])
@@ -415,11 +478,13 @@ export function generatePlan(state, recipes, prices, options, makeId = uid) {
     );
     const input = { ...state, profile: { ...state.profile, stores: group } };
     try {
-      attempts.push(draftPlan(input, eligible, prices, options, false, makeId));
+      attempts.push(
+        draftPlan(input, eligible, prices, options, previous, false, makeId),
+      );
       const normal = attempts.at(-1).quote;
       if (normal.totals.total === null || normal.totals.total > normal.budget)
         attempts.push(
-          draftPlan(input, eligible, prices, options, true, makeId),
+          draftPlan(input, eligible, prices, options, previous, true, makeId),
         );
     } catch (error) {
       if (!error.details?.slot) throw error;
@@ -431,7 +496,8 @@ export function generatePlan(state, recipes, prices, options, makeId = uid) {
     (a, b) =>
       a.quote.totals.missing.length - b.quote.totals.missing.length ||
       Math.max(0, a.quote.totals.total - a.quote.budget) -
-        Math.max(0, b.quote.totals.total - b.quote.budget),
+        Math.max(0, b.quote.totals.total - b.quote.budget) ||
+      a.quote.totals.estimated - b.quote.totals.estimated,
   );
   const selected = attempts[0];
   assertCompleteQuote(selected.quote);

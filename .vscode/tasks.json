@@ -27,6 +27,13 @@
       "problemMatcher": []
     },
     {
+      "label": "Wellora: refresh Carrefour prices",
+      "type": "process",
+      "command": "node",
+      "args": ["scripts/refresh-carrefour-prices.js"],
+      "problemMatcher": []
+    },
+    {
       "label": "Wellora: unit tests",
       "type": "shell",
       "command": "npm",

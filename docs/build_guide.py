@@ -319,9 +319,9 @@ def import_and_budget():
         p("Whole-package example", "section"),
         commands("Need 600 g - use 200 g from pantry = 400 g remaining\nceil(400 / 500) = 1 pack\n1 × 6,250 millimes = 6.250 TND at checkout"),
         Spacer(1, 8),
-        p("The quote deducts compatible stock by expiry and compares whole packs or advertised weight increments. At 3.220 TND/kg and 500 g increments, 640 g of tomatoes requires ordering 1 kg. Existing receipts remain separate from estimates."),
+        p("The quote deducts compatible stock by expiry and compares whole packs or advertised weight increments. With a 500 g order increment, 640 g of tomatoes requires ordering 1 kg. A new week archives previous estimates and receipts in Shopping history."),
         p("Nutrition and revisions", "section"),
-        p("Generated meals follow the profile, portion guidance and priced ingredients. If needed, the planner tries cheaper meals by comparing the growing basket. It rejects incomplete checkout and blocks an over-budget save. Log snapshots preserve what was eaten."),
+        p("Generated meals follow the profile, portion guidance and priced ingredients. Only the selected days and meal types are replaced. The planner tries cheaper choices when needed and checks that checkout pricing still matches the preview when saving. Log snapshots preserve what was eaten."),
         p("Goal estimates use the Mifflin-St Jeor equation as a starting point. Logged steps stay separate from completed exercise estimates. " + source("Original resting-energy study", "https://pubmed.ncbi.nlm.nih.gov/2305711/"), "small"),
     ]
 
@@ -329,9 +329,9 @@ def import_and_budget():
 def operations():
     return heading("Developer guide 07 / Operations", "Run, verify and present") + [
         p("Run locally from the project root", "section"),
-        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:links\nnpm run seed\nnpm run dev"),
+        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:links\nnpm run import:retail-prices -- data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
         Spacer(1, 8),
-        p("After the base imports, load a current price snapshot with npm run import:retail-prices and the file paths in README.md. In VS Code, Wellora: run local app starts the dev app on port 5173. MongoDB Compass connects to the local server on port 27017. In Windows PowerShell, use npm.cmd.", "small"),
+        p("After the base imports, load a current price snapshot using the commands in README.md. The VS Code task Wellora: refresh Carrefour prices checks current listings. The dev app uses port 5173 and the Windows project database uses port 27018. In Windows PowerShell, use npm.cmd.", "small"),
         p("Verification", "section"),
         commands("npm test           # Unit and deterministic calculation checks\nnpm run test:api   # Real MongoDB, isolation, uploads and local SMTP\nnpm run build      # Vite production bundle\nnpm run test:browser  # Browser-to-API flow on the running app"),
         Spacer(1, 8),
