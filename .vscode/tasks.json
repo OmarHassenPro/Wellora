@@ -5,7 +5,7 @@
       "label": "Wellora: MongoDB (Windows)",
       "type": "process",
       "command": "node",
-      "args": ["scripts/start-mongo.js"],
+      "args": ["database/scripts/start-mongo.js", "--if-needed"],
       "problemMatcher": []
     },
     {
@@ -43,7 +43,7 @@
       "label": "Wellora: refresh Carrefour prices",
       "type": "process",
       "command": "node",
-      "args": ["scripts/refresh-carrefour-prices.js"],
+      "args": ["database/scripts/refresh-carrefour-prices.js"],
       "problemMatcher": []
     },
     {

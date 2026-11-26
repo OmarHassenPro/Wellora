@@ -5,15 +5,15 @@ import {
   normalUnit,
   priceIsUsable,
   productView,
-} from "../server/catalogue.js";
-import { quoteBasket } from "../server/planning-service.js";
-import { recipeCanBePriced, usableProductPrice } from "../server/prices.js";
-import { today, weekStart } from "../src/lib/core.js";
+} from "../backend/catalogue.js";
+import { quoteBasket } from "../backend/planning-service.js";
+import { recipeCanBePriced, usableProductPrice } from "../backend/prices.js";
+import { today, weekStart } from "../frontend/src/lib/core.js";
 import {
   shoppingEstimateStale,
   shoppingIsPast,
-} from "../src/lib/shoppingPrices.js";
-import { checkedListing } from "../scripts/refresh-carrefour-prices.js";
+} from "../frontend/src/lib/shoppingPrices.js";
+import { checkedListing } from "../database/scripts/refresh-carrefour-prices.js";
 
 test("pack bases normalize kilograms and litres without treating null as zero", () => {
   assert.equal(normalUnit("kg"), "g");

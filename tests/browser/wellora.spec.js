@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import sharp from "sharp";
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/ai", (route) =>
@@ -236,6 +237,43 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(
       page.getByRole("heading", { name: "Profile and preferences" }),
     ).toBeVisible();
+    const avatar = await sharp({
+      create: { width: 64, height: 64, channels: 3, background: "#347247" },
+    })
+      .png()
+      .toBuffer();
+    await page.getByLabel("Profile photo").setInputFiles({
+      name: "avatar.png",
+      mimeType: "image/png",
+      buffer: avatar,
+    });
+    await page.getByRole("button", { name: "Save profile" }).click();
+    await expect(
+      page.getByRole("img", { name: "Profile photo" }),
+    ).toHaveJSProperty("naturalWidth", 64);
+    await page.reload();
+    await expect(
+      page.getByRole("img", { name: "Profile photo" }),
+    ).toHaveJSProperty("naturalWidth", 64);
+
+    await page.goto("/settings");
+    await page.getByRole("button", { name: "Explore Pro" }).click();
+    const membership = page.getByRole("dialog");
+    await expect(membership.getByText("$9.99", { exact: true })).toBeVisible();
+    await expect(membership.getByText("$299", { exact: true })).toBeVisible();
+    await membership
+      .getByRole("button", { name: "Try simulated checkout" })
+      .click();
+    await membership.getByLabel("Fictional billing name").fill("Test Member");
+    await membership
+      .getByLabel("Fictional billing email")
+      .fill("member@example.test");
+    await membership
+      .getByRole("button", { name: "Simulate payment of $99.99" })
+      .click();
+    await expect(page.getByText("Pro · Yearly")).toBeVisible();
+    await page.reload();
+    await expect(page.getByText("Pro · Yearly")).toBeVisible();
 
     await page.goto("/recipes");
     const { recipes, pricedRecipeIds } = await (
@@ -538,7 +576,7 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
 
   const availability = {
     publicCoach: true,
-    text: false,
+    text: true,
     photos: false,
     foodPresets: [{ id: "lentil-soup", label: "Lentil soup · 1 bowl" }],
     topics: ["meals", "pantry"],
@@ -551,7 +589,8 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   const coachRequests = [];
   const coachResponse = Promise.withResolvers();
   await page.route("**/api/ai/coach", async (route) => {
-    coachRequests.push(route.request().postDataJSON());
+    const input = route.request().postDataJSON();
+    coachRequests.push(input);
     if (coachRequests.length === 1)
       return route.fulfill({
         status: 503,
@@ -561,8 +600,8 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
     return route.fulfill({
       json: {
         entry: {
-          topic: "Using pantry staples",
-          topicKey: "pantry",
+          topic: input.message || "Using pantry staples",
+          topicKey: input.topic,
           answer: "Try **lentils** with rice and the vegetables you have.",
           provider: "Groq",
           date: "2026-11-19T12:00:00.000Z",
@@ -590,35 +629,40 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   await expect(
     page.getByRole("heading", { name: "Wellness coach" }),
   ).toBeVisible();
-  await page.getByText("Use pantry staples", { exact: true }).click();
-  await expect(
-    page.getByRole("radio", { name: "Use pantry staples" }),
-  ).toBeChecked();
-  await expect(
-    page.getByRole("button", { name: "Write a question" }),
-  ).toHaveCount(0);
-  await page.getByRole("button", { name: "Ask coach" }).click();
+  const suggestion = page.getByRole("button", { name: "Use pantry staples" });
+  await suggestion.click();
   await expect(page.getByRole("alert")).toHaveText(
     "Coach is temporarily unavailable.",
   );
-  await page.getByRole("button", { name: "Ask coach" }).click();
-  const reply = page.getByRole("log", { name: "Latest coach reply" });
+  const message = page.getByLabel("Message", { exact: true });
+  await message.fill("What can I make with lentils?");
+  await expect(
+    page.getByRole("button", { name: "Send", exact: true }),
+  ).toBeDisabled();
+  await page.getByRole("checkbox", { name: /Share my message/ }).check();
+  await message.press("Enter");
+  const reply = page.getByRole("log", { name: "Coach messages" });
   try {
     const waiting = reply.getByRole("status");
     await expect(waiting).toHaveText("The coach is preparing a reply…");
-    await expect(waiting.locator(".working-indicator")).toHaveCSS(
+    await expect(waiting.locator(".thinking-panda")).toHaveJSProperty(
+      "complete",
+      true,
+    );
+    await expect(waiting.locator(".thinking-panda")).toHaveCSS(
       "animation-name",
       "none",
     );
   } finally {
     coachResponse.resolve();
   }
-  await expect(reply.getByText("AI response · Groq")).toBeVisible();
+  await expect(reply.getByText(/Groq/)).toHaveCount(0);
+  await expect(reply.getByText("What can I make with lentils?")).toBeVisible();
   await expect(reply.getByRole("status")).toHaveCount(0);
   await expect(reply.locator("strong")).toHaveText("lentils");
   expect(coachRequests).toEqual([
-    { topic: "pantry", contextTopics: [] },
-    { topic: "pantry", contextTopics: [] },
+    { topic: "pantry" },
+    { message: "What can I make with lentils?", consent: true },
   ]);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),

@@ -1,0 +1,359 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { Dialog, Field, Icon, Pill } from "./UI";
+import PhotoField from "./PhotoField";
+import RecipeFlag from "./RecipeFlag";
+import RecipeArtwork from "./RecipeArtwork";
+import { ingredientIcon } from "../data/ingredientIcons";
+import { featuredCouscous } from "../data/featuredCouscous";
+import { useApp } from "../context/AppContext";
+import { today, scaleNutrition, round, uid } from "../lib/core";
+import { post } from "../lib/api";
+import { savePhoto, removePhoto } from "../lib/photos";
+
+export function RecipeDetails({ recipe, onHide, onLog }) {
+  const { user, notify, db } = useApp();
+  const [reason, setReason] = useState("");
+  const [error, setError] = useState("");
+  if (!recipe) return null;
+  const blocked = Boolean(user?.profile?.allergies?.length);
+  const story = recipe.culture;
+  const currentRecipe = db.recipes.find((row) => row.id === recipe.id);
+  const productsByIngredient = new Map(
+    (currentRecipe?.ingredients || recipe.ingredients).map((part) => [
+      part.key,
+      part.groceryProducts,
+    ]),
+  );
+  async function report() {
+    try {
+      await post("/records/report", { recipeId: recipe.id, reason });
+      setReason("");
+      setError("");
+      notify("Recipe report sent.");
+    } catch (error) {
+      setError(error.message);
+    }
+  }
+  return (
+    <Dialog show onHide={onHide} title={recipe.name} wide>
+      <div className="recipe-detail-top">
+        <div className="detail-emoji">
+          <RecipeArtwork recipe={recipe} />
+        </div>
+        <div>
+          <Pill>
+            {recipe.reviewStatus === "draft"
+              ? "Editorial draft"
+              : recipe.reviewStatus}
+          </Pill>
+          <p className="recipe-origin">
+            <RecipeFlag recipe={recipe} />
+            {recipe.origin} · {recipe.category}
+          </p>
+          <span className="detail-meta">
+            <Icon name="clock" size={17} />
+            {recipe.prep} min prep · {recipe.cook} min cook · {recipe.servings}{" "}
+            servings
+          </span>
+          {recipe.id === featuredCouscous.id && (
+            <p className="recipe-kitchen-note">
+              {featuredCouscous.kitchenNote}
+            </p>
+          )}
+        </div>
+      </div>
+      <section className="recipe-story">
+        <h3>The story behind the dish</h3>
+        <p>{story?.paragraph}</p>
+        {recipe.originDetails?.association_not_exclusive_birthplace && (
+          <p className="form-hint">
+            Shown by cultural association. The dish has regional or adapted
+            variations.
+          </p>
+        )}
+        <p className="form-hint">
+          {story?.verification_status?.replaceAll("_", " ")}
+        </p>
+        {story?.source_urls?.length > 0 && (
+          <ul>
+            {story.source_urls
+              .filter((url) => /^https?:\/\//.test(url))
+              .map((url, index) => (
+                <li key={url}>
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {story.source_ids?.[index]?.replaceAll("_", " ") ||
+                      expandedSource(url)}
+                  </a>
+                </li>
+              ))}
+          </ul>
+        )}
+      </section>
+      <div className="nutrition-pills">
+        {Object.entries(recipe.nutrition).map(([key, value]) => (
+          <div key={key}>
+            <strong>{value ?? "Unknown"}</strong>
+            <small>{key === "calories" ? "kcal" : `g ${key}`}</small>
+          </div>
+        ))}
+      </div>
+      <p className="form-hint">
+        Estimated nutrition per serving. {recipe.servingSize?.description}
+        {recipe.nutritionDetails?.sodium_mg == null
+          ? " Sodium is unknown."
+          : ` Sodium ${recipe.nutritionDetails.sodium_mg} mg.`}
+      </p>
+      {recipe.adaptations?.length > 0 && (
+        <p className="note-box">
+          <strong>Grocery adaptation</strong>
+          <br />
+          {recipe.adaptations.join(" ")}
+        </p>
+      )}
+      <div className={blocked ? "alert-banner" : "note-box"}>
+        <div>
+          {recipe.knownAllergens?.length > 0 && (
+            <strong>
+              Listed allergens include{" "}
+              {recipe.knownAllergens
+                .map((name) => name.replaceAll("_", " "))
+                .join(", ")}
+              .{" "}
+            </strong>
+          )}
+          {recipe.allergenUncertainty ||
+            "Check actual labels and cross-contact for each ingredient."}
+          {blocked &&
+            " Use manual logging after checking product labels for your saved allergies."}
+        </div>
+      </div>
+      <div className="recipe-detail-grid">
+        <section>
+          <h3>Ingredients for the full recipe</h3>
+          <ul className="ingredient-list">
+            {recipe.ingredients.map((item, index) => (
+              <li key={`${item.key}-${index}`}>
+                <div>
+                  <span className="ingredient-icon" aria-hidden="true">
+                    {ingredientIcon(item)}
+                  </span>
+                  {item.name}
+                  <small className="d-block muted">{item.weight_basis}</small>
+                  {user &&
+                    (productsByIngredient.get(item.key) || []).map(
+                      (product) => (
+                        <Link
+                          className="ingredient-grocery-link"
+                          key={product.id}
+                          to={`/groceries?${new URLSearchParams({ product: product.id })}`}
+                        >
+                          {product.store} · {product.name}
+                        </Link>
+                      ),
+                    )}
+                </div>
+                <strong>
+                  {item.quantity} {item.unit}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section>
+          <h3>Cooking instructions</h3>
+          <ol className="cooking-steps">
+            {recipe.instructions.map((step, index) => (
+              <li key={step}>
+                <span>{index + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+          {recipe.tags.length > 0 && (
+            <p className="form-hint">{recipe.tags.join(" · ")}</p>
+          )}
+        </section>
+      </div>
+      {onLog && (
+        <button
+          className="btn-primary full-width"
+          disabled={blocked}
+          onClick={() => onLog(recipe)}
+        >
+          <Icon name="plus" size={18} /> Log this meal
+        </button>
+      )}
+      {user && (
+        <details className="recipe-story">
+          <summary>Report a catalogue issue</summary>
+          <Field
+            label="What should we check?"
+            name="recipe-issue"
+            value={reason}
+            maxLength={600}
+            onChange={(event) => setReason(event.target.value)}
+          />
+          {error && (
+            <p role="alert" className="form-error">
+              {error}
+            </p>
+          )}
+          <button
+            type="button"
+            className="btn-soft"
+            disabled={reason.trim().length < 5}
+            onClick={report}
+          >
+            Send report
+          </button>
+        </details>
+      )}
+    </Dialog>
+  );
+}
+
+function expandedSource(url) {
+  return new URL(url).hostname.replace(/^www\./, "");
+}
+
+export function LogRecipeDialog({ recipe, entry, onHide }) {
+  const { user, mutate, notify } = useApp();
+  const [servings, setServings] = useState(entry?.servings || 1);
+  const [date, setDate] = useState(entry?.date || today());
+  const [slot, setSlot] = useState(entry?.slot || recipe.category);
+  const [deduct, setDeduct] = useState(false);
+  const [saveMeal, setSaveMeal] = useState(false);
+  const [file, setFile] = useState(null);
+  const [crop, setCrop] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [requestId] = useState(uid);
+  const n = scaleNutrition(recipe.nutrition, servings);
+  const blocked = Boolean(user.profile?.allergies?.length);
+
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    let photo;
+    try {
+      if (file) photo = await savePhoto(file, "meal", crop);
+      await mutate("/records/food", {
+        id: requestId,
+        date,
+        slot,
+        servings,
+        recipeId: recipe.id,
+        planId: entry?.id,
+        mode: "recipe",
+        photo,
+        saveMeal,
+        deduct,
+      });
+      notify("Meal added to your food log.");
+      onHide();
+    } catch (error) {
+      if (photo) await removePhoto(photo).catch(() => {});
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Dialog show onHide={onHide} title={`Log ${recipe.name}`}>
+      <form onSubmit={save}>
+        <div className="log-recipe-hero">
+          <span>
+            <RecipeArtwork recipe={recipe} />
+          </span>
+          <div>
+            <h3>{round(n.calories)} kcal</h3>
+            <p>
+              {round(n.protein)} g protein · {round(n.carbs)} g carbs ·{" "}
+              {round(n.fat)} g fat · estimated
+            </p>
+          </div>
+        </div>
+        <div className="form-grid">
+          <Field
+            label="Date"
+            name="log-date"
+            type="date"
+            value={date}
+            max={today()}
+            readOnly={Boolean(entry)}
+            required
+            onChange={(event) => setDate(event.target.value)}
+          />
+          <Field label="Meal" id="log-slot">
+            <select
+              id="log-slot"
+              value={slot}
+              disabled={Boolean(entry)}
+              onChange={(event) => setSlot(event.target.value)}
+            >
+              {["Breakfast", "Lunch", "Dinner", "Snack"].map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </Field>
+          <Field
+            label="Servings eaten"
+            name="servings"
+            type="number"
+            min=".1"
+            max="30"
+            step=".1"
+            value={servings}
+            required
+            onChange={(event) => setServings(Number(event.target.value))}
+          />
+        </div>
+        {!user.demo && (
+          <PhotoField
+            name="recipe-meal-photo"
+            file={file}
+            onChange={setFile}
+            crop={crop}
+            onCrop={setCrop}
+            onRemove={() => setFile(null)}
+          />
+        )}
+        <label className="check-label">
+          <input
+            type="checkbox"
+            checked={deduct}
+            onChange={(event) => setDeduct(event.target.checked)}
+          />
+          Deduct matching ingredients from My kitchen
+          {entry?.extra
+            ? `, including ${entry.extra} extra servings cooked`
+            : ""}
+        </label>
+        <label className="check-label">
+          <input
+            type="checkbox"
+            checked={saveMeal}
+            onChange={(event) => setSaveMeal(event.target.checked)}
+          />{" "}
+          Save meal for reuse
+        </label>
+        {error && (
+          <p role="alert" className="form-error">
+            {error}
+          </p>
+        )}
+        <button
+          className="btn-primary full-width"
+          disabled={busy || blocked}
+          type="submit"
+        >
+          <Icon name="check" size={18} />
+          {busy ? "Saving…" : "Confirm meal"}
+        </button>
+      </form>
+    </Dialog>
+  );
+}

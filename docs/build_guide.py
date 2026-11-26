@@ -154,7 +154,7 @@ def frame(canvas, doc):
     canvas.drawString(MARGIN + 6, 34, "WELLORA    /    CLASSROOM EDITION")
     canvas.drawRightString(PAGE_WIDTH - MARGIN - 6, 34, f"{page:02d} / {PAGE_COUNT:02d}")
     if page == 1:
-        mark = ImageReader(str(ROOT / "public/brand/mark.png"))
+        mark = ImageReader(str(ROOT / "frontend/public/brand/mark.png"))
         canvas.drawImage(mark, MARGIN + 6, PAGE_HEIGHT - 158, width=49, height=37, mask="auto")
     canvas.restoreState()
 
@@ -184,7 +184,7 @@ def demo_one(captures):
                    "Use Amine’s fictional classroom account to show an existing journal, then register a separate account to explain profile setup.") + steps([
         ("Open Wellora.", "Launch <b>Wellora: run local app</b> in VS Code and open <b>127.0.0.1:5173</b>. The wordmark reveal takes three seconds. Skip intro and reduced motion are both supported."),
         ("Sign in as Amine.", "Use <b>amine@wellora.com</b> and the classroom password <b>12345678</b>. Today shows the planned meals, food totals, activity, next basket and weight trend."),
-        ("Show a new account.", "In a separate browser session, register with a first name, username, email, password and the 18+ confirmation. Browse Recipes, then open Profile and its separate Finish setup checklist."),
+        ("Show a new account.", "In a separate browser session, register with a full name, username, email, password and the 18+ confirmation. Browse Recipes, then open Profile and its separate Finish setup checklist."),
         ("Show persistence.", "Open the same fictional account in a second browser session after making a small permitted edit. The server returns the same MongoDB journal. Use personal accounts for private photos."),
     ]) + screenshot(captures, "today.png", "Wellora running locally. Today presents Amine’s fictional journal and daily targets.") + [
         callout("Suggested presentation time", "Spend about two minutes here. Use the next page for the main planning, checkout and logging demonstration.")]
@@ -211,13 +211,13 @@ def react_pages():
         ("Onboarding.jsx · Onboarding", "Guides adult members through profile, goals, budget, check-in preferences and daily targets. Sends one validated setup request."),
         ("Dashboard.jsx · Dashboard", "Today’s view joins the member’s plans, logs, exercise, steps, shopping and check-ins. Meter, Nutrition and Movement are private components in the same file."),
         ("Planner.jsx · Planner", "Day/week view, recipe picker, swaps, servings and leftovers. Preview and confirmation are separate requests. The prior week version is available in history."),
-        ("Recipes.jsx · Recipes", "Searches catalogue names, ingredients and diet tags. Shows draft recipes, favourites and quick filters, and opens recipe details and meal logging."),
+        ("Recipes.jsx · Recipes", "Searches names, ingredients and diet tags. Shows illustrated recipe cards and opens recipe details with ingredient emoji and meal logging."),
         ("Shopping.jsx · Shopping", "Three routes for the basket, My kitchen and catalogue. Supports package choices, actual spend, receipt undo, pantry edits, price provenance and exports."),
         ("FoodLog.jsx · FoodLog", "Logs foods, drinks, custom meals, reusable meals and approved estimates. Shows daily macros, remaining targets when available, and private meal photos."),
         ("Activity.jsx · Activity", "Records one daily step total and completed timed exercise. Uses activity type, intensity, duration and recorded weight for estimated active calories."),
         ("Progress.jsx · Progress", "Weekly/monthly check-in editing, private progress photos, trends, achievements, goal history and target revisions."),
-        ("Settings.jsx · Settings", "Profile checklist and editable preferences, starting weight, targets, avatar, appearance, account export and deletion."),
-        ("Coach.jsx · Coach", "Shows AI availability and the owner’s coach conversation. Sends a general topic or a consented question to an eligible provider."),
+        ("Settings.jsx · Settings", "Profile and avatar editing, targets, appearance, membership, account export and deletion."),
+        ("Coach.jsx · Coach", "Shows the owner’s chat and suggested questions. Typed follow-ups send recent chat context with consent."),
         ("Admin.jsx · Admin", "Role-gated management of accounts, products, manual price verification, recipe reviews, ingredient flags, reports and aggregate counts."),
     ]
     first = heading("Developer guide 01 / React", "From login to meal planning",
@@ -240,14 +240,14 @@ def react_components():
         table([
             ("Layout", "Protected outlet, desktop links, mobile top navigation, account and notification menus, classroom banner and toast actions."),
             ("ProfileFields", "Reuses form sections across Finish setup and Settings. initialProfile supplies a starting form shape, including store and check-in defaults."),
-            ("ThemeControl", "Three-way system/light/dark control. AppProvider applies the chosen mode and public/theme.js sets it before React renders."),
+            ("ThemeControl", "Three-way system/light/dark control. AppProvider applies the chosen mode and frontend/public/theme.js sets it before React renders."),
             ("RecipeDetails", "Recipe story and source links, prep/cook time, ingredient bases, substitutions and allergen uncertainty. Posts reports."),
             ("LogRecipeDialog", "Confirms servings, date, private meal photo, pantry deduction and save-for-reuse for a catalogue recipe."),
             ("FoodEstimate", "Checks provider capabilities, presents consent controls and returns an editable text/photo estimate draft."),
             ("PhotoField", "File picker, temporary preview, optional centre crop and removal controls. The local server validates, processes and stores the image."),
             ("Icon · Brand", "Icon draws the existing UI glyphs. Brand places the supplied PNG mark beside a theme-coloured wordmark."),
             ("PageHeading · Empty · Field", "Consistent screen headings and actions, helpful empty states, accessible labelled inputs, errors and hints."),
-            ("WorkingStatus", "Announces actions in progress while the planner prices a basket, Coach prepares a reply, or food nutrition is estimated."),
+            ("WorkingStatus · RecipeArtwork · Membership", "Shows progress and the AI panda, displays recipe photos by ID and presents membership and simulated checkout."),
             ("Dialog · Confirm · Pill", "Modal wrapper around React Bootstrap, reusable confirmation action, and compact status label."),
             ("ProgressLine · NutritionRing", "Render accessible quantities against nutrient or activity targets."),
             ("WeightChart · Photo", "WeightChart draws a labelled trend of stored check-ins. Photo renders an owner-scoped server URL."),
@@ -268,9 +268,9 @@ def express_routes():
             ("planner.js · /api/planner", "POST choices, preview, apply, entry/preview, entry and entry/remove. Validates the store policy and full checkout before saving a new meal or plan."),
             ("shopping.js · /api/shopping", "POST refresh, item, custom, purchase, remove, pantry and pantry/remove. Rebuilds estimates, updates packages, records receipts and atomically changes stock."),
             ("records.js · /api/records", "POST update, food, food/remove, progress and report. Validates member changes, computes nutrition and exercise estimates, and updates check-in history."),
-            ("photos.js · /api/photos", "POST an image, GET or DELETE by ID. Sharp validates format and dimensions, rotates, crops, resizes and writes metadata-free WebP. Owners retrieve their own files."),
+            ("photos.js · /api/photos", "POST an image, GET or DELETE by ID. Sharp validates format and dimensions, rotates, crops, resizes and writes metadata-free WebP. Owners retrieve their own files. New avatars live in MongoDB."),
             ("admin.js · /api/admin, /api/account", "GET aggregate counts and protected queues. POST account, product, product/hide, recipe and report moderation. DELETE /api/account removes the caller’s normal account."),
-            ("ai.js · /api/ai", "GET capabilities and conversation. POST coach, food and food-photo. Filters providers by capability and permission; bounds time and validates results."),
+            ("ai.js · /api/ai · billing.js", "Coach and estimates check consent and plan. POST /api/billing/simulate applies a Pro term with no charge."),
         ], [153, WIDTH - 153]),
         Spacer(1, 11),
         p("<b>Shared server services.</b> journal.js checks owner and revision. prices.js resolves usable retailer prices and ingredient matches. planning-service.js ranks meals and quotes packages or loose weights. http.js handles validation responses. seed.js creates classroom users and preserves existing edits.", "small"),
@@ -297,7 +297,7 @@ def data_model():
             ("recipes", "Unique recipeId, immutable source payload for that import, deterministic content version, and editorial review state/history. A plan stores the selected recipe version plus a snapshot."),
             ("products and stores", "Store names identify Carrefour and Monoprix. A Product preserves raw input, source coordinates and price history. Its separate retail observation carries an online source or flyer and validity details."),
             ("ingredientlinks", "Unique ingredient ID, unit and preparation key. Candidates reference Product source IDs. Reviewed retailer matches survive source reimports. Allergen verification is a separate field."),
-            ("photofiles", "Unique opaque photo ID, owner, kind and rendered size. A journal entry references the ID. The actual file sits in the ignored upload directory."),
+            ("photofiles", "Private photo ID, owner and size. Avatars can include WebP bytes. Meal and progress photos use the private upload directory."),
             ("reports", "Owned reports link to a recipe ID. Admins see the issue and moderation status, without reading anyone’s private journal."),
             ("coachthreads and aiusages", "One bounded CoachThread per owner. AiUsage uses owner/day uniqueness for the quota and expires with a TTL."),
         ], [155, WIDTH - 155]), Spacer(1, 12),
@@ -308,7 +308,7 @@ def data_model():
 def import_and_budget():
     return heading("Developer guide 06 / Data", "Sources, rules and checkout") + [
         p("Imports and cross-check", "section"),
-        p("scripts/import-catalogue.js imports the workbook ALL sheet by named headers. Source keys include store and row provenance plus an ordinal for duplicate identities. Raw prices and quantities remain distinct from normalized millimes and package bases."),
+        p("database/scripts/import-catalogue.js imports the workbook ALL sheet by named headers. Source keys include store and row provenance plus an ordinal for duplicate identities. Raw prices and quantities remain distinct from normalized millimes and package bases."),
         p("The grocery PDF comparison extracted its existing text and reconciled 5,507 rows across all category sections. It found 99 Monoprix note differences. The cookbook comparison verified the same 191 IDs in the JSON and PDF."),
         table([
             ("5,235 Carrefour", "Site-price snapshots. The 624 Carrefour sold-by-weight rows with unknown units are kept and excluded from automatic pricing."),
@@ -329,7 +329,7 @@ def import_and_budget():
 def operations():
     return heading("Developer guide 07 / Operations", "Run, verify and present") + [
         p("Run locally from the project root", "section"),
-        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:links\nnpm run import:retail-prices -- data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
+        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:links\nnpm run import:retail-prices -- database/data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
         Spacer(1, 8),
         p("After the base imports, load a current price snapshot using the commands in README.md. The VS Code task Wellora: refresh Carrefour prices checks current listings. The dev app uses port 5173 and the Windows project database uses port 27018. In Windows PowerShell, use npm.cmd.", "small"),
         p("Verification", "section"),
@@ -337,8 +337,8 @@ def operations():
         Spacer(1, 8),
         p("The checked flow covers signup, separate setup, recipe stories, checkout, exports, food and movement records, progress, shared sessions, responsive navigation and the three-second reveal. SMTP was exercised with a local capture. AI fallback and refusal logic was tested with simulated responses."),
         p("Optional online services and the $0 requirement", "section"),
-        p("Provider order is Gemini 4 Hydrogen, Groq GPT-OSS 120B, then OpenRouter Free Models Router. Preset coach topics and food portions carry no private records. Custom text and photos stay disabled by default. Gemini and Groq require confirmed Free accounts. OpenRouter requests have zero price ceilings. SMTP and provider credentials belong in the ignored server environment."),
-        p("For a future classroom release, evaluate a Vercel Hobby subdomain, MongoDB Atlas Free, and Supabase Free private storage. Replace local disk uploads before any stateless deployment. Check eligibility and allowance behavior, and pause affected features when quotas run out to avoid charges. "
+        p("Provider order is Gemini 4 Hydrogen, Groq GPT-OSS 120B, then OpenRouter Free Models Router. Preset coach topics and food portions carry no private records. Typed chat needs an eligible provider and consent. Pro photo estimates also check membership. Gemini and Groq require confirmed Free accounts. OpenRouter requests have zero price ceilings. SMTP and provider credentials belong in the ignored server environment."),
+        p("The project separates frontend, backend and database. Configure the ignored MONGODB_URI to use an Atlas Free cluster. Replace local disk uploads before any stateless deployment. Check eligibility and allowance behavior, and pause affected features when quotas run out to avoid charges. "
           + " · ".join([source("Vercel Hobby", "https://vercel.com/docs/plans/hobby"),
                         source("Atlas Free", "https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/"),
                         source("Supabase private buckets", "https://supabase.com/docs/guides/storage/buckets/fundamentals"),

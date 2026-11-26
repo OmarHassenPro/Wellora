@@ -7,9 +7,9 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
 import sharp from "sharp";
-import { config, connectDatabase } from "../server/config.js";
-import { createApp } from "../server/app.js";
-import { hashPassword } from "../server/auth.js";
+import { config, connectDatabase } from "../backend/config.js";
+import { createApp } from "../backend/app.js";
+import { hashPassword } from "../backend/auth.js";
 import {
   User,
   Session,
@@ -17,9 +17,9 @@ import {
   IngredientLink,
   Product,
   Recipe,
-} from "../server/models.js";
-import { ingredientKey } from "../server/catalogue.js";
-import { addDays, today, weekStart } from "../src/lib/core.js";
+} from "../database/models.js";
+import { ingredientKey } from "../backend/catalogue.js";
+import { addDays, today, weekStart } from "../frontend/src/lib/core.js";
 
 let server;
 let base;
@@ -696,6 +696,24 @@ test("uploads are private, stripped of metadata, linked to a log, and removed wi
     503,
   );
   assert.equal((await request("/admin", undefined, first.cookie)).status, 403);
+});
+
+test("simulated checkout persists access and enforces the Pro photo gate", async () => {
+  const identity = { ...input, username: "plan-member", email: "plan@example.com" };
+  const { cookie, data } = await request("/auth/register", identity);
+  assert.equal(data.user.membership.tier, "free");
+  assert.equal((await request("/ai/food-photo", {}, cookie)).status, 403);
+  assert.equal((await request("/billing/simulate", { plan: "custom" }, cookie)).status, 400);
+  const checkout = await request("/billing/simulate", { plan: "lifetime" }, cookie);
+  assert.equal(checkout.status, 200);
+  const plan = { tier: "pro", plan: "lifetime", expiresAt: null, simulated: true };
+  assert.deepEqual(checkout.data.user.membership, plan);
+  assert.deepEqual((await request("/auth/session", undefined, cookie)).data.user.membership, plan);
+  assert.equal((await request("/billing/simulate", { plan: "monthly" }, cookie)).status, 409);
+  assert.equal((await request("/billing/simulate", { plan: "lifetime" }, cookie)).status, 200);
+  const photo = await request("/ai/food-photo", {}, cookie);
+  assert.equal(photo.status, 400);
+  assert.match(photo.data.error, /cropped food-only photo/);
 });
 
 test("password recovery sends a one-time link and revokes existing sessions", async () => {

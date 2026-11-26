@@ -33,10 +33,10 @@ async function launch() {
   }
 
   const children = [
-    spawn(process.execPath, ["--watch", "server/index.js"], {
+    spawn(process.execPath, ["--watch", "backend/index.js"], {
       stdio: "inherit",
     }),
-    spawn(process.execPath, ["node_modules/vite/bin/vite.js", ...viteArgs], {
+    spawn(process.execPath, ["node_modules/vite/bin/vite.js", "frontend", ...viteArgs], {
       stdio: "inherit",
     }),
   ];

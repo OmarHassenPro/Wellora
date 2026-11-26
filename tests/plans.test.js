@@ -1,13 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { foods, recipes, products } from "../src/data/catalog.js";
-import { addDays, weekStart, today, shoppingTotals } from "../src/lib/core.js";
+import { foods, recipes, products } from "../frontend/src/data/catalog.js";
+import { addDays, weekStart, today, shoppingTotals } from "../frontend/src/lib/core.js";
 import {
   fitsProfile,
   listFromPlan,
   revisePlan,
   reviseTargetPlan,
-} from "../src/lib/plans.js";
+} from "../frontend/src/lib/plans.js";
 
 const date = today(),
   week = weekStart(date);

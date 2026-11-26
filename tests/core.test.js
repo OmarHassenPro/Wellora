@@ -21,7 +21,7 @@ import {
   stepDistance,
   validateTargets,
   estimateTargets,
-} from "../src/lib/core.js";
+} from "../frontend/src/lib/core.js";
 const foods = [
   {
     id: "oats",

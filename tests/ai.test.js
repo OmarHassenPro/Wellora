@@ -6,7 +6,7 @@ import {
   providerCall,
   providers,
   SafetyRefusal,
-} from "../server/ai.js";
+} from "../backend/ai.js";
 
 const localConfig = {
   GEMINI_API_KEY: "fake-gemini-key",

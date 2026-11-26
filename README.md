@@ -24,9 +24,19 @@ On Windows, open the project folder in VS Code and press **F5** with **Wellora i
 
 The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. On Windows, the project starts MongoDB on loopback port 27018 and keeps its existing database in `.wellora/mongo`. If an older local `.env` points to port 27017 and you use the project database, update `MONGODB_URI` to `mongodb://127.0.0.1:27018/wellora` and restart the app. Set `MONGOD_PATH` if MongoDB is installed in a custom location.
 
-To inspect the Windows project database in MongoDB Compass, connect to `mongodb://127.0.0.1:27018` and open `wellora`. On macOS or Linux, start your MongoDB instance on port 27017 before running `npm run dev`. To use a different server on any platform, set `MONGODB_URI`, start that server and run `npm run dev`. Atlas is optional for a future hosted deployment.
+To inspect the Windows project database in MongoDB Compass, connect to `mongodb://127.0.0.1:27018` and open `wellora`. On macOS or Linux, start your MongoDB instance on port 27017 before running `npm run dev`. To use a different server on any platform, set `MONGODB_URI`, start that server and run `npm run dev`. The app accepts MongoDB Atlas through the same Mongoose connection.
 
 Run `npm run build` followed by `npm start` to serve the compiled frontend and API together on port 5000. Stop the dev task first if it already holds that port. `npm run api:watch` and `npm run web` are available as separate processes. Set `APP_ORIGIN` and `RESET_URL` to the actual browser origin and reset page URL when changing the local address.
+
+## Use MongoDB Atlas
+
+Wellora is a MERN app. React and Vite are in `frontend/`, Node.js and Express are in `backend/`, and the MongoDB connection, schemas and catalogue tools are in `database/`. The default development database lives on the local machine.
+
+1. Create a Free Atlas cluster, add a database user with access to the `wellora` database, and add your current IP address in Network Access.
+2. For a fresh database, set `MONGODB_URI` in the ignored root `.env` to the Atlas connection string with `/wellora` in its path, then use the import and seed commands below.
+3. To preserve existing accounts and records, stop the app and back up the local `wellora` database with `mongodump --archive`. Restore that archive into an empty Atlas target using `mongorestore --archive`. Keep the archive private. Verify the restored catalogue and member records before switching `MONGODB_URI` and restarting. Preserve the private upload directory on the server that runs Express. Current avatars are stored inside MongoDB, while meal and progress photos still use that directory.
+
+[Connect to an Atlas cluster](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/) · [Restore an existing database into Atlas](https://www.mongodb.com/docs/atlas/import/mongorestore/)
 
 ## Import the catalogues and seed accounts
 
@@ -45,7 +55,7 @@ npm.cmd run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json 
 npm.cmd run import:grocery -- private/sources/grocery_database.xlsx
 npm.cmd run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json
 npm.cmd run import:links
-npm.cmd run import:retail-prices -- data/retail-prices/carrefour-2026-11-19.json data/retail-prices/monoprix-2026-11-19.json
+npm.cmd run import:retail-prices -- database/data/retail-prices/carrefour-2026-11-19.json database/data/retail-prices/monoprix-2026-11-19.json
 npm.cmd run refresh:carrefour
 npm.cmd run seed
 ```
@@ -55,8 +65,8 @@ The workbook import validates headers and types, preserves distinct duplicates a
 Run the comparison independently of MongoDB. It reads PDF text and table geometry without OCR.
 
 ```powershell
-py -m pip install -r scripts/catalogue-requirements.txt
-py scripts/crosscheck_catalogue.py private/sources/grocery_database.xlsx private/sources/monoprix_carrefour_products.pdf private/sources/Wellora_Recipe_Catalogue_191.json private/sources/Wellora_Illustrated_Recipe_Cookbook_191.pdf .wellora/catalogue-crosscheck.json
+py -m pip install -r database/scripts/catalogue-requirements.txt
+py database/scripts/crosscheck_catalogue.py private/sources/grocery_database.xlsx private/sources/monoprix_carrefour_products.pdf private/sources/Wellora_Recipe_Catalogue_191.json private/sources/Wellora_Illustrated_Recipe_Cookbook_191.pdf .wellora/catalogue-crosscheck.json
 ```
 
 - The 223-page grocery PDF reconciled all 5,507 rows and each section count. Compared fields differ in 99 Monoprix notes. Workbook-only fields and extracted rows are recorded in the local report.
@@ -96,13 +106,21 @@ React pages + AppProvider  →  same-origin Express API  →  Mongoose / MongoDB
                                     └──────────────────→  private WebP directory
 ```
 
-`src/components` contains shared UI and profile forms. `src/pages` contains the feature screens. `src/context/AppContext.jsx` restores the cookie-based session, fetches the recipe catalogue, serializes record changes, and refreshes shared records on focus. Local storage holds appearance preferences. Each protected route derives the user from the server session.
+`frontend/src/components` contains shared UI and profile forms. `frontend/src/pages` contains the feature screens. `frontend/src/context/AppContext.jsx` restores the cookie-based session, fetches the recipe catalogue, serializes record changes, and refreshes shared records on focus. Local storage holds appearance preferences. Each protected route derives the user from the server session.
 
-`server/app.js` mounts the routers. `server/planning-service.js` ranks saved recipes against meal slots, nutrition targets and dietary preferences, then tries a lower-cost candidate plan. `server/journal.js` uses an owner and revision condition for every personal write. The MongoDB journal intentionally embeds the plan, grocery list, pantry and personal records so a purchase and its pantry update use one atomic document write on local standalone MongoDB. Plan snapshots retain their recipe version and goal reference. Checkout stores the package and price snapshot separately.
+`backend/app.js` mounts the routers. `backend/planning-service.js` ranks saved recipes against meal slots, nutrition targets and dietary preferences, then tries a lower-cost candidate plan. `backend/journal.js` uses an owner and revision condition for every personal write. The MongoDB journal intentionally embeds the plan, grocery list, pantry and personal records so a purchase and its pantry update use one atomic document write on local standalone MongoDB. Plan snapshots retain their recipe version and goal reference. Checkout stores the package and price snapshot separately.
 
 Prices use integer millimes. Packaged goods round up to whole packs after pantry stock is deducted. For loose goods, the estimate rounds up to the retailer's advertised order increment and multiplies that weight by the listed rate. With 500 g order increments, a 640 g tomato requirement with an empty pantry needs 1 kg at checkout. Retail weights are as sold, and trims can affect the usable portion. Refresh stale checkout estimates from Shopping. Starting this week's list saves the previous list and receipts in Shopping history.
 
 Targets start with a Mifflin–St Jeor resting-energy estimate, adjusted by usual activity and the user’s goal. Nutrition from the recipe catalogue is an illustrative proxy. Allergy safety requires verified package labels and cross-contact information. Members with saved allergies can browse these drafts and log manually after checking their ingredients. Steps and completed activity are tracked separately, with active calories estimated from logged exercise. [Original resting-energy study](https://pubmed.ncbi.nlm.nih.gov/2305711/)
+
+## Free and Pro
+
+Open **Settings → Your plan** to see your membership or try the simulated checkout on a personal member account. Prices are $9.99 USD per month, $99.99 USD per year, and $299 USD once for lifetime access. Enter fictional contact details and use the supplied test card. The contact fields stay in the browser and nothing is charged. Monthly and yearly simulations expire at the end of their stated term. They do not auto-renew.
+
+Free includes recipes, planning, shopping, pantry, logs, activity, progress and standard AI chat when configured. Pro raises the daily allowance to twice the Free allowance, capped at 50, and unlocks AI photo estimates when an eligible photo provider is enabled. Express checks access and MongoDB saves the selected plan. Simulation is enabled by default in development and off in production unless `BILLING_ALLOW_SIMULATION=true` is explicitly set.
+
+Recipe photographs are visual illustrations generated from catalogue recipes. The featured couscous uses the existing editorial image. Ingredient details retain their quantities and labels next to the emoji.
 
 ## Optional email and AI
 
@@ -118,7 +136,7 @@ Targets start with a Mifflin–St Jeor resting-energy estimate, adjusted by usua
 
 Add keys to the ignored server `.env` without a `VITE_` prefix and restart the API. Each provider requires its own `*_ZERO_COST_CONFIRMED=true`. Gemini and Groq offer free usage but also have billed tiers. Confirm that the Gemini project and Groq organization are on Free with paid billing disabled before enabling them. OpenRouter requests are restricted to its free router and sent with zero price ceilings for prompts, completions, images, and requests. The API skips disabled providers, tries the next one on errors or invalid replies, and stops on explicit safety refusals. Each member has a daily AI allowance. [Gemini Developer API pricing](https://aistudio.google.com/docs/pricing#gemini-4-hydrogen) · [Groq Free Plan limits](https://console.groq.com/docs/rate-limits) · [OpenRouter free routing](https://openrouter.ai/openrouter/free)
 
-Coach topics and food reference portions use preset prompts. They carry no profile, journal, account or photo data. Custom descriptions and food photos remain off by default and require an eligible provider and the member’s consent. OpenRouter private-input requests additionally require zero retention and deny data collection. Food estimates stay editable until the member confirms them in the log. Recipes, meal planning and manual logging work without any providers. [Gemini API terms](https://ai.google.dev/gemini-api/terms) · [OpenRouter routing controls](https://openrouter.ai/docs/guides/routing/provider-selection)
+Coach suggestions and food reference portions use preset prompts. The Coach also accepts typed messages when private text is enabled for an eligible provider. After the member opts in, a typed request includes up to four recent exchanges for follow-ups. The app never attaches the member’s profile, account details or journal. Food photos require Pro, an eligible provider and consent. See Groq’s Data Controls before enabling `GROQ_ALLOW_PRIVATE_TEXT`. OpenRouter private-input requests additionally require zero retention and deny data collection. Food estimates stay editable until the member confirms them in the log. Recipes, meal planning and manual logging work without any providers. [Gemini API terms](https://ai.google.dev/gemini-api/terms) · [Groq data controls](https://console.groq.com/docs/your-data) · [OpenRouter routing controls](https://openrouter.ai/docs/guides/routing/provider-selection)
 
 ## Tests and verification
 

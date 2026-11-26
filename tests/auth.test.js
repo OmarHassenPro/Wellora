@@ -8,7 +8,7 @@ import {
   registrationDetails,
   sessionMember,
   updateOwnAccount,
-} from "../src/lib/auth.js";
+} from "../frontend/src/lib/auth.js";
 
 const details = {
   firstName: " Mariem ",
