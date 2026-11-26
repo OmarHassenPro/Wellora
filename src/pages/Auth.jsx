@@ -264,7 +264,6 @@ export default function Auth() {
       !user && !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const closeIntro = useCallback(() => setIntro(false), []);
-  const [toolkitActive, setToolkitActive] = useState(false);
   const [previewButton, setPreviewButton] = useState(null);
   useEffect(() => {
     if (!previewButton) return;
@@ -294,14 +293,6 @@ export default function Auth() {
     return (
       <Navigate to={user.role === "admin" ? "/admin" : "/today"} replace />
     );
-  function showSection(id) {
-    setToolkitActive(id === "toolkit");
-    document.getElementById(id)?.scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth",
-    });
-  }
   return (
     <div className="landing" id="overview">
       <a
@@ -320,24 +311,16 @@ export default function Auth() {
           <button
             className="home-brand"
             aria-label="Wellora home"
-            onClick={() => showSection("overview")}
+            onClick={() =>
+              document.getElementById("overview")?.scrollIntoView({
+                behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "auto"
+                  : "smooth",
+              })
+            }
           >
             <Brand />
           </button>
-          <nav className="visitor-links" aria-label="Welcome navigation">
-            <button
-              className={!toolkitActive ? "current" : ""}
-              onClick={() => showSection("overview")}
-            >
-              Overview
-            </button>
-            <button
-              className={toolkitActive ? "current" : ""}
-              onClick={() => showSection("toolkit")}
-            >
-              The toolkit
-            </button>
-          </nav>
           <div className="visitor-tools">
             <ThemeControl />
             <span className="nav-rule" />

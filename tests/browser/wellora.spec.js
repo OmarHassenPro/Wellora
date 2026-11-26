@@ -89,9 +89,11 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
   });
   const kitchenNote = "We think Tunisian couscous is better.";
   await expect(feature).toHaveAccessibleDescription(kitchenNote);
-  await expect(
-    page.getByRole("navigation", { name: "Welcome navigation" }),
-  ).not.toContainText("Featured recipe");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(header).not.toContainText(
+    /Overview|The toolkit|Featured recipe/,
+  );
   await expect(feature.locator("img")).toHaveAttribute(
     "src",
     "/editorial/couscous.webp",
