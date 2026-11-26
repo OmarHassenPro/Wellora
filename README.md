@@ -20,7 +20,9 @@ npm.cmd run mongo:windows
 npm.cmd run dev
 ```
 
-Open [Wellora locally](http://127.0.0.1:5173). The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. On Windows, the project starts MongoDB on loopback port 27018 and keeps its existing database in `.wellora/mongo`. If an older local `.env` points to port 27017 and you use the project database, update `MONGODB_URI` to `mongodb://127.0.0.1:27018/wellora` and restart the app. Set `MONGOD_PATH` if MongoDB is installed in a custom location.
+On Windows, open the project folder in VS Code and press **F5** with **Wellora in VS Code** selected. This starts or reuses the local app and opens it in an editor tab. You can also [open Wellora in your browser](http://127.0.0.1:5173).
+
+The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. On Windows, the project starts MongoDB on loopback port 27018 and keeps its existing database in `.wellora/mongo`. If an older local `.env` points to port 27017 and you use the project database, update `MONGODB_URI` to `mongodb://127.0.0.1:27018/wellora` and restart the app. Set `MONGOD_PATH` if MongoDB is installed in a custom location.
 
 To inspect the Windows project database in MongoDB Compass, connect to `mongodb://127.0.0.1:27018` and open `wellora`. On macOS or Linux, start your MongoDB instance on port 27017 before running `npm run dev`. To use a different server on any platform, set `MONGODB_URI`, start that server and run `npm run dev`. Atlas is optional for a future hosted deployment.
 

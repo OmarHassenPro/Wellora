@@ -1,10 +1,19 @@
-import { useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useRef, useState } from "react";
+import {
+  Link,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { PageHeading, Icon, Empty } from "../components/UI";
+import { PageHeading, Icon, Empty, WorkingStatus } from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
 import RecipeFlag from "../components/RecipeFlag";
 import { recipeNutrition, isSafeRecipe, round } from "../lib/core";
+import "./recipes.css";
+
+const categories = ["All recipes", "Breakfast", "Lunch", "Dinner", "Snack"];
+
 export default function Recipes() {
   const {
     user,
@@ -20,22 +29,53 @@ export default function Recipes() {
     (recipe) => pricedIds.has(recipe.id) && recipe.reviewStatus !== "rejected",
   );
   const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const searchInput = useRef(null);
+  const search = params.get("q") || "";
+  const searchTerm = search.trim().toLowerCase();
+  const meal = params.get("meal");
+  const category = categories.includes(meal) ? meal : categories[0];
+  const favorites = params.get("favourites") === "1";
+  const quick = params.get("quick") === "1";
+  const safeOnly = params.get("safe") === "1";
+  const [logging, setLogging] = useState(null);
+  const filtered =
+    search || category !== categories[0] || favorites || quick || safeOnly;
+
+  function changeFilter(key, value) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true, preventScrollReset: true });
+  }
+
+  function clearFilters() {
+    const next = new URLSearchParams(params);
+    for (const key of ["q", "meal", "favourites", "quick", "safe"])
+      next.delete(key);
+    setParams(next, { replace: true, preventScrollReset: true });
+    searchInput.current?.focus();
+  }
+
   const selected = pricedRecipes.find(
     (recipe) => recipe.id === params.get("recipe"),
   );
-  const setSelected = (recipe) =>
-    setParams((previous) => {
-      const next = new URLSearchParams(previous);
-      if (recipe) next.set("recipe", recipe.id);
-      else next.delete("recipe");
-      return next;
-    });
-  const [search, setSearch] = useState(""),
-    [category, setCategory] = useState("All recipes"),
-    [favorites, setFavorites] = useState(false),
-    [quick, setQuick] = useState(false),
-    [safeOnly, setSafeOnly] = useState(false),
-    [logging, setLogging] = useState(null);
+  function setSelected(recipe) {
+    const next = new URLSearchParams(params);
+    if (recipe) {
+      next.set("recipe", recipe.id);
+      setParams(next, {
+        state: { fromRecipeCollection: true },
+        preventScrollReset: true,
+      });
+    } else if (location.state?.fromRecipeCollection) {
+      navigate(-1);
+    } else {
+      next.delete("recipe");
+      setParams(next, { replace: true, preventScrollReset: true });
+    }
+  }
   const rows = pricedRecipes.filter(
     (r) =>
       [
@@ -43,9 +83,7 @@ export default function Recipes() {
         r.origin,
         ...r.tags,
         ...r.ingredients.map((part) => part.name),
-      ].some((name) =>
-        name.toLowerCase().includes(search.trim().toLowerCase()),
-      ) &&
+      ].some((name) => name.toLowerCase().includes(searchTerm)) &&
       (category === "All recipes" || r.category === category) &&
       (!quick || r.time <= 20) &&
       (!favorites || user.favorites.includes(r.id)) &&
@@ -67,54 +105,86 @@ export default function Recipes() {
             stores. <Link to="/profile">Review store preferences</Link>
           </p>
         )}
-      <div className="filter-toolbar">
-        <div className="search-input">
-          <Icon name="search" />
-          <input
-            aria-label="Search recipes"
-            placeholder="Search dishes or ingredients"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        <button
-          className={favorites ? "btn-primary" : "btn-soft"}
-          onClick={() => setFavorites(!favorites)}
-          aria-pressed={favorites}
-        >
-          <Icon name="heart" size={18} />
-          Favourites
-        </button>
-        <button
-          className={quick ? "btn-primary" : "btn-soft"}
-          aria-pressed={quick}
-          onClick={() => setQuick(!quick)}
-        >
-          <Icon name="clock" size={17} /> 20 min or less
-        </button>
-        <label className="check-label">
-          <input
-            type="checkbox"
-            checked={safeOnly}
-            onChange={(e) => setSafeOnly(e.target.checked)}
-          />
-          Hide recipes with unverified allergy information
-        </label>
-      </div>
-      <div className="tab-row">
-        {["All recipes", "Breakfast", "Lunch", "Dinner", "Snack"].map((c) => (
+      <section className="recipe-filters" aria-label="Recipe filters">
+        <div className="recipe-filter-tools">
+          <div className="search-input recipe-search">
+            <Icon name="search" />
+            <input
+              ref={searchInput}
+              aria-label="Search recipes"
+              placeholder="Search dishes or ingredients"
+              value={search}
+              onChange={(e) => changeFilter("q", e.target.value)}
+            />
+            {search && (
+              <button
+                type="button"
+                aria-label="Clear recipe search"
+                onClick={() => {
+                  changeFilter("q", "");
+                  searchInput.current?.focus();
+                }}
+              >
+                <Icon name="close" size={16} />
+              </button>
+            )}
+          </div>
           <button
-            className={c === category ? "active" : ""}
-            key={c}
-            aria-pressed={c === category}
-            onClick={() => setCategory(c)}
+            className={favorites ? "btn-primary" : "btn-soft"}
+            onClick={() => changeFilter("favourites", favorites ? "" : "1")}
+            aria-pressed={favorites}
           >
-            {c}
+            <Icon name="heart" size={18} />
+            Favourites
           </button>
-        ))}
-        <span className="muted" aria-live="polite">
-          {rows.length} {rows.length === 1 ? "recipe" : "recipes"}
+          <button
+            className={quick ? "btn-primary" : "btn-soft"}
+            aria-pressed={quick}
+            onClick={() => changeFilter("quick", quick ? "" : "1")}
+          >
+            <Icon name="clock" size={17} /> 20 min or less
+          </button>
+          {(user.profile?.allergies?.length > 0 || safeOnly) && (
+            <label className="check-label">
+              <input
+                type="checkbox"
+                checked={safeOnly}
+                onChange={(e) =>
+                  changeFilter("safe", e.target.checked ? "1" : "")
+                }
+              />
+              Hide recipes with unverified allergy information
+            </label>
+          )}
+        </div>
+        <div className="recipe-categories" role="group" aria-label="Meal type">
+          {categories.map((c) => (
+            <button
+              className={c === category ? "active" : ""}
+              key={c}
+              aria-pressed={c === category}
+              onClick={() => changeFilter("meal", c === categories[0] ? "" : c)}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </section>
+      <div className="recipe-results">
+        <span aria-live="polite" aria-atomic="true">
+          {catalogueLoading && !db.recipes.length ? (
+            "Loading recipes…"
+          ) : (
+            <>
+              {rows.length} {rows.length === 1 ? "recipe" : "recipes"}
+            </>
+          )}
         </span>
+        {filtered && (
+          <button className="text-button" onClick={clearFilters}>
+            Clear filters
+          </button>
+        )}
       </div>
       <div className="recipe-grid">
         {rows.map((r) => {
@@ -181,7 +251,9 @@ export default function Recipes() {
           );
         })}
       </div>
-      {catalogueLoading && <p role="status">Loading the recipe catalogue…</p>}
+      {catalogueLoading && db.recipes.length > 0 && (
+        <WorkingStatus>Updating recipes…</WorkingStatus>
+      )}
       {catalogueError && (
         <div className="note-box" role="alert">
           <p>{catalogueError}</p>
@@ -204,20 +276,7 @@ export default function Recipes() {
               : "Recipes appear here once every ingredient has a usable price at your selected stores."
           }
           action={
-            pricedRecipes.length ? (
-              <button
-                className="btn-soft"
-                onClick={() => {
-                  setSearch("");
-                  setCategory("All recipes");
-                  setFavorites(false);
-                  setQuick(false);
-                  setSafeOnly(false);
-                }}
-              >
-                Clear search filters
-              </button>
-            ) : (
+            pricedRecipes.length ? null : (
               <div className="action-row justify-content-center">
                 <Link className="btn-soft" to="/profile">
                   Review store preferences

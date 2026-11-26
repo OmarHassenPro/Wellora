@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, Link, Navigate, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Brand, Icon, Dialog, Photo, WorkingStatus } from "./UI";
@@ -20,20 +20,24 @@ export default function Layout() {
     [notifications, setNotifications] = useState(false),
     [menu, setMenu] = useState(false);
   const location = useLocation();
+  const mobileTrigger = useRef(null);
+  const accountTrigger = useRef(null);
   useEffect(() => {
     setMobile(false);
     setMenu(false);
   }, [location.pathname]);
   useEffect(() => {
+    if (!mobile && !menu) return;
     const escape = (event) => {
       if (event.key === "Escape") {
         setMobile(false);
         setMenu(false);
+        (mobile ? mobileTrigger : accountTrigger).current?.focus();
       }
     };
     window.addEventListener("keydown", escape);
     return () => window.removeEventListener("keydown", escape);
-  }, []);
+  }, [mobile, menu]);
   if (!user) return <Navigate to="/" replace />;
   if (
     user.role === "admin" &&
@@ -84,10 +88,15 @@ export default function Layout() {
             </button>
             <div className="profile-menu">
               <button
+                ref={accountTrigger}
                 className="avatar"
                 aria-label="Account menu"
                 aria-expanded={menu}
-                onClick={() => setMenu(!menu)}
+                aria-controls={menu ? "account-options" : undefined}
+                onClick={() => {
+                  setMobile(false);
+                  setMenu(!menu);
+                }}
               >
                 {user.profile?.avatar ? (
                   <Photo id={user.profile.avatar} alt="Profile" />
@@ -100,9 +109,10 @@ export default function Layout() {
                   <button
                     className="menu-backdrop"
                     aria-label="Close account menu"
+                    tabIndex={-1}
                     onClick={() => setMenu(false)}
                   />
-                  <div className="account-dropdown">
+                  <div className="account-dropdown" id="account-options">
                     <strong>
                       {user.firstName} {user.lastName}
                     </strong>
@@ -131,17 +141,26 @@ export default function Layout() {
               )}
             </div>
             <button
+              ref={mobileTrigger}
               className="icon-btn mobile-toggle"
               aria-label={mobile ? "Close navigation" : "Open navigation"}
               aria-expanded={mobile}
-              onClick={() => setMobile(!mobile)}
+              aria-controls={mobile ? "mobile-navigation" : undefined}
+              onClick={() => {
+                setMenu(false);
+                setMobile(!mobile);
+              }}
             >
               <Icon name={mobile ? "close" : "menu"} />
             </button>
           </div>
         </div>
         {mobile && (
-          <nav className="mobile-nav" aria-label="Mobile navigation">
+          <nav
+            className="mobile-nav"
+            id="mobile-navigation"
+            aria-label="Mobile navigation"
+          >
             {links.map(([to, label, icon]) => (
               <NavLink key={to} to={to} onClick={() => setMobile(false)}>
                 <Icon name={icon} />

@@ -1,0 +1,94 @@
+.grocery-navigation {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  width: min(100%, 32rem);
+  padding: 4px;
+  margin: 0 0 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+}
+
+.grocery-navigation a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 7px 4px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+.grocery-navigation a[aria-current="page"] {
+  background: var(--surface);
+  color: var(--green-ink);
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 1px 3px #00000009;
+}
+
+.grocery-navigation svg,
+.shopping-week-note svg {
+  flex: none;
+}
+
+.shopping-week-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.shopping-week-note svg {
+  margin-top: 1px;
+  color: var(--green-ink);
+}
+
+@media (hover: hover) {
+  .grocery-navigation a:hover {
+    background: var(--green-soft);
+    color: var(--green-ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .grocery-navigation a {
+    transition:
+      color 150ms ease,
+      background-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+}
+
+@media (max-width: 520px) {
+  .grocery-navigation a {
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.75rem;
+  }
+
+  .shopping-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shopping-actions button {
+    min-height: 44px;
+    padding-inline: 8px;
+  }
+
+  .shopping-actions:has(> :last-child:nth-child(3)) > :first-child {
+    grid-column: 1 / -1;
+  }
+}

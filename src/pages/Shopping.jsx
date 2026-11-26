@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, NavLink, useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -8,6 +8,7 @@ import {
   Field,
   Dialog,
   Pill,
+  WorkingStatus,
 } from "../components/UI";
 import { api } from "../lib/api";
 import { money, niceDate, round, toMillimes, today, uid } from "../lib/core";
@@ -18,15 +19,22 @@ import {
   shoppingEstimateStale,
   shoppingIsPast,
 } from "../lib/shoppingPrices";
+import "./shopping.css";
 
 const stores = ["Carrefour", "Monoprix"];
+const sections = [
+  { path: "/shopping", name: "Shopping list", icon: "bag" },
+  { path: "/pantry", name: "My kitchen", icon: "food" },
+  { path: "/groceries", name: "Grocery catalogue", icon: "search" },
+];
 const unitChoices = { g: ["g", "kg"], ml: ["ml", "l"], piece: ["piece"] };
 
 export default function Shopping({ initialTab = "list" }) {
   const { user, db, mutate, notify } = useApp();
   const [dialog, setDialog] = useState(null);
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState("");
+  const busy = Boolean(pending);
   const [approval, setApproval] = useState(false);
   const [search, setSearch] = useState("");
   const [store, setStore] = useState("");
@@ -34,6 +42,7 @@ export default function Shopping({ initialTab = "list" }) {
   const [catalogue, setCatalogue] = useState(null);
   const [catalogueError, setCatalogueError] = useState("");
   const [catalogueLoading, setCatalogueLoading] = useState(false);
+  const [catalogueAttempt, setCatalogueAttempt] = useState(0);
   const [params] = useSearchParams();
   const productId = initialTab === "catalogue" && params.get("product");
   const list = user.shopping;
@@ -81,7 +90,7 @@ export default function Shopping({ initialTab = "list" }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [initialTab, productId, search, store, page]);
+  }, [initialTab, productId, search, store, page, catalogueAttempt]);
 
   function open(fields) {
     setError("");
@@ -90,7 +99,7 @@ export default function Shopping({ initialTab = "list" }) {
   }
   async function save(path, body, message, close = true) {
     setError("");
-    setBusy(true);
+    setPending("Updating your shopping list…");
     try {
       await mutate(`/shopping${path}`, body);
       if (close) setDialog(null);
@@ -101,7 +110,7 @@ export default function Shopping({ initialTab = "list" }) {
       if (error.details?.shortfall) setApproval(true);
       return false;
     } finally {
-      setBusy(false);
+      setPending("");
     }
   }
   function submit(event) {
@@ -135,15 +144,38 @@ export default function Shopping({ initialTab = "list" }) {
     setDialog({ ...dialog, [key]: value });
   }
   async function exportList(type) {
-    setBusy(true);
+    setPending(
+      type === "pdf" ? "Preparing your PDF…" : "Preparing your spreadsheet…",
+    );
     try {
       await exportShopping(list, type, past);
     } catch {
       notify("The shopping export could not be created.");
     } finally {
-      setBusy(false);
+      setPending("");
     }
   }
+
+  const refreshFirst = past || stale;
+  const refreshButton = (
+    <button
+      className={refreshFirst ? "btn-primary" : "btn-soft"}
+      disabled={busy}
+      onClick={() =>
+        save(
+          "/refresh",
+          {},
+          past
+            ? "This week’s shopping list is ready."
+            : "Shopping estimate refreshed.",
+          false,
+        )
+      }
+    >
+      <Icon name="calendar" size={16} />
+      {past ? "Start this week’s list" : "Refresh from plan"}
+    </button>
+  );
 
   return (
     <>
@@ -161,29 +193,17 @@ export default function Shopping({ initialTab = "list" }) {
             ? "Track what you have and its preparation and expiry."
             : initialTab === "catalogue"
               ? "Search the Carrefour and Monoprix source catalogue."
-              : "See which packages and weights you need, what is in your kitchen, and what you spent."
+              : "Plan what to buy, use your pantry stock and track what you spend."
         }
       />
-      <div className="action-row tab-row">
-        <Link
-          className={initialTab === "list" ? "btn-primary" : "btn-soft"}
-          to="/shopping"
-        >
-          Shopping list
-        </Link>
-        <Link
-          className={initialTab === "pantry" ? "btn-primary" : "btn-soft"}
-          to="/pantry"
-        >
-          My kitchen
-        </Link>
-        <Link
-          className={initialTab === "catalogue" ? "btn-primary" : "btn-soft"}
-          to="/groceries"
-        >
-          Grocery catalogue
-        </Link>
-      </div>
+      <nav className="grocery-navigation" aria-label="Groceries">
+        {sections.map(({ path, name, icon }) => (
+          <NavLink key={path} to={path} end>
+            <Icon name={icon} size={16} />
+            <span>{name}</span>
+          </NavLink>
+        ))}
+      </nav>
       {!dialog && error && (
         <p role="alert" className="form-error">
           {error}
@@ -191,25 +211,27 @@ export default function Shopping({ initialTab = "list" }) {
       )}
       {initialTab === "list" && (
         <>
-          <div className="action-row mb-3">
+          {refreshFirst && (
+            <p className="shopping-week-note" role="status">
+              <Icon name="info" size={18} />
+              {past
+                ? `You’re viewing the week of ${niceDate(list.week)}. Starting this week’s list saves this one in Shopping history.`
+                : "Refresh the estimate to include today’s prices, pantry stock and upcoming meals."}
+            </p>
+          )}
+          <div className="action-row shopping-actions mb-3">
+            {refreshFirst && refreshButton}
             <button
-              className="btn-primary"
+              className={refreshFirst ? "btn-soft" : "btn-primary"}
               disabled={busy}
               onClick={() =>
                 open({ type: "custom", name: "", count: 1, unitPrice: "" })
               }
             >
-              <Icon name="plus" size={17} /> Add item
+              <Icon name="plus" size={17} />{" "}
+              {past ? "Add to this week" : "Add item"}
             </button>
-            <button
-              className="btn-soft"
-              disabled={busy}
-              onClick={() =>
-                save("/refresh", {}, "Shopping estimate refreshed.", false)
-              }
-            >
-              {past ? "Start this week’s list" : "Refresh from plan"}
-            </button>
+            {!refreshFirst && refreshButton}
             <button
               className="btn-soft"
               disabled={busy}
@@ -244,7 +266,7 @@ export default function Shopping({ initialTab = "list" }) {
               </button>
             )}
           </div>
-          {busy && !dialog && <p role="status">Updating your shopping list…</p>}
+          {busy && !dialog && <WorkingStatus>{pending}</WorkingStatus>}
           {!list ? (
             <Empty
               title="Your list is empty"
@@ -294,13 +316,6 @@ export default function Shopping({ initialTab = "list" }) {
                     </strong>
                   </div>
                 </div>
-                {(past || stale) && (
-                  <p className="note-box" role="status">
-                    {past
-                      ? "This list shows a previous week. Start this week’s list to calculate a new estimate and keep this one in Shopping history."
-                      : "Refresh from plan to check today’s prices, pantry stock and upcoming meals."}
-                  </p>
-                )}
                 {!stale && totals.missing.length > 0 && (
                   <p className="note-box">
                     {totals.missing.length} item(s) lack a usable price. The
@@ -611,12 +626,18 @@ export default function Shopping({ initialTab = "list" }) {
             </div>
           )}
           {catalogueError && (
-            <p role="alert" className="form-error">
-              {catalogueError}
-            </p>
+            <div className="note-box">
+              <p role="alert">{catalogueError}</p>
+              <button
+                className="btn-soft"
+                onClick={() => setCatalogueAttempt((attempt) => attempt + 1)}
+              >
+                Retry search
+              </button>
+            </div>
           )}
-          {catalogueLoading && <p role="status">Loading products…</p>}
-          {catalogue && !catalogueLoading && (
+          {catalogueLoading && <WorkingStatus>Loading products…</WorkingStatus>}
+          {catalogue && !catalogueError && !catalogueLoading && (
             <>
               <p>
                 {catalogue.total.toLocaleString("en-GB")} products. Price

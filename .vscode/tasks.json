@@ -12,10 +12,23 @@
       "label": "Wellora: run local app",
       "type": "process",
       "command": "node",
-      "args": ["scripts/dev.js"],
+      "args": ["scripts/dev.js", "--vscode"],
       "isBackground": true,
       "dependsOn": "Wellora: MongoDB (Windows)",
-      "problemMatcher": []
+      "problemMatcher": {
+        "pattern": {
+          "regexp": "^(.+):(\\d+):(\\d+):\\s*(.+)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "message": 4
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "^Opening Wellora in VS Code",
+          "endsPattern": "^Wellora is ready in VS Code"
+        }
+      }
     },
     {
       "label": "Wellora: build",

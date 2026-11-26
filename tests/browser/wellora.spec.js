@@ -205,8 +205,12 @@ test("an isolated account can finish setup and use the main features", async ({
         .filter({ has: ojja })
         .locator(".recipe-story-preview"),
     ).toContainText("Bread is part of the ritual");
+    await page.getByRole("button", { name: "Breakfast", exact: true }).click();
+    await page.getByLabel("Search recipes").fill("ojja");
     await ojja.click();
-    await expect(page).toHaveURL(/\?recipe=WEL-B-001$/);
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get("recipe") === "WEL-B-001",
+    );
     await expect(
       dialog.getByRole("heading", { name: "The story behind the dish" }),
     ).toBeVisible();
@@ -222,6 +226,21 @@ test("an isolated account can finish setup and use the main features", async ({
       page.getByRole("button", { name: "Add to list" }),
     ).toBeVisible();
     await expect(page.locator(".shopping-record")).toHaveCount(1);
+    await page.goBack();
+    await expect(dialog.getByText("The story behind the dish")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByLabel("Search recipes")).toHaveValue("ojja");
+    await expect(
+      page.getByRole("button", { name: "Breakfast", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page
+      .getByRole("button", { name: "Clear filters", exact: true })
+      .click();
+    await expect(page.getByLabel("Search recipes")).toBeFocused();
+    await expect(
+      page.getByText(`${pricedRecipeIds.length} recipes`, { exact: true }),
+    ).toBeVisible();
     await page.goto("/planner");
     await page.getByRole("button", { name: "Next week" }).click();
     await page.getByRole("button", { name: "Generate week" }).click();
@@ -336,8 +355,9 @@ test("an isolated account can finish setup and use the main features", async ({
       .click();
     await dialog.getByLabel(/total steps/i).fill("3100");
     await dialog.getByRole("button", { name: "Save steps" }).click();
+    const formattedSteps = await page.evaluate(() => (3100).toLocaleString());
     await expect(
-      page.getByText("3,100", { exact: true }).first(),
+      page.getByRole("heading", { name: formattedSteps, exact: true }),
     ).toBeVisible();
     await page
       .getByRole("button", { name: "Log activity", exact: true })

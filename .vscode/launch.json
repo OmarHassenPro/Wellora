@@ -1,0 +1,12 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Wellora in VS Code",
+      "type": "editor-browser",
+      "request": "launch",
+      "url": "http://127.0.0.1:5173",
+      "preLaunchTask": "Wellora: run local app"
+    }
+  ]
+}
