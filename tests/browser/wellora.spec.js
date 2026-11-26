@@ -87,6 +87,8 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
   const feature = page.getByRole("button", {
     name: `View recipe for ${couscous}`,
   });
+  const kitchenNote = "We think Tunisian couscous is better.";
+  await expect(feature).toHaveAccessibleDescription(kitchenNote);
   await expect(feature.locator("img")).toHaveAttribute(
     "src",
     "/editorial/couscous.webp",
@@ -94,6 +96,7 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
   await feature.click();
   const featuredRecipe = page.getByRole("dialog", { name: couscous });
   await expect(featuredRecipe).toBeVisible();
+  await expect(featuredRecipe.getByText(kitchenNote)).toBeVisible();
   await expect(
     featuredRecipe
       .locator(".ingredient-list li")
@@ -107,6 +110,78 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
   await expect(
     page.getByRole("button", { name: couscous, exact: true }),
   ).toBeDisabled();
+});
+
+test("the sign-in toolkit previews work with a mouse and keyboard", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const planner = page.getByRole("button", {
+    name: "Meal planner",
+    exact: true,
+  });
+  const shopping = page.getByRole("button", { name: "Shopping & pantry" });
+  const tip = page.getByRole("tooltip");
+  await expect(page.getByText(/for adults|18\+/i)).toHaveCount(0);
+  await planner.hover();
+  await expect(tip).toContainText("four servings");
+  await tip.hover();
+  await expect(planner).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("Escape");
+  await expect(tip).toHaveCount(0);
+
+  await shopping.hover();
+  await expect(tip).toContainText("remaining 400 g");
+  await page.mouse.move(2, 2);
+  await expect(tip).toHaveCount(0);
+  await shopping.click();
+  await page.mouse.move(2, 2);
+  await expect(tip).toBeVisible();
+  await shopping.click();
+  await expect(tip).toHaveCount(0);
+  await page.getByRole("button", { name: /View recipe for/ }).focus();
+  await page.keyboard.press("Tab");
+  await expect(planner).toBeFocused();
+  await expect(planner).toHaveAccessibleDescription(/four servings/);
+  await page.keyboard.press("Tab");
+  await expect(shopping).toBeFocused();
+  await expect(tip).toHaveCount(1);
+  await expect(shopping).toHaveAccessibleDescription(/remaining 400 g/);
+  await page.keyboard.press("Escape");
+  await expect(tip).toHaveCount(0);
+  await expect(shopping).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(tip).toBeVisible();
+});
+
+test.describe("sign-in on a phone", () => {
+  test.use({
+    hasTouch: true,
+    viewport: { width: 360, height: 740 },
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+  });
+
+  test("tapping a card opens a preview that fits the screen", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const activity = page.getByRole("button", { name: "Activity tracker" });
+    const journal = page.getByRole("button", { name: "Progress journal" });
+    const tip = page.getByRole("tooltip");
+    await activity.tap();
+    await expect(tip).toContainText("how many minutes you walked");
+    await journal.tap();
+    await expect(tip).toContainText("three months");
+    await expect(tip).toBeInViewport({ ratio: 1 });
+    await expect(activity).toHaveAttribute("aria-expanded", "false");
+    await journal.tap();
+    await expect(tip).toHaveCount(0);
+    await journal.tap();
+    await page.getByRole("heading", { name: "Your daily toolkit." }).tap();
+    await expect(tip).toHaveCount(0);
+  });
 });
 
 test("an isolated account can finish setup and use the main features", async ({

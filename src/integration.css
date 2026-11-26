@@ -255,11 +255,10 @@
   display: inline-block;
   margin-top: 18px;
 }
-.tool-card:where(article) {
-  cursor: default;
-}
-.tool-card:where(article):hover {
-  transform: none;
+.recipe-kitchen-note {
+  margin: 9px 0 0;
+  color: var(--green);
+  font: italic 1.25rem/1.25 var(--display);
 }
 .recipe-story,
 .planner-notice,

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Dialog, Field, Icon, Pill } from "./UI";
 import PhotoField from "./PhotoField";
 import RecipeFlag from "./RecipeFlag";
+import { featuredCouscous } from "../data/featuredCouscous";
 import { useApp } from "../context/AppContext";
 import { today, scaleNutrition, round, uid } from "../lib/core";
 import { post } from "../lib/api";
@@ -51,6 +52,11 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
             {recipe.prep} min prep · {recipe.cook} min cook · {recipe.servings}{" "}
             servings
           </span>
+          {recipe.id === featuredCouscous.id && (
+            <p className="recipe-kitchen-note">
+              {featuredCouscous.kitchenNote}
+            </p>
+          )}
         </div>
       </div>
       <section className="recipe-story">

@@ -1,43 +1,51 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
+import { Overlay } from "react-bootstrap";
 import { useApp } from "../context/AppContext";
 import { Brand, Dialog, Field, Icon, Intro } from "../components/UI";
 import ThemeControl from "../components/ThemeControl";
 import { RecipeDetails } from "../components/RecipeDetails";
+import { featuredCouscous } from "../data/featuredCouscous";
 import { api, post } from "../lib/api";
-
-const couscousTitle = "Tunisian Roasted Pumpkin Chickpea Couscous";
 
 const toolkit = [
   {
     title: "Meal planner",
     icon: "food",
     color: "ochre",
-    to: "/planner",
+    id: "planner",
     detail:
       "Build your week around local recipes and portions that fit your goals.",
+    preview:
+      "Pick couscous for Friday dinner, set it for four servings, and preview the grocery cost before you save.",
   },
   {
     title: "Shopping & pantry",
     icon: "bag",
     color: "sage",
-    to: "/shopping",
+    id: "shopping",
     detail: "Plan your basket in TND and use what you already have at home.",
+    preview:
+      "Dinner needs 600 g of rice and you have 200 g at home. Your list shows which packs cover the remaining 400 g and what they cost.",
   },
   {
     title: "Activity tracker",
     icon: "steps",
     color: "clay",
-    to: "/activity",
+    id: "activity",
     detail:
       "Log your steps, record activities, and review estimated calories burned.",
+    preview:
+      "Just back from a walk? Log how many minutes you walked. You can also enter your step count for the day.",
   },
   {
     title: "Progress journal",
     icon: "chart",
     color: "slate",
-    to: "/progress",
+    id: "progress",
     detail: "See your weight trend and keep a record of your check-ins.",
+    preview:
+      "Add your weight and a note at each check-in. Switch between a month and three months to see how your trend changes.",
   },
 ];
 function AccountDialog({ mode, changeMode, close }) {
@@ -257,6 +265,27 @@ export default function Auth() {
   );
   const closeIntro = useCallback(() => setIntro(false), []);
   const [toolkitActive, setToolkitActive] = useState(false);
+  const [toolPreview, setToolPreview] = useState(null);
+  const previewButton = toolPreview?.button;
+  function showTool(button, pinned = false) {
+    setToolPreview({ button, pinned });
+  }
+  useEffect(() => {
+    if (!previewButton) return;
+    const dismissOutside = (event) => {
+      if (!previewButton.parentElement?.contains(event.target))
+        setToolPreview(null);
+    };
+    const dismissOnEscape = (event) => {
+      if (event.key === "Escape") setToolPreview(null);
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    document.addEventListener("keydown", dismissOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismissOutside);
+      document.removeEventListener("keydown", dismissOnEscape);
+    };
+  }, [previewButton]);
   useEffect(() => {
     if (user) return;
     const controller = new AbortController();
@@ -363,7 +392,7 @@ export default function Auth() {
               </button>
             </div>
             <div className="hero-location">
-              <Icon name="pin" size={15} /> Tunisia <span /> For adults 18+
+              <Icon name="pin" size={15} /> Tunisia
             </div>
           </div>
           <button
@@ -373,8 +402,9 @@ export default function Auth() {
             aria-label={
               featuredRecipe
                 ? `View recipe for ${featuredRecipe.name}`
-                : couscousTitle
+                : featuredCouscous.name
             }
+            aria-describedby="featured-kitchen-note"
           >
             <img
               src="/editorial/couscous.webp"
@@ -383,8 +413,8 @@ export default function Auth() {
               height="1122"
               alt="A bowl of couscous with chickpeas, vegetables and a lemon wedge"
             />
-            <span className="feature-badge">
-              <Icon name="book" size={14} /> FROM THE RECIPE BOX
+            <span className="feature-badge" id="featured-kitchen-note">
+              <Icon name="book" size={14} /> {featuredCouscous.kitchenNote}
             </span>
             <span className="feature-caption">
               <span>
@@ -398,7 +428,7 @@ export default function Auth() {
                     "Tunisian kitchen"
                   )}
                 </small>
-                <strong>{featuredRecipe?.name || couscousTitle}</strong>
+                <strong>{featuredRecipe?.name || featuredCouscous.name}</strong>
               </span>
               {featuredRecipe && (
                 <span className="feature-open">
@@ -419,21 +449,99 @@ export default function Auth() {
             </h2>
           </div>
           <div className="toolkit-grid">
-            {toolkit.map((tool) => (
-              <article className="tool-card" key={tool.to}>
-                <span className={`tool-icon tool-${tool.color}`}>
-                  <Icon name={tool.icon} size={22} />
-                </span>
-                <strong>{tool.title}</strong>
-                <span className="tool-description">{tool.detail}</span>
-              </article>
-            ))}
+            {toolkit.map((tool) => {
+              const id = `tool-${tool.id}`;
+              const open = previewButton?.id === id;
+              return (
+                <div
+                  key={tool.id}
+                  className="tool-item"
+                  onPointerLeave={(event) => {
+                    if (
+                      open &&
+                      !toolPreview.pinned &&
+                      event.pointerType === "mouse" &&
+                      !previewButton.matches(":focus-visible")
+                    )
+                      setToolPreview(null);
+                  }}
+                >
+                  <button
+                    type="button"
+                    className="tool-card"
+                    id={id}
+                    aria-labelledby={`${id}-title`}
+                    aria-describedby={
+                      open ? `${id}-summary ${id}-preview` : `${id}-summary`
+                    }
+                    aria-expanded={open}
+                    aria-controls={open ? `${id}-preview` : undefined}
+                    onPointerEnter={(event) => {
+                      if (!open && event.pointerType === "mouse")
+                        showTool(event.currentTarget);
+                    }}
+                    onFocus={(event) => {
+                      if (
+                        !open &&
+                        event.currentTarget.matches(":focus-visible")
+                      )
+                        showTool(event.currentTarget);
+                    }}
+                    onBlur={() => {
+                      if (open) setToolPreview(null);
+                    }}
+                    onClick={(event) => {
+                      if (open && (toolPreview.pinned || event.detail === 0))
+                        setToolPreview(null);
+                      else showTool(event.currentTarget, true);
+                    }}
+                  >
+                    <span className={`tool-icon tool-${tool.color}`}>
+                      <Icon name={tool.icon} size={22} />
+                    </span>
+                    <Icon name="info" size={16} className="tool-indicator" />
+                    <strong id={`${id}-title`}>{tool.title}</strong>
+                    <span id={`${id}-summary`} className="tool-description">
+                      {tool.detail}
+                    </span>
+                  </button>
+                  {open && (
+                    <Overlay
+                      show
+                      flip
+                      placement="top"
+                      containerPadding={12}
+                      transition={false}
+                      target={previewButton}
+                      container={previewButton.parentElement}
+                    >
+                      {({ ref, style, hasDoneInitialMeasure }) => (
+                        <div
+                          ref={ref}
+                          style={{
+                            ...style,
+                            visibility: hasDoneInitialMeasure
+                              ? "visible"
+                              : "hidden",
+                          }}
+                          className="tool-preview"
+                        >
+                          <p id={`${id}-preview`} role="tooltip">
+                            {tool.preview}
+                          </p>
+                        </div>
+                      )}
+                    </Overlay>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
       </main>
       <footer className="visitor-footer">
         <Brand />
-        <span>Nutrition &amp; fitness for adults in Tunisia.</span>
+        <span>Nutrition &amp; fitness in Tunisia.</span>
         <button onClick={() => setMode("login")}>
           Sign in <Icon name="arrow" size={14} />
         </button>
