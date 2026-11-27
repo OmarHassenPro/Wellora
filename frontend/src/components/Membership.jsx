@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { proPlans } from "../data/plans";
 import { Dialog, Field, Icon, Pill } from "./UI";
 
+const featureLinks = {
+  "/coach": "Back to Coach",
+  "/planner": "Back to Planner",
+  "/food-log": "Back to Food log",
+};
+
 export default function Membership() {
   const { user, mutate, notify } = useApp();
-  const { hash } = useLocation();
+  const { hash, state } = useLocation();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState("yearly");
   const [checkout, setCheckout] = useState(false);
@@ -17,10 +23,18 @@ export default function Membership() {
   const { tier, plan, expiresAt } = user.membership || { tier: "free" };
   const isPro = tier === "pro";
   const chosenPlan = proPlans[selected];
+  const returnTo = state?.returnTo;
   const section = useRef(null);
+  const previousTier = useRef(tier);
   useEffect(() => {
     if (hash === "#membership") section.current?.focus();
   }, [hash]);
+  useEffect(() => {
+    if (previousTier.current === "free" && tier === "pro") {
+      section.current?.focus();
+    }
+    previousTier.current = tier;
+  }, [tier]);
 
   function close() {
     if (busy) return;
@@ -31,7 +45,7 @@ export default function Membership() {
     setEmail("");
   }
 
-  async function simulate(event) {
+  async function confirmPayment(event) {
     event.preventDefault();
     if (busy || !name.trim()) return;
     setBusy(true);
@@ -39,7 +53,7 @@ export default function Membership() {
     try {
       await mutate("/billing/simulate", { plan: selected });
       close();
-      notify("Wellora Pro activated with a simulated payment.");
+      notify("Wellora Pro is active.");
     } catch (error) {
       setError(error.message);
     } finally {
@@ -51,20 +65,28 @@ export default function Membership() {
     <section
       className="panel membership-panel"
       id="membership"
+      aria-labelledby="membership-title"
       ref={section}
       tabIndex={-1}
     >
       <div>
-        <h2>Your plan</h2>
-        <Pill>{isPro ? `Pro · ${proPlans[plan].label}` : "Free"}</Pill>
+        <div className="membership-heading">
+          <h2 id="membership-title">Your plan</h2>
+          <Pill>{isPro ? `Pro · ${proPlans[plan].label}` : "Free"}</Pill>
+        </div>
         <p>
           {isPro
             ? expiresAt
-              ? `Simulated access until ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(expiresAt))}.`
-              : "Lifetime access from a simulated payment."
-            : "Recipes, planning, shopping, activity and regular Coach chat."}
+              ? `Your Pro access runs through ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(expiresAt))}.`
+              : "Your lifetime Pro membership is active."
+            : "Plan meals, price your basket, track activity and choose from Coach’s suggested questions."}
         </p>
       </div>
+      {isPro && Object.hasOwn(featureLinks, returnTo) && (
+        <Link className="btn-primary" to={returnTo}>
+          {featureLinks[returnTo]} <Icon name="arrow" size={16} />
+        </Link>
+      )}
       {!isPro && (
         <button
           type="button"
@@ -78,52 +100,58 @@ export default function Membership() {
         <Dialog
           show
           onHide={close}
-          title={checkout ? "Simulated checkout" : "Wellora Pro"}
+          title={checkout ? "Payment" : "Wellora Pro"}
           wide
         >
           {checkout ? (
-            <form className="membership-checkout" onSubmit={simulate}>
-              <p className="membership-notice">
-                Practice checkout. No charge or real card details.
-              </p>
+            <form className="membership-checkout" onSubmit={confirmPayment}>
               <div className="membership-order">
-                <span>{chosenPlan.label} Pro</span>
+                <span>
+                  <b>Wellora Pro</b>
+                  <small>{chosenPlan.label} membership</small>
+                </span>
                 <strong>
-                  {chosenPlan.price} <small>USD · {chosenPlan.interval}</small>
+                  {chosenPlan.price} <small>USD</small>
                 </strong>
               </div>
-              <Field
-                label="Fictional billing name"
-                name="demo-billing-name"
-                value={name}
-                placeholder="e.g. Alex Sample"
-                autoComplete="off"
-                maxLength={80}
-                required
-                onChange={(event) => setName(event.target.value)}
-              />
-              <Field
-                label="Fictional billing email"
-                name="demo-billing-email"
-                value={email}
-                placeholder="e.g. alex@example.test"
-                type="email"
-                autoComplete="off"
-                pattern=".+@.+\.test"
-                title="Use an address ending in .test"
-                required
-                onChange={(event) => setEmail(event.target.value)}
-              />
-              <div className="membership-test-card">
-                <Icon name="wallet" size={20} />
-                <span>Test card</span>
-                <strong>•••• 4242</strong>
+              <h3>Payment method</h3>
+              <div className="membership-payment-card">
+                <Icon name="wallet" size={21} />
+                <span>
+                  Card ending in <b>4242</b>
+                </span>
+                <Icon name="check" size={18} />
+              </div>
+              <div className="membership-contact">
+                <Field
+                  label="Billing name"
+                  name="demo-billing-name"
+                  value={name}
+                  placeholder="e.g. Alex Sample"
+                  autoComplete="off"
+                  maxLength={80}
+                  required
+                  onChange={(event) => setName(event.target.value)}
+                />
+                <Field
+                  label="Billing email"
+                  name="demo-billing-email"
+                  value={email}
+                  placeholder="e.g. alex@example.test"
+                  type="email"
+                  autoComplete="off"
+                  required
+                  onChange={(event) => setEmail(event.target.value)}
+                />
               </div>
               {error && (
                 <p role="alert" className="form-error">
                   {error}
                 </p>
               )}
+              <p className="membership-payment-note">
+                <Icon name="info" size={16} /> No charge will be made.
+              </p>
               <div className="dialog-actions">
                 <button
                   type="button"
@@ -138,8 +166,8 @@ export default function Membership() {
                 </button>
                 <button className="btn-primary" disabled={busy || !name.trim()}>
                   {busy
-                    ? "Activating…"
-                    : `Simulate payment of ${chosenPlan.price}`}
+                    ? "Activating Pro…"
+                    : `Confirm payment of ${chosenPlan.price}`}
                 </button>
               </div>
             </form>
@@ -153,13 +181,26 @@ export default function Membership() {
                   height="68"
                 />
                 <div>
-                  <h3>More room for your routine</h3>
-                  <p>
-                    Up to twice the daily AI requests and meal estimates from
-                    photos when available.
-                  </p>
+                  <h3>What Pro adds</h3>
+                  <p>Up to twice your daily AI allowance.</p>
                 </div>
               </div>
+              <ul className="membership-benefits">
+                <li>
+                  <Icon name="spark" size={18} />
+                  <span>Ask Coach your own questions and follow up.</span>
+                </li>
+                <li>
+                  <Icon name="calendar" size={18} />
+                  <span>
+                    Generate a weekly meal plan using your grocery budget.
+                  </span>
+                </li>
+                <li>
+                  <Icon name="food" size={18} />
+                  <span>Estimate calories and macros from a meal photo.</span>
+                </li>
+              </ul>
               <fieldset className="membership-plan-picker">
                 <legend>Choose a plan</legend>
                 <div className="membership-choices">
@@ -181,7 +222,9 @@ export default function Membership() {
               </fieldset>
               {!user.simulatedCheckout && (
                 <p className="membership-notice">
-                  Switch to a personal member account to try checkout.
+                  {user.demo || user.role === "admin"
+                    ? "Use a personal member account to check out."
+                    : "Checkout is currently unavailable."}
                 </p>
               )}
               <div className="dialog-actions">
@@ -194,7 +237,7 @@ export default function Membership() {
                   disabled={!user.simulatedCheckout}
                   onClick={() => setCheckout(true)}
                 >
-                  Try simulated checkout <Icon name="arrow" size={16} />
+                  Continue to checkout <Icon name="arrow" size={16} />
                 </button>
               </div>
             </div>

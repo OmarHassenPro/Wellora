@@ -256,24 +256,46 @@ test("an isolated account can finish setup and use the main features", async ({
       page.getByRole("img", { name: "Profile photo" }),
     ).toHaveJSProperty("naturalWidth", 64);
 
-    await page.goto("/settings");
+    await page.goto("/planner");
+    await page.getByRole("button", { name: "Plan a meal" }).click();
+    await expect(dialog.getByLabel("Meal", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("link", { name: "Explore Pro for automatic weekly planning" })
+      .click();
+    await expect(page).toHaveURL(/\/settings#membership$/);
     await page.getByRole("button", { name: "Explore Pro" }).click();
     const membership = page.getByRole("dialog");
     await expect(membership.getByText("$9.99", { exact: true })).toBeVisible();
     await expect(membership.getByText("$299", { exact: true })).toBeVisible();
     await membership
-      .getByRole("button", { name: "Try simulated checkout" })
+      .getByRole("button", { name: "Continue to checkout" })
       .click();
-    await membership.getByLabel("Fictional billing name").fill("Test Member");
+    await expect(
+      membership.getByRole("heading", { name: "Payment", exact: true }),
+    ).toBeVisible();
+    await expect(membership.getByText("No charge will be made.")).toBeVisible();
+    await membership.getByLabel("Billing name").fill("Test Member");
+    await membership.getByLabel("Billing email").fill("member@example.test");
+    const paymentRequest = page.waitForRequest(
+      (request) =>
+        request.method() === "POST" &&
+        new URL(request.url()).pathname === "/api/billing/simulate",
+    );
     await membership
-      .getByLabel("Fictional billing email")
-      .fill("member@example.test");
-    await membership
-      .getByRole("button", { name: "Simulate payment of $99.99" })
+      .getByRole("button", { name: "Confirm payment of $99.99" })
       .click();
+    expect((await paymentRequest).postDataJSON()).toEqual({
+      plan: "yearly",
+      revision: expect.any(Number),
+    });
     await expect(page.getByText("Pro · Yearly")).toBeVisible();
     await page.reload();
     await expect(page.getByText("Pro · Yearly")).toBeVisible();
+    await page.getByRole("link", { name: "Back to Planner" }).click();
+    await expect(
+      page.getByRole("button", { name: "Generate week" }),
+    ).toBeVisible();
 
     await page.goto("/recipes");
     const { recipes, pricedRecipeIds } = await (
@@ -576,6 +598,8 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
 
   const availability = {
     publicCoach: true,
+    coachText: false,
+    coachUpgrade: true,
     text: true,
     photos: false,
     foodPresets: [{ id: "lentil-soup", label: "Lentil soup · 1 bowl" }],
@@ -596,7 +620,7 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
         status: 503,
         json: { error: "Coach is temporarily unavailable." },
       });
-    await coachResponse.promise;
+    if (input.message) await coachResponse.promise;
     return route.fulfill({
       json: {
         entry: {
@@ -635,13 +659,23 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
     "Coach is temporarily unavailable.",
   );
   const message = page.getByLabel("Message", { exact: true });
+  await expect(message).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Explore Pro" })).toHaveAttribute(
+    "href",
+    "/settings#membership",
+  );
+  await suggestion.click();
+  const reply = page.getByRole("log", { name: "Coach messages" });
+  await expect(reply.locator("strong")).toHaveText("lentils");
+  availability.coachText = true;
+  availability.coachUpgrade = false;
+  await page.reload();
   await message.fill("What can I make with lentils?");
   await expect(
     page.getByRole("button", { name: "Send", exact: true }),
   ).toBeDisabled();
   await page.getByRole("checkbox", { name: /Share my message/ }).check();
   await message.press("Enter");
-  const reply = page.getByRole("log", { name: "Coach messages" });
   try {
     const waiting = reply.getByRole("status");
     await expect(waiting).toHaveText("The coach is preparing a reply…");
@@ -661,6 +695,7 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   await expect(reply.getByRole("status")).toHaveCount(0);
   await expect(reply.locator("strong")).toHaveText("lentils");
   expect(coachRequests).toEqual([
+    { topic: "pantry" },
     { topic: "pantry" },
     { message: "What can I make with lentils?", consent: true },
   ]);

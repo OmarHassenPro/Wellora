@@ -482,6 +482,16 @@
   min-width: 0;
   gap: 12px;
 }
+@media (min-width: 721px) {
+  .coach-chat-layout-free .coach-chat {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .coach-chat-layout-free .coach-suggestions {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
 .coach-suggestions button {
   justify-content: flex-start;
   text-align: left;
@@ -536,6 +546,25 @@
 .coach-chat-compose .form-hint {
   margin-bottom: 0;
 }
+.coach-pro-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--green-soft);
+}
+.coach-pro-prompt p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.coach-pro-prompt a,
+.planner-pro-link {
+  white-space: nowrap;
+}
 .membership-panel {
   display: flex;
   justify-content: space-between;
@@ -547,12 +576,20 @@
 .membership-panel p {
   margin: 8px 0 0;
 }
+.membership-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.membership-heading h2 {
+  margin: 0;
+}
 .membership-hero {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 15px;
-  margin-bottom: 18px;
+  margin-bottom: 12px;
   border-radius: 16px;
   background: var(--green-soft);
 }
@@ -563,6 +600,24 @@
 .membership-hero p,
 .membership-hero h3 {
   margin: 0;
+}
+.membership-benefits {
+  display: grid;
+  gap: 9px;
+  padding: 0;
+  margin: 0 0 20px;
+  list-style: none;
+}
+.membership-benefits li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.membership-benefits svg {
+  align-self: flex-start;
+  margin-top: 3px;
+  color: var(--green-ink);
+  flex-shrink: 0;
 }
 .membership-choices {
   display: grid;
@@ -588,7 +643,13 @@
 .membership-choice input {
   justify-self: end;
   margin: 0;
+  width: 1.05rem;
+  height: 1.05rem;
   accent-color: var(--green);
+}
+.membership-choice:has(input:focus-visible) {
+  outline: 2px solid var(--green-ink);
+  outline-offset: 2px;
 }
 .membership-choice strong {
   font-size: clamp(1rem, 4vw, 1.65rem);
@@ -604,7 +665,7 @@
   border-radius: 10px;
 }
 .membership-order,
-.membership-test-card {
+.membership-payment-card {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -613,13 +674,121 @@
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-.membership-order strong,
-.membership-test-card strong {
+.membership-order {
+  justify-content: space-between;
+  border: 0;
+  background: var(--green-soft);
+  padding: 16px;
+}
+.membership-order span small {
+  display: block;
+  color: var(--muted);
+}
+.membership-order strong {
+  color: var(--green-ink);
+  font-size: 1.4rem;
+}
+.membership-order strong small {
+  font-size: 0.7em;
+}
+.membership-checkout h3 {
+  margin: 16px 0 8px;
+  font-size: 1rem;
+}
+.membership-payment-card svg {
+  color: var(--green-ink);
+}
+.membership-payment-card svg:last-child {
   margin-left: auto;
+}
+.membership-contact {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 12px;
+  margin-block: 16px;
+}
+.membership-contact .field {
+  margin: 0;
+}
+.membership-payment-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 @media (max-width: 720px) {
   .coach-chat-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .coach-chat-layout-free .coach-suggestions {
+    grid-row: 1;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 8px;
+  }
+  .coach-chat-layout-free .coach-suggestions h2 {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 460px) {
+  .membership-contact input {
+    font-size: 1rem;
+  }
+  .membership-choices {
+    grid-template-columns: 1fr;
+  }
+  .membership-choice {
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 0;
+    padding: 9px 12px;
+  }
+  .membership-choice input {
+    grid-row: span 2;
+  }
+  .membership-choice b {
+    grid-row: span 2;
+  }
+  .membership-choice strong,
+  .membership-choice small {
+    text-align: end;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .coach-turn-new .coach-message-answer,
+  .membership-checkout,
+  .ai-controls .photo-preview {
+    animation: wellora-appear 180ms ease-out both;
+  }
+  .membership-choice {
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .coach-pro-prompt a svg,
+  .membership-panel .btn-primary svg {
+    transition: transform 150ms ease;
+  }
+  @media (hover: hover) {
+    .membership-choice:hover {
+      border-color: var(--green-ink);
+    }
+    .coach-pro-prompt a:hover svg,
+    .membership-panel a.btn-primary:hover svg {
+      transform: translateX(2px);
+    }
+  }
+  @keyframes wellora-appear {
+    from {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 @keyframes working-spin {

@@ -194,9 +194,9 @@ def demo_two(captures):
     return heading("Professor walkthrough", "Plan, price and record",
                    "Show how the grocery estimate responds to recipes and pantry stock, then connect the plan to the daily journal.") + steps([
         ("Open a recipe.", "Find <b>Tunisian Ojja with Eggs</b>. Point to the dish story and its source, the full-batch ingredient amounts, and the estimate and allergen labels."),
-        ("Preview a plan.", "Select next week in Planner, generate a small plan, and review the complete checkout estimate. Each offered recipe has priced ingredients at the selected stores."),
+        ("Preview a plan.", "On Free, choose a date and add a recipe using Plan a meal. To generate a week, activate Pro on a personal account in Settings. Review the grocery estimate before saving."),
         ("Follow the products.", "Open Grocery catalogue and filter to Monoprix. Read a flyer’s label. In Shopping, record the cost of a purchase and choose whether to save its packs to My kitchen."),
-        ("Close the loop.", "Log a planned or manual meal, then record steps and a completed exercise. Add a check-in and show its effect on the progress chart. Open Coach to see its availability."),
+        ("Try Food log and Coach.", "On Pro, open AI estimate, choose a meal photo, confirm sharing, then review the calories before saving. In Coach, use a suggested question on Free or write a follow-up on Pro."),
     ]) + screenshot(captures, "recipe.png", "The recipe detail dialog displays the cultural source, draft status, estimated nutrition and preparation basis.") + [
         callout("What the grocery estimate means", "The estimate shows retailer prices, the packages or order weights, and costs after pantry deductions. Saved receipts show actual spending.")]
 
@@ -210,20 +210,20 @@ def react_pages():
         ("ResetPassword.jsx · ResetPassword", "Reads the reset token from the URL fragment; submits it with the new password. The fragment stays out of the initial HTTP request."),
         ("Onboarding.jsx · Onboarding", "Guides adult members through profile, goals, budget, check-in preferences and daily targets. Sends one validated setup request."),
         ("Dashboard.jsx · Dashboard", "Today’s view joins the member’s plans, logs, exercise, steps, shopping and check-ins. Meter, Nutrition and Movement are private components in the same file."),
-        ("Planner.jsx · Planner", "Day/week view, recipe picker, swaps, servings and leftovers. Preview and confirmation are separate requests. The prior week version is available in history."),
+        ("Planner.jsx · Planner", "Manual day/week planning, swaps, servings and leftovers. Pro adds automatic week generation. Preview and save are separate requests."),
         ("Recipes.jsx · Recipes", "Searches names, ingredients and diet tags. Shows illustrated recipe cards and opens recipe details with ingredient emoji and meal logging."),
         ("Shopping.jsx · Shopping", "Three routes for the basket, My kitchen and catalogue. Supports package choices, actual spend, receipt undo, pantry edits, price provenance and exports."),
         ("FoodLog.jsx · FoodLog", "Logs foods, drinks, custom meals, reusable meals and approved estimates. Shows daily macros, remaining targets when available, and private meal photos."),
         ("Activity.jsx · Activity", "Records one daily step total and completed timed exercise. Uses activity type, intensity, duration and recorded weight for estimated active calories."),
         ("Progress.jsx · Progress", "Weekly/monthly check-in editing, private progress photos, trends, achievements, goal history and target revisions."),
         ("Settings.jsx · Settings", "Profile and avatar editing, targets, appearance, membership, account export and deletion."),
-        ("Coach.jsx · Coach", "Shows the owner’s chat and suggested questions. Typed follow-ups send recent chat context with consent."),
+        ("Coach.jsx · Coach", "Suggested questions on Free. Pro members can opt in to sharing recent conversation context for typed follow-ups."),
         ("Admin.jsx · Admin", "Role-gated management of accounts, products, manual price verification, recipe reviews, ingredient flags, reports and aggregate counts."),
     ]
     first = heading("Developer guide 01 / React", "From login to meal planning",
                     "React uses the active session to load member data and turns each screen action into a validated request.") + [
         table(sections[:9], [157, WIDTH - 157]), Spacer(1, 16),
-        callout("Follow a change in the planner", "Planner calls /api/planner/preview. Express calculates a quote from recipe snapshots, product links and pantry stock. The user confirms the quote with its revision. AppProvider then adopts the new journal.")
+        callout("Follow a change in the planner", "Plan a meal calls /api/planner/entry/preview. Express quotes the recipe against prices and pantry stock. The member confirms the revision and AppProvider adopts the updated journal.")
     ]
     second = heading("Developer guide 02 / React", "Journal and administration") + [
         table(sections[9:], [157, WIDTH - 157]), Spacer(1, 16),
@@ -265,7 +265,7 @@ def express_routes():
             ("auth.js · /api/auth", "POST register, login, logout, forgot-password and reset-password. GET session. Password hashing, token digests, rate limits, reset delivery and owner checks."),
             ("profile.js · /api/profile", "POST setup and save. Validates age, goals and target ranges, updates histories, and marks upcoming plans for review after relevant changes."),
             ("catalogue.js · /api/catalogue", "GET featured, recipes, products and ingredient-links. The recipe response includes IDs the selected stores can price. Public featured recipes also require complete pricing."),
-            ("planner.js · /api/planner", "POST choices, preview, apply, entry/preview, entry and entry/remove. Validates the store policy and full checkout before saving a new meal or plan."),
+            ("planner.js · /api/planner", "All members can use choices and the entry routes. Weekly preview and apply require Pro. Saving checks the budget, stores and price snapshot."),
             ("shopping.js · /api/shopping", "POST refresh, item, custom, purchase, remove, pantry and pantry/remove. Rebuilds estimates, updates packages, records receipts and atomically changes stock."),
             ("records.js · /api/records", "POST update, food, food/remove, progress and report. Validates member changes, computes nutrition and exercise estimates, and updates check-in history."),
             ("photos.js · /api/photos", "POST an image, GET or DELETE by ID. Sharp validates format and dimensions, rotates, crops, resizes and writes metadata-free WebP. Owners retrieve their own files. New avatars live in MongoDB."),
@@ -337,7 +337,7 @@ def operations():
         Spacer(1, 8),
         p("The checked flow covers signup, separate setup, recipe stories, checkout, exports, food and movement records, progress, shared sessions, responsive navigation and the three-second reveal. SMTP was exercised with a local capture. AI fallback and refusal logic was tested with simulated responses."),
         p("Optional online services and the $0 requirement", "section"),
-        p("Provider order is Gemini 4 Hydrogen, Groq GPT-OSS 120B, then OpenRouter Free Models Router. Preset coach topics and food portions carry no private records. Typed chat needs an eligible provider and consent. Pro photo estimates also check membership. Gemini and Groq require confirmed Free accounts. OpenRouter requests have zero price ceilings. SMTP and provider credentials belong in the ignored server environment."),
+        p("Preset questions try Gemini, Groq and OpenRouter in order. Typed Pro chat needs an eligible private-text provider and consent. Meal photos use a separate Groq vision model or eligible OpenRouter route. The member reviews calories, macros and portion assumptions. Gemini and Groq require confirmed Free accounts. OpenRouter requests have zero price ceilings. Keys belong in the ignored server environment."),
         p("The project separates frontend, backend and database. Configure the ignored MONGODB_URI to use an Atlas Free cluster. Replace local disk uploads before any stateless deployment. Check eligibility and allowance behavior, and pause affected features when quotas run out to avoid charges. "
           + " · ".join([source("Vercel Hobby", "https://vercel.com/docs/plans/hobby"),
                         source("Atlas Free", "https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/"),

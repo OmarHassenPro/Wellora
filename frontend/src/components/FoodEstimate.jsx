@@ -34,9 +34,9 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
 
   const presets = availability?.foodPresets || [];
   const methods = [
+    ["photo", "Meal photo", availability?.photos],
     ["preset", "Common meals", presets.length > 0],
     ["text", "Description", availability?.text],
-    ["photo", "Photo", availability?.photos],
   ].filter(([, , enabled]) => enabled);
   const activeMode = mode || methods[0]?.[0];
   const activePreset = preset || presets[0]?.id;
@@ -200,7 +200,8 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
                   error={photoError}
                 />
                 <p className="form-hint">
-                  Centre the portion in the square preview.
+                  Fit your whole serving inside the square. The estimate covers
+                  the food visible in this preview.
                 </p>
               </>
             )}
@@ -246,7 +247,13 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
             Review the estimate and adjust the portions before adding it to your
             log.
           </p>
-          {busy && <WorkingStatus mascot>Estimating nutrition…</WorkingStatus>}
+          {busy && (
+            <WorkingStatus mascot>
+              {activeMode === "photo"
+                ? "Estimating calories from your meal photo…"
+                : "Estimating nutrition…"}
+            </WorkingStatus>
+          )}
           {estimateError && (
             <p role="alert" className="form-error">
               {estimateError}
@@ -259,7 +266,11 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
               disabled={busy || !ready}
             >
               <Icon name="spark" size={17} />
-              {activeMode === "preset" ? "Get estimate" : "Analyze"}
+              {activeMode === "photo"
+                ? "Estimate from photo"
+                : activeMode === "preset"
+                  ? "Get estimate"
+                  : "Analyze"}
             </button>
             <button className="btn-soft" type="button" onClick={logManually}>
               Log manually
@@ -270,7 +281,11 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
       {availability?.photoUpgrade && (
         <p className="form-hint">
           Photo estimates are included with{" "}
-          <Link to="/settings#membership" onClick={dismiss}>
+          <Link
+            to="/settings#membership"
+            state={{ returnTo: "/food-log" }}
+            onClick={dismiss}
+          >
             Wellora Pro
           </Link>
           .

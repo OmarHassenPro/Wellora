@@ -36,6 +36,7 @@ function plannerError(error) {
 
 export default function Planner() {
   const { user, db, mutate, notify } = useApp();
+  const isPro = user.membership?.tier === "pro";
   const { foods } = db;
   const location = useLocation();
   const [view, setView] = useState("day"),
@@ -302,18 +303,29 @@ export default function Planner() {
         description="Choose your recipes, adjust servings and log the meals you eat."
         action={
           <div className="action-row">
-            <button
-              className="btn-primary"
-              onClick={() => {
-                setError("");
-                setBuilder(true);
-              }}
-            >
-              <Icon name="spark" size={17} />{" "}
-              {user.planNeedsReview
-                ? "Revise remaining meals"
-                : "Generate week"}
-            </button>
+            {isPro ? (
+              <button
+                className="btn-primary"
+                onClick={() => {
+                  setError("");
+                  setBuilder(true);
+                }}
+              >
+                <Icon name="spark" size={17} />
+                {user.planNeedsReview
+                  ? "Revise remaining meals"
+                  : "Generate week"}
+              </button>
+            ) : (
+              <Link
+                className="btn-soft planner-pro-link"
+                to="/settings#membership"
+                state={{ returnTo: "/planner" }}
+                aria-label="Explore Pro for automatic weekly planning"
+              >
+                <Icon name="spark" size={17} /> Generate week <Pill>Pro</Pill>
+              </Link>
+            )}
             <button className="btn-soft" onClick={() => setHistory(true)}>
               <Icon name="clock" size={17} />
               Plan history
@@ -364,8 +376,8 @@ export default function Planner() {
       </div>
       {user.planNeedsReview && (
         <p className="note-box planner-notice">
-          Your profile or targets changed. Preview and confirm a revision to
-          update upcoming meals. Logged meals stay in your journal.
+          Your profile or targets changed. Review each upcoming meal by
+          adjusting its serving, swapping the recipe or removing it.
         </p>
       )}
       {user.profile.allergies.length > 0 && (
@@ -411,24 +423,30 @@ export default function Planner() {
         </>
       ) : (
         <div className="week-plan">
-          {days.map((d) => (
-            <section key={d}>
-              <h3>{niceDate(d, { weekday: "short" })}</h3>
-              {user.plan.filter((p) => p.date === d).map((p) => card(p, true))}
-              {d >= today() && !user.plan.some((p) => p.date === d) && (
-                <button
-                  className="text-button"
-                  onClick={() => {
-                    setDate(d);
-                    setView("day");
-                    openPicker({ date: d, slot: slots[0], servings: 1 });
-                  }}
-                >
-                  <Icon name="plus" size={14} /> Plan a meal
-                </button>
-              )}
-            </section>
-          ))}
+          {days.map((d) => {
+            const meals = user.plan.filter((p) => p.date === d);
+            const nextSlot = slots.find(
+              (slot) => !meals.some((p) => p.slot === slot),
+            );
+            return (
+              <section key={d}>
+                <h3>{niceDate(d, { weekday: "short" })}</h3>
+                {meals.map((p) => card(p, true))}
+                {d >= today() && nextSlot && (
+                  <button
+                    className="text-button"
+                    onClick={() => {
+                      setDate(d);
+                      setView("day");
+                      openPicker({ date: d, slot: nextSlot, servings: 1 });
+                    }}
+                  >
+                    <Icon name="plus" size={14} /> Plan a meal
+                  </button>
+                )}
+              </section>
+            );
+          })}
         </div>
       )}
       <RecipeDetails
