@@ -22,6 +22,10 @@
   width: auto;
   min-width: 0;
 }
+.recipe-collection-filter {
+  width: auto;
+  max-width: 100%;
+}
 
 .recipe-search input {
   width: 100%;

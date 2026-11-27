@@ -54,6 +54,7 @@ npm.cmd run import:grocery -- private/sources/grocery_database.xlsx --dry-run
 npm.cmd run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json --dry-run
 npm.cmd run import:grocery -- private/sources/grocery_database.xlsx
 npm.cmd run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json
+npm.cmd run import:recipes -- database/data/recipes/goal-collection.json
 npm.cmd run import:links
 npm.cmd run import:retail-prices -- database/data/retail-prices/carrefour-2026-11-19.json database/data/retail-prices/monoprix-2026-11-19.json
 npm.cmd run refresh:carrefour
@@ -72,6 +73,7 @@ py database/scripts/crosscheck_catalogue.py private/sources/grocery_database.xls
 - The 223-page grocery PDF reconciled all 5,507 rows and each section count. Compared fields differ in 99 Monoprix notes. Workbook-only fields and extracted rows are recorded in the local report.
 - The import included 5,235 Carrefour rows and 272 Monoprix rows, with 279 low-confidence rows and 624 Carrefour rows with unknown sold-by-weight price bases. Monoprix flyer prices are stored as dated promotions. A current checkout estimate needs confirmed promotion start and end dates.
 - The 205-page cookbook and JSON contain the same 191 stable IDs. The source catalogue has 54 breakfasts, 52 lunches, 54 dinners and 31 snacks. It includes 1,230 ingredient entries and 161 distinct ingredient, unit and preparation combinations. The grocery link importer checks these preparations and the ingredients used in curated editions. Retail observations can add reviewed matches independently. Package review does not establish allergen or cross-contact safety.
+- The separate goal collection adds 50 original Wellora recipes for a total of 241 imported recipes. It uses the existing reviewed ingredient and package links. The recipe browser filters the 20 weight-loss, 20 muscle-building and weight-gain, and 10 vegan maintenance recipes. The 50 companion images are illustrative and stored by recipe ID.
 
 ### Retail checkout prices
 
@@ -119,6 +121,8 @@ Targets start with a Mifflin–St Jeor resting-energy estimate, adjusted by usua
 Open **Settings → Your plan → Explore Pro** on a personal account. Choose $9.99 USD per month, $99.99 USD per year or $299 USD for lifetime access. **Continue to checkout** opens the Payment screen with a supplied card ending in 4242. For a walkthrough, enter sample billing details and choose **Confirm payment**. Billing name and email stay in the browser. This checkout has no payment processor, charges or automatic renewals. Monthly and yearly access expires at the end of the selected term.
 
 Free members can use suggested Coach questions, choose recipes for individual meal slots across a week, check a basket against their budget and log meals and activity. Pro adds typed Coach conversations with follow-ups, automatic weekly meal plans and calorie and macro estimates from meal photos. The Pro daily AI allowance is twice the Free allowance, capped at 50. Express checks the current membership on each protected operation, and MongoDB saves the selected plan. Simulation is enabled by default in development and off in production unless `BILLING_ALLOW_SIMULATION=true` is explicitly set.
+
+Open **Meal plan → Generate week** to set that week’s budget in TND and how many people you’re cooking for. Next week and one person are the defaults. Wellora applies the saved diet, dislikes and nutrition targets before asking the configured AI to rank catalogue recipes. Only the shortlisted recipes, budget, headcount and derived fit scores go to the provider. Express calculates the actual checkout estimate from reviewed products, pantry stock and purchases, and uses its local planner when AI is unavailable. If the lower-cost attempt exceeds the budget, the member can raise it or select fewer meals. Confirming a preview saves the week’s meals, budget and shopping list together. The budget stays with that week when the list is refreshed.
 
 Recipe photographs are visual illustrations generated from catalogue recipes. The featured couscous uses the existing editorial image. Ingredient details retain their quantities and labels next to the emoji.
 

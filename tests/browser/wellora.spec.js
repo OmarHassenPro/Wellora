@@ -301,8 +301,19 @@ test("an isolated account can finish setup and use the main features", async ({
     const { recipes, pricedRecipeIds } = await (
       await page.request.get("/api/catalogue/recipes")
     ).json();
-    expect(recipes).toHaveLength(191);
+    expect(recipes).toHaveLength(241);
     expect(pricedRecipeIds).toContain("WEL-B-001");
+    const collection = page.getByLabel("Recipe collection", { exact: true });
+    await collection.selectOption("vegan");
+    await expect(page.getByText("10 recipes", { exact: true })).toBeVisible();
+    await expect(
+      page
+        .getByRole("button", {
+          name: "View Senegalese-Inspired Peanut Chickpea Stew",
+        })
+        .locator("img.recipe-artwork"),
+    ).toHaveJSProperty("complete", true);
+    await collection.selectOption("");
     const active = recipes.filter((recipe) =>
       pricedRecipeIds.includes(recipe.id),
     );
@@ -381,6 +392,13 @@ test("an isolated account can finish setup and use the main features", async ({
     await page.goto("/planner");
     await page.getByRole("button", { name: "Next week" }).click();
     await page.getByRole("button", { name: "Generate week" }).click();
+    await expect(dialog.getByLabel("People")).toHaveValue("1");
+    const weeklyBudget = dialog.getByLabel("Budget for this week (TND)");
+    await expect(weeklyBudget).toHaveValue("");
+    await expect(
+      dialog.getByRole("button", { name: "Preview plan" }),
+    ).toBeDisabled();
+    await weeklyBudget.fill("140");
     await dialog.getByLabel("Days from Monday").fill("1");
     for (const slot of ["Lunch", "Dinner", "Snack"])
       await dialog.getByLabel(slot, { exact: true }).uncheck();
@@ -392,9 +410,13 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(dialog.getByLabel("Save with incomplete pricing")).toHaveCount(
       0,
     );
-    await dialog.getByRole("button", { name: "Confirm and save" }).click();
+    await dialog
+      .getByRole("button", { name: "Save plan and shopping list" })
+      .click();
     await expect(dialog).toHaveCount(0);
-    await expect(page.getByRole("status")).toContainText("Meal plan saved.");
+    await expect(page.getByRole("status")).toContainText(
+      "Meal plan and shopping list saved.",
+    );
 
     await page.goto("/groceries");
     await page.getByLabel("Store", { exact: true }).selectOption("Monoprix");

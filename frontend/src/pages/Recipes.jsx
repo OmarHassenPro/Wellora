@@ -14,6 +14,11 @@ import { recipeNutrition, isSafeRecipe, round } from "../lib/core";
 import "./recipes.css";
 
 const categories = ["All recipes", "Breakfast", "Lunch", "Dinner", "Snack"];
+const collections = {
+  loss: "Weight loss",
+  gain: "Muscle building & weight gain",
+  vegan: "Vegan maintenance",
+};
 
 export default function Recipes() {
   const {
@@ -40,9 +45,18 @@ export default function Recipes() {
   const favorites = params.get("favourites") === "1";
   const quick = params.get("quick") === "1";
   const safeOnly = params.get("safe") === "1";
+  const collection = params.get("collection");
+  const collectionTag = Object.hasOwn(collections, collection)
+    ? `${collections[collection]} collection`
+    : "";
   const [logging, setLogging] = useState(null);
   const filtered =
-    search || category !== categories[0] || favorites || quick || safeOnly;
+    search ||
+    category !== categories[0] ||
+    favorites ||
+    quick ||
+    safeOnly ||
+    collectionTag;
 
   function changeFilter(key, value) {
     const next = new URLSearchParams(params);
@@ -53,7 +67,14 @@ export default function Recipes() {
 
   function clearFilters() {
     const next = new URLSearchParams(params);
-    for (const key of ["q", "meal", "favourites", "quick", "safe"])
+    for (const key of [
+      "q",
+      "meal",
+      "favourites",
+      "quick",
+      "safe",
+      "collection",
+    ])
       next.delete(key);
     setParams(next, { replace: true, preventScrollReset: true });
     searchInput.current?.focus();
@@ -86,6 +107,7 @@ export default function Recipes() {
         ...r.ingredients.map((part) => part.name),
       ].some((name) => name.toLowerCase().includes(searchTerm)) &&
       (category === "All recipes" || r.category === category) &&
+      (!collectionTag || r.tags.includes(collectionTag)) &&
       (!quick || r.time <= 20) &&
       (!favorites || user.favorites.includes(r.id)) &&
       (!safeOnly || isSafeRecipe(r, foods, user.profile?.allergies || [])),
@@ -130,6 +152,19 @@ export default function Recipes() {
               </button>
             )}
           </div>
+          <select
+            className="recipe-collection-filter"
+            aria-label="Recipe collection"
+            value={collectionTag ? collection : ""}
+            onChange={(event) => changeFilter("collection", event.target.value)}
+          >
+            <option value="">All collections</option>
+            {Object.entries(collections).map(([id, label]) => (
+              <option value={id} key={id}>
+                {label}
+              </option>
+            ))}
+          </select>
           <button
             className={favorites ? "btn-primary" : "btn-soft"}
             onClick={() => changeFilter("favourites", favorites ? "" : "1")}

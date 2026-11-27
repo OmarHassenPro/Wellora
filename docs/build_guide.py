@@ -161,7 +161,7 @@ def frame(canvas, doc):
 
 def project_overview():
     metrics = Table([
-        [p("191", "metric"), p("5,507", "metric"), p("2", "metric"), p("$0", "metric")],
+        [p("241", "metric"), p("5,507", "metric"), p("2", "metric"), p("$0", "metric")],
         [p(label, "small") for label in ("Source recipes", "Grocery source rows", "Tunisian retailers", "Local service fees")],
     ], colWidths=[WIDTH / 4] * 4, hAlign="LEFT")
     metrics.setStyle(TableStyle([
@@ -194,7 +194,7 @@ def demo_two(captures):
     return heading("Professor walkthrough", "Plan, price and record",
                    "Show how the grocery estimate responds to recipes and pantry stock, then connect the plan to the daily journal.") + steps([
         ("Open a recipe.", "Find <b>Tunisian Ojja with Eggs</b>. Point to the dish story and its source, the full-batch ingredient amounts, and the estimate and allergen labels."),
-        ("Preview a plan.", "On Free, choose a date and add a recipe using Plan a meal. To generate a week, activate Pro on a personal account in Settings. Review the grocery estimate before saving."),
+        ("Preview a plan.", "Choose Generate week on a Pro account. Enter the week’s budget and the number of diners. Save the preview to add the meals and groceries together."),
         ("Follow the products.", "Open Grocery catalogue and filter to Monoprix. Read a flyer’s label. In Shopping, record the cost of a purchase and choose whether to save its packs to My kitchen."),
         ("Try Food log and Coach.", "On Pro, open AI estimate, choose a meal photo, confirm sharing, then review the calories before saving. In Coach, use a suggested question on Free or write a follow-up on Pro."),
     ]) + screenshot(captures, "recipe.png", "The recipe detail dialog displays the cultural source, draft status, estimated nutrition and preparation basis.") + [
@@ -210,7 +210,7 @@ def react_pages():
         ("ResetPassword.jsx · ResetPassword", "Reads the reset token from the URL fragment; submits it with the new password. The fragment stays out of the initial HTTP request."),
         ("Onboarding.jsx · Onboarding", "Guides adult members through profile, goals, budget, check-in preferences and daily targets. Sends one validated setup request."),
         ("Dashboard.jsx · Dashboard", "Today’s view joins the member’s plans, logs, exercise, steps, shopping and check-ins. Meter, Nutrition and Movement are private components in the same file."),
-        ("Planner.jsx · Planner", "Manual day/week planning, swaps, servings and leftovers. Pro adds automatic week generation. Preview and save are separate requests."),
+        ("Planner.jsx · Planner", "Manual day/week planning, swaps and servings. Pro generates a week from household size, a fresh budget and dietary preferences."),
         ("Recipes.jsx · Recipes", "Searches names, ingredients and diet tags. Shows illustrated recipe cards and opens recipe details with ingredient emoji and meal logging."),
         ("Shopping.jsx · Shopping", "Three routes for the basket, My kitchen and catalogue. Supports package choices, actual spend, receipt undo, pantry edits, price provenance and exports."),
         ("FoodLog.jsx · FoodLog", "Logs foods, drinks, custom meals, reusable meals and approved estimates. Shows daily macros, remaining targets when available, and private meal photos."),
@@ -313,7 +313,7 @@ def import_and_budget():
         table([
             ("5,235 Carrefour", "Site-price snapshots. The 624 Carrefour sold-by-weight rows with unknown units are kept and excluded from automatic pricing."),
             ("272 Monoprix", "Dated flyer prices. Non-card price, card price, discount, loyalty credit and reference are separate. A price enters a current quote only within a confirmed validity window."),
-            ("191 recipes", "54 breakfast, 52 lunch, 54 dinner and 31 snack. Stable IDs, per-serving estimates, uncertainties, ingredient amounts and cultural sources are preserved."),
+            ("241 recipes", "191 from the source catalogue and 50 with photos in the goal collections. The new recipes reuse reviewed grocery links."),
             ("161 ingredient bases", "The base import reviewed 16 bases. The repeatable retail snapshot import adds verified price sources and sale quantities. Cross-contact labels are unverified."),
         ], [128, WIDTH - 128]),
         p("Whole-package example", "section"),
@@ -329,7 +329,7 @@ def import_and_budget():
 def operations():
     return heading("Developer guide 07 / Operations", "Run, verify and present") + [
         p("Run locally from the project root", "section"),
-        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:links\nnpm run import:retail-prices -- database/data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
+        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:recipes -- database/data/recipes/goal-collection.json\nnpm run import:links\nnpm run import:retail-prices -- database/data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
         Spacer(1, 8),
         p("After the base imports, load a current price snapshot using the commands in README.md. The VS Code task Wellora: refresh Carrefour prices checks current listings. The dev app uses port 5173 and the Windows project database uses port 27018. In Windows PowerShell, use npm.cmd.", "small"),
         p("Verification", "section"),
