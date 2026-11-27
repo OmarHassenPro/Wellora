@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
-import { addDays, toMillimes, today, uid, weekStart } from "../frontend/src/lib/core.js";
+import { addDays, today, uid, weekStart } from "../frontend/src/lib/core.js";
 import { memberState, requireUser } from "./auth.js";
 import { HttpError, parse } from "./http.js";
 import { saveJournal } from "./journal.js";
@@ -11,6 +11,7 @@ import {
   assertCompleteQuote,
   assertPlannerProfile,
   availablePrices,
+  defaultWeekBudget,
   findRecipe,
   generatePlan,
   plannerInputs,
@@ -20,6 +21,7 @@ import {
 } from "./planning-service.js";
 import { recipeCanBePriced } from "./prices.js";
 import { membership } from "./subscriptions.js";
+import { rankWeeklyRecipes } from "./planner-ai.js";
 
 export const revisionField = z.number().int().min(0);
 const previewField = z
@@ -42,6 +44,8 @@ const settings = z.object({
     .default(slots)
     .transform((rows) => [...new Set(rows)]),
   people: z.number().int().min(1).max(6).default(1),
+  weeklyBudget: z.number().int().min(1).max(5_000_000),
+  recipeRanks: z.array(z.string().min(1).max(50)).max(48).default([]),
   repeat: z.boolean().default(false),
   extra: z.number().min(0).max(6).default(0),
   revision: revisionField.optional(),
@@ -69,9 +73,13 @@ export function verifyRevision(state, revision) {
 }
 
 export function rememberShopping(state, next) {
-  return state.shopping && state.shopping.week !== next.week
-    ? [state.shopping, ...state.shoppingHistory].slice(0, 14)
-    : state.shoppingHistory;
+  const current = state.shopping;
+  const otherWeeks = state.shoppingHistory.filter(
+    (list) => list.week !== next.week && list.week !== current?.week,
+  );
+  return current && current.week !== next.week
+    ? [current, ...otherWeeks].slice(0, 14)
+    : otherWeeks;
 }
 
 function checkoutVersion(quote, entries) {
@@ -215,7 +223,7 @@ function quotePlanWeek(state, entries, week, prices, previous) {
     policy: state.profile.storePolicy,
     week,
     previous,
-    budget: toMillimes(state.profile.budget),
+    budget: defaultWeekBudget(state, previous),
   });
 }
 
@@ -278,7 +286,15 @@ for (const save of [false, true]) {
         403,
         "Automatic weekly planning is included with Wellora Pro. You can plan individual meals on Free.",
       );
-    const input = parse(settings, req.body);
+    const input = parse(
+      save
+        ? settings.extend({
+            revision: revisionField,
+            checkoutVersion: previewField.unwrap(),
+          })
+        : settings,
+      req.body,
+    );
     safeDate(addDays(input.week, input.days - 1));
     const state = await memberState(req.user);
     assertPlannerProfile(state);
@@ -287,24 +303,30 @@ for (const save of [false, true]) {
       plannerInputs(),
       shoppingForPricing(state, input.week),
     ]);
+    const recipeRanks = save
+      ? input.recipeRanks
+      : await rankWeeklyRecipes(req.user, state, recipes, prices, input);
     const { entries, quote } = generatePlan(
       state,
       recipes,
       prices,
-      input,
+      { ...input, recipeRanks },
       previous,
     );
     const weeklyEntries = entries.filter(
       (row) => weekStart(row.date) === input.week,
     );
     const version = checkoutVersion(quote, weeklyEntries);
-    if (!save)
+    if (!save) {
+      assertBudget(quote);
       return res.json({
         entries: weeklyEntries,
         quote,
         revision: state.revision,
         checkoutVersion: version,
+        recipeRanks,
       });
+    }
     verifyCheckout(input.checkoutVersion, version);
     assertBudget(quote);
     return res.json({

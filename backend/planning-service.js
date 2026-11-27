@@ -35,6 +35,12 @@ export function shoppingForPricing(state, week) {
   );
 }
 
+export function defaultWeekBudget(state, list) {
+  return list?.budgetSource === "weekly-plan"
+    ? list.budget
+    : toMillimes(state.profile?.budget ?? 120);
+}
+
 export function cheapestProducts(list) {
   return (
     list && {
@@ -138,6 +144,7 @@ export function quoteBasket({
   week,
   previous,
   budget,
+  budgetSource = previous?.week === week ? previous.budgetSource : undefined,
 }) {
   const date = today();
   const prior = previous?.week === week ? previous.items : [];
@@ -323,6 +330,7 @@ export function quoteBasket({
     storePolicy: policy,
     week,
     budget,
+    ...(budgetSource && { budgetSource }),
     needsRefresh: false,
     estimatedOn: date,
     createdAt: (previous?.week === week && previous.createdAt) || date,
@@ -355,7 +363,8 @@ function choiceList(recipes, state, options, slot) {
           targetCalories +
         (Math.abs(recipe.nutrition.protein * each - targetProtein) /
           Math.max(10, targetProtein)) *
-          0.35;
+          0.35 -
+        (recipe.goalTags?.includes(goalKeys[profile.goal]) ? 0.1 : 0);
       return { recipe, servings, nutritionScore };
     });
 }
@@ -374,7 +383,16 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
       logged.has(row.id),
   );
   const preferences = state.profile;
-  const budget = toMillimes(preferences.budget);
+  const budget = options.weeklyBudget ?? defaultWeekBudget(state, previous);
+  const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  const ranks = new Map();
+  for (const id of options.recipeRanks || []) {
+    const slot = recipesById.get(id)?.category;
+    if (!slot) continue;
+    const current = ranks.get(slot) || [];
+    current.push(id);
+    ranks.set(slot, current);
+  }
   const seen = new Set(
     preserved
       .filter((row) => weekStart(row.date) === week)
@@ -392,15 +410,22 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
       policy: preferences.storePolicy,
       week,
       budget,
+      budgetSource:
+        options.weeklyBudget === undefined
+          ? previous?.budgetSource
+          : "weekly-plan",
       previous: prior,
     });
+  const choicesBySlot = new Map(
+    mealSlots.map((slot) => [slot, choiceList(recipes, state, options, slot)]),
+  );
   for (let i = 0; i < days; i++) {
     const date = addDays(week, i);
     if (date < today()) continue;
     for (const slot of mealSlots) {
       if (preserved.some((row) => row.date === date && row.slot === slot))
         continue;
-      const choices = choiceList(recipes, state, options, slot);
+      const choices = choicesBySlot.get(slot);
       if (!choices.length) {
         throw new HttpError(
           422,
@@ -429,8 +454,14 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
           choice.estimated = totals.estimated;
         }
       }
-      const score = (item) =>
-        item.nutritionScore + (!repeat && seen.has(item.recipe.id) ? 2 : 0);
+      const score = (item) => {
+        const rank = ranks.get(slot)?.indexOf(item.recipe.id) ?? -1;
+        return (
+          item.nutritionScore +
+          (!repeat && seen.has(item.recipe.id) ? 2 : 0) -
+          (rank >= 0 ? 0.55 / (1 + rank) : 0)
+        );
+      };
       choices.sort(
         (a, b) =>
           (cheaper ? a.missing - b.missing || a.estimated - b.estimated : 0) ||
@@ -483,7 +514,25 @@ export function generatePlan(
         draftPlan(input, eligible, prices, options, previous, false, makeId),
       );
       const normal = attempts.at(-1).quote;
-      if (normal.totals.total === null || normal.totals.total > normal.budget)
+      if (normal.totals.total === null || normal.totals.total > normal.budget) {
+        if (options.recipeRanks?.length)
+          attempts.push(
+            draftPlan(
+              input,
+              eligible,
+              prices,
+              { ...options, recipeRanks: [] },
+              previous,
+              false,
+              makeId,
+            ),
+          );
+      }
+      const ordinary = attempts.at(-1).quote;
+      if (
+        ordinary.totals.total === null ||
+        ordinary.totals.total > ordinary.budget
+      )
         attempts.push(
           draftPlan(input, eligible, prices, options, previous, true, makeId),
         );
@@ -503,6 +552,49 @@ export function generatePlan(
   const selected = attempts[0];
   assertCompleteQuote(selected.quote);
   return { ...selected, quote: { ...selected.quote, stores } };
+}
+
+export function plannerShortlist(state, recipes, prices, options) {
+  const { stores, storePolicy } = state.profile;
+  const eligible = recipes.filter((recipe) =>
+    recipeCanBePriced(recipe, prices, stores, storePolicy),
+  );
+  return options.slots.map((slot) => ({
+    slot,
+    choices: choiceList(eligible, state, options, slot)
+      .sort((a, b) => a.nutritionScore - b.nutritionScore)
+      .slice(0, 12)
+      .map(({ recipe, servings, nutritionScore }) => {
+        const { totals } = quoteBasket({
+          plan: [
+            {
+              id: recipe.id,
+              slot,
+              date: options.week,
+              servings,
+              extra: options.extra,
+              snapshot: recipe,
+            },
+          ],
+          logs: [],
+          pantry: state.pantry,
+          prices,
+          stores,
+          policy: storePolicy,
+          week: options.week,
+          budget: options.weeklyBudget,
+        });
+        return {
+          id: recipe.id,
+          name: recipe.name,
+          servings,
+          nutritionFit: round(nutritionScore, 2),
+          estimatedMealCheckoutTnd:
+            totals.total === null ? null : totals.total / 1000,
+          ingredients: recipe.ingredients.map(({ foodId }) => foodId),
+        };
+      }),
+  }));
 }
 
 export async function plannerInputs() {

@@ -1,0 +1,41 @@
+import { z } from "zod";
+import { fallback, providerCall, providers, useQuota } from "./ai.js";
+import { plannerShortlist } from "./planning-service.js";
+
+export async function rankWeeklyRecipes(user, state, recipes, prices, options) {
+  const list = providers();
+  if (!list.length) return [];
+  const shortlist = plannerShortlist(state, recipes, prices, options);
+  if (shortlist.some(({ choices }) => choices.length === 0)) return [];
+  const ids = new Set(
+    shortlist.flatMap(({ choices }) => choices.map(({ id }) => id)),
+  );
+  const shape = z.object({
+    recipeIds: z
+      .array(z.string())
+      .min(1)
+      .max(48)
+      .refine(
+        (ranked) =>
+          new Set(ranked).size === ranked.length &&
+          ranked.every((id) => ids.has(id)),
+      ),
+  });
+  try {
+    await useQuota(user);
+    const result = await fallback(
+      list,
+      (provider) =>
+        providerCall(
+          provider,
+          `Rank the candidates for each meal type in this weekly plan. They are already eligible for the diet, stores and ingredient preferences. Prefer lower nutritionFit scores. Prefer variety and shared ingredients so packages can cover multiple meals. A meal checkout estimate includes whole packages and cannot be multiplied by days to get the week's cost. Servings include all diners. Return {"recipeIds":["best-id","next-id"]} using only listed IDs, with the most suitable recipes first. Weekly budget: ${options.weeklyBudget / 1000} TND. Diners: ${options.people}. Days: ${options.days}. Prefer different dishes: ${!options.repeat}. Candidates: ${JSON.stringify(shortlist)}`,
+        ),
+      shape,
+    );
+    return result.recipeIds;
+  } catch (error) {
+    if (error.status === 422 || error.status === 429 || error.status === 503)
+      return [];
+    throw error;
+  }
+}

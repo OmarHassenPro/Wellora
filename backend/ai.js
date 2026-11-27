@@ -260,7 +260,7 @@ export async function providerCall(provider, prompt, image, fetcher = fetch) {
   return first?.message?.content || "";
 }
 
-async function useQuota(user) {
+export async function useQuota(user) {
   const owner = user._id;
   await AiUsage.init();
   const configured = Number(process.env.AI_DAILY_LIMIT || 8);

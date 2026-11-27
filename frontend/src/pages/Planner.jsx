@@ -23,11 +23,14 @@ import {
   isSafeRecipe,
   round,
   money,
+  toMillimes,
 } from "../lib/core";
 import { api, post } from "../lib/api";
 const slots = ["Breakfast", "Lunch", "Dinner", "Snack"];
 
 function plannerError(error) {
+  if (error.details?.shortfall)
+    return `The lowest estimate found was ${money(error.details.knownCost)}. Increase your weekly budget or choose fewer meals.`;
   const missing = error.details?.missing;
   return Array.isArray(missing) && missing.length
     ? `${error.message} Check the prices for ${missing.join(", ")}.`
@@ -48,7 +51,10 @@ export default function Planner() {
     [history, setHistory] = useState(false),
     [picker, setPicker] = useState(null);
   const [builder, setBuilder] = useState(false);
+  const [requiredBudget, setRequiredBudget] = useState(null);
   const [options, setOptions] = useState({
+    week: "",
+    budget: "",
     days: 7,
     slots,
     people: 1,
@@ -63,6 +69,10 @@ export default function Planner() {
   const [error, setError] = useState("");
   const monday = weekStart(date),
     days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  const thisWeek = weekStart();
+  const upcomingWeeks = Array.from({ length: 10 }, (_, i) =>
+    addDays(thisWeek, i * 7),
+  );
   const dayPlan = user.plan.filter((entry) => entry.date === date);
   const openSlots = slots.filter(
     (slot) => !dayPlan.some((entry) => entry.slot === slot),
@@ -120,6 +130,7 @@ export default function Planner() {
   async function quote(kind, input) {
     setBusy(true);
     setError("");
+    setRequiredBudget(null);
     try {
       const result = await post(
         kind === "week" ? "/planner/preview" : "/planner/entry/preview",
@@ -128,9 +139,15 @@ export default function Planner() {
       setBuilder(false);
       setPicker(null);
       setPortion(null);
-      setPreview({ ...result, input, kind });
+      setPreview({
+        ...result,
+        input: { ...input, recipeRanks: result.recipeRanks },
+        kind,
+      });
     } catch (error) {
       setError(plannerError(error));
+      if (kind === "week" && error.details?.shortfall)
+        setRequiredBudget(error.details.knownCost);
     } finally {
       setBusy(false);
     }
@@ -147,8 +164,16 @@ export default function Planner() {
           checkoutVersion: preview.checkoutVersion,
         },
       );
+      if (preview.kind === "week") {
+        setDate(preview.input.week);
+        setView("week");
+      }
       setPreview(null);
-      notify("Meal plan saved.");
+      notify(
+        preview.kind === "week"
+          ? "Meal plan and shopping list saved."
+          : "Meal plan saved.",
+      );
     } catch (error) {
       if (error.status === 409)
         setPreview((value) => value && { ...value, outdated: true });
@@ -308,6 +333,16 @@ export default function Planner() {
                 className="btn-primary"
                 onClick={() => {
                   setError("");
+                  setRequiredBudget(null);
+                  setOptions({
+                    ...options,
+                    week:
+                      monday > thisWeek && upcomingWeeks.includes(monday)
+                        ? monday
+                        : addDays(thisWeek, 7),
+                    budget: "",
+                    people: 1,
+                  });
                   setBuilder(true);
                 }}
               >
@@ -593,96 +628,155 @@ export default function Planner() {
       </Dialog>
       <Dialog
         show={builder}
-        onHide={() => setBuilder(false)}
+        onHide={() => {
+          if (!busy) setBuilder(false);
+        }}
         title="Generate a meal plan"
       >
         <form
           onSubmit={(event) => {
             event.preventDefault();
-            void quote("week", { ...options, week: monday });
+            const { budget, ...plan } = options;
+            void quote("week", {
+              ...plan,
+              weeklyBudget: toMillimes(Number(budget)),
+            });
           }}
         >
           <p>
-            Week of {niceDate(monday)}. This replaces upcoming meals in the days
-            and slots you select. Other meals stay in your plan.
+            We’ll use your dietary preferences and nutrition targets to pick
+            meals, then price the grocery list for everyone you’re cooking for.
           </p>
-          <div className="form-grid">
-            <Field
-              label="Days from Monday"
-              name="plan-days"
-              type="number"
-              min="1"
-              max="7"
-              value={options.days}
-              required
-              onChange={(event) =>
-                setOptions({ ...options, days: Number(event.target.value) })
-              }
-            />
-            <Field
-              label="People"
-              name="plan-people"
-              type="number"
-              min="1"
-              max="6"
-              value={options.people}
-              required
-              onChange={(event) =>
-                setOptions({ ...options, people: Number(event.target.value) })
-              }
-            />
-            <Field
-              label="Extra servings per meal for leftovers"
-              name="plan-leftovers"
-              type="number"
-              min="0"
-              max="6"
-              step=".1"
-              value={options.extra}
-              onChange={(event) =>
-                setOptions({ ...options, extra: Number(event.target.value) })
-              }
-            />
-          </div>
-          {slots.map((slot) => (
-            <label key={slot} className="check-label">
+          <fieldset disabled={busy} className="weekly-plan-fields">
+            <div className="form-grid">
+              <Field label="Week" id="plan-week">
+                <select
+                  id="plan-week"
+                  value={options.week}
+                  onChange={(event) =>
+                    setOptions({
+                      ...options,
+                      week: event.target.value,
+                      budget: "",
+                    })
+                  }
+                >
+                  {upcomingWeeks.map((week) => (
+                    <option value={week} key={week}>
+                      {niceDate(week)} – {niceDate(addDays(week, 6))}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field
+                label="Budget for this week (TND)"
+                name="plan-budget"
+                type="number"
+                min="0.001"
+                max="5000"
+                step="0.001"
+                placeholder={String(user.profile.budget)}
+                value={options.budget}
+                required
+                onChange={(event) =>
+                  setOptions({ ...options, budget: event.target.value })
+                }
+              />
+              <Field
+                label="Days from Monday"
+                name="plan-days"
+                type="number"
+                min="1"
+                max="7"
+                value={options.days}
+                required
+                onChange={(event) =>
+                  setOptions({ ...options, days: Number(event.target.value) })
+                }
+              />
+              <Field
+                label="People"
+                name="plan-people"
+                type="number"
+                min="1"
+                max="6"
+                value={options.people}
+                required
+                onChange={(event) =>
+                  setOptions({ ...options, people: Number(event.target.value) })
+                }
+              />
+              <Field
+                label="Extra servings per meal for leftovers"
+                name="plan-leftovers"
+                type="number"
+                min="0"
+                max="6"
+                step=".1"
+                value={options.extra}
+                onChange={(event) =>
+                  setOptions({ ...options, extra: Number(event.target.value) })
+                }
+              />
+            </div>
+            {slots.map((slot) => (
+              <label key={slot} className="check-label">
+                <input
+                  type="checkbox"
+                  checked={options.slots.includes(slot)}
+                  onChange={(event) =>
+                    setOptions({
+                      ...options,
+                      slots: event.target.checked
+                        ? slots.filter(
+                            (name) =>
+                              name === slot || options.slots.includes(name),
+                          )
+                        : options.slots.filter((name) => name !== slot),
+                    })
+                  }
+                />{" "}
+                {slot}
+              </label>
+            ))}
+            <label className="check-label">
               <input
                 type="checkbox"
-                checked={options.slots.includes(slot)}
+                checked={!options.repeat}
                 onChange={(event) =>
-                  setOptions({
-                    ...options,
-                    slots: event.target.checked
-                      ? slots.filter(
-                          (name) =>
-                            name === slot || options.slots.includes(name),
-                        )
-                      : options.slots.filter((name) => name !== slot),
-                  })
+                  setOptions({ ...options, repeat: !event.target.checked })
                 }
               />{" "}
-              {slot}
+              Prefer different dishes
             </label>
-          ))}
-          <label className="check-label">
-            <input
-              type="checkbox"
-              checked={!options.repeat}
-              onChange={(event) =>
-                setOptions({ ...options, repeat: !event.target.checked })
-              }
-            />{" "}
-            Prefer different dishes
-          </label>
+          </fieldset>
           {error && (
             <p role="alert" className="form-error">
               {error}
             </p>
           )}
-          {busy && <WorkingStatus>Pricing the basket…</WorkingStatus>}
+          {requiredBudget > 0 && (
+            <button
+              type="button"
+              className="btn-soft"
+              onClick={() =>
+                setOptions({
+                  ...options,
+                  budget: String(requiredBudget / 1000),
+                })
+              }
+            >
+              Use {money(requiredBudget)} budget
+            </button>
+          )}
+          {busy && (
+            <WorkingStatus mascot>
+              Choosing meals and checking grocery prices…
+            </WorkingStatus>
+          )}
           <button
             className="btn-primary"
-            disabled={busy || !options.slots.length}
+            disabled={busy || !options.budget || !options.slots.length}
           >
             Preview plan
           </button>
@@ -731,7 +825,7 @@ export default function Planner() {
               </>
             )}
             {preview.entries && (
-              <details>
+              <details open={preview.entries.length <= 8}>
                 <summary>
                   Preview {preview.entries.length} planned meals
                 </summary>
@@ -762,7 +856,9 @@ export default function Planner() {
                   preview.quote.totals.total === null
                 }
               >
-                Confirm and save
+                {preview.kind === "week"
+                  ? "Save plan and shopping list"
+                  : "Confirm and save"}
               </button>
               {error && (
                 <button

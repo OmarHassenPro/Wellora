@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { toMillimes, uid, weekStart } from "../frontend/src/lib/core.js";
+import { uid, weekStart } from "../frontend/src/lib/core.js";
 import {
   shoppingEstimateStale,
   shoppingIsPast,
@@ -22,6 +22,7 @@ import {
   availablePrices,
   cheapestProducts,
   checkoutTotal,
+  defaultWeekBudget,
   quoteBasket,
   shoppingForWeek,
 } from "./planning-service.js";
@@ -90,7 +91,7 @@ async function refreshList(
     previous: cheapest ? cheapestProducts(saved) : saved,
     budget: shoppingIsPast(saved)
       ? saved.budget
-      : toMillimes(profile?.budget ?? 120),
+      : defaultWeekBudget(state, saved),
   });
 }
 

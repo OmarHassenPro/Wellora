@@ -299,7 +299,14 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   const choices = await request("/planner/choices", entry, auth);
   assert.equal(choices.status, 200);
   assert.deepEqual(choices.data.recipeIds, [entry.recipeId]);
-  const generate = { week, days: 1, slots: ["Breakfast"], repeat: true };
+  const generate = {
+    week,
+    days: 1,
+    slots: ["Breakfast"],
+    repeat: true,
+    weeklyBudget: 70_000,
+    people: 2,
+  };
   for (const route of ["/planner/preview", "/planner/apply"]) {
     const denied = await request(route, { ...generate, tier: "pro" }, auth);
     assert.equal(denied.status, 403);
@@ -390,21 +397,37 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   assert.equal(other.data.user.pantry.length, 0);
   const upgrade = await request("/billing/simulate", { plan: "monthly" }, auth);
   assert.equal(upgrade.status, 200);
+  const noBudget = await request(
+    "/planner/preview",
+    { ...generate, weeklyBudget: undefined },
+    auth,
+  );
+  assert.equal(noBudget.status, 400);
+  const overBudget = await request(
+    "/planner/preview",
+    { ...generate, weeklyBudget: 1 },
+    auth,
+  );
+  assert.equal(overBudget.status, 422);
+  assert.ok(overBudget.data.details.knownCost > 1);
   const generated = await request("/planner/preview", generate, auth);
   assert.equal(generated.status, 200, JSON.stringify(generated.data));
   assert.equal(generated.data.entries.length, 1);
+  assert.equal(generated.data.quote.budget, 70_000);
+  const forOne = await request(
+    "/planner/preview",
+    { ...generate, people: 1 },
+    auth,
+  );
+  assert.ok(
+    generated.data.entries[0].servings > forOne.data.entries[0].servings,
+  );
   await Journal.updateOne(
     { owner },
     { $set: { "profile.allergies": ["soy"] } },
   );
   assert.equal(
-    (
-      await request(
-        "/planner/preview",
-        { week, days: 1, slots: ["Breakfast"] },
-        auth,
-      )
-    ).status,
+    (await request("/planner/preview", { ...generate }, auth)).status,
     422,
   );
   await Journal.updateOne({ owner }, { $set: { "profile.allergies": [] } });
@@ -489,7 +512,7 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     { $push: { plan: { $each: preserved } }, $set: { "profile.budget": 120 } },
   );
   await Product.updateOne({ sourceId: "fixture" }, { $set: { active: true } });
-  const scope = { week, days: 1, slots: ["Breakfast"] };
+  const scope = { week, days: 1, slots: ["Breakfast"], weeklyBudget: 70_000 };
   const scopedPreview = await request("/planner/preview", scope, auth);
   assert.equal(scopedPreview.status, 200, JSON.stringify(scopedPreview.data));
   for (const entry of preserved) {
@@ -521,6 +544,15 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
       auth,
     );
     assert.equal(applied.status, 200, JSON.stringify(applied.data));
+    assert.equal(applied.data.user.shopping.budget, 70_000);
+    assert.equal(applied.data.user.profile.budget, 120);
+    const refreshed = await request(
+      "/shopping/refresh",
+      { revision: applied.data.user.revision },
+      auth,
+    );
+    assert.equal(refreshed.status, 200, JSON.stringify(refreshed.data));
+    assert.equal(refreshed.data.user.shopping.budget, 70_000);
     for (const entry of preserved) {
       assert.ok(applied.data.user.plan.some((row) => row.id === entry.id));
     }
@@ -547,7 +579,9 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   );
   const afterExpiry = await request("/auth/session", undefined, auth);
   assert.equal(afterExpiry.data.user.membership.tier, "free");
-  const upcoming = afterExpiry.data.user.plan.filter((meal) => meal.date >= week);
+  const upcoming = afterExpiry.data.user.plan.filter(
+    (meal) => meal.date >= week,
+  );
   assert.ok(upcoming.length > 1);
   let revision = afterExpiry.data.user.revision;
   for (const [index, meal] of upcoming.entries()) {

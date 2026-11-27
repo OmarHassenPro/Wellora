@@ -327,7 +327,14 @@ export default function Shopping({ initialTab = "list" }) {
                   totals.actual + totals.estimated > list.budget && (
                     <p className="alert-banner">
                       Known costs exceed the budget. Try cheaper packages or{" "}
-                      <Link to="/profile">revise your budget</Link>.
+                      {list.budgetSource === "weekly-plan" ? (
+                        <Link to="/planner" state={{ date: list.week }}>
+                          update the budget in Meal planner
+                        </Link>
+                      ) : (
+                        <Link to="/profile">revise your budget</Link>
+                      )}
+                      .
                     </p>
                   )}
                 <div className="action-row">

@@ -203,7 +203,7 @@ export function ProfileFields({
             maxLength: 250,
           })}
           <div className="form-grid">
-            {field("Weekly food budget (TND)", "budget", "number", {
+            {field("Default weekly budget (TND)", "budget", "number", {
               min: 10,
               max: 5000,
               step: 0.001,
