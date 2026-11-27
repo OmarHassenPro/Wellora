@@ -161,7 +161,7 @@ def frame(canvas, doc):
 
 def project_overview():
     metrics = Table([
-        [p("241", "metric"), p("5,507", "metric"), p("2", "metric"), p("$0", "metric")],
+        [p("281", "metric"), p("5,507", "metric"), p("2", "metric"), p("$0", "metric")],
         [p(label, "small") for label in ("Source recipes", "Grocery source rows", "Tunisian retailers", "Local service fees")],
     ], colWidths=[WIDTH / 4] * 4, hAlign="LEFT")
     metrics.setStyle(TableStyle([
@@ -313,7 +313,7 @@ def import_and_budget():
         table([
             ("5,235 Carrefour", "Site-price snapshots. The 624 Carrefour sold-by-weight rows with unknown units are kept and excluded from automatic pricing."),
             ("272 Monoprix", "Dated flyer prices. Non-card price, card price, discount, loyalty credit and reference are separate. A price enters a current quote only within a confirmed validity window."),
-            ("241 recipes", "191 from the source catalogue and 50 with photos in the goal collections. The new recipes reuse reviewed grocery links."),
+            ("281 recipes", "191 from the source catalogue and 90 Wellora additions. Browse illustrated goal, budget-friendly and premium collections."),
             ("161 ingredient bases", "The base import reviewed 16 bases. The repeatable retail snapshot import adds verified price sources and sale quantities. Cross-contact labels are unverified."),
         ], [128, WIDTH - 128]),
         p("Whole-package example", "section"),
@@ -329,7 +329,7 @@ def import_and_budget():
 def operations():
     return heading("Developer guide 07 / Operations", "Run, verify and present") + [
         p("Run locally from the project root", "section"),
-        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:recipes -- database/data/recipes/goal-collection.json\nnpm run import:links\nnpm run import:retail-prices -- database/data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
+        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:recipes -- database/data/recipes/goal-collection.json\nnpm run import:recipes -- database/data/recipes/budget-and-premium.json\nnpm run import:links\nnpm run import:retail-prices -- database/data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
         Spacer(1, 8),
         p("After the base imports, load a current price snapshot using the commands in README.md. The VS Code task Wellora: refresh Carrefour prices checks current listings. The dev app uses port 5173 and the Windows project database uses port 27018. In Windows PowerShell, use npm.cmd.", "small"),
         p("Verification", "section"),

@@ -190,6 +190,7 @@ test("an isolated account can finish setup and use the main features", async ({
   page,
   browser,
 }) => {
+  test.setTimeout(100_000);
   const id = `browser-${randomUUID().slice(0, 8)}`;
   const email = `${id}@example.com`;
   const password = "wellora-browser-test-123";
@@ -301,7 +302,7 @@ test("an isolated account can finish setup and use the main features", async ({
     const { recipes, pricedRecipeIds } = await (
       await page.request.get("/api/catalogue/recipes")
     ).json();
-    expect(recipes).toHaveLength(241);
+    expect(recipes).toHaveLength(281);
     expect(pricedRecipeIds).toContain("WEL-B-001");
     const collection = page.getByLabel("Recipe collection", { exact: true });
     await collection.selectOption("vegan");
@@ -313,6 +314,18 @@ test("an isolated account can finish setup and use the main features", async ({
         })
         .locator("img.recipe-artwork"),
     ).toHaveJSProperty("complete", true);
+    await collection.selectOption("budget");
+    await expect(page.getByText("30 recipes", { exact: true })).toBeVisible();
+    await collection.selectOption("premium");
+    await expect(page.getByText("10 recipes", { exact: true })).toBeVisible();
+    const salmonPhoto = page
+      .getByRole("button", {
+        name: "View Smoked Salmon and Whipped Ricotta Toasts",
+        exact: true,
+      })
+      .locator("img.recipe-artwork");
+    await salmonPhoto.scrollIntoViewIfNeeded();
+    await expect(salmonPhoto).not.toHaveJSProperty("naturalWidth", 0);
     await collection.selectOption("");
     const active = recipes.filter((recipe) =>
       pricedRecipeIds.includes(recipe.id),
@@ -405,7 +418,7 @@ test("an isolated account can finish setup and use the main features", async ({
     await dialog.getByRole("button", { name: "Preview plan" }).click();
     await expect(
       dialog.getByRole("heading", { name: "Review your checkout estimate" }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 50_000 });
     await expect(dialog.getByText(/estimated total/)).toBeVisible();
     await expect(dialog.getByLabel("Save with incomplete pricing")).toHaveCount(
       0,

@@ -1,0 +1,186 @@
+[
+  {
+    "id": "2828172000000",
+    "store": "Carrefour",
+    "name": "Lentilles vertes",
+    "category": "Legumes",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/lentilles-vertes-2828172000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock in the default online view when checked",
+    "ingredients": [
+      {
+        "ingredientId": "green_lentils_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Dry green lentils sold loose."
+      }
+    ],
+    "millimes": 5900,
+    "observedAt": "2026-11-27",
+    "increment": 250,
+    "minQuantity": 250
+  },
+  {
+    "id": "6191446700037",
+    "store": "Carrefour",
+    "name": "Lentilles vertes",
+    "category": "Legumes",
+    "unit": "g",
+    "quantity": 750,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/lentilles-vertes-6191446700037.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock in the default online view when checked",
+    "ingredients": [
+      {
+        "ingredientId": "green_lentils_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Packaged dry green lentils. Carrefour package label: Le paquet de 750g."
+      }
+    ],
+    "millimes": 9990,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2821067000000",
+    "store": "Carrefour",
+    "name": "Filet de saumon",
+    "category": "Fish",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/filet-de-saumon-2821067000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock in the default online view when checked",
+    "ingredients": [
+      {
+        "ingredientId": "salmon",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Fresh, unprepared salmon fillet, sold by weight."
+      }
+    ],
+    "millimes": 110000,
+    "observedAt": "2026-11-27",
+    "increment": 500,
+    "minQuantity": 500
+  },
+  {
+    "id": "6191579200367",
+    "store": "Carrefour",
+    "name": "Saumon fumé",
+    "category": "Fish",
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/saumon-fume-6191579200367.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock in the default online view when checked",
+    "ingredients": [
+      {
+        "ingredientId": "smoked_salmon",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain smoked salmon, sold in a 100 g tray. Carrefour package label: La barquette de 100 g."
+      }
+    ],
+    "millimes": 22590,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191560400745",
+    "store": "Carrefour",
+    "name": "Crevettes décortiquées royales",
+    "category": "Seafood",
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/crevettes-decortiquees-royales-6191560400745.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock in the default online view when checked",
+    "ingredients": [
+      {
+        "ingredientId": "royal_peeled_shrimp",
+        "unit": "g",
+        "basis": "raw peeled, as sold",
+        "evidence": "Royal prawns sold peeled in a 400 g package. Carrefour package label: Le paquett de 400g."
+      }
+    ],
+    "millimes": 23150,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2800794000000",
+    "store": "Carrefour",
+    "name": "Entrecôte de veau",
+    "category": "Butcher",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/entrecote-de-veau-2800794000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock in the default online view when checked",
+    "ingredients": [
+      {
+        "ingredientId": "veal_steak",
+        "unit": "g",
+        "basis": "raw, as sold",
+        "evidence": "Veal ribeye by sale weight. Allow for any trimming."
+      }
+    ],
+    "millimes": 59500,
+    "observedAt": "2026-11-27",
+    "increment": 500,
+    "minQuantity": 500
+  },
+  {
+    "id": "2828826000000",
+    "store": "Carrefour",
+    "name": "Pistaches décortiquées",
+    "category": "Nuts",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/pistaches-decortiquees-2828826000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock in the default online view when checked",
+    "ingredients": [
+      {
+        "ingredientId": "pistachios",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Pistachio kernels sold shelled and loose."
+      }
+    ],
+    "millimes": 97500,
+    "observedAt": "2026-11-27",
+    "increment": 100,
+    "minQuantity": 100
+  },
+  {
+    "id": "6192003302015",
+    "store": "Carrefour",
+    "name": "Sel fin",
+    "category": "Pantry seasonings",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/sel-fin-6192003302015.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock in the default online view when checked",
+    "ingredients": [
+      {
+        "ingredientId": "table_salt",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Plain fine table salt in the verified 1 kg package. Carrefour package label: Le sachet de 1Kg."
+      }
+    ],
+    "millimes": 1100,
+    "observedAt": "2026-11-27"
+  }
+]

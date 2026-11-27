@@ -55,8 +55,9 @@ npm.cmd run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json 
 npm.cmd run import:grocery -- private/sources/grocery_database.xlsx
 npm.cmd run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json
 npm.cmd run import:recipes -- database/data/recipes/goal-collection.json
+npm.cmd run import:recipes -- database/data/recipes/budget-and-premium.json
 npm.cmd run import:links
-npm.cmd run import:retail-prices -- database/data/retail-prices/carrefour-2026-11-19.json database/data/retail-prices/monoprix-2026-11-19.json
+npm.cmd run import:retail-prices -- database/data/retail-prices/carrefour-2026-11-19.json database/data/retail-prices/monoprix-2026-11-19.json database/data/retail-prices/carrefour-budget-and-premium.json
 npm.cmd run refresh:carrefour
 npm.cmd run seed
 ```
@@ -73,7 +74,8 @@ py database/scripts/crosscheck_catalogue.py private/sources/grocery_database.xls
 - The 223-page grocery PDF reconciled all 5,507 rows and each section count. Compared fields differ in 99 Monoprix notes. Workbook-only fields and extracted rows are recorded in the local report.
 - The import included 5,235 Carrefour rows and 272 Monoprix rows, with 279 low-confidence rows and 624 Carrefour rows with unknown sold-by-weight price bases. Monoprix flyer prices are stored as dated promotions. A current checkout estimate needs confirmed promotion start and end dates.
 - The 205-page cookbook and JSON contain the same 191 stable IDs. The source catalogue has 54 breakfasts, 52 lunches, 54 dinners and 31 snacks. It includes 1,230 ingredient entries and 161 distinct ingredient, unit and preparation combinations. The grocery link importer checks these preparations and the ingredients used in curated editions. Retail observations can add reviewed matches independently. Package review does not establish allergen or cross-contact safety.
-- The separate goal collection adds 50 original Wellora recipes for a total of 241 imported recipes. It uses the existing reviewed ingredient and package links. The recipe browser filters the 20 weight-loss, 20 muscle-building and weight-gain, and 10 vegan maintenance recipes. The 50 companion images are illustrative and stored by recipe ID.
+- Wellora adds 90 illustrated recipes across five collections, for 281 imported recipes. The goal collection includes 20 weight-loss, 20 muscle-building and weight-gain, and 10 vegan maintenance recipes. The price collection includes 30 budget-friendly and 10 premium dishes. Both use reviewed ingredient and package links.
+- To add the price collection to an existing database, import `budget-and-premium.json`, rerun `import:links`, and import `carrefour-budget-and-premium.json` using the commands above. The Carrefour refresh checks those added products alongside the existing reviewed listings.
 
 ### Retail checkout prices
 

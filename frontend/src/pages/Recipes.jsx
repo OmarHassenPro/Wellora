@@ -18,6 +18,8 @@ const collections = {
   loss: "Weight loss",
   gain: "Muscle building & weight gain",
   vegan: "Vegan maintenance",
+  budget: "Budget-friendly",
+  premium: "Premium",
 };
 
 export default function Recipes() {

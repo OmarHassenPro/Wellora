@@ -6,10 +6,10 @@ import { today, toMillimes } from "../../frontend/src/lib/core.js";
 import { importPrices } from "./import-retail-prices.js";
 
 const endpoint = "https://www.carrefour.tn/graphql";
-const reviewedFile = new URL(
+const reviewedFiles = [
   "../data/retail-prices/carrefour-2026-11-19.json",
-  import.meta.url,
-);
+  "../data/retail-prices/carrefour-budget-and-premium.json",
+].map((path) => new URL(path, import.meta.url));
 const normalize = (value) =>
   typeof value === "string"
     ? value.normalize("NFC").trim().toLowerCase().replace(/\s+/g, " ")
@@ -91,7 +91,13 @@ async function listings(ids) {
 }
 
 async function refresh(output) {
-  const reviewed = JSON.parse(await readFile(reviewedFile, "utf8"));
+  const reviewed = (
+    await Promise.all(
+      reviewedFiles.map(async (file) =>
+        JSON.parse(await readFile(file, "utf8")),
+      ),
+    )
+  ).flat();
   const verified = [];
   const skipped = [];
   const date = today();
