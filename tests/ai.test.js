@@ -22,6 +22,36 @@ const localConfig = {
 const providerOrder = ["Gemini", "Groq", "OpenRouter"];
 const shape = z.object({ answer: z.string() });
 
+test("Coach sends previous turns with the provider's own user and assistant roles", async () => {
+  const history = [
+    { role: "user", content: "I am cooking chickpeas." },
+    { role: "assistant", content: "Would you like a soup?" },
+  ];
+  for (const provider of providers(localConfig).slice(0, 2)) {
+    let sent;
+    await providerCall(
+      provider,
+      "Yes, please.",
+      undefined,
+      async (_url, init) => {
+        sent = JSON.parse(init.body);
+        return Response.json({});
+      },
+      { history },
+    );
+    if (provider.protocol === "gemini") {
+      assert.deepEqual(
+        sent.contents.map(({ role }) => role),
+        ["user", "model", "user"],
+      );
+      assert.equal(sent.contents[1].parts[0].text, history[1].content);
+    } else {
+      assert.deepEqual(sent.messages.slice(1, 3), history);
+      assert.equal(sent.messages.at(-1).content, "Yes, please.");
+    }
+  }
+});
+
 test("AI configures Gemini, Groq, and OpenRouter in order with private inputs disabled by default", () => {
   const configured = providers(localConfig);
   assert.deepEqual(
@@ -189,7 +219,9 @@ test("Groq sends an opted-in food photo to its vision model and uses the text mo
     { GROQ_ALLOW_FOOD_PHOTOS: "false" },
     { GROQ_VISION_MODEL: localConfig.GROQ_MODEL },
   ])
-    assert.ok(!providers({ ...configured, ...disabled }).some((item) => item.photos));
+    assert.ok(
+      !providers({ ...configured, ...disabled }).some((item) => item.photos),
+    );
   const requests = [];
   const fetcher = async (_, req) => {
     requests.push(JSON.parse(req.body));
@@ -199,7 +231,10 @@ test("Groq sends an opted-in food photo to its vision model and uses the text mo
   await providerCall(groq, "Identify the meal.", image, fetcher);
   await providerCall(groq, "Compare portions.", undefined, fetcher);
   assert.equal(requests[0].model, configured.GROQ_VISION_MODEL);
-  assert.equal(requests[0].messages[1].content[1].image_url.url, `data:image/jpeg;base64,${image.toString("base64")}`);
+  assert.equal(
+    requests[0].messages[1].content[1].image_url.url,
+    `data:image/jpeg;base64,${image.toString("base64")}`,
+  );
   assert.equal(requests[0].reasoning_effort, "none");
   assert.equal(requests[1].model, configured.GROQ_MODEL);
   assert.equal(typeof requests[1].messages[1].content, "string");

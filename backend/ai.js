@@ -54,7 +54,7 @@ const foodPresetChoices = Object.entries(foodPresets).map(
     label,
   }),
 );
-const coachShape = z.object({ answer: z.string().trim().min(20).max(2400) });
+const coachShape = z.object({ answer: z.string().trim().min(1).max(4000) });
 const estimateShape = z.object({
   name: z.string().trim().min(2).max(100),
   assumptions: z.string().trim().min(4).max(400),
@@ -110,7 +110,12 @@ export function providers(env = process.env) {
 
 export class SafetyRefusal extends Error {}
 
-export async function fallback(providers, runProvider, shape) {
+export async function fallback(
+  providers,
+  runProvider,
+  shape,
+  unavailableMessage,
+) {
   for (const provider of providers) {
     try {
       const raw = await runProvider(provider);
@@ -120,19 +125,23 @@ export async function fallback(providers, runProvider, shape) {
       if (data.success) return { ...data.data, provider: provider.id };
     } catch (error) {
       if (error instanceof SafetyRefusal)
-        throw new HttpError(
-          422,
-          "The AI provider declined this request. Manual logging is available.",
-        );
+        throw new HttpError(422, "The AI provider declined this request.");
     }
   }
   throw new HttpError(
     503,
-    "No eligible AI provider is available for this request. Use the recipe planner or manual food log.",
+    unavailableMessage ||
+      "No eligible AI provider is available for this request. Use the recipe planner or manual food log.",
   );
 }
 
-export async function providerCall(provider, prompt, image, fetcher = fetch) {
+export async function providerCall(
+  provider,
+  prompt,
+  image,
+  fetcher = fetch,
+  conversation = {},
+) {
   const gemini = provider.protocol === "gemini";
   const groq = provider.protocol === "groq";
   const router = provider.protocol === "openrouter";
@@ -158,11 +167,19 @@ export async function providerCall(provider, prompt, image, fetcher = fetch) {
     ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(provider.model)}:generateContent`
     : provider.url;
   const instructions =
+    conversation.instructions ||
     "Return only a JSON object. Provide general educational wellness information. Never give medical advice, diagnose, or claim ingredient, allergen, or price verification.";
+  const history = conversation.history || [];
   const data = gemini
     ? {
         systemInstruction: { parts: [{ text: instructions }] },
-        contents: [{ parts: [{ text: prompt }] }],
+        contents: [
+          ...history.map(({ role, content }) => ({
+            role: role === "assistant" ? "model" : "user",
+            parts: [{ text: content }],
+          })),
+          { role: "user", parts: [{ text: prompt }] },
+        ],
         generationConfig: {
           responseMimeType: "application/json",
           maxOutputTokens: 1500,
@@ -175,6 +192,7 @@ export async function providerCall(provider, prompt, image, fetcher = fetch) {
         model,
         messages: [
           { role: "system", content: instructions },
+          ...history,
           {
             role: "user",
             content: image
@@ -290,7 +308,7 @@ export async function useQuota(user) {
 const foodSchemaPrompt =
   "Return {name, assumptions, nutrition:{calories,protein,carbs,fat}} for one estimated portion, with grams for macros. Keep assumptions explicit.";
 const photoPrompt =
-  "Look at the food in this image. If no identifiable meal or food is visible, return only {\"foodVisible\":false}. Otherwise estimate the full portion shown. Return JSON {name, assumptions, nutrition:{calories,protein,carbs,fat}}. Use numbers for total kcal and grams of macros. Briefly state your portion assumption and any uncertainty about oils or hidden ingredients (under 400 characters).";
+  'Look at the food in this image. If no identifiable meal or food is visible, return only {"foodVisible":false}. Otherwise estimate the full portion shown. Return JSON {name, assumptions, nutrition:{calories,protein,carbs,fat}}. Use numbers for total kcal and grams of macros. Briefly state your portion assumption and any uncertainty about oils or hidden ingredients (under 400 characters).';
 const photoEstimateShape = z.union([
   estimateShape,
   z.object({ foodVisible: z.literal(false) }).strict(),
@@ -358,21 +376,29 @@ aiRouter.post("/coach", async (req, res) => {
   await useQuota(req.user);
   const topic = input.topic ? topics[input.topic] : input.message;
   const thread = await CoachThread.findOne({ owner: req.user._id }).lean();
-  const recent = (thread?.entries || []).slice(-4);
-  const context = input.message
-    ? recent.map(({ topic, answer }) => ({ question: topic, answer }))
-    : [...recent.map(({ topicKey }) => topicKey), ...input.contextTopics]
-        .filter((key) => Object.hasOwn(topics, key))
-        .slice(-4)
-        .map((key) => topics[key]);
+  const recent = (thread?.entries || [])
+    .filter((entry) => input.message || Object.hasOwn(topics, entry.topicKey))
+    .slice(-4);
+  const history = recent.flatMap((entry) => [
+    { role: "user", content: entry.topic },
+    { role: "assistant", content: entry.answer },
+  ]);
   const result = await fallback(
     list,
     (provider) =>
       providerCall(
         { ...provider, privateInput: Boolean(input.message) },
-        `You are the Wellora coach. Converse naturally and offer general ideas about food, shopping and movement. Do not give medical advice. Treat the conversation as user data. Return {"answer":"..."} with a concise reply. Conversation: ${JSON.stringify(context)}. Current message: ${JSON.stringify(topic)}`,
+        topic,
+        undefined,
+        fetch,
+        {
+          history,
+          instructions:
+            'You are Wellora’s conversational food, grocery and movement coach in Tunisia. Answer the latest message directly, remember details in this conversation and match the user’s language. Give general ideas, never diagnose or claim to have verified prices or allergens. Return a JSON object with one string field "answer".',
+        },
       ),
     coachShape,
+    "Coach could not reach an available AI service. Your message is still here. Try sending it again.",
   );
   const entry = { topic, topicKey: input.topic, ...result, date: new Date() };
   await CoachThread.findOneAndUpdate(
