@@ -16,7 +16,7 @@ billingRouter.post("/simulate", async (req, res) => {
   if (!simulationEnabled() || req.user.demo || req.user.role === "admin")
     throw new HttpError(
       403,
-      "Simulated checkout is unavailable for this account.",
+      "Checkout is unavailable for this account.",
     );
   const { plan } = parse(
     z.object({ plan: z.enum(Object.keys(proPlans)) }),

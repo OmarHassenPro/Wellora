@@ -417,6 +417,7 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
         recipeId: recipe.id,
         recipeVersion: recipe.version,
         goalRevisionId: state.goalHistory[0]?.id,
+        targetRevisionId: state.targetHistory?.[0]?.id,
         servings,
         extra,
         snapshot: recipe,

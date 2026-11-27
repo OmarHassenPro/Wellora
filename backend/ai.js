@@ -82,10 +82,13 @@ export function providers(env = process.env) {
       protocol: "groq",
       url: "https://api.groq.com/openai/v1/chat/completions",
       model: env.GROQ_MODEL,
+      visionModel: env.GROQ_VISION_MODEL,
       key: env.GROQ_API_KEY,
       enabled: env.GROQ_ZERO_COST_CONFIRMED === "true",
       privateText: env.GROQ_ALLOW_PRIVATE_TEXT === "true",
-      photos: false,
+      photos:
+        env.GROQ_ALLOW_FOOD_PHOTOS === "true" &&
+        env.GROQ_VISION_MODEL === "qwen/qwen3.8-27b",
     },
     {
       id: "OpenRouter",
@@ -149,6 +152,8 @@ export async function providerCall(provider, prompt, image, fetcher = fetch) {
   );
   if (image && !provider.photos)
     throw new Error("This provider does not accept food photos.");
+  const model =
+    image && provider.visionModel ? provider.visionModel : provider.model;
   const url = gemini
     ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(provider.model)}:generateContent`
     : provider.url;
@@ -167,7 +172,7 @@ export async function providerCall(provider, prompt, image, fetcher = fetch) {
         },
       }
     : {
-        model: provider.model,
+        model,
         messages: [
           { role: "system", content: instructions },
           {
@@ -189,8 +194,11 @@ export async function providerCall(provider, prompt, image, fetcher = fetch) {
         ...(groq
           ? {
               max_completion_tokens: 1500,
-              ...(/^openai\/gpt-oss-(20b|120b)$/.test(provider.model)
+              ...(/^openai\/gpt-oss-(20b|120b)$/.test(model)
                 ? { reasoning_effort: "low", include_reasoning: false }
+                : {}),
+              ...(model === "qwen/qwen3.8-27b"
+                ? { reasoning_effort: "none" }
                 : {}),
             }
           : { max_tokens: 1500 }),
@@ -281,6 +289,12 @@ async function useQuota(user) {
 
 const foodSchemaPrompt =
   "Return {name, assumptions, nutrition:{calories,protein,carbs,fat}} for one estimated portion, with grams for macros. Keep assumptions explicit.";
+const photoPrompt =
+  "Look at the food in this image. If no identifiable meal or food is visible, return only {\"foodVisible\":false}. Otherwise estimate the full portion shown. Return JSON {name, assumptions, nutrition:{calories,protein,carbs,fat}}. Use numbers for total kcal and grams of macros. Briefly state your portion assumption and any uncertainty about oils or hidden ingredients (under 400 characters).";
+const photoEstimateShape = z.union([
+  estimateShape,
+  z.object({ foodVisible: z.literal(false) }).strict(),
+]);
 const imageUpload = multer({
   limits: { fileSize: 8 * 1024 * 1024, files: 1, fields: 1 },
 });
@@ -288,16 +302,21 @@ export const aiRouter = Router();
 aiRouter.use(requireUser);
 aiRouter.get("/", async (req, res) => {
   const list = providers();
+  const pro = membership(req.user).tier === "pro";
+  const text = list.some((provider) => provider.privateText);
   const thread = await CoachThread.findOne({ owner: req.user._id }).lean();
   res.json({
     publicCoach: list.length > 0,
-    text: list.some((p) => p.privateText),
-    photos: membership(req.user).tier === "pro" && list.some((p) => p.photos),
-    photoUpgrade:
-      membership(req.user).tier === "free" && list.some((p) => p.photos),
+    text,
+    coachText: pro && text,
+    coachUpgrade: !pro && text,
+    photos: pro && list.some((p) => p.photos),
+    photoUpgrade: !pro && list.some((p) => p.photos),
     foodPresets: list.length ? foodPresetChoices : [],
     topics: Object.keys(topics),
-    entries: (thread?.entries || []).map(publicCoachEntry),
+    entries: (thread?.entries || [])
+      .filter((entry) => pro || Object.hasOwn(topics, entry.topicKey))
+      .map(publicCoachEntry),
   });
 });
 
@@ -320,8 +339,19 @@ aiRouter.post("/coach", async (req, res) => {
       .refine((entry) => Boolean(entry.topic) !== Boolean(entry.message)),
     req.body,
   );
+  if (input.message && membership(req.user).tier !== "pro")
+    throw new HttpError(
+      403,
+      "Choose a free suggestion or upgrade to Pro to send your own message.",
+      { code: "COACH_PRO_REQUIRED" },
+    );
+  if (input.message && !input.consent)
+    throw new HttpError(
+      400,
+      "Confirm sharing your message and recent chat before sending.",
+    );
   const list = providers().filter(
-    (provider) => input.topic || (input.consent && provider.privateText),
+    (provider) => input.topic || provider.privateText,
   );
   if (!list.length)
     throw new HttpError(503, "No eligible coach provider is configured.");
@@ -408,7 +438,6 @@ aiRouter.post(
         503,
         "No eligible food photo provider is configured. Enter nutrition manually.",
       );
-    await useQuota(req.user);
     let photo;
     try {
       const pipeline = sharp(req.file.buffer, { limitInputPixels: 32_000_000 });
@@ -427,17 +456,18 @@ aiRouter.post(
     } catch {
       throw new HttpError(400, "Use a JPEG, PNG or WebP image.");
     }
-    res.json(
-      await fallback(
-        list,
-        (provider) =>
-          providerCall(
-            { ...provider, privateInput: true },
-            foodSchemaPrompt,
-            photo,
-          ),
-        estimateShape,
-      ),
+    await useQuota(req.user);
+    const draft = await fallback(
+      list,
+      (provider) =>
+        providerCall({ ...provider, privateInput: true }, photoPrompt, photo),
+      photoEstimateShape,
     );
+    if (draft.foodVisible === false)
+      throw new HttpError(
+        422,
+        "No meal could be identified. Try a clearer food photo or log the meal manually.",
+      );
+    res.json(draft);
   },
 );

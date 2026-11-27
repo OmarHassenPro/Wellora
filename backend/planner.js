@@ -19,6 +19,7 @@ import {
   slots,
 } from "./planning-service.js";
 import { recipeCanBePriced } from "./prices.js";
+import { membership } from "./subscriptions.js";
 
 export const revisionField = z.number().int().min(0);
 const previewField = z
@@ -123,7 +124,7 @@ function safeDate(date) {
     );
 }
 
-function planUpdate(state, entries, quote, label, reviewed = false) {
+function planUpdate(state, entries, quote, label) {
   const previous = state.plan.filter(
     (row) => weekStart(row.date) === quote.week,
   );
@@ -142,7 +143,15 @@ function planUpdate(state, entries, quote, label, reviewed = false) {
           slots.indexOf(a.slot) - slots.indexOf(b.slot),
       ),
     planHistory: oldPlan,
-    planNeedsReview: !reviewed && state.planNeedsReview,
+    planNeedsReview:
+      state.planNeedsReview &&
+      entries.some(
+        (entry) =>
+          entry.date >= today() &&
+          !state.logs.some((log) => log.planId === entry.id) &&
+          (entry.goalRevisionId !== state.goalHistory[0]?.id ||
+            entry.targetRevisionId !== state.targetHistory[0]?.id),
+      ),
     shopping: quote,
     shoppingHistory: rememberShopping(state, quote),
   };
@@ -182,6 +191,7 @@ function entryQuote(state, input, id, recipe, prices, previous) {
     recipeId: recipe.id,
     recipeVersion: recipe.version,
     goalRevisionId: state.goalHistory[0]?.id,
+    targetRevisionId: state.targetHistory[0]?.id,
     snapshot: recipe,
   };
   const entries = [...state.plan.filter((row) => row.id !== id), entry];
@@ -263,6 +273,11 @@ plannerRouter.post("/entry/remove", async (req, res) => {
 
 for (const save of [false, true]) {
   plannerRouter.post(save ? "/apply" : "/preview", async (req, res) => {
+    if (membership(req.user).tier !== "pro")
+      throw new HttpError(
+        403,
+        "Automatic weekly planning is included with Wellora Pro. You can plan individual meals on Free.",
+      );
     const input = parse(settings, req.body);
     safeDate(addDays(input.week, input.days - 1));
     const state = await memberState(req.user);
@@ -292,25 +307,11 @@ for (const save of [false, true]) {
       });
     verifyCheckout(input.checkoutVersion, version);
     assertBudget(quote);
-    const reviewComplete =
-      !state.planNeedsReview ||
-      !entries.some(
-        (entry) =>
-          state.plan.includes(entry) &&
-          entry.date >= today() &&
-          !state.logs.some((log) => log.planId === entry.id),
-      );
     return res.json({
       user: await saveJournal(
         req.user,
         state.revision,
-        planUpdate(
-          state,
-          entries,
-          quote,
-          "Previous weekly plan",
-          reviewComplete,
-        ),
+        planUpdate(state, entries, quote, "Previous weekly plan"),
       ),
     });
   });

@@ -12,6 +12,7 @@ import { createApp } from "../backend/app.js";
 import { hashPassword } from "../backend/auth.js";
 import {
   User,
+  AiUsage,
   Session,
   Journal,
   IngredientLink,
@@ -195,8 +196,13 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   const auth = login.cookie;
   const week = addDays(weekStart(), 7);
   assert.equal(
-    (await request("/planner/preview", { week, slots: ["Breakfast"] }, auth))
-      .status,
+    (
+      await request(
+        "/planner/choices",
+        { date: week, slot: "Breakfast", servings: 1 },
+        auth,
+      )
+    ).status,
     422,
   );
   const part = {
@@ -293,13 +299,12 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   const choices = await request("/planner/choices", entry, auth);
   assert.equal(choices.status, 200);
   assert.deepEqual(choices.data.recipeIds, [entry.recipeId]);
-  const generated = await request(
-    "/planner/preview",
-    { week, days: 1, slots: ["Breakfast"], repeat: true },
-    auth,
-  );
-  assert.equal(generated.status, 200, JSON.stringify(generated.data));
-  assert.equal(generated.data.entries.length, 1);
+  const generate = { week, days: 1, slots: ["Breakfast"], repeat: true };
+  for (const route of ["/planner/preview", "/planner/apply"]) {
+    const denied = await request(route, { ...generate, tier: "pro" }, auth);
+    assert.equal(denied.status, 403);
+    assert.match(denied.data.error, /weekly planning.*Pro/i);
+  }
   const preview = await request("/planner/entry/preview", entry, auth);
   assert.equal(preview.status, 200, JSON.stringify(preview.data));
   assert.equal(preview.data.quote.items[0].count, 1);
@@ -383,6 +388,11 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     404,
   );
   assert.equal(other.data.user.pantry.length, 0);
+  const upgrade = await request("/billing/simulate", { plan: "monthly" }, auth);
+  assert.equal(upgrade.status, 200);
+  const generated = await request("/planner/preview", generate, auth);
+  assert.equal(generated.status, 200, JSON.stringify(generated.data));
+  assert.equal(generated.data.entries.length, 1);
   await Journal.updateOne(
     { owner },
     { $set: { "profile.allergies": ["soy"] } },
@@ -519,6 +529,39 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
       { sourceId: "fixture" },
       { $set: { "price.millimes": 6250 } },
     );
+  }
+  await User.updateOne(
+    { _id: owner },
+    { $set: { "subscription.expiresAt": new Date(0) } },
+  );
+  assert.equal((await request("/planner/apply", scope, auth)).status, 403);
+  await Journal.updateOne(
+    { owner },
+    {
+      $set: {
+        planNeedsReview: true,
+        goalHistory: [{ id: "updated-goal" }],
+        targetHistory: [{ id: "updated-target" }],
+      },
+    },
+  );
+  const afterExpiry = await request("/auth/session", undefined, auth);
+  assert.equal(afterExpiry.data.user.membership.tier, "free");
+  const upcoming = afterExpiry.data.user.plan.filter((meal) => meal.date >= week);
+  assert.ok(upcoming.length > 1);
+  let revision = afterExpiry.data.user.revision;
+  for (const [index, meal] of upcoming.entries()) {
+    const reviewed = await request(
+      "/planner/entry",
+      { ...meal, revision },
+      auth,
+    );
+    assert.equal(reviewed.status, 200, JSON.stringify(reviewed.data));
+    assert.equal(
+      reviewed.data.user.planNeedsReview,
+      index < upcoming.length - 1,
+    );
+    revision = reviewed.data.user.revision;
   }
 });
 
@@ -696,6 +739,83 @@ test("uploads are private, stripped of metadata, linked to a log, and removed wi
     503,
   );
   assert.equal((await request("/admin", undefined, first.cookie)).status, 403);
+});
+
+test("coach allows free suggestions and reserves consented personal conversations for an active Pro plan", async (t) => {
+  const env = {
+    GROQ_ZERO_COST_CONFIRMED: "true",
+    GROQ_ALLOW_PRIVATE_TEXT: "true",
+    GROQ_API_KEY: "test-only-key",
+    GROQ_MODEL: "test-only-model",
+    AI_DAILY_LIMIT: "8",
+  };
+  for (const [key, value] of Object.entries(env)) {
+    const previous = process.env[key];
+    t.after(() => {
+      if (previous === undefined) delete process.env[key];
+      else process.env[key] = previous;
+    });
+    process.env[key] = value;
+  }
+  const prompts = [];
+  const localFetch = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", (url, options) => {
+    if (new URL(url).origin === new URL(base).origin)
+      return localFetch(url, options);
+    assert.equal(url, "https://api.groq.com/openai/v1/chat/completions");
+    prompts.push(JSON.parse(options.body).messages.at(-1).content);
+    return Response.json({
+      choices: [{
+        message: {
+          content: JSON.stringify({ answer: "Try a bowl of lentils, rice and seasonal vegetables." }),
+        },
+      }],
+    });
+  });
+  const { cookie, data } = await request("/auth/register", {
+    ...input,
+    username: "coach-member",
+    email: "coach@example.com",
+  });
+  const owner = data.user.id;
+  const ask = (body) => request("/ai/coach", body, cookie);
+  const availability = async () => (await request("/ai", undefined, cookie)).data;
+  const message = "Can we adapt this meal for an evening class?";
+
+  const free = await availability();
+  assert.equal(free.text, true);
+  assert.equal(free.coachText, false);
+  assert.equal(free.coachUpgrade, true);
+  assert.equal((await ask({ message, consent: true })).status, 403);
+  assert.equal(
+    (await ask({ topic: "pantry", message, consent: true })).status,
+    400,
+  );
+  assert.equal(await AiUsage.countDocuments({ owner }), 0);
+  assert.equal((await ask({ topic: "pantry" })).status, 200);
+
+  const upgrade = await request("/billing/simulate", { plan: "monthly" }, cookie);
+  assert.equal(upgrade.status, 200);
+  const pro = await availability();
+  assert.equal(pro.coachText, true);
+  assert.equal(pro.coachUpgrade, false);
+  assert.equal((await ask({ message })).status, 400);
+  assert.equal((await ask({ message, consent: true })).status, 200);
+  const followUp = await ask({ message: "What about lunch?", consent: true });
+  assert.equal(followUp.status, 200);
+  assert.ok(prompts.at(-1).includes(message));
+  assert.equal((await availability()).entries.length, 3);
+
+  await User.updateOne(
+    { _id: owner },
+    { $set: { "subscription.expiresAt": new Date(0) } },
+  );
+  const expired = await availability();
+  assert.deepEqual(expired.entries.map((entry) => entry.topicKey), ["pantry"]);
+  assert.equal((await ask({ message, consent: true })).status, 403);
+  assert.equal((await ask({ topic: "budget" })).status, 200);
+  assert.ok(!prompts.at(-1).includes(message));
+  assert.equal(prompts.length, 4);
 });
 
 test("simulated checkout persists access and enforces the Pro photo gate", async () => {

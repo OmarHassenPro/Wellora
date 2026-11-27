@@ -176,6 +176,35 @@ test("AI never sends food photos to text-only models", async () => {
   assert.equal(sent, false);
 });
 
+test("Groq sends an opted-in food photo to its vision model and uses the text model for chat", async () => {
+  const configured = {
+    ...localConfig,
+    GROQ_VISION_MODEL: "qwen/qwen3.8-27b",
+    GROQ_ALLOW_FOOD_PHOTOS: "true",
+  };
+  const groq = providers(configured).find((item) => item.id === "Groq");
+  assert.equal(groq.photos, true);
+  for (const disabled of [
+    { GROQ_ZERO_COST_CONFIRMED: "false" },
+    { GROQ_ALLOW_FOOD_PHOTOS: "false" },
+    { GROQ_VISION_MODEL: localConfig.GROQ_MODEL },
+  ])
+    assert.ok(!providers({ ...configured, ...disabled }).some((item) => item.photos));
+  const requests = [];
+  const fetcher = async (_, req) => {
+    requests.push(JSON.parse(req.body));
+    return Response.json({ choices: [{ message: { content: "{}" } }] });
+  };
+  const image = Buffer.from("fixture");
+  await providerCall(groq, "Identify the meal.", image, fetcher);
+  await providerCall(groq, "Compare portions.", undefined, fetcher);
+  assert.equal(requests[0].model, configured.GROQ_VISION_MODEL);
+  assert.equal(requests[0].messages[1].content[1].image_url.url, `data:image/jpeg;base64,${image.toString("base64")}`);
+  assert.equal(requests[0].reasoning_effort, "none");
+  assert.equal(requests[1].model, configured.GROQ_MODEL);
+  assert.equal(typeof requests[1].messages[1].content, "string");
+});
+
 test("AI restricts private OpenRouter inputs to providers that do not retain data", async () => {
   const openRouter = providers({
     ...localConfig,
