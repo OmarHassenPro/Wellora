@@ -1,0 +1,1890 @@
+[
+  {
+    "id": "glovo-carotte-orto-500gr",
+    "store": "Monoprix",
+    "name": "Carotte ORTO 500GR",
+    "category": "produce",
+    "millimes": 4200,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=legumes-frais-c.37011513&section=legumes-s.37011250",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "carrot",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-persil-la-botte",
+    "store": "Monoprix",
+    "name": "Persil La botte",
+    "category": "produce",
+    "millimes": 500,
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=legumes-frais-c.37011513&section=legumes-s.37011250",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-framboise-sadira-125gr",
+    "store": "Monoprix",
+    "name": "Framboise SADIRA 125GR",
+    "category": "produce",
+    "millimes": 8750,
+    "unit": "g",
+    "quantity": 125,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fruits-c.57908563&section=fruits-frais-s.37011172",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-ananas-petit-calibre-la-piece",
+    "store": "Monoprix",
+    "name": "Ananas Petit calibre La pièce",
+    "category": "produce",
+    "millimes": 7990,
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fruits-c.57908563&section=fruits-frais-s.37011172",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Delivery promotion observed on 28 November. The listing did not give an end date.",
+    "ingredients": [],
+    "validFrom": "2026-11-28",
+    "validUntil": "2026-11-28"
+  },
+  {
+    "id": "glovo-pates-fell-n2-randa-500gr",
+    "store": "Monoprix",
+    "name": "Pâtes fell N°2 RANDA 500GR",
+    "category": "grains",
+    "millimes": 410,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "small_pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-pate-plume-courte-randa-500gr",
+    "store": "Monoprix",
+    "name": "Pâte plume courte RANDA 500GR",
+    "category": "grains",
+    "millimes": 410,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "small_pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-pate-farfalle-n2-la-rose-blanche-500gr",
+    "store": "Monoprix",
+    "name": "Pâte farfalle N°2 LA ROSE BLANCHE 500GR",
+    "category": "grains",
+    "millimes": 1160,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-pate-langue-d-oiseau-la-rose-blanche-500gr",
+    "store": "Monoprix",
+    "name": "Pâte langue d'oiseau LA ROSE BLANCHE 500GR",
+    "category": "grains",
+    "millimes": 410,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "orzo_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-pate-fell-n1-la-rose-blanche-500gr",
+    "store": "Monoprix",
+    "name": "Pâte fell N°1 LA ROSE BLANCHE 500GR",
+    "category": "grains",
+    "millimes": 410,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "small_pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-pate-coquillettes-l-epi-d-or-500gr",
+    "store": "Monoprix",
+    "name": "Pâte coquillettes L'EPI D'OR 500GR",
+    "category": "grains",
+    "millimes": 410,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "small_pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-nouilles-n1-le-paquet-de-500g-l-epi-d-or-45",
+    "store": "Monoprix",
+    "name": "Nouilles n°1 - Le paquet de 500g - L'EPI D'OR (45)",
+    "category": "grains",
+    "millimes": 410,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "wheat_noodles_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-pate-spaghetti-integrale-rose-blanche-500gr",
+    "store": "Monoprix",
+    "name": "Pâte spaghetti integrale ROSE BLANCHE 500GR",
+    "category": "grains",
+    "millimes": 1460,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-spaghetti-n2-spiga-500gr",
+    "store": "Monoprix",
+    "name": "Spaghetti N°2 SPIGA 500GR",
+    "category": "grains",
+    "millimes": 410,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-pate-spaghetti-n1-l-epi-d-or-500gr",
+    "store": "Monoprix",
+    "name": "Pâte spaghetti N°1 L'EPI D'OR 500GR",
+    "category": "grains",
+    "millimes": 410,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-spaghetti-n2-l-epi-d-or-1kg",
+    "store": "Monoprix",
+    "name": "Spaghetti N°2 L'EPI D'OR 1kg",
+    "category": "grains",
+    "millimes": 805,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1000 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-spaghetti-ristorante-n8-divella-500gr",
+    "store": "Monoprix",
+    "name": "Spaghetti ristorante N°8 DIVELLA 500GR",
+    "category": "grains",
+    "millimes": 6690,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "pasta_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-couscous-fin-diari-1kg",
+    "store": "Monoprix",
+    "name": "Couscous fin DIARI 1kg",
+    "category": "grains",
+    "millimes": 795,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "couscous_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1000 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-couscous-moyen-diari-1kg",
+    "store": "Monoprix",
+    "name": "Couscous moyen DIARI 1kg",
+    "category": "grains",
+    "millimes": 795,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "couscous_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1000 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-chapelure-mama-mia-200gr",
+    "store": "Monoprix",
+    "name": "Chapelure MAMA MIA 200GR",
+    "category": "grains",
+    "millimes": 1160,
+    "unit": "g",
+    "quantity": 200,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "breadcrumbs",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 200 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-couscous-complet-moyen-lepidor-1kg",
+    "store": "Monoprix",
+    "name": "Couscous complet moyen LEPIDOR 1kg",
+    "category": "grains",
+    "millimes": 1450,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-couscous-fin-express-diari-500g",
+    "store": "Monoprix",
+    "name": "Couscous fin express DIARI 500G",
+    "category": "grains",
+    "millimes": 920,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "couscous_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-semoule-grosse-randa-1kg",
+    "store": "Monoprix",
+    "name": "Semoule grosse RANDA 1kg",
+    "category": "grains",
+    "millimes": 790,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "semolina",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1000 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-couscous-moyen-randa-1kg",
+    "store": "Monoprix",
+    "name": "Couscous moyen RANDA 1kg",
+    "category": "grains",
+    "millimes": 795,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "couscous_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1000 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-couscous-moyen-diari-500gr",
+    "store": "Monoprix",
+    "name": "Couscous moyen DIARI 500GR",
+    "category": "grains",
+    "millimes": 400,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "couscous_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-lentilles-vertes-tous-les-jours-350gr",
+    "store": "Monoprix",
+    "name": "Lentilles vertes TOUS LES JOURS 350GR",
+    "category": "grains",
+    "millimes": 5190,
+    "unit": "g",
+    "quantity": 350,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "green_lentils_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 350 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-pois-chiche-tous-les-jours-350gr",
+    "store": "Monoprix",
+    "name": "Pois chiche TOUS LES JOURS 350GR",
+    "category": "grains",
+    "millimes": 8190,
+    "unit": "g",
+    "quantity": 350,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "chickpeas_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 350 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-boulgour-tous-les-jours-350gr",
+    "store": "Monoprix",
+    "name": "Boulgour TOUS LES JOURS 350GR",
+    "category": "grains",
+    "millimes": 3390,
+    "unit": "g",
+    "quantity": 350,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-corete-naturel-100gr",
+    "store": "Monoprix",
+    "name": "Corète NATUREL 100GR",
+    "category": "grains",
+    "millimes": 3990,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-lentille-rouge-codipa-750gr",
+    "store": "Monoprix",
+    "name": "Lentille rouge CODIPA 750GR",
+    "category": "grains",
+    "millimes": 11590,
+    "unit": "g",
+    "quantity": 750,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "red_lentils_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 750 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-pois-chiches-gros-codipa-750gr",
+    "store": "Monoprix",
+    "name": "Pois chiches gros CODIPA 750GR",
+    "category": "grains",
+    "millimes": 13390,
+    "unit": "g",
+    "quantity": 750,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "chickpeas_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 750 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-haricots-blancs-tous-les-jours-350gr",
+    "store": "Monoprix",
+    "name": "Haricots blancs TOUS LES JOURS 350GR",
+    "category": "grains",
+    "millimes": 5190,
+    "unit": "g",
+    "quantity": 350,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=pates-riz-et-feculents-c.37011512&section=semoule-ble-autres-s.37011490",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-concentre-de-tomate-petit-paris-400gr",
+    "store": "Monoprix",
+    "name": "Concentré de tomate PETIT PARIS 400GR",
+    "category": "pantry",
+    "millimes": 2730,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=conserves-c.37011309&section=thon-s.37011482",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-double-concentre-de-tomate-sicam-400gr",
+    "store": "Monoprix",
+    "name": "Double concentré de tomate SICAM 400GR",
+    "category": "pantry",
+    "millimes": 2600,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=conserves-c.37011309&section=thon-s.37011482",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-concentre-de-tomate-carthage-400gr",
+    "store": "Monoprix",
+    "name": "Concentré de tomate CARTHAGE 400GR",
+    "category": "pantry",
+    "millimes": 2550,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=conserves-c.37011309&section=thon-s.37011482",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-sauce-de-tomates-concassees-sicam-400gr",
+    "store": "Monoprix",
+    "name": "Sauce de tomates concassées SICAM 400GR",
+    "category": "pantry",
+    "millimes": 2660,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=conserves-c.37011309&section=thon-s.37011482",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-tomates-fraiches-concassee-petit-paris-400gr",
+    "store": "Monoprix",
+    "name": "Tomates fraiches concassée PETIT PARIS 400GR",
+    "category": "pantry",
+    "millimes": 2950,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=conserves-c.37011309&section=thon-s.37011482",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-pulpe-de-tomate-sticap-400gr",
+    "store": "Monoprix",
+    "name": "Pulpe de tomate STICAP 400GR",
+    "category": "pantry",
+    "millimes": 2060,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=conserves-c.37011309&section=thon-s.37011482",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "tomato_pulp",
+        "unit": "g",
+        "basis": "net packaged weight",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 400 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-thon-entier-huile-d-olive-el-manar-160gr",
+    "store": "Monoprix",
+    "name": "Thon entier huile d'olive EL MANAR 160GR",
+    "category": "pantry",
+    "millimes": 8980,
+    "unit": "g",
+    "quantity": 160,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=conserves-c.37011309&section=thon-s.37011482",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-thon-entier-huile-d-olive-la-goulette-160gr",
+    "store": "Monoprix",
+    "name": "Thon entier huile d'olive LA GOULETTE 160GR",
+    "category": "pantry",
+    "millimes": 8400,
+    "unit": "g",
+    "quantity": 160,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=conserves-c.37011309&section=thon-s.37011482",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-sardine-el-manar-125gr",
+    "store": "Monoprix",
+    "name": "Sardine EL MANAR 125GR",
+    "category": "pantry",
+    "millimes": 3700,
+    "unit": "g",
+    "quantity": 125,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=conserves-c.37011309&section=thon-s.37011482",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-sardine-huile-vegetale-rayes-labhar-110g",
+    "store": "Monoprix",
+    "name": "SARDINE HUILE VEGETALE RAYES LABHAR 110G",
+    "category": "pantry",
+    "millimes": 3250,
+    "unit": "g",
+    "quantity": 110,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=conserves-c.37011309&section=thon-s.37011482",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "sardine_tin",
+        "unit": "g",
+        "basis": "net pack including oil",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 110 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-el-mazraa-orange-eggs-15",
+    "store": "Monoprix",
+    "name": "Œufs jaune orange EL MAZRAA 15 pièces",
+    "category": "dairy_and_eggs",
+    "millimes": 8080,
+    "unit": "piece",
+    "quantity": 15,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=oeufs-frais-c.37011509&section=plateaux-6-15-oeufs-s.37011180",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 15 piece. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-tlj-yellow-eggs-15",
+    "store": "Monoprix",
+    "name": "Œufs frais jaune orange TOUS LES JOURS 15 pièces",
+    "category": "dairy_and_eggs",
+    "millimes": 5690,
+    "unit": "piece",
+    "quantity": 15,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=oeufs-frais-c.37011509&section=plateaux-6-15-oeufs-s.37011180",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Delivery promotion observed on 28 November. The listing did not give an end date.",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 15 piece. Price is for the full pack."
+      }
+    ],
+    "validFrom": "2026-11-28",
+    "validUntil": "2026-11-28"
+  },
+  {
+    "id": "glovo-ufs-frais-jaune-orange-ovolina-6-pieces",
+    "store": "Monoprix",
+    "name": "Œufs frais Jaune orange OVOLINA 6 Pièces",
+    "category": "dairy_and_eggs",
+    "millimes": 3080,
+    "unit": "piece",
+    "quantity": 6,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=oeufs-frais-c.37011509&section=plateaux-6-15-oeufs-s.37011180",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 6 piece. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-ufs-jaune-orange-chahia-15-pieces",
+    "store": "Monoprix",
+    "name": "Œufs jaune orange CHAHIA 15 pièces",
+    "category": "dairy_and_eggs",
+    "millimes": 8100,
+    "unit": "piece",
+    "quantity": 15,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=oeufs-frais-c.37011509&section=plateaux-6-15-oeufs-s.37011180",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 15 piece. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-uf-frais-jaune-orange-el-mazraa-6-pieces",
+    "store": "Monoprix",
+    "name": "Œuf frais jaune orange EL MAZRAA 6 pièces",
+    "category": "dairy_and_eggs",
+    "millimes": 3510,
+    "unit": "piece",
+    "quantity": 6,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=oeufs-frais-c.37011509&section=plateaux-6-15-oeufs-s.37011180",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 6 piece. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-ufs-frais-ovolina-jaune-jaune-15-pieces",
+    "store": "Monoprix",
+    "name": "Œufs frais OVOLINA Jaune jaune 15 Pièces",
+    "category": "dairy_and_eggs",
+    "millimes": 7340,
+    "unit": "piece",
+    "quantity": 15,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=oeufs-frais-c.37011509&section=plateaux-6-15-oeufs-s.37011180",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "egg",
+        "unit": "piece",
+        "basis": "one shell-free egg assumed 50 g edible mass",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 15 piece. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-beurre-delice-100g",
+    "store": "Monoprix",
+    "name": "Beurre DELICE 100g",
+    "category": "dairy_and_eggs",
+    "millimes": 3920,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=beurres-et-margarine-c.39035553&section=beurres-s.37011546",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "butter",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 100 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-delice-semi-skimmed-milk-1-l",
+    "store": "Monoprix",
+    "name": "Lait demi écrémé DELICE 1L",
+    "category": "dairy_and_eggs",
+    "millimes": 1350,
+    "unit": "ml",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=laits-et-boissons-lactees-c.37011468&section=laits-s.37011545",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "milk",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1000 ml. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-natilait-semi-skimmed-milk-1-l",
+    "store": "Monoprix",
+    "name": "Lait 1/2 écrémé NATILAIT 1L",
+    "category": "dairy_and_eggs",
+    "millimes": 1350,
+    "unit": "ml",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=laits-et-boissons-lactees-c.37011468&section=laits-s.37011545",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "milk",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1000 ml. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-lait-demi-ecreme-vitalait-1l",
+    "store": "Monoprix",
+    "name": "Lait demi écrémé VITALAIT 1L",
+    "category": "dairy_and_eggs",
+    "millimes": 1350,
+    "unit": "ml",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=laits-et-boissons-lactees-c.37011468&section=laits-s.37011545",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "milk",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1000 ml. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-president-fraidoux-240-g",
+    "store": "Monoprix",
+    "name": "Fromage frais fraidoux PRESIDENT 240GR",
+    "category": "dairy_and_eggs",
+    "millimes": 5980,
+    "unit": "g",
+    "quantity": 240,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromages-frais-et-a-tartiner-c.39035634&section=fromages-a-tartiner-s.37011394",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "fresh_cheese",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 240 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-fromage-frais-fraidoux-120gr",
+    "store": "Monoprix",
+    "name": "Fromage frais FRAIDOUX 120GR",
+    "category": "dairy_and_eggs",
+    "millimes": 3250,
+    "unit": "g",
+    "quantity": 120,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromages-frais-et-a-tartiner-c.39035634&section=fromages-a-tartiner-s.37011394",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "fresh_cheese",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 120 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-ricotte-kaiser-150gr",
+    "store": "Monoprix",
+    "name": "Ricotte KAISER 150GR",
+    "category": "dairy_and_eggs",
+    "millimes": 3440,
+    "unit": "g",
+    "quantity": 150,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromages-frais-et-a-tartiner-c.39035634&section=fromages-a-tartiner-s.37011394",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "ricotta",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 150 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-ricotte-kaiser-300gr",
+    "store": "Monoprix",
+    "name": "Ricotte KAISER 300GR",
+    "category": "dairy_and_eggs",
+    "millimes": 6010,
+    "unit": "g",
+    "quantity": 300,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromages-frais-et-a-tartiner-c.39035634&section=fromages-a-tartiner-s.37011394",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "ricotta",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 300 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-fromage-frais-nature-rondele-president-90gr",
+    "store": "Monoprix",
+    "name": "Fromage frais nature RONDELE PRESIDENT 90GR",
+    "category": "dairy_and_eggs",
+    "millimes": 5590,
+    "unit": "g",
+    "quantity": 90,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromages-frais-et-a-tartiner-c.39035634&section=fromages-a-tartiner-s.37011394",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "fresh_cheese",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 90 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-ricotte-goutta-du-nord-delice-160gr",
+    "store": "Monoprix",
+    "name": "Ricotte goutta du nord DELICE 160GR",
+    "category": "dairy_and_eggs",
+    "millimes": 3290,
+    "unit": "g",
+    "quantity": 160,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromages-frais-et-a-tartiner-c.39035634&section=fromages-a-tartiner-s.37011394",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "ricotta",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 160 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-fromage-frais-tarti-doux-majeste-400-gr",
+    "store": "Monoprix",
+    "name": "Fromage frais tarti doux MAJESTE 400 GR",
+    "category": "dairy_and_eggs",
+    "millimes": 9440,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromages-frais-et-a-tartiner-c.39035634&section=fromages-a-tartiner-s.37011394",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "fresh_cheese",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 400 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-majeste-ricotta-300-g",
+    "store": "Monoprix",
+    "name": "Ricotta Majeste 300 Gr",
+    "category": "dairy_and_eggs",
+    "millimes": 5590,
+    "unit": "g",
+    "quantity": 300,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=fromage-emballe-c.39039341&section=fromages-emballes-s.37011402",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "ricotta",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 300 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-yaourt-nature-delice-danone-110gr",
+    "store": "Monoprix",
+    "name": "Yaourt nature DELICE DANONE 110GR",
+    "category": "dairy_and_eggs",
+    "millimes": 510,
+    "unit": "g",
+    "quantity": 110,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=yaourts-desserts-c.37011522&section=yaourts-natures-0-s.37011505",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Delivery promotion observed on 28 November. The listing did not give an end date.",
+    "ingredients": [
+      {
+        "ingredientId": "plain_yogurt",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 110 g. Price is for the full pack."
+      }
+    ],
+    "validFrom": "2026-11-28",
+    "validUntil": "2026-11-28"
+  },
+  {
+    "id": "glovo-yaourt-nature-natilait-110gr",
+    "store": "Monoprix",
+    "name": "Yaourt nature NATILAIT 110GR",
+    "category": "dairy_and_eggs",
+    "millimes": 560,
+    "unit": "g",
+    "quantity": 110,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=yaourts-desserts-c.37011522&section=yaourts-natures-0-s.37011505",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "plain_yogurt",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 110 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-yaourt-nature-vitalait-110gr",
+    "store": "Monoprix",
+    "name": "Yaourt nature VITALAIT 110GR",
+    "category": "dairy_and_eggs",
+    "millimes": 530,
+    "unit": "g",
+    "quantity": 110,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=yaourts-desserts-c.37011522&section=yaourts-natures-0-s.37011505",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Delivery promotion observed on 28 November. The listing did not give an end date.",
+    "ingredients": [
+      {
+        "ingredientId": "plain_yogurt",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 110 g. Price is for the full pack."
+      }
+    ],
+    "validFrom": "2026-11-28",
+    "validUntil": "2026-11-28"
+  },
+  {
+    "id": "glovo-datte-denoyette-250-gr-kartago",
+    "store": "Monoprix",
+    "name": "Datte Denoyette 250 Gr Kartago",
+    "category": "breakfast",
+    "millimes": 4790,
+    "unit": "g",
+    "quantity": 250,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=dattes-fruits-secs-c.37011495&section=dattes-s.39040807",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "dates",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 250 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-dattes-branchees-dattes-d-or-1kg",
+    "store": "Monoprix",
+    "name": "Dattes branchées DATTES D'OR 1kg",
+    "category": "breakfast",
+    "millimes": 9000,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=dattes-fruits-secs-c.37011495&section=dattes-s.39040807",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-dattes-sodea-1kg",
+    "store": "Monoprix",
+    "name": "Dattes SODEA 1kg",
+    "category": "breakfast",
+    "millimes": 6000,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=dattes-fruits-secs-c.37011495&section=dattes-s.39040807",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-dattes-branchees-el-maha-500gr",
+    "store": "Monoprix",
+    "name": "Dattes branchées EL MAHA 500GR",
+    "category": "breakfast",
+    "millimes": 6000,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=dattes-fruits-secs-c.37011495&section=dattes-s.39040807",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": []
+  },
+  {
+    "id": "glovo-flocon-d-avoine-petite-feuille-hahne-500gr",
+    "store": "Monoprix",
+    "name": "Flocon d'avoine petite feuille HAHNE 500GR",
+    "category": "breakfast",
+    "millimes": 7990,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=cereales-c.37011473&section=muesli-avoine-s.37011483",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Delivery promotion observed on 28 November. The listing did not give an end date.",
+    "ingredients": [
+      {
+        "ingredientId": "oats",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ],
+    "validFrom": "2026-11-28",
+    "validUntil": "2026-11-28"
+  },
+  {
+    "id": "glovo-flocon-d-avoine-naturel-sante-500gr",
+    "store": "Monoprix",
+    "name": "Flocon d'avoine naturel SANTE 500GR",
+    "category": "breakfast",
+    "millimes": 10850,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=cereales-c.37011473&section=muesli-avoine-s.37011483",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "oats",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-le-moulin-qualite-extra-tahina-400g",
+    "store": "Monoprix",
+    "name": "Le Moulin Qualité extra Tahina, 400g",
+    "category": "breakfast",
+    "millimes": 15320,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=miels-tartinables-c.37011184&section=pates-a-tartiner-s.37011268",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "tahini",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 400 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-beurre-de-cacahuete-nature-butter-nutty-380gr",
+    "store": "Monoprix",
+    "name": "Beurre de cacahuète nature BUTTER NUTTY 380GR",
+    "category": "breakfast",
+    "millimes": 13120,
+    "unit": "g",
+    "quantity": 380,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=miels-tartinables-c.37011184&section=pates-a-tartiner-s.37011268",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "peanut_butter",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 380 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-tahina-400-gr-pot-papillon",
+    "store": "Monoprix",
+    "name": "Tahina 400 Gr Pot Papillon",
+    "category": "breakfast",
+    "millimes": 13850,
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=miels-tartinables-c.37011184&section=pates-a-tartiner-s.37011268",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "tahini",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 400 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-harissa-sicam-140gr",
+    "store": "Monoprix",
+    "name": "Harissa SICAM 140GR",
+    "category": "sauces_and_seasonings",
+    "millimes": 2300,
+    "unit": "g",
+    "quantity": 140,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=sauces-condiments-c.37011235&section=harissa-s.37011524",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "harissa",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 140 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-harissa-sicam-135gr",
+    "store": "Monoprix",
+    "name": "Harissa SICAM 135GR",
+    "category": "sauces_and_seasonings",
+    "millimes": 1910,
+    "unit": "g",
+    "quantity": 135,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=sauces-condiments-c.37011235&section=harissa-s.37011524",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "harissa",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 135 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-harissa-jouda-135gr",
+    "store": "Monoprix",
+    "name": "Harissa JOUDA 135GR",
+    "category": "sauces_and_seasonings",
+    "millimes": 1800,
+    "unit": "g",
+    "quantity": 135,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=sauces-condiments-c.37011235&section=harissa-s.37011524",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "harissa",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 135 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-harissa-sicam-70gr",
+    "store": "Monoprix",
+    "name": "Harissa SICAM 70GR",
+    "category": "sauces_and_seasonings",
+    "millimes": 1780,
+    "unit": "g",
+    "quantity": 70,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=sauces-condiments-c.37011235&section=harissa-s.37011524",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "harissa",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 70 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-harissa-sabra-135g",
+    "store": "Monoprix",
+    "name": "Harissa SABRA 135g",
+    "category": "sauces_and_seasonings",
+    "millimes": 1490,
+    "unit": "g",
+    "quantity": 135,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=sauces-condiments-c.37011235&section=harissa-s.37011524",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "harissa",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 135 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-harissa-sabra-380g",
+    "store": "Monoprix",
+    "name": "Harissa SABRA 380g",
+    "category": "sauces_and_seasonings",
+    "millimes": 3990,
+    "unit": "g",
+    "quantity": 380,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=sauces-condiments-c.37011235&section=harissa-s.37011524",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "harissa",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 380 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-safi-sunflower-oil-900-ml",
+    "store": "Monoprix",
+    "name": "Huile de tournesol SAFI 0.9L",
+    "category": "sauces_and_seasonings",
+    "millimes": 4910,
+    "unit": "ml",
+    "quantity": 900,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=huiles-et-vinaigres-c.37011411&section=huiles-d-olive-s.37011189",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "sunflower_oil",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 900 ml. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-safi-sunflower-oil-1800-ml",
+    "store": "Monoprix",
+    "name": "Huile de tournesol SAFI 1.8L",
+    "category": "sauces_and_seasonings",
+    "millimes": 9620,
+    "unit": "ml",
+    "quantity": 1800,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=huiles-et-vinaigres-c.37011411&section=huiles-d-olive-s.37011189",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "sunflower_oil",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1800 ml. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-huile-de-sesames-lotus-250ml",
+    "store": "Monoprix",
+    "name": "Huile de sésames LOTUS 250ml",
+    "category": "sauces_and_seasonings",
+    "millimes": 16290,
+    "unit": "ml",
+    "quantity": 250,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=huiles-et-vinaigres-c.37011411&section=huiles-d-olive-s.37011189",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "sesame_oil",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 250 ml. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-sel-fin-cotusal-500gr",
+    "store": "Monoprix",
+    "name": "Sel fin COTUSAL 500GR",
+    "category": "sauces_and_seasonings",
+    "millimes": 4720,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=sels-epices-et-assaisonnement-c.37011484&section=epices-en-sachets-aide-culinaire-s.37011383",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "table_salt",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-sel-naturel-biosel-350gr",
+    "store": "Monoprix",
+    "name": "Sel naturel BIOSEL 350GR",
+    "category": "sauces_and_seasonings",
+    "millimes": 6200,
+    "unit": "g",
+    "quantity": 350,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=sels-epices-et-assaisonnement-c.37011484&section=epices-en-sachets-aide-culinaire-s.37011383",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "table_salt",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 350 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-farine-patissiere-randa-1kg",
+    "store": "Monoprix",
+    "name": "Farine patissière RANDA 1kg",
+    "category": "grains",
+    "millimes": 3520,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=farines-et-levures-c.37011201&section=farines-s.37011360",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "flour",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1000 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-eau-minerale-tijen-1-5l",
+    "store": "Monoprix",
+    "name": "Eau minérale TIJEN 1.5L",
+    "category": "drinks",
+    "millimes": 680,
+    "unit": "ml",
+    "quantity": 1500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=eaux-plates-c.37011387&section=eaux-minerales-s.37011406",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "water",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1500 ml. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-eau-minerale-safia-1-5l",
+    "store": "Monoprix",
+    "name": "Eau minérale SAFIA 1.5L",
+    "category": "drinks",
+    "millimes": 690,
+    "unit": "ml",
+    "quantity": 1500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=eaux-plates-c.37011387&section=eaux-minerales-s.37011406",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "water",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1500 ml. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-eau-minerale-melliti-1-5l",
+    "store": "Monoprix",
+    "name": "Eau minérale MELLITI 1.5L",
+    "category": "drinks",
+    "millimes": 610,
+    "unit": "ml",
+    "quantity": 1500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=eaux-plates-c.37011387&section=eaux-minerales-s.37011406",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "water",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1500 ml. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-chapelure-imperial-100gr",
+    "store": "Monoprix",
+    "name": "Chapelure IMPERIAL 100GR",
+    "category": "grains",
+    "millimes": 800,
+    "unit": "g",
+    "quantity": 100,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=boulangerie-c.37011454&section=brik-et-fonds-s.37011335",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "breadcrumbs",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 100 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-el-abed-cassonade-500-g",
+    "store": "Monoprix",
+    "name": "Sucre Roux de canne Poudre cassonade EL ABED 500GR",
+    "category": "breakfast",
+    "millimes": 5520,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=aides-a-la-patisserie-c.37011386&section=sucres-s.37011258",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "sugar",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-sucre-roux-de-canne-el-abed-1kg",
+    "store": "Monoprix",
+    "name": "Sucre roux de canne EL ABED 1kg",
+    "category": "breakfast",
+    "millimes": 10180,
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=aides-a-la-patisserie-c.37011386&section=sucres-s.37011258",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "sugar",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1000 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-saint-louis-sucre-roux-ti-plaisir-500g",
+    "store": "Monoprix",
+    "name": "Saint Louis Sucre Roux Ti Plaisir 500G",
+    "category": "breakfast",
+    "millimes": 12690,
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=aides-a-la-patisserie-c.37011386&section=sucres-s.37011258",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Listed for delivery. Availability and price may vary by delivery address.",
+    "ingredients": [
+      {
+        "ingredientId": "sugar",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 500 g. Price is for the full pack."
+      }
+    ]
+  },
+  {
+    "id": "glovo-salade-iceberg-la-piece",
+    "store": "Monoprix",
+    "name": "Salade iceberg La pièce",
+    "category": "produce",
+    "millimes": 870,
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://glovoapp.com/en/tn/tunis/stores/monoprix-tis?content=poissons-c.37011538&section=poissons-frais-s.37011517",
+    "observedAt": "2026-11-28",
+    "location": "Monoprix delivery in Tunis (Glovo listing)",
+    "availability": "Delivery promotion observed on 28 November. The listing did not give an end date.",
+    "ingredients": [
+      {
+        "ingredientId": "lettuce_head",
+        "unit": "piece",
+        "basis": "whole head as sold",
+        "evidence": "Monoprix Tunis delivery listing labels the product and shows a sale quantity of 1 piece. Price is for the full pack."
+      }
+    ],
+    "validFrom": "2026-11-28",
+    "validUntil": "2026-11-28"
+  }
+]
