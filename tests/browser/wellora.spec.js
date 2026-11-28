@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
+import { balanceTargets } from "../../frontend/src/lib/targetBalance.js";
 
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/ai", (route) =>
@@ -200,8 +201,15 @@ test("an isolated account can finish setup and use the main features", async ({
   await page.goto("/");
   await page.getByRole("button", { name: "Get started" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Full name").fill("Browser Ben Ali");
-  await dialog.getByLabel("Username").fill(id);
+  await dialog.getByLabel("First name").fill("Browser");
+  const username = dialog.getByLabel("Username");
+  await username.fill("AMINE");
+  await expect(dialog.getByText("Checking username…")).toBeVisible();
+  await expect(
+    dialog.getByText("That username is already taken."),
+  ).toBeVisible();
+  await username.fill(id);
+  await expect(dialog.getByText("Username available.")).toBeVisible();
   await dialog.getByLabel("Email address").fill(email);
   await dialog.getByLabel("Password", { exact: true }).fill(password);
   await dialog.getByLabel(/at least 18/).check();
@@ -222,14 +230,15 @@ test("an isolated account can finish setup and use the main features", async ({
     ).toBeVisible();
     await page.getByRole("link", { name: "Finish setup" }).last().click();
     await expect(page.getByLabel("First name")).toHaveValue("Browser");
-    await expect(page.getByLabel("Last name")).toHaveValue("Ben Ali");
+    await expect(page.getByLabel("Last name")).toHaveValue("");
+    await page.getByLabel("Last name").fill("Ben Ali");
     await page.getByLabel("Date of birth").fill("2000-05-18");
     await page.getByLabel("Sex used for energy estimates").selectOption("male");
     await page.getByLabel("Height (cm)").fill("175");
     await page.getByLabel("Current weight (kg)").fill("75");
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("button", { name: "Maintain" }).click();
-    await page.getByLabel("Target weight (kg)").fill("75");
+    await page.getByRole("button", { name: "Lose weight" }).click();
+    await page.getByLabel("Target weight (kg)").fill("70");
     await page.getByRole("button", { name: "Continue" }).click();
     const stove = page.getByRole("button", { name: "Stove", exact: true });
     await stove.click();
@@ -238,8 +247,52 @@ test("an isolated account can finish setup and use the main features", async ({
     ).toBeChecked();
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("button", { name: "Continue" }).click();
-    await page.getByRole("button", { name: "Finish setup" }).click();
+    await page.route("**/api/ai/targets", (route) =>
+      route.fulfill({
+        json: {
+          targets: balanceTargets(
+            route.request().postDataJSON().previous,
+            route.request().postDataJSON().field,
+            route.request().postDataJSON().value,
+          ),
+          mode: "ai",
+        },
+      }),
+    );
+    const calories = page.getByLabel("Calories (kcal)", { exact: true });
+    const finishSetup = page.getByRole("button", { name: "Finish setup" });
+    await calories.fill("1000");
+    await expect(
+      page.getByText("This target is very low for most adults."),
+    ).toBeVisible();
+    await expect(finishSetup).toBeDisabled();
+    await calories.fill("3600");
+    await expect(
+      page.getByText("This calorie target is unlikely to support weight loss."),
+    ).toBeVisible();
+    const highProtein = Number(
+      await page.getByLabel("Protein (g)", { exact: true }).inputValue(),
+    );
+    await calories.fill("1900");
+    await expect(page.getByText("Balancing your daily targets…")).toBeVisible();
+    await expect(finishSetup).toBeEnabled();
+    await expect(calories).toHaveValue("1900");
+    const protein = Number(
+      await page.getByLabel("Protein (g)", { exact: true }).inputValue(),
+    );
+    expect(protein).toBeLessThan(highProtein);
+    await page
+      .getByRole("checkbox", {
+        name: "Update estimates after check-ins and notify me",
+      })
+      .check();
+    await finishSetup.click();
     await expect(page).toHaveURL(/\/profile$/);
+    const { user: finished } = await (
+      await page.request.get("/api/auth/session")
+    ).json();
+    expect(finished.targets.calories).toBe(1900);
+    expect(finished.profile.autoTargets).toBe(true);
     await expect(
       page.getByRole("heading", { name: "Profile and preferences" }),
     ).toBeVisible();

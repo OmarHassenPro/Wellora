@@ -16,7 +16,7 @@ import Membership from "../components/Membership";
 import ThemeControl from "../components/ThemeControl";
 import { downloadJSON } from "../lib/exports";
 import { removePhoto, savePhoto } from "../lib/photos";
-import { validateTargets } from "../lib/core";
+import { minimumDailyCalories, validateTargets } from "../lib/core";
 
 const checklist = [
   "Personal details and date of birth",
@@ -218,6 +218,7 @@ export default function Settings({ profileFirst = false }) {
               <form onSubmit={(event) => save(event, true)}>
                 <TargetEditor
                   targets={targets}
+                  profile={profile}
                   onChange={setTargets}
                   onBusy={setTargetPending}
                   prefix="target-"
@@ -228,7 +229,12 @@ export default function Settings({ profileFirst = false }) {
                 </p>
                 <button
                   className="btn-primary"
-                  disabled={busy || targetPending}
+                  disabled={
+                    busy ||
+                    targetPending ||
+                    (targets.calories !== "" &&
+                      targets.calories < minimumDailyCalories)
+                  }
                 >
                   Save daily targets
                 </button>

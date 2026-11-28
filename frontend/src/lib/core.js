@@ -158,9 +158,10 @@ export function validateProfile(p) {
     errors.monthlyDay = "Choose a day from 1 to 28.";
   return errors;
 }
+export const minimumDailyCalories = 1200;
 export function validateTargets(t) {
   return (
-    t.calories >= 1200 &&
+    t.calories >= minimumDailyCalories &&
     t.calories <= 6000 &&
     ["protein", "carbs", "fat"].every(
       (k) => Number.isFinite(Number(t[k])) && t[k] >= 0 && t[k] <= 1000,
@@ -169,8 +170,7 @@ export function validateTargets(t) {
       t.calories * 0.15
   );
 }
-// Calories are a starting estimate, never a promise about weight on a target date.
-export function estimateTargets(p) {
+export function estimateMaintenanceCalories(p) {
   const rmr =
     10 * p.weight +
     6.25 * p.height -
@@ -182,13 +182,46 @@ export function estimateTargets(p) {
     moderate: 1.55,
     active: 1.725,
   };
+  return rmr * (factors[p.activity] || 1.375);
+}
+
+export function calorieTargetFeedback(profile, calories) {
+  if (!Number.isFinite(calories)) return null;
+  if (calories < minimumDailyCalories) {
+    return {
+      kind: "low",
+      title:
+        calories <= 1000
+          ? "This target is very low for most adults."
+          : "This target is below Wellora’s minimum.",
+      message:
+        "Eating this little can be unsafe and make it difficult to get enough nutrients. Enter at least 1,200 kcal to continue. A clinician can help you choose a target that fits you.",
+    };
+  }
+  const maintenance = profile ? estimateMaintenanceCalories(profile) : NaN;
+  if (
+    profile?.goal === "loss" &&
+    Number.isFinite(maintenance) &&
+    calories >= maintenance
+  ) {
+    return {
+      kind: "goal",
+      title: "This calorie target is unlikely to support weight loss.",
+      message: `Your estimated maintenance intake is about ${round(maintenance / 10) * 10} kcal per day at your usual activity level. Review your calorie target or choose a different goal.`,
+    };
+  }
+  return null;
+}
+
+// Calories are a starting estimate, never a promise about weight on a target date.
+export function estimateTargets(p) {
   const delta =
     { loss: -300, maintenance: 0, gain: 200, bulk: 250 }[p.goal] || 0;
   const calories =
     round(
       Math.max(
         p.sex === "male" ? 1500 : 1200,
-        rmr * (factors[p.activity] || 1.375) + delta,
+        estimateMaintenanceCalories(p) + delta,
       ) / 10,
     ) * 10;
   return {

@@ -1,3 +1,5 @@
+import { minimumDailyCalories } from "./core.js";
+
 const energy = { protein: 4, carbs: 4, fat: 9 };
 const defaultShares = { protein: 0.25, carbs: 0.48, fat: 0.27 };
 const macroKeys = Object.keys(energy);
@@ -8,7 +10,7 @@ export function balanceTargets(previous, field, value, proposal = previous) {
   if (
     !Number.isFinite(value) ||
     !Number.isFinite(calories) ||
-    calories < 1200 ||
+    calories < minimumDailyCalories ||
     calories > 6000 ||
     (field !== "calories" &&
       (!Object.hasOwn(energy, field) || value < 0 || value > 1000))

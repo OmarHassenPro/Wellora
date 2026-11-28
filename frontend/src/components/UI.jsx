@@ -97,9 +97,9 @@ export function Empty({ emoji = "🌱", title = "A fresh start", text, action })
     </div>
   );
 }
-export function WorkingStatus({ children, className = "", mascot = false }) {
+export function WorkingStatus({ children, className = "", mascot = false, id }) {
   return (
-    <p className={`working-status ${className}`} role="status">
+    <span className={`working-status ${className}`} role="status" id={id}>
       {mascot ? (
         <img
           className="thinking-panda"
@@ -112,7 +112,7 @@ export function WorkingStatus({ children, className = "", mascot = false }) {
         <span className="working-indicator" aria-hidden="true" />
       )}
       {children}
-    </p>
+    </span>
   );
 }
 export function Field({ label, error, hint, children, ...props }) {

@@ -2,11 +2,19 @@ import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { Overlay } from "react-bootstrap";
 import { useApp } from "../context/AppContext";
-import { Brand, Dialog, Field, Icon, Intro } from "../components/UI";
+import {
+  Brand,
+  Dialog,
+  Field,
+  Icon,
+  Intro,
+  WorkingStatus,
+} from "../components/UI";
 import ThemeControl from "../components/ThemeControl";
 import { RecipeDetails } from "../components/RecipeDetails";
 import { featuredCouscous } from "../data/featuredCouscous";
 import { api, post } from "../lib/api";
+import { usernameHint, usernamePattern } from "../lib/username";
 
 const toolkit = [
   {
@@ -51,7 +59,7 @@ const toolkit = [
 function AccountDialog({ mode, changeMode, close }) {
   const { login, register } = useApp();
   const [values, setValues] = useState({
-    fullName: "",
+    firstName: "",
     username: "",
     email: "",
     identifier: "",
@@ -63,8 +71,45 @@ function AccountDialog({ mode, changeMode, close }) {
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [usernameCheck, setUsernameCheck] = useState(null);
   const signingUp = mode === "register";
   const recovery = mode === "recover";
+  const candidate = values.username.trim().toLowerCase();
+  const validUsername = usernamePattern.test(candidate);
+  const usernameStatus =
+    usernameCheck?.candidate === candidate ? usernameCheck.status : "checking";
+  const checkingName =
+    signingUp && validUsername && usernameStatus === "checking";
+  const usernameError =
+    candidate &&
+    (!validUsername
+      ? usernameHint
+      : usernameStatus === "taken"
+        ? "That username is already taken."
+        : "");
+  useEffect(() => {
+    if (!signingUp || !validUsername) return;
+    const controller = new AbortController();
+    const update = (status) => {
+      if (!controller.signal.aborted) setUsernameCheck({ candidate, status });
+    };
+    const timer = setTimeout(async () => {
+      try {
+        const { available } = await api("/auth/username-availability", {
+          method: "POST",
+          body: { username: candidate },
+          signal: controller.signal,
+        });
+        update(available ? "available" : "taken");
+      } catch {
+        update("unavailable");
+      }
+    }, 400);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [candidate, signingUp, validUsername]);
   const fieldProps = (name) => ({
     name,
     value: values[name],
@@ -76,7 +121,7 @@ function AccountDialog({ mode, changeMode, close }) {
   });
   async function submit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || (signingUp && (checkingName || usernameError))) return;
     setBusy(true);
     setError("");
     try {
@@ -86,12 +131,15 @@ function AccountDialog({ mode, changeMode, close }) {
             .message,
         );
       else if (signingUp) {
-        const { fullName, ...credentials } = values;
-        const [firstName, ...surname] = fullName.trim().split(/\s+/u);
+        const { firstName, username, email, password, adult, remember } =
+          values;
         await register({
-          ...credentials,
           firstName,
-          lastName: surname.join(" "),
+          username,
+          email,
+          password,
+          adult,
+          remember,
         });
       } else
         await login({
@@ -100,7 +148,9 @@ function AccountDialog({ mode, changeMode, close }) {
           remember: values.remember,
         });
     } catch (error) {
-      setError(error.message);
+      if (signingUp && error.details?.field === "username")
+        setUsernameCheck({ candidate, status: "taken" });
+      else setError(error.message);
     } finally {
       setBusy(false);
     }
@@ -121,17 +171,49 @@ function AccountDialog({ mode, changeMode, close }) {
         {signingUp && (
           <div className="form-grid">
             <Field
-              label="Full name"
-              autoComplete="name"
-              maxLength={161}
-              {...fieldProps("fullName")}
+              label="First name"
+              autoComplete="given-name"
+              maxLength={80}
+              {...fieldProps("firstName")}
             />
             <Field
               label="Username"
               autoComplete="username"
               minLength={3}
               maxLength={30}
+              aria-invalid={Boolean(usernameError)}
+              aria-describedby="signup-username-status"
               {...fieldProps("username")}
+              hint={
+                checkingName ? (
+                  <WorkingStatus
+                    mascot
+                    id="signup-username-status"
+                    className="username-check"
+                  >
+                    Checking username…
+                  </WorkingStatus>
+                ) : (
+                  <span
+                    id="signup-username-status"
+                    role="status"
+                    className={
+                      usernameError
+                        ? "field-error"
+                        : usernameStatus === "available" && validUsername
+                          ? "username-available"
+                          : ""
+                    }
+                  >
+                    {usernameError ||
+                      (usernameStatus === "available" && validUsername
+                        ? "Username available."
+                        : usernameStatus === "unavailable" && validUsername
+                          ? "Availability will be checked when you sign up."
+                          : "")}
+                  </span>
+                )
+              }
             />
           </div>
         )}
@@ -198,7 +280,12 @@ function AccountDialog({ mode, changeMode, close }) {
             {message}
           </p>
         )}
-        <button className="landing-primary account-submit" disabled={busy}>
+        <button
+          className="landing-primary account-submit"
+          disabled={
+            busy || checkingName || (signingUp && Boolean(usernameError))
+          }
+        >
           {busy
             ? "Please wait…"
             : recovery

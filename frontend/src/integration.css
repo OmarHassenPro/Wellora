@@ -460,6 +460,35 @@
   object-fit: contain;
   animation: panda-ponder 1.65s ease-in-out infinite;
 }
+.target-feedback {
+  width: 100%;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-muted, var(--surface));
+}
+.target-feedback strong,
+.target-feedback strong + span {
+  display: block;
+}
+.target-feedback strong + span {
+  margin-top: 3px;
+  color: var(--muted);
+}
+.target-feedback.low strong {
+  color: var(--danger);
+}
+.target-feedback .thinking-panda {
+  animation: none;
+}
+.username-check .thinking-panda {
+  width: 28px;
+  height: 28px;
+}
+.username-available {
+  color: var(--green-ink);
+}
 @keyframes panda-ponder {
   0%,
   100% {

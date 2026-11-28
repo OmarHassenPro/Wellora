@@ -88,6 +88,19 @@ test("auth checks adult consent, case-insensitive identity, session privacy and 
   assert.doesNotMatch(registration.cookie, /Max-Age/);
   assert.equal(registration.data.user.onboarded, false);
   assert.equal(registration.data.user.passwordHash, undefined);
+  for (const [username, available] of [
+    [" MEMBER ", false],
+    ["aDmiN", false],
+    ["new-user", true],
+  ]) {
+    const checked = await request("/auth/username-availability", { username });
+    assert.equal(checked.status, 200);
+    assert.deepEqual(checked.data, { available });
+  }
+  assert.equal(
+    (await request("/auth/username-availability", { username: "a@" })).status,
+    400,
+  );
   assert.equal(
     (await request("/auth/register", { ...input, email: "MEMBER@example.com" }))
       .status,

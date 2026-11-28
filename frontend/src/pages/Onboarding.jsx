@@ -4,7 +4,12 @@ import { Link, Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Brand, Icon } from "../components/UI";
 import { ProfileFields, initialProfile } from "../components/ProfileFields";
-import { validateProfile, estimateTargets, validateTargets } from "../lib/core";
+import {
+  validateProfile,
+  estimateTargets,
+  minimumDailyCalories,
+  validateTargets,
+} from "../lib/core";
 const sections = [
   ["firstName", "lastName", "birthDate", "height", "weight", "sex"],
   ["targetWeight", "targetDate"],
@@ -140,6 +145,7 @@ export default function Onboarding() {
               <>
                 <TargetEditor
                   targets={targets}
+                  profile={profile}
                   onChange={(next) => {
                     setProfile((p) => ({ ...p, autoTargets: false }));
                     setTargets(next);
@@ -191,7 +197,13 @@ export default function Onboarding() {
               <button
                 className="btn-primary"
                 type="submit"
-                disabled={saving || targetPending}
+                disabled={
+                  saving ||
+                  targetPending ||
+                  (step === 4 &&
+                    targets.calories !== "" &&
+                    targets.calories < minimumDailyCalories)
+                }
               >
                 {saving ? "Saving…" : step === 4 ? "Finish setup" : "Continue"}
                 <Icon name="arrow" size={18} />

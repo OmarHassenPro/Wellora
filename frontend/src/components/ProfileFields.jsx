@@ -15,7 +15,7 @@ const allergyOptions = [
 ];
 export const initialProfile = (user) => ({
   firstName: user.firstName,
-  lastName: user.lastName,
+  lastName: user.lastName ?? "",
   birthDate: "",
   sex: "",
   height: "",

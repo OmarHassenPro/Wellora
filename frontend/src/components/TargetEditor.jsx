@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api";
-import { validateTargets } from "../lib/core";
+import {
+  calorieTargetFeedback,
+  minimumDailyCalories,
+  validateTargets,
+} from "../lib/core";
 import { balanceTargets } from "../lib/targetBalance";
 import { Field, WorkingStatus } from "./UI";
 
@@ -12,6 +16,7 @@ const labels = {
 };
 export default function TargetEditor({
   targets,
+  profile,
   onChange,
   onBusy,
   prefix = "",
@@ -19,6 +24,7 @@ export default function TargetEditor({
   const [linked, setLinked] = useState(true);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const feedback = calorieTargetFeedback(profile, targets.calories);
   const pending = useRef();
   const timer = useRef();
   const lastValid = useRef(targets);
@@ -50,7 +56,12 @@ export default function TargetEditor({
     setStatus("");
     const value = rawValue === "" ? "" : Number(rawValue);
     const draft = { ...targets, [field]: value };
-    if (!linked || value === "") {
+    if (
+      !linked ||
+      value === "" ||
+      (draft.calories !== "" && draft.calories < minimumDailyCalories) ||
+      (field !== "calories" && (draft.calories === "" || draft.calories > 6000))
+    ) {
       onChange(draft);
       finish();
       return;
@@ -126,15 +137,33 @@ export default function TargetEditor({
             label={label}
             name={prefix + key}
             type="number"
-            min={key === "calories" ? 1200 : 0}
+            min={key === "calories" ? minimumDailyCalories : 0}
             max={key === "calories" ? 6000 : 1000}
             step={key === "calories" ? "1" : "0.1"}
             value={targets[key]}
+            aria-invalid={key === "calories" && feedback?.kind === "low"}
+            aria-describedby={
+              key === "calories" && feedback
+                ? `${prefix}calorie-feedback`
+                : undefined
+            }
             required
             onChange={(e) => edit(key, e.target.value)}
           />
         ))}
       </div>
+      {feedback && (
+        <WorkingStatus
+          mascot
+          id={`${prefix}calorie-feedback`}
+          className={`target-feedback ${feedback.kind}`}
+        >
+          <span>
+            <strong>{feedback.title}</strong>
+            <span>{feedback.message}</span>
+          </span>
+        </WorkingStatus>
+      )}
       {busy ? (
         <WorkingStatus mascot>Balancing your daily targets…</WorkingStatus>
       ) : (

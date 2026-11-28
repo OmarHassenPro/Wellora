@@ -14,6 +14,7 @@ import { HttpError, parse } from "./http.js";
 import { membership, simulationEnabled } from "./subscriptions.js";
 import { Journal, Session, User } from "../database/models.js";
 import { periodKey, today } from "../frontend/src/lib/core.js";
+import { usernameHint, usernamePattern } from "../frontend/src/lib/username.js";
 
 const scrypt = promisify(derive);
 const cookie = "wellora_session";
@@ -32,10 +33,8 @@ const username = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(
-    /^[a-z0-9][a-z0-9_.-]{2,29}$/,
-    "Use 3–30 letters, numbers, dots, hyphens or underscores for your username.",
-  );
+  .regex(usernamePattern, usernameHint);
+const reservedUsernames = new Set(["amine", "admin"]);
 const password = z
   .string()
   .min(8, "Use at least 8 characters for your password.")
@@ -228,6 +227,22 @@ const recoveryLimit = rateLimit({
   message: { error: "Too many recovery attempts. Try again later." },
 });
 
+const usernameLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 30,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Too many username checks. Try again in a minute." },
+});
+
+authRouter.post("/username-availability", usernameLimit, async (req, res) => {
+  const candidate = parse(username, req.body?.username);
+  const available =
+    !reservedUsernames.has(candidate) &&
+    !(await User.exists({ username: candidate }));
+  res.set("Cache-Control", "no-store").json({ available });
+});
+
 authRouter.post("/register", authLimit, async (req, res) => {
   const input = parse(
     z.object({
@@ -241,12 +256,10 @@ authRouter.post("/register", authLimit, async (req, res) => {
     }),
     req.body,
   );
-  if (
-    ["amine", "admin"].includes(input.username) ||
-    ["amine@wellora.com", "admin@wellora.com"].includes(input.email)
-  ) {
-    throw new HttpError(409, "That username or email is already reserved.");
-  }
+  if (reservedUsernames.has(input.username))
+    throw new HttpError(409, "That username is already taken.", { field: "username" });
+  if (["amine@wellora.com", "admin@wellora.com"].includes(input.email))
+    throw new HttpError(409, "That email is already reserved.");
   const user = await User.create({
     firstName: input.firstName,
     lastName: input.lastName,
@@ -254,6 +267,10 @@ authRouter.post("/register", authLimit, async (req, res) => {
     email: input.email,
     passwordHash: await hashPassword(input.password),
     adultConfirmedAt: new Date(),
+  }).catch((error) => {
+    if (error.code === 11000 && error.keyPattern?.username)
+      throw new HttpError(409, "That username is already taken.", { field: "username" });
+    throw error;
   });
   return signIn(req, res, user, input.remember);
 });

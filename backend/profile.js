@@ -183,9 +183,10 @@ profileRouter.use(requireUser);
 profileRouter.post("/setup", async (req, res) => {
   const profile = parse(profileSchema, req.body.profile);
   assertProfile(profile);
-  const targets = profile.autoTargets
-    ? estimateTargets(profile)
-    : parse(targetsSchema, req.body.targets);
+  const targets =
+    profile.autoTargets && req.body.targets === undefined
+      ? estimateTargets(profile)
+      : parse(targetsSchema, req.body.targets);
   const current = await memberState(req.user);
   if (current.onboarded)
     throw new HttpError(
