@@ -58,7 +58,7 @@ npm.cmd run import:recipes -- database/data/recipes/goal-collection.json
 npm.cmd run import:recipes -- database/data/recipes/budget-and-premium.json
 npm.cmd run import:recipes -- database/data/recipes/kitchen-collection.json
 npm.cmd run import:links
-npm.cmd run import:retail-prices -- database/data/retail-prices/carrefour-2026-11-19.json database/data/retail-prices/monoprix-2026-11-19.json database/data/retail-prices/carrefour-budget-and-premium.json database/data/retail-prices/carrefour-kitchen.json
+npm.cmd run import:retail-prices -- database/data/retail-prices/carrefour-2026-11-19.json database/data/retail-prices/monoprix-2026-11-19.json database/data/retail-prices/carrefour-budget-and-premium.json database/data/retail-prices/carrefour-kitchen.json database/data/retail-prices/monoprix-glovo-2026-11-28.json
 npm.cmd run refresh:carrefour
 npm.cmd run seed
 ```
@@ -90,6 +90,8 @@ The grocery editions in `database/data/recipes/grocery-editions.json` adapt purc
 
 With MongoDB running, use `npm run refresh:carrefour` or the VS Code task **Wellora: refresh Carrefour prices**. It checks reviewed SKUs against the retailer, keeps a dated copy in `.wellora/retail-prices`, and imports the verified regular prices. Changed package labels, unverified discounts and out-of-stock listings are reported for review. Add newly verified Monoprix snapshots with `npm run import:retail-prices -- path/to/snapshot.json`.
 
+The 28 November Monoprix snapshot has 91 price observations from the store’s Glovo listings in Tunis. Each item retains its listing, pack size and price date. Promotions with no published end date are usable for checkout on the observation date only. When checked, Monoprix alone could price the full Japanese Dorayaki-Inspired Date Pancakes recipe. Other recipes still lacked one or more reviewed Monoprix prices. [Monoprix Tunis storefront](https://glovoapp.com/en/tn/tunis/stores/monoprix-tis)
+
 The collection shows every active dish and identifies those with a priced basket. The planner selects recipes with usable prices at the selected stores. A single-store plan must be priceable at one store. Existing plans, logs and original recipes remain in MongoDB. Remove an upcoming meal or generate a replacement week if an older basket still has unpriced lines. A government ceiling is a separate reference. For example, the November 11 announcement reported a 3.480 TND/kg retail ceiling for imported tomatoes. [Tunisian National Radio interview](https://www.radionationale.tn/article/6af454a424f658fa46f871aa/نائب-رئيس-المجمع-المهني-للخضر-الطماطم-الموردة-من-مصر-مراقبة-صحيا-وخلال-أسبوع-سيتوفر-المنتوج-الوطني-في-الأسواق)
 
 Recipe ingredients link to matching grocery listings. Selected recipes use grocery adaptations with updated cooking steps and freshly calculated nutrition estimates. The original import and previous meal snapshots retain their original quantities and instructions. Recipe cards use the catalogue's cultural association and local public-domain flag images. [Flagpedia assets](https://flagpedia.net/download)
@@ -106,7 +108,7 @@ Recipe ingredients link to matching grocery listings. Selected recipes use groce
 3. On Pro, preview a future week from Planner. Enter that week’s budget and the number of diners. Review the full checkout total and the appliances used. If the lower-cost attempt goes over budget, revise the weekly amount in the planner or select fewer meals.
 4. Open Shopping, My kitchen, and Grocery catalogue. Record a receipt and choose whether to add matching packages to pantry stock. Use the PDF or XLSX export to see known estimates and actual spending. Imported promotional prices, card prices and loyalty credits are presented separately.
 5. Log a meal and choose whether to deduct matching pantry stock. Log steps or completed exercise, then add a progress check-in. Use your own account to test private photos. Amine’s publicly known classroom credentials are designed for fictional records.
-6. Register a new account to demonstrate the 18+ checkbox and separate Finish setup checklist. Click the appliances you have, change a daily target and look for the panda while the numbers adjust. An administrator can verify prices and review catalogue reports.
+6. Register with a first name. Enter a username and watch the panda check availability, then show the 18+ checkbox and separate Finish setup flow. Select the appliances you have and change your calorie target to see protein, carbs and fat adjust.
 
 ## How the application works
 
@@ -181,3 +183,5 @@ Deployment is a separate, strictly **$0** phase. Evaluate a `vercel.app` Hobby f
 Finish setup includes an illustrated appliance picker. The hotspots and checkboxes stay in sync and support keyboard and touch. Selecting no appliances admits no-cook dishes. Existing profiles without an inventory retain their previous choices until they set one. Each recipe lists required appliances and supported alternatives. Manual meal selection, AI shortlisting and final plan validation use the same equipment rule. Profiles with saved allergies require verified product and cross-contact evidence.
 
 Setup and Settings rebalance calories, protein, carbohydrate and fat. The edited value is held fixed and macro edits preserve total calories. Express sends only those four numbers and the edit to an eligible private-text provider, then checks and reconciles the response with 4/4/9 kcal per gram. The panda shows when AI is working. Offline or exhausted quota uses a labelled local calculation. Turn off balancing to enter a clinician’s targets independently.
+
+The panda flags calorie targets below Wellora’s 1,200 kcal setup minimum and warns when a weight-loss target meets or exceeds estimated maintenance. These checks run locally. A confirmed initial target is saved even if future updates after check-ins are enabled. [NIDDK Body Weight Planner](https://www.niddk.nih.gov/bwp)

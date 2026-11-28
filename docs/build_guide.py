@@ -184,7 +184,7 @@ def demo_one(captures):
                    "Use Amine’s fictional classroom account to show an existing journal, then register a separate account to explain profile setup.") + steps([
         ("Open Wellora.", "Launch <b>Wellora: run local app</b> in VS Code and open <b>127.0.0.1:5173</b>. The wordmark reveal takes three seconds. Skip intro and reduced motion are both supported."),
         ("Sign in as Amine.", "Use <b>amine@wellora.com</b> and the classroom password <b>12345678</b>. Today shows the planned meals, food totals, activity, next basket and weight trend."),
-        ("Show a new account.", "In a separate browser session, register with a full name, username, email, password and the 18+ confirmation. Open Finish setup. Select appliances on the kitchen picture and change a calorie target to see the panda while the other numbers adjust."),
+        ("Show a new account.", "Register with a first name and try a taken username. Once the panda confirms an available username, finish signup. In Finish setup, select appliances and change a calorie target to see the macros adjust and the panda flag unsuitable targets."),
         ("Show persistence.", "Open the same fictional account in a second browser session after making a small permitted edit. The server returns the same MongoDB journal. Use personal accounts for private photos."),
     ]) + screenshot(captures, "today.png", "Wellora running locally. Today presents Amine’s fictional journal and daily targets.") + [
         callout("Suggested presentation time", "Spend about two minutes here. Use the next page for the main planning, checkout and logging demonstration.")]
@@ -262,7 +262,7 @@ def express_routes():
                    "Every protected request resolves the member from the active cookie and server-side session. Admin routes additionally check the member’s role.") + [
         table([
             ("app.js · config.js · index.js", "Compose middleware and routers, load server-only settings, connect Mongoose and listen. GET /api/health reports connection readiness."),
-            ("auth.js · /api/auth", "POST register, login, logout, forgot-password and reset-password. GET session. Password hashing, token digests, rate limits, reset delivery and owner checks."),
+            ("auth.js · /api/auth", "POST username-availability, register, login, logout, forgot-password and reset-password. GET session. Username checks are rate limited and registration enforces database uniqueness."),
             ("profile.js · /api/profile", "POST setup and save. Validates age, goals, kitchen equipment and daily targets. Relevant profile changes flag upcoming plans for review."),
             ("catalogue.js · /api/catalogue", "GET featured, recipes, products and ingredient-links. recipe-access.js assigns 100 Free titles. Other titles return previews to Free members. Unknown checkout costs stay visible."),
             ("planner.js · /api/planner", "All members can use choices and the entry routes. Weekly preview and apply require Pro. Saving checks the budget, stores and price snapshot."),
@@ -331,7 +331,7 @@ def operations():
         p("Run locally from the project root", "section"),
         commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:recipes -- database/data/recipes/goal-collection.json\nnpm run import:recipes -- database/data/recipes/budget-and-premium.json\nnpm run import:recipes -- database/data/recipes/kitchen-collection.json\nnpm run import:links\nnpm run import:retail-prices -- database/data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
         Spacer(1, 8),
-        p("After the base imports, load a current price snapshot using the commands in README.md. The VS Code task Wellora: refresh Carrefour prices checks current listings. The dev app uses port 5173 and the Windows project database uses port 27018. In Windows PowerShell, use npm.cmd.", "small"),
+        p("The README includes the 28 November Monoprix delivery snapshot and the full import commands. Run Wellora: refresh Carrefour prices in VS Code to check current listings. The dev app uses port 5173 and the Windows database uses port 27018. In Windows PowerShell, use npm.cmd.", "small"),
         p("Verification", "section"),
         commands("npm test           # Unit and deterministic calculation checks\nnpm run test:api   # Real MongoDB, isolation, uploads and local SMTP\nnpm run build      # Vite production bundle\nnpm run test:browser  # Browser-to-API flow on the running app"),
         Spacer(1, 8),
