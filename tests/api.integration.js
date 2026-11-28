@@ -242,7 +242,7 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     suggested_portions: { maintenance: { servings_of_base_portion: 1 } },
   };
   await Recipe.create({
-    recipeId: "WEL-B-TEST",
+    recipeId: "WEL-B-003",
     name: raw.name,
     mealType: raw.meal_type,
     raw,
@@ -293,7 +293,7 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   const entry = {
     date: week,
     slot: "Breakfast",
-    recipeId: "WEL-B-TEST",
+    recipeId: "WEL-B-003",
     servings: 1,
   };
   const choices = await request("/planner/choices", entry, auth);
@@ -797,7 +797,7 @@ test("coach allows free suggestions and reserves consented personal conversation
     if (new URL(url).origin === new URL(base).origin)
       return localFetch(url, options);
     assert.equal(url, "https://api.groq.com/openai/v1/chat/completions");
-    prompts.push(JSON.parse(options.body).messages.at(-1).content);
+    prompts.push(JSON.parse(options.body).messages);
     return Response.json({
       choices: [{
         message: {
@@ -837,7 +837,8 @@ test("coach allows free suggestions and reserves consented personal conversation
   assert.equal((await ask({ message, consent: true })).status, 200);
   const followUp = await ask({ message: "What about lunch?", consent: true });
   assert.equal(followUp.status, 200);
-  assert.ok(prompts.at(-1).includes(message));
+  assert.ok(prompts.at(-1).some((turn) => turn.role === "user" && turn.content === message));
+  assert.equal(prompts.at(-1).at(-1).content, "What about lunch?");
   assert.equal((await availability()).entries.length, 3);
 
   await User.updateOne(
@@ -848,7 +849,7 @@ test("coach allows free suggestions and reserves consented personal conversation
   assert.deepEqual(expired.entries.map((entry) => entry.topicKey), ["pantry"]);
   assert.equal((await ask({ message, consent: true })).status, 403);
   assert.equal((await ask({ topic: "budget" })).status, 200);
-  assert.ok(!prompts.at(-1).includes(message));
+  assert.ok(prompts.at(-1).every((turn) => !turn.content.includes(message)));
   assert.equal(prompts.length, 4);
 });
 
@@ -994,7 +995,7 @@ test("administration updates roles, review status and price history without expo
       await request(
         "/records/report",
         {
-          recipeId: "WEL-B-TEST",
+          recipeId: "WEL-B-003",
           reason: "Check the fixture ingredient wording.",
         },
         member.cookie,
@@ -1032,7 +1033,7 @@ test("administration updates roles, review status and price history without expo
       await request(
         "/admin/recipe",
         {
-          id: "WEL-B-TEST",
+          id: "WEL-B-003",
           reviewStatus: "approved",
           reason: "Reviewed fixture source.",
         },

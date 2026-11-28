@@ -50,6 +50,7 @@ const profile = new Schema(
     targetDate: String,
     activity: String,
     diet: String,
+    kitchenTools: { type: [String], default: undefined },
     allergies: [String],
     dislikes: String,
     budget: Number,

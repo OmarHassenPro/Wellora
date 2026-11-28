@@ -28,7 +28,7 @@ export async function rankWeeklyRecipes(user, state, recipes, prices, options) {
       (provider) =>
         providerCall(
           provider,
-          `Rank the candidates for each meal type in this weekly plan. They are already eligible for the diet, stores and ingredient preferences. Prefer lower nutritionFit scores. Prefer variety and shared ingredients so packages can cover multiple meals. A meal checkout estimate includes whole packages and cannot be multiplied by days to get the week's cost. Servings include all diners. Return {"recipeIds":["best-id","next-id"]} using only listed IDs, with the most suitable recipes first. Weekly budget: ${options.weeklyBudget / 1000} TND. Diners: ${options.people}. Days: ${options.days}. Prefer different dishes: ${!options.repeat}. Candidates: ${JSON.stringify(shortlist)}`,
+          `Rank the candidates for each meal type in this weekly plan. They are already eligible for the kitchen equipment, diet, stores and ingredient preferences. Prefer lower nutritionFit scores. Prefer variety and shared ingredients so packages can cover multiple meals. A meal checkout estimate includes whole packages and cannot be multiplied by days to get the week's cost. Servings include all diners. Return {"recipeIds":["best-id","next-id"]} using only listed IDs, with the most suitable recipes first. Weekly budget: ${options.weeklyBudget / 1000} TND. Diners: ${options.people}. Days: ${options.days}. Prefer different dishes: ${!options.repeat}. Candidates: ${JSON.stringify(shortlist)}`,
         ),
       shape,
     );

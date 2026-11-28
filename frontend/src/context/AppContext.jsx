@@ -2,7 +2,12 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { api, post } from "../lib/api.js";
 
 const AppContext = createContext(null);
-const emptyCatalogue = { recipes: [], foods: [], pricedRecipeIds: [] };
+const emptyCatalogue = {
+  recipes: [],
+  foods: [],
+  ingredientBases: [],
+  pricedRecipeIds: [],
+};
 
 export function AppProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -26,9 +31,15 @@ export function AppProvider({ children }) {
   const queue = useRef(Promise.resolve());
 
   function adopt(next) {
+    const last = member.current;
     member.current = next;
     setUser(next);
-    if (!next) {
+    if (
+      !next ||
+      last?.id !== next.id ||
+      last?.membership?.tier !== next.membership?.tier
+    ) {
+      ++catalogueRequests.current;
       setDb(emptyCatalogue);
       setCatalogueError("");
       setCatalogueLoading(false);
@@ -94,7 +105,7 @@ export function AppProvider({ children }) {
     const controller = new AbortController();
     void refreshCatalogue(controller.signal);
     return () => controller.abort();
-  }, [user?.id, preferredStores, storePolicy]);
+  }, [user?.id, user?.membership?.tier, preferredStores, storePolicy]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");

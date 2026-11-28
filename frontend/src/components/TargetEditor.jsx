@@ -1,0 +1,149 @@
+import { useEffect, useRef, useState } from "react";
+import { api } from "../lib/api";
+import { validateTargets } from "../lib/core";
+import { balanceTargets } from "../lib/targetBalance";
+import { Field, WorkingStatus } from "./UI";
+
+const labels = {
+  calories: "Calories (kcal)",
+  protein: "Protein (g)",
+  carbs: "Carbohydrates (g)",
+  fat: "Fat (g)",
+};
+export default function TargetEditor({
+  targets,
+  onChange,
+  onBusy,
+  prefix = "",
+}) {
+  const [linked, setLinked] = useState(true);
+  const [status, setStatus] = useState("");
+  const [busy, setBusy] = useState(false);
+  const pending = useRef();
+  const timer = useRef();
+  const lastValid = useRef(targets);
+  useEffect(() => {
+    if (
+      Object.values(targets).every(Number.isFinite) &&
+      validateTargets(targets)
+    )
+      lastValid.current = targets;
+  }, [targets]);
+  function cancel() {
+    clearTimeout(timer.current);
+    pending.current?.abort();
+    pending.current = null;
+  }
+  useEffect(
+    () => () => {
+      cancel();
+      onBusy(false);
+    },
+    [onBusy],
+  );
+  function finish() {
+    setBusy(false);
+    onBusy(false);
+  }
+  function edit(field, rawValue) {
+    cancel();
+    setStatus("");
+    const value = rawValue === "" ? "" : Number(rawValue);
+    const draft = { ...targets, [field]: value };
+    if (!linked || value === "") {
+      onChange(draft);
+      finish();
+      return;
+    }
+    const previous = lastValid.current;
+    let local;
+    try {
+      local = balanceTargets(previous, field, value);
+    } catch (error) {
+      onChange(draft);
+      setStatus(error.message);
+      finish();
+      return;
+    }
+    lastValid.current = local;
+    onChange(local);
+    const controller = new AbortController();
+    pending.current = controller;
+    setBusy(true);
+    onBusy(true);
+    timer.current = setTimeout(async () => {
+      try {
+        const data = await api("/ai/targets", {
+          method: "POST",
+          signal: controller.signal,
+          body: { previous, field, value, consent: true },
+        });
+        if (controller.signal.aborted) return;
+        onChange(data.targets);
+        lastValid.current = data.targets;
+        setStatus(
+          data.mode === "ai"
+            ? "AI balanced your targets. Your edited value is fixed."
+            : data.reason,
+        );
+      } catch (error) {
+        if (!controller.signal.aborted)
+          setStatus(
+            "AI adjustment unavailable. Your other targets follow their previous proportions.",
+          );
+      } finally {
+        if (!controller.signal.aborted) {
+          pending.current = null;
+          finish();
+        }
+      }
+    }, 700);
+  }
+  return (
+    <div className="target-editor">
+      <label className="check-label">
+        <input
+          type="checkbox"
+          checked={linked}
+          onChange={(e) => {
+            cancel();
+            finish();
+            setStatus("");
+            setLinked(e.target.checked);
+          }}
+        />
+        Balance targets with AI
+      </label>
+      <p className="form-hint">
+        {linked
+          ? "Editing one value adjusts the others. Only your calorie and macro numbers are shared with AI."
+          : "Enter each target independently, including values from your clinician."}
+      </p>
+      <div className="form-grid">
+        {Object.entries(labels).map(([key, label]) => (
+          <Field
+            key={key}
+            label={label}
+            name={prefix + key}
+            type="number"
+            min={key === "calories" ? 1200 : 0}
+            max={key === "calories" ? 6000 : 1000}
+            step={key === "calories" ? "1" : "0.1"}
+            value={targets[key]}
+            required
+            onChange={(e) => edit(key, e.target.value)}
+          />
+        ))}
+      </div>
+      {busy ? (
+        <WorkingStatus mascot>Balancing your daily targets…</WorkingStatus>
+      ) : (
+        status && (
+          <p className="form-hint" role="status">
+            {status}
+          </p>
+        )
+      )}
+    </div>
+  );
+}

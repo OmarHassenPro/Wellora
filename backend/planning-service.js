@@ -13,6 +13,7 @@ import {
   availablePrices,
   lineSubtotal,
   priceIsUsable,
+  purchaseOptions,
   repriceSavedProducts,
   recipeCanBePriced,
 } from "./prices.js";
@@ -212,24 +213,7 @@ export function quoteBasket({
         needed: round(row.needed, 4),
       };
       if (row.needed < almostZero) return { ...details, count: 0, subtotal: 0 };
-      const alternatives = (prices.get(row.key) || [])
-        .filter(
-          (item) => allowed.includes(item.store) && item.unit === row.unit,
-        )
-        .map((item) => {
-          const step = item.priceDetails?.increment || 1;
-          const count = Math.max(
-            item.priceDetails?.minQuantity || step,
-            Math.ceil(row.needed / item.packageSize / step - almostZero) * step,
-          );
-          return { ...item, count, subtotal: lineSubtotal(item, count) };
-        })
-        .sort(
-          (a, b) =>
-            a.subtotal - b.subtotal ||
-            a.count * a.packageSize - b.count * b.packageSize ||
-            a.productId.localeCompare(b.productId),
-        );
+      const alternatives = purchaseOptions(row, row.needed, prices, allowed);
       const old = prior.find((item) => item.id === row.id && !item.purchased);
       const chosen =
         alternatives.find(
@@ -431,7 +415,7 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
           422,
           preferences.allergies.length
             ? "The draft catalogue cannot verify allergen or cross-contact safety for your profile. Log a meal you verified yourself."
-            : `No fully priced ${slot.toLowerCase()} recipes match your preferences. Choose another meal type or change your selected stores.`,
+            : `No fully priced ${slot.toLowerCase()} recipes match your diet, dislikes and kitchen equipment at your selected stores. Choose another meal type or review your profile.`,
           { slot },
         );
       }

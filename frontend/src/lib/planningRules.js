@@ -1,7 +1,10 @@
+import { kitchenFits } from "../data/kitchen.js";
+
 export function allowRecipe(recipe, profile) {
   if (
     !recipe ||
     !profile ||
+    !kitchenFits(recipe.equipment, profile.kitchenTools) ||
     recipe.reviewStatus === "rejected" ||
     profile.allergies.length
   )

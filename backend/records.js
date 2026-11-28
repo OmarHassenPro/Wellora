@@ -19,6 +19,7 @@ import { PhotoFile, Report, Recipe } from "../database/models.js";
 import { assertPhoto, removePhotoFile } from "./photos.js";
 import { revisionField, verifyRevision } from "./planner.js";
 import { deductRecipe, findRecipe, slots } from "./planning-service.js";
+import { requireRecipeAccess } from "./recipe-access.js";
 import { profileChanges } from "./profile.js";
 
 const pastDate = z.iso
@@ -173,7 +174,11 @@ recordsRouter.post("/food", async (req, res) => {
   let assumptions = input.estimateAssumptions || old?.assumptions;
   let servings = input.servings;
   if (input.mode === "recipe") {
-    const recipe = planned?.snapshot || (await findRecipe(input.recipeId));
+    const savedSnapshot =
+      planned?.snapshot ||
+      (old?.recipeId === input.recipeId ? old?.snapshot : null);
+    if (!savedSnapshot) requireRecipeAccess(req.user, input.recipeId);
+    const recipe = savedSnapshot || (await findRecipe(input.recipeId));
     if (!recipe) throw new HttpError(404, "This recipe is unavailable.");
     if (state.profile?.allergies?.length)
       throw new HttpError(
@@ -248,8 +253,7 @@ recordsRouter.post("/food", async (req, res) => {
         quantity: part.quantity * servings,
       }));
     }
-    if (input.mode === "estimate")
-      source = "Editable AI estimate";
+    if (input.mode === "estimate") source = "Editable AI estimate";
     if (old?.foods?.length && old.servings !== servings)
       ingredients = old.foods.map((part) => ({
         ...part,

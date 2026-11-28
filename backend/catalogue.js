@@ -1,8 +1,11 @@
 import { Router } from "express";
 import { IngredientLink, Product, Recipe } from "../database/models.js";
 import { memberState, requireUser } from "./auth.js";
+import { hasRecipeAccess, recipeTier } from "./recipe-access.js";
+import kitchenNotes from "../database/data/recipes/kitchen-notes.json" with { type: "json" };
 import {
   availablePrices,
+  recipeCheckout,
   recipeCanBePriced,
   retailStores,
   usableProductPrice,
@@ -50,6 +53,10 @@ function recipeView(record, references) {
       key: ingredientKey(part),
     })),
     instructions: raw.instructions.map((part) => part.text),
+    equipment:
+      raw.kitchen_requirements ?? kitchenNotes[recipeId]?.equipment ?? [],
+    funFact: raw.fun_fact || kitchenNotes[recipeId]?.fact,
+    funFactSource: kitchenNotes[recipeId]?.source,
     adaptations,
     tags: raw.dietary_tags,
     reviewStatus,
@@ -74,7 +81,7 @@ export function catalogueFoods(recipes) {
   const found = new Map();
   for (const recipe of recipes)
     for (const part of recipe.ingredients) {
-      if (found.has(part.foodId)) continue;
+      if (part.recipe_only_portion || found.has(part.foodId)) continue;
       const n = part.reference_nutrients_per_100g;
       found.set(part.foodId, {
         id: part.foodId,
@@ -190,16 +197,68 @@ catalogueRouter.get("/recipes", async (req, res) => {
   ]);
   const { stores, storePolicy } = state.profile || {};
   const pricedRecipeIds = [];
-  const recipes = catalogue.recipes.map((recipe) => {
-    if (
-      recipe.reviewStatus === "rejected" ||
-      !recipeCanBePriced(recipe, prices, stores, storePolicy)
-    )
-      return recipe;
-    pricedRecipeIds.push(recipe.id);
-    return withGroceryProducts(recipe, prices, stores, storePolicy);
+  const recipes = catalogue.recipes
+    .filter((r) => r.reviewStatus !== "rejected")
+    .map((recipe) => {
+      const checkout = recipeCheckout(recipe, prices, stores, storePolicy);
+      if (checkout !== null) pricedRecipeIds.push(recipe.id);
+      const tier = recipeTier(recipe.id);
+      if (hasRecipeAccess(req.user, recipe.id))
+        return {
+          ...withGroceryProducts(recipe, prices, stores, storePolicy),
+          tier,
+          locked: false,
+          checkout,
+        };
+      const {
+        id,
+        name,
+        category,
+        origin,
+        originDetails,
+        time,
+        tags,
+        nutrition,
+        servings,
+        equipment,
+        reviewStatus,
+      } = recipe;
+      return {
+        id,
+        name,
+        category,
+        origin,
+        originDetails,
+        time,
+        tags,
+        nutrition,
+        servings,
+        equipment,
+        reviewStatus,
+        knownAllergens: recipe.knownAllergens,
+        allergenUncertainty: recipe.allergenUncertainty,
+        ingredientNames: recipe.ingredients.map((part) => part.name),
+        locked: true,
+        checkout,
+        tier,
+      };
+    });
+  const ingredientBases = [
+    ...new Map(
+      catalogue.recipes.flatMap((r) =>
+        r.ingredients.map(({ key, name, unit, foodId, weight_basis }) => [
+          key,
+          { key, name, unit, foodId, weight_basis },
+        ]),
+      ),
+    ).values(),
+  ].sort((a, b) => a.name.localeCompare(b.name));
+  res.json({
+    foods: catalogue.foods,
+    ingredientBases,
+    recipes,
+    pricedRecipeIds,
   });
-  res.json({ ...catalogue, recipes, pricedRecipeIds });
 });
 catalogueRouter.get("/products", async (req, res) => {
   const where = { active: true };

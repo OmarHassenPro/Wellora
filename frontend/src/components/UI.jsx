@@ -4,6 +4,7 @@ import { photoUrl } from "../lib/photos";
 import { niceDate, round } from "../lib/core";
 export function Icon({ name, size = 20, ...props }) {
   const paths = {
+    lock: "M6 10h12v11H6ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
     leaf: "M20 4c-10-1-16 3-15 10 1 5 8 7 12 2 3-4 3-8 3-12ZM5 20 16 9",
     home: "m3 10 9-7 9 7v10H3ZM9 20v-7h6v7",
     calendar: "M5 5h14v16H5ZM8 2v6M16 2v6M5 10h14",

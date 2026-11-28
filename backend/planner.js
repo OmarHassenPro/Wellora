@@ -21,6 +21,7 @@ import {
 } from "./planning-service.js";
 import { recipeCanBePriced } from "./prices.js";
 import { membership } from "./subscriptions.js";
+import { hasRecipeAccess, requireRecipeAccess } from "./recipe-access.js";
 import { rankWeeklyRecipes } from "./planner-ai.js";
 
 export const revisionField = z.number().int().min(0);
@@ -241,6 +242,7 @@ plannerRouter.post("/choices", async (req, res) => {
   const recipeIds = recipes
     .filter(
       (recipe) =>
+        hasRecipeAccess(req.user, recipe.id) &&
         allowRecipe(recipe, state.profile) &&
         recipeCanBePriced(recipe, prices, stores, storePolicy) &&
         entryQuote(state, input, id, recipe, prices, previous).quote.totals
@@ -344,6 +346,7 @@ for (const save of [false, true]) {
     assertPlannerProfile(state);
     if (save) verifyRevision(state, input.revision);
     const old = previousEntry(state, input);
+    requireRecipeAccess(req.user, input.recipeId);
     const [recipe, prices, previous] = await Promise.all([
       findRecipe(input.recipeId),
       availablePrices(),

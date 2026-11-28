@@ -165,3 +165,48 @@ export function lineSubtotal(item, count) {
     ? Math.round((count * item.unitPrice) / item.priceDetails.quantity)
     : count * item.unitPrice;
 }
+
+export function purchaseOptions(row, needed, prices, stores) {
+  return (prices.get(row.key) || [])
+    .filter((item) => stores.includes(item.store) && item.unit === row.unit)
+    .map((item) => {
+      const step = item.priceDetails?.increment || 1;
+      const count = Math.max(
+        item.priceDetails?.minQuantity || step,
+        Math.ceil(needed / item.packageSize / step - 1e-7) * step,
+      );
+      return { ...item, count, subtotal: lineSubtotal(item, count) };
+    })
+    .sort(
+      (a, b) =>
+        a.subtotal - b.subtotal ||
+        a.count * a.packageSize - b.count * b.packageSize ||
+        a.productId.localeCompare(b.productId),
+    );
+}
+
+export function recipeCheckout(
+  recipe,
+  prices,
+  stores = retailStores,
+  policy = "multiple",
+) {
+  const groups = new Map();
+  for (const part of recipe.ingredients) {
+    const amount = (groups.get(part.key)?.quantity || 0) + part.quantity;
+    groups.set(part.key, { key: part.key, unit: part.unit, quantity: amount });
+  }
+  if (!groups.size) return null;
+  const totals = (
+    policy === "single" ? stores.map((store) => [store]) : [stores]
+  ).map((allowed) => {
+    const lines = [...groups.values()].map(
+      (part) => purchaseOptions(part, part.quantity, prices, allowed)[0],
+    );
+    return lines.every(Boolean)
+      ? lines.reduce((total, item) => total + item.subtotal, 0)
+      : Infinity;
+  });
+  const total = Math.min(...totals);
+  return Number.isFinite(total) ? total : null;
+}

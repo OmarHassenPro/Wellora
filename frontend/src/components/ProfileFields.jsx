@@ -1,4 +1,5 @@
 import { Field } from "./UI";
+import KitchenPicker from "./KitchenPicker";
 import { addDays, adultBirthDateLimit, today } from "../lib/core";
 const stores = ["Carrefour", "Monoprix"];
 const allergyOptions = [
@@ -24,6 +25,7 @@ export const initialProfile = (user) => ({
   targetDate: addDays(today(), 100),
   activity: "light",
   diet: "Balanced",
+  kitchenTools: undefined,
   allergies: [],
   dislikes: "",
   budget: 120,
@@ -235,6 +237,19 @@ export function ProfileFields({
               ))}
             </div>
           </Field>
+        </>
+      )}
+      {section === 2 && (
+        <>
+          <KitchenPicker
+            value={p.kitchenTools}
+            onChange={(kitchenTools) => setProfile({ ...p, kitchenTools })}
+          />
+          {errors.kitchenTools && (
+            <p className="field-error" role="alert">
+              {errors.kitchenTools}
+            </p>
+          )}
         </>
       )}
       {section === 3 && (

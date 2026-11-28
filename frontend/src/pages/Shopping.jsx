@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
@@ -49,17 +49,7 @@ export default function Shopping({ initialTab = "list" }) {
   const totals = list?.totals;
   const past = shoppingIsPast(list);
   const stale = !past && shoppingEstimateStale(list);
-  const parts = useMemo(
-    () =>
-      [
-        ...new Map(
-          db.recipes
-            .flatMap((row) => row.ingredients)
-            .map((part) => [part.key, part]),
-        ).values(),
-      ].sort((a, b) => a.name.localeCompare(b.name)),
-    [db.recipes],
-  );
+  const parts = db.ingredientBases;
   const part = parts.find((part) => part.key === dialog?.key);
 
   useEffect(() => {

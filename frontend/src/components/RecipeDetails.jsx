@@ -6,6 +6,7 @@ import RecipeFlag from "./RecipeFlag";
 import RecipeArtwork from "./RecipeArtwork";
 import { ingredientIcon } from "../data/ingredientIcons";
 import { featuredCouscous } from "../data/featuredCouscous";
+import { kitchenDescription } from "../data/kitchen";
 import { useApp } from "../context/AppContext";
 import { today, scaleNutrition, round, uid } from "../lib/core";
 import { post } from "../lib/api";
@@ -16,6 +17,27 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   if (!recipe) return null;
+  if (recipe.locked)
+    return (
+      <Dialog show onHide={onHide} title={recipe.name}>
+        <div className="recipe-paywall">
+          <RecipeArtwork recipe={recipe} />
+          <Pill>Wellora Pro</Pill>
+          <h3>Cook this recipe with Pro</h3>
+          <p>
+            Unlock the ingredients, cooking steps and story for this dish, plus
+            the rest of the Pro collection.
+          </p>
+          <Link
+            className="btn-primary"
+            to="/settings#membership"
+            state={{ returnTo: "/recipes" }}
+          >
+            Explore Pro <Icon name="arrow" size={16} />
+          </Link>
+        </div>
+      </Dialog>
+    );
   const blocked = Boolean(user?.profile?.allergies?.length);
   const story = recipe.culture;
   const currentRecipe = db.recipes.find((row) => row.id === recipe.id);
@@ -90,6 +112,29 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
           </ul>
         )}
       </section>
+      {recipe.funFact && (
+        <aside className="recipe-fact">
+          <Icon name="spark" size={20} />
+          <div>
+            <h3>Did you know?</h3>
+            <p>{recipe.funFact}</p>
+            {recipe.funFactSource && (
+              <a
+                href={recipe.funFactSource.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {recipe.funFactSource.label}
+              </a>
+            )}
+          </div>
+        </aside>
+      )}
+      {recipe.equipment && (
+        <p className="recipe-equipment">
+          <Icon name="food" size={16} /> {kitchenDescription(recipe.equipment)}
+        </p>
+      )}
       <div className="nutrition-pills">
         {Object.entries(recipe.nutrition).map(([key, value]) => (
           <div key={key}>

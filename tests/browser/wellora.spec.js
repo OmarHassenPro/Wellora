@@ -231,6 +231,11 @@ test("an isolated account can finish setup and use the main features", async ({
     await page.getByRole("button", { name: "Maintain" }).click();
     await page.getByLabel("Target weight (kg)").fill("75");
     await page.getByRole("button", { name: "Continue" }).click();
+    const stove = page.getByRole("button", { name: "Stove", exact: true });
+    await stove.click();
+    await expect(
+      page.getByRole("checkbox", { name: "Stove", exact: true }),
+    ).toBeChecked();
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("button", { name: "Continue" }).click();
     await page.getByRole("button", { name: "Finish setup" }).click();
@@ -302,7 +307,7 @@ test("an isolated account can finish setup and use the main features", async ({
     const { recipes, pricedRecipeIds } = await (
       await page.request.get("/api/catalogue/recipes")
     ).json();
-    expect(recipes).toHaveLength(281);
+    expect(recipes).toHaveLength(300);
     expect(pricedRecipeIds).toContain("WEL-B-001");
     const collection = page.getByLabel("Recipe collection", { exact: true });
     await collection.selectOption("vegan");
@@ -340,18 +345,27 @@ test("an isolated account can finish setup and use the main features", async ({
     expect(toast.ingredients.map((part) => part.foodId)).not.toContain("basil");
     expect(toast.instructions.join(" ")).toContain("chopped parsley");
     await expect(
-      page.getByText(`${pricedRecipeIds.length} recipes`, { exact: true }),
+      page.getByText(`${recipes.length} recipes`, { exact: true }),
     ).toBeVisible();
-    const unavailableRecipe = recipes.find(
-      (recipe) => !pricedRecipeIds.includes(recipe.id),
-    );
-    if (unavailableRecipe)
-      await expect(
-        page.getByRole("button", {
-          name: `View ${unavailableRecipe.name}`,
-          exact: true,
-        }),
-      ).toHaveCount(0);
+    await page
+      .getByRole("combobox", { name: "Access", exact: true })
+      .selectOption("free");
+    await expect(page.getByText("100 recipes", { exact: true })).toBeVisible();
+    await page
+      .getByRole("combobox", { name: "Access", exact: true })
+      .selectOption("pro");
+    await expect(page.getByText("200 recipes", { exact: true })).toBeVisible();
+    await page
+      .getByRole("combobox", { name: "Access", exact: true })
+      .selectOption("");
+    await page
+      .getByRole("combobox", { name: "Country", exact: true })
+      .selectOption("Tunisia");
+    await page
+      .getByRole("combobox", { name: "Order by", exact: true })
+      .selectOption("price-asc");
+    await expect(page.locator(".recipe-card").first()).toContainText("Tunisia");
+    await page.getByRole("button", { name: "Clear filters" }).click();
     const ojja = page.getByRole("button", {
       name: "View Tunisian Ojja with Eggs",
     });
@@ -400,7 +414,7 @@ test("an isolated account can finish setup and use the main features", async ({
       .click();
     await expect(page.getByLabel("Search recipes")).toBeFocused();
     await expect(
-      page.getByText(`${pricedRecipeIds.length} recipes`, { exact: true }),
+      page.getByText(`${recipes.length} recipes`, { exact: true }),
     ).toBeVisible();
     await page.goto("/planner");
     await page.getByRole("button", { name: "Next week" }).click();
@@ -715,8 +729,8 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
     const waiting = reply.getByRole("status");
     await expect(waiting).toHaveText("The coach is preparing a reply…");
     await expect(waiting.locator(".thinking-panda")).toHaveJSProperty(
-      "complete",
-      true,
+      "naturalWidth",
+      256,
     );
     await expect(waiting.locator(".thinking-panda")).toHaveCSS(
       "animation-name",

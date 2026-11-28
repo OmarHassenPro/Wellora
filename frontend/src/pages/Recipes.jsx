@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   Link,
   useLocation,
@@ -10,7 +10,8 @@ import { PageHeading, Icon, Empty, WorkingStatus } from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
 import RecipeFlag from "../components/RecipeFlag";
 import RecipeArtwork from "../components/RecipeArtwork";
-import { recipeNutrition, isSafeRecipe, round } from "../lib/core";
+import { recipeNutrition, isSafeRecipe, money, round } from "../lib/core";
+import { kitchenFits } from "../data/kitchen";
 import "./recipes.css";
 
 const categories = ["All recipes", "Breakfast", "Lunch", "Dinner", "Snack"];
@@ -32,22 +33,34 @@ export default function Recipes() {
     refreshCatalogue,
   } = useApp();
   const { foods } = db;
-  const pricedIds = new Set(db.pricedRecipeIds);
-  const pricedRecipes = db.recipes.filter(
-    (recipe) => pricedIds.has(recipe.id) && recipe.reviewStatus !== "rejected",
+  const recipes = db.recipes;
+  const countries = [...new Set(recipes.map((r) => r.origin))].sort((a, b) =>
+    a.localeCompare(b),
   );
   const [params, setParams] = useSearchParams();
+  const latestParams = useRef(params);
+  useLayoutEffect(() => {
+    latestParams.current = params;
+  }, [params]);
   const navigate = useNavigate();
   const location = useLocation();
   const searchInput = useRef(null);
   const search = params.get("q") || "";
-  const searchTerm = search.trim().toLowerCase();
+  const normalize = (s) =>
+    s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const searchTerm = normalize(search.trim());
   const meal = params.get("meal");
   const category = categories.includes(meal) ? meal : categories[0];
   const favorites = params.get("favourites") === "1";
   const quick = params.get("quick") === "1";
   const safeOnly = params.get("safe") === "1";
   const collection = params.get("collection");
+  const country = params.get("country") || "";
+  const goal = params.get("goal") || "";
+  const tier = params.get("tier") || "";
+  const order = params.get("sort") || "";
+  const pricedOnly = params.get("priced") === "1";
+  const kitchenOnly = params.get("kitchen") === "1";
   const collectionTag = Object.hasOwn(collections, collection)
     ? `${collections[collection]} collection`
     : "";
@@ -58,17 +71,24 @@ export default function Recipes() {
     favorites ||
     quick ||
     safeOnly ||
-    collectionTag;
+    collectionTag ||
+    country ||
+    goal ||
+    tier ||
+    pricedOnly ||
+    kitchenOnly ||
+    order;
 
   function changeFilter(key, value) {
-    const next = new URLSearchParams(params);
+    const next = new URLSearchParams(latestParams.current);
     if (value) next.set(key, value);
     else next.delete(key);
+    latestParams.current = next;
     setParams(next, { replace: true, preventScrollReset: true });
   }
 
   function clearFilters() {
-    const next = new URLSearchParams(params);
+    const next = new URLSearchParams(latestParams.current);
     for (const key of [
       "q",
       "meal",
@@ -76,17 +96,22 @@ export default function Recipes() {
       "quick",
       "safe",
       "collection",
+      "country",
+      "goal",
+      "tier",
+      "sort",
+      "priced",
+      "kitchen",
     ])
       next.delete(key);
+    latestParams.current = next;
     setParams(next, { replace: true, preventScrollReset: true });
     searchInput.current?.focus();
   }
 
-  const selected = pricedRecipes.find(
-    (recipe) => recipe.id === params.get("recipe"),
-  );
+  const selected = recipes.find((recipe) => recipe.id === params.get("recipe"));
   function setSelected(recipe) {
-    const next = new URLSearchParams(params);
+    const next = new URLSearchParams(latestParams.current);
     if (recipe) {
       next.set("recipe", recipe.id);
       setParams(next, {
@@ -100,34 +125,40 @@ export default function Recipes() {
       setParams(next, { replace: true, preventScrollReset: true });
     }
   }
-  const rows = pricedRecipes.filter(
+  const rows = recipes.filter(
     (r) =>
       [
         r.name,
         r.origin,
         ...r.tags,
-        ...r.ingredients.map((part) => part.name),
-      ].some((name) => name.toLowerCase().includes(searchTerm)) &&
+        ...(r.ingredientNames || r.ingredients.map((part) => part.name)),
+      ].some((name) => normalize(name).includes(searchTerm)) &&
+      (!country || r.origin === country) &&
+      (!tier || r.tier === tier) &&
+      (!goal || goalMatches(r, goal)) &&
+      (!pricedOnly || r.checkout != null) &&
+      (!kitchenOnly || kitchenFits(r.equipment, user.profile?.kitchenTools)) &&
       (category === "All recipes" || r.category === category) &&
       (!collectionTag || r.tags.includes(collectionTag)) &&
       (!quick || r.time <= 20) &&
       (!favorites || user.favorites.includes(r.id)) &&
       (!safeOnly || isSafeRecipe(r, foods, user.profile?.allergies || [])),
   );
+  if (order) rows.sort((a, b) => compareRecipes(a, b, order));
   return (
     <>
       <PageHeading
         eyebrow="Nutrition"
         title="Recipe collection"
-        description="Find Tunisian and international dishes with priced ingredients at your selected stores."
+        description="Explore dishes from Tunisia and around the world. Find one that fits your kitchen, appetite and budget."
       />
       {params.has("recipe") &&
         !catalogueLoading &&
         db.recipes.length > 0 &&
         !selected && (
           <p className="note-box" role="status">
-            This recipe is outside the priced collection for your selected
-            stores. <Link to="/profile">Review store preferences</Link>
+            This recipe is unavailable.{" "}
+            <Link to="/recipes">View the collection</Link>
           </p>
         )}
       <section className="recipe-filters" aria-label="Recipe filters">
@@ -195,6 +226,60 @@ export default function Recipes() {
             </label>
           )}
         </div>
+        <div className="recipe-filter-details">
+          <label>
+            Country
+            <select
+              value={country}
+              onChange={(e) => changeFilter("country", e.target.value)}
+            >
+              <option value="">All countries</option>
+              {countries.map((name) => (
+                <option key={name}>{name}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Goal
+            <select
+              value={goal}
+              onChange={(e) => changeFilter("goal", e.target.value)}
+            >
+              <option value="">Any goal</option>
+              <option value="loss">Weight loss · lighter meals</option>
+              <option value="bulk">Bulking · higher protein</option>
+              <option value="gain">Weight gain · higher energy</option>
+              <option value="vegan">Vegan maintenance</option>
+            </select>
+          </label>
+          <label>
+            Access
+            <select
+              value={tier}
+              onChange={(e) => changeFilter("tier", e.target.value)}
+            >
+              <option value="">Free and Pro</option>
+              <option value="free">Free recipes</option>
+              <option value="pro">Pro recipes</option>
+            </select>
+          </label>
+          <label>
+            Order by
+            <select
+              value={order}
+              onChange={(e) => changeFilter("sort", e.target.value)}
+            >
+              <option value="">Catalogue order</option>
+              <option value="az">Name · A to Z</option>
+              <option value="za">Name · Z to A</option>
+              <option value="cal-asc">Calories · low to high</option>
+              <option value="cal-desc">Calories · high to low</option>
+              <option value="price-asc">Checkout · low to high</option>
+              <option value="price-desc">Checkout · high to low</option>
+              <option value="time">Quickest first</option>
+            </select>
+          </label>
+        </div>
         <div className="recipe-categories" role="group" aria-label="Meal type">
           {categories.map((c) => (
             <button
@@ -206,6 +291,28 @@ export default function Recipes() {
               {c}
             </button>
           ))}
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={pricedOnly}
+              onChange={(e) =>
+                changeFilter("priced", e.target.checked ? "1" : "")
+              }
+            />
+            Priced at my stores
+          </label>
+          {Array.isArray(user.profile?.kitchenTools) && (
+            <label className="check-label">
+              <input
+                type="checkbox"
+                checked={kitchenOnly}
+                onChange={(e) =>
+                  changeFilter("kitchen", e.target.checked ? "1" : "")
+                }
+              />
+              Fits my kitchen
+            </label>
+          )}
         </div>
       </section>
       <div className="recipe-results">
@@ -218,12 +325,28 @@ export default function Recipes() {
             </>
           )}
         </span>
+        {!filtered && recipes.length > 0 && (
+          <span>
+            {recipes.filter((r) => r.tier === "free").length} Free ·{" "}
+            {recipes.filter((r) => r.tier === "pro").length} Pro
+          </span>
+        )}
         {filtered && (
           <button className="text-button" onClick={clearFilters}>
             Clear filters
           </button>
         )}
       </div>
+      {!catalogueLoading &&
+        recipes.length > 0 &&
+        db.pricedRecipeIds.length === 0 && (
+          <p className="note-box">
+            Your selected stores have incomplete ingredient prices. You can
+            browse the collection, or{" "}
+            <Link to="/profile">change stores in Profile</Link> to find a
+            complete checkout price.
+          </p>
+        )}
       <div className="recipe-grid">
         {rows.map((r) => {
           const n = recipeNutrition(r, foods),
@@ -237,6 +360,11 @@ export default function Recipes() {
               >
                 <RecipeArtwork recipe={r} />
                 <RecipeFlag recipe={r} className="recipe-image-flag" />
+                {r.tier === "pro" && (
+                  <span className="recipe-pro-badge">
+                    {r.locked && <Icon name="lock" size={12} />}Pro
+                  </span>
+                )}
                 <span className="recipe-time">
                   <Icon name="clock" size={13} />
                   {r.time} min
@@ -264,7 +392,14 @@ export default function Recipes() {
                 <button className="recipe-title" onClick={() => setSelected(r)}>
                   {r.name}
                 </button>
-                <p className="recipe-story-preview">{r.culture?.paragraph}</p>
+                {r.culture?.paragraph && (
+                  <p className="recipe-story-preview">{r.culture.paragraph}</p>
+                )}
+                <small className="recipe-cost">
+                  {r.checkout == null
+                    ? "Checkout price unavailable at your stores"
+                    : `${money(r.checkout)} at checkout · ${r.servings} servings`}
+                </small>
                 <div className="recipe-card-footer">
                   <span>
                     <strong>{round(n.calories)}</strong> kcal <i />{" "}
@@ -272,11 +407,15 @@ export default function Recipes() {
                   </span>
                   <button
                     className="round-add"
-                    aria-label={`Log ${r.name}`}
-                    disabled={!safe}
-                    onClick={() => setLogging(r)}
+                    aria-label={
+                      r.locked
+                        ? `See Pro access for ${r.name}`
+                        : `Log ${r.name}`
+                    }
+                    disabled={!r.locked && !safe}
+                    onClick={() => (r.locked ? setSelected(r) : setLogging(r))}
                   >
-                    <Icon name="plus" size={18} />
+                    <Icon name={r.locked ? "lock" : "plus"} size={18} />
                   </button>
                 </div>
                 {!safe && (
@@ -304,26 +443,19 @@ export default function Recipes() {
         <Empty
           emoji="🍃"
           title={
-            pricedRecipes.length
-              ? "No matching recipes"
-              : "No fully priced recipes for your stores"
+            recipes.length ? "No matching recipes" : "No recipes available"
           }
           text={
-            pricedRecipes.length
-              ? "Try another ingredient or clear your search filters."
-              : "Recipes appear here once every ingredient has a usable price at your selected stores."
+            pricedOnly
+              ? "Try another store in your profile or clear the price filter."
+              : "Try another ingredient, country or goal."
           }
           action={
-            pricedRecipes.length ? null : (
-              <div className="action-row justify-content-center">
-                <Link className="btn-soft" to="/profile">
-                  Review store preferences
-                </Link>
-                <button className="btn-soft" onClick={() => refreshCatalogue()}>
-                  Recheck prices
-                </button>
-              </div>
-            )
+            filtered ? (
+              <button type="button" className="btn-soft" onClick={clearFilters}>
+                Reset search
+              </button>
+            ) : null
           }
         />
       )}
@@ -344,4 +476,38 @@ export default function Recipes() {
       )}
     </>
   );
+}
+
+function compareRecipes(a, b, order) {
+  const name = a.name.localeCompare(b.name);
+  if (order === "az" || order === "za") return order === "az" ? name : -name;
+  if (order === "time") return a.time - b.time || name;
+  const price = order.startsWith("price-");
+  const first = price ? a.checkout : a.nutrition.calories;
+  const second = price ? b.checkout : b.nutrition.calories;
+  if (first == null || second == null)
+    return Number(first == null) - Number(second == null) || name;
+  return (first - second) * (order.endsWith("desc") ? -1 : 1) || name;
+}
+
+function goalMatches(recipe, goal) {
+  const { calories, protein } = recipe.nutrition;
+  const snack = recipe.category === "Snack";
+  if (goal === "vegan") return recipe.tags.includes("vegan");
+  if (goal === "loss")
+    return (
+      recipe.tags.includes("Weight loss collection") ||
+      calories <= (snack ? 200 : 450)
+    );
+  if (goal === "bulk")
+    return (
+      recipe.tags.includes("Muscle building & weight gain collection") ||
+      protein >= (snack ? 10 : 25)
+    );
+  if (goal === "gain")
+    return (
+      recipe.tags.includes("Muscle building & weight gain collection") ||
+      calories >= (snack ? 270 : 550)
+    );
+  return true;
 }

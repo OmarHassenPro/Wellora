@@ -8,6 +8,7 @@ import { AiUsage, CoachThread } from "../database/models.js";
 import { squareSize } from "./photos.js";
 import { membership } from "./subscriptions.js";
 import { today } from "../frontend/src/lib/core.js";
+import { balanceTargets } from "../frontend/src/lib/targetBalance.js";
 
 const topics = {
   leftovers:
@@ -145,7 +146,7 @@ export async function providerCall(
   const gemini = provider.protocol === "gemini";
   const groq = provider.protocol === "groq";
   const router = provider.protocol === "openrouter";
-  const defaultTimeout = router ? 15000 : 8000;
+  const defaultTimeout = router ? 15000 : 12000;
   const timeout = Number(
     (router ? process.env.OPENROUTER_TIMEOUT_MS : process.env.AI_TIMEOUT_MS) ||
       defaultTimeout,
@@ -341,6 +342,70 @@ aiRouter.get("/", async (req, res) => {
 function publicCoachEntry({ topic, topicKey, answer, date }) {
   return { topic, topicKey, answer, date };
 }
+
+const macroGrams = z.object({
+  protein: z.number().min(0).max(1000),
+  carbs: z.number().min(0).max(1000),
+  fat: z.number().min(0).max(1000),
+});
+aiRouter.post("/targets", async (req, res) => {
+  const { previous, field, value } = parse(
+    z.strictObject({
+      previous: macroGrams.extend({ calories: z.number().min(1200).max(6000) }),
+      field: z.enum(["calories", "protein", "carbs", "fat"]),
+      value: z.number(),
+      consent: z.literal(true),
+    }),
+    req.body,
+  );
+  let local;
+  try {
+    local = balanceTargets(previous, field, value);
+  } catch (err) {
+    throw new HttpError(422, err.message);
+  }
+  const list = providers().filter((p) => p.privateText);
+  try {
+    if (!list.length) throw new HttpError(503, "AI is unavailable.");
+    await useQuota(req.user);
+    const proposal = await fallback(
+      list,
+      (provider) =>
+        providerCall(
+          { ...provider, privateInput: true },
+          `Keep ${field} at ${value} and daily energy at ${local.calories} kcal. Prior split in grams: protein ${previous.protein}, carbs ${previous.carbs}, fat ${previous.fat}. Return the proportionally adjusted grams.`,
+          undefined, fetch, {
+            instructions: 'Calculate a proportional energy split using 4 kcal/g for protein and carbs and 9 for fat. Respond in JSON with exactly three numeric fields named "protein", "carbs", and "fat". Round each to one decimal place.',
+          },
+        ),
+      macroGrams,
+    );
+    const targets = balanceTargets(previous, field, value, proposal);
+    // An outlier from a model must not quietly replace the member's existing split.
+    if (
+      ["protein", "carbs", "fat"].some(
+        (k) => Math.abs(targets[k] - local[k]) > Math.max(5, local[k] * 0.15),
+      )
+    )
+      return res.json({
+        targets: local,
+        mode: "local",
+        reason:
+          "The AI suggestion diverged from your existing split. Used your previous proportions.",
+      });
+    res.json({ targets, mode: "ai" });
+  } catch (error) {
+    if (![429, 503].includes(error.status)) throw error;
+    res.json({
+      targets: local,
+      mode: "local",
+      reason:
+        error.status === 429
+          ? "Daily AI allowance reached. Used your previous proportions."
+          : "AI is unavailable. Used your previous proportions.",
+    });
+  }
+});
 
 aiRouter.post("/coach", async (req, res) => {
   const input = parse(

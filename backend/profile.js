@@ -15,6 +15,7 @@ import { HttpError, parse } from "./http.js";
 import { Journal } from "../database/models.js";
 import { saveJournal } from "./journal.js";
 import { assertPhoto } from "./photos.js";
+import { appliances } from "../frontend/src/data/kitchen.js";
 
 export const profileSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
@@ -29,6 +30,11 @@ export const profileSchema = z.object({
   goal: z.enum(["loss", "maintenance", "gain", "bulk"]),
   activity: z.enum(["sedentary", "light", "moderate", "active"]),
   diet: z.enum(["Balanced", "Vegetarian", "Vegan", "Pescatarian"]),
+  kitchenTools: z
+    .array(z.enum(appliances.map(({ id }) => id)))
+    .max(appliances.length)
+    .transform((items) => [...new Set(items)].sort())
+    .optional(),
   allergies: z.array(z.string().trim().max(60)).max(25),
   dislikes: z.string().max(500),
   budget: z.number().min(10).max(5000),
@@ -74,6 +80,7 @@ export function profileChanges(state, profile, targets, reason) {
     "diet",
     "allergies",
     "dislikes",
+    "kitchenTools",
     "budget",
     "stores",
     "storePolicy",
@@ -234,6 +241,7 @@ profileRouter.post("/save", async (req, res) => {
   const input = parse(profileSchema, req.body.profile);
   const profile = {
     ...input,
+    kitchenTools: input.kitchenTools ?? state.profile.kitchenTools,
     startingWeight: input.startingWeight ?? state.profile.startingWeight,
     avatar: input.avatar ?? null,
   };

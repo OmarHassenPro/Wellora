@@ -5,6 +5,7 @@ import { proPlans } from "../data/plans";
 import { Dialog, Field, Icon, Pill } from "./UI";
 
 const featureLinks = {
+  "/recipes": "Back to Recipes",
   "/coach": "Back to Coach",
   "/planner": "Back to Planner",
   "/food-log": "Back to Food log",
@@ -186,6 +187,10 @@ export default function Membership() {
                 </div>
               </div>
               <ul className="membership-benefits">
+                <li>
+                  <Icon name="book" size={18} />
+                  <span>Cook all 300 recipes, including 200 Pro recipes.</span>
+                </li>
                 <li>
                   <Icon name="spark" size={18} />
                   <span>Ask Coach your own questions and follow up.</span>

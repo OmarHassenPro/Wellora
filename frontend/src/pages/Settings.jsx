@@ -1,3 +1,4 @@
+import TargetEditor from "../components/TargetEditor";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
@@ -26,6 +27,7 @@ const checklist = [
 ];
 
 export default function Settings({ profileFirst = false }) {
+  const [targetPending, setTargetPending] = useState(false);
   const { user, mutate, notify, deleteOwnProfile, logout } = useApp();
   const [profile, setProfile] = useState(user.profile);
   const [targets, setTargets] = useState(user.targets);
@@ -36,6 +38,7 @@ export default function Settings({ profileFirst = false }) {
 
   async function save(event, manual = false) {
     event.preventDefault();
+    if (manual && targetPending) return;
     if (manual && !validateTargets(targets)) {
       setError(
         "Use consistent targets from 1,200 to 6,000 kcal. The energy from your macros should be within 15% of the calorie target.",
@@ -213,36 +216,20 @@ export default function Settings({ profileFirst = false }) {
                 clinician-provided targets.
               </p>
               <form onSubmit={(event) => save(event, true)}>
-                <div className="form-grid">
-                  {[
-                    ["calories", "Calories (kcal)"],
-                    ["protein", "Protein (g)"],
-                    ["carbs", "Carbohydrates (g)"],
-                    ["fat", "Fat (g)"],
-                  ].map(([key, label]) => (
-                    <Field
-                      key={key}
-                      label={label}
-                      name={`target-${key}`}
-                      type="number"
-                      min={key === "calories" ? 1200 : 0}
-                      max={key === "calories" ? 6000 : 1000}
-                      value={targets[key]}
-                      onChange={(event) =>
-                        setTargets({
-                          ...targets,
-                          [key]: Number(event.target.value),
-                        })
-                      }
-                      required
-                    />
-                  ))}
-                </div>
+                <TargetEditor
+                  targets={targets}
+                  onChange={setTargets}
+                  onBusy={setTargetPending}
+                  prefix="target-"
+                />
                 <p className="form-hint">
                   A manual override pauses automatic estimates. Review and
                   confirm upcoming changes in the meal planner.
                 </p>
-                <button className="btn-primary" disabled={busy}>
+                <button
+                  className="btn-primary"
+                  disabled={busy || targetPending}
+                >
                   Save daily targets
                 </button>
               </form>

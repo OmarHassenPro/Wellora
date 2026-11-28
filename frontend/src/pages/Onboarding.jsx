@@ -1,16 +1,18 @@
+import TargetEditor from "../components/TargetEditor";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { Brand, Field, Icon } from "../components/UI";
+import { Brand, Icon } from "../components/UI";
 import { ProfileFields, initialProfile } from "../components/ProfileFields";
 import { validateProfile, estimateTargets, validateTargets } from "../lib/core";
 const sections = [
   ["firstName", "lastName", "birthDate", "height", "weight", "sex"],
   ["targetWeight", "targetDate"],
-  ["budget", "stores"],
+  ["budget", "stores", "kitchenTools"],
   ["stepGoal", "monthlyDay"],
 ];
 export default function Onboarding() {
+  const [targetPending, setTargetPending] = useState(false);
   const { user, completeOnboarding } = useApp();
   const [step, setStep] = useState(0),
     [profile, setProfile] = useState(() => ({
@@ -44,7 +46,11 @@ export default function Onboarding() {
   ];
   async function next(e) {
     e.preventDefault();
+    if (targetPending) return;
     const all = validateProfile(profile);
+    if (!Array.isArray(profile.kitchenTools))
+      all.kitchenTools =
+        "Select your kitchen appliances or choose no cooking appliances.";
     const keys = sections[step] || Object.keys(all);
     const errs = Object.fromEntries(
       Object.entries(all).filter(([k]) => keys.includes(k)),
@@ -132,32 +138,14 @@ export default function Onboarding() {
               />
             ) : (
               <>
-                <div className="form-grid">
-                  {[
-                    ["calories", "Calories (kcal)"],
-                    ["protein", "Protein (g)"],
-                    ["carbs", "Carbohydrates (g)"],
-                    ["fat", "Fat (g)"],
-                  ].map(([key, label]) => (
-                    <Field
-                      key={key}
-                      label={label}
-                      name={key}
-                      type="number"
-                      min={key === "calories" ? 1200 : 0}
-                      max={key === "calories" ? 6000 : 1000}
-                      value={targets[key]}
-                      onChange={(e) => {
-                        setProfile({ ...profile, autoTargets: false });
-                        setTargets({
-                          ...targets,
-                          [key]: Number(e.target.value),
-                        });
-                      }}
-                      required
-                    />
-                  ))}
-                </div>
+                <TargetEditor
+                  targets={targets}
+                  onChange={(next) => {
+                    setProfile((p) => ({ ...p, autoTargets: false }));
+                    setTargets(next);
+                  }}
+                  onBusy={setTargetPending}
+                />
                 <div className="note-box">
                   <Icon name="info" />
                   <span>
@@ -200,7 +188,11 @@ export default function Onboarding() {
                   Back
                 </button>
               )}
-              <button className="btn-primary" type="submit" disabled={saving}>
+              <button
+                className="btn-primary"
+                type="submit"
+                disabled={saving || targetPending}
+              >
                 {saving ? "Saving…" : step === 4 ? "Finish setup" : "Continue"}
                 <Icon name="arrow" size={18} />
               </button>
