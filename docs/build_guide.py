@@ -161,8 +161,8 @@ def frame(canvas, doc):
 
 def project_overview():
     metrics = Table([
-        [p("281", "metric"), p("5,507", "metric"), p("2", "metric"), p("$0", "metric")],
-        [p(label, "small") for label in ("Source recipes", "Grocery source rows", "Tunisian retailers", "Local service fees")],
+        [p("300", "metric"), p("5,507", "metric"), p("2", "metric"), p("$0", "metric")],
+        [p(label, "small") for label in ("Illustrated recipes", "Grocery source rows", "Tunisian retailers", "Local service fees")],
     ], colWidths=[WIDTH / 4] * 4, hAlign="LEFT")
     metrics.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), PALE), ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -184,7 +184,7 @@ def demo_one(captures):
                    "Use Amine’s fictional classroom account to show an existing journal, then register a separate account to explain profile setup.") + steps([
         ("Open Wellora.", "Launch <b>Wellora: run local app</b> in VS Code and open <b>127.0.0.1:5173</b>. The wordmark reveal takes three seconds. Skip intro and reduced motion are both supported."),
         ("Sign in as Amine.", "Use <b>amine@wellora.com</b> and the classroom password <b>12345678</b>. Today shows the planned meals, food totals, activity, next basket and weight trend."),
-        ("Show a new account.", "In a separate browser session, register with a full name, username, email, password and the 18+ confirmation. Browse Recipes, then open Profile and its separate Finish setup checklist."),
+        ("Show a new account.", "In a separate browser session, register with a full name, username, email, password and the 18+ confirmation. Open Finish setup. Select appliances on the kitchen picture and change a calorie target to see the panda while the other numbers adjust."),
         ("Show persistence.", "Open the same fictional account in a second browser session after making a small permitted edit. The server returns the same MongoDB journal. Use personal accounts for private photos."),
     ]) + screenshot(captures, "today.png", "Wellora running locally. Today presents Amine’s fictional journal and daily targets.") + [
         callout("Suggested presentation time", "Spend about two minutes here. Use the next page for the main planning, checkout and logging demonstration.")]
@@ -193,11 +193,11 @@ def demo_one(captures):
 def demo_two(captures):
     return heading("Professor walkthrough", "Plan, price and record",
                    "Show how the grocery estimate responds to recipes and pantry stock, then connect the plan to the daily journal.") + steps([
-        ("Open a recipe.", "Find <b>Tunisian Ojja with Eggs</b>. Point to the dish story and its source, the full-batch ingredient amounts, and the estimate and allergen labels."),
-        ("Preview a plan.", "Choose Generate week on a Pro account. Enter the week’s budget and the number of diners. Save the preview to add the meals and groceries together."),
+        ("Open a recipe.", "Find <b>Tunisian Ojja with Eggs</b>. Show the origin flag, story, fun fact and full-batch price. Filter by country or goal, sort by price and open a Pro preview from a Free account."),
+        ("Preview a plan.", "Choose Generate week on a Pro account. Enter the week’s budget and number of diners. Check the recipes fit the selected appliances, then save the preview to add meals and groceries together."),
         ("Follow the products.", "Open Grocery catalogue and filter to Monoprix. Read a flyer’s label. In Shopping, record the cost of a purchase and choose whether to save its packs to My kitchen."),
         ("Try Food log and Coach.", "On Pro, open AI estimate, choose a meal photo, confirm sharing, then review the calories before saving. In Coach, use a suggested question on Free or write a follow-up on Pro."),
-    ]) + screenshot(captures, "recipe.png", "The recipe detail dialog displays the cultural source, draft status, estimated nutrition and preparation basis.") + [
+    ]) + screenshot(captures, "recipe.png", "The recipe detail dialog displays the dish’s story, source, preparation time and estimated nutrition.") + [
         callout("What the grocery estimate means", "The estimate shows retailer prices, the packages or order weights, and costs after pantry deductions. Saved receipts show actual spending.")]
 
 
@@ -207,17 +207,17 @@ def react_pages():
         ("App.jsx · App, RouteEffects", "App waits for session restoration, then selects the screen. RouteEffects updates the document title and scroll position on navigation."),
         ("AppContext.jsx · AppProvider, useApp", "Cookie-session bootstrap, catalogue loading, theme state and success toasts. Queues mutations, passes the owner’s revision, and refreshes on focus or a timer."),
         ("Auth.jsx · Auth, AccountDialog", "Public landing and imported featured recipe. The dialog handles registration, username or email login, Remember me and recovery."),
-        ("ResetPassword.jsx · ResetPassword", "Reads the reset token from the URL fragment; submits it with the new password. The fragment stays out of the initial HTTP request."),
-        ("Onboarding.jsx · Onboarding", "Guides adult members through profile, goals, budget, check-in preferences and daily targets. Sends one validated setup request."),
+        ("ResetPassword.jsx · ResetPassword", "Reads the reset token from the URL fragment and submits it with the new password. The fragment stays out of the initial HTTP request."),
+        ("Onboarding.jsx · Onboarding", "Collects goals, dietary needs, stores, appliances and daily targets in a separate setup flow."),
         ("Dashboard.jsx · Dashboard", "Today’s view joins the member’s plans, logs, exercise, steps, shopping and check-ins. Meter, Nutrition and Movement are private components in the same file."),
-        ("Planner.jsx · Planner", "Manual day/week planning, swaps and servings. Pro generates a week from household size, a fresh budget and dietary preferences."),
-        ("Recipes.jsx · Recipes", "Searches names, ingredients and diet tags. Shows illustrated recipe cards and opens recipe details with ingredient emoji and meal logging."),
+        ("Planner.jsx · Planner", "Manual entries use unlocked recipes. Pro proposes a week for the diners, budget, diet, available equipment and pantry."),
+        ("Recipes.jsx · Recipes", "Searches all 300 dishes. Filters by origin, goal, kitchen and membership, and sorts by name, time, calories or full-batch checkout."),
         ("Shopping.jsx · Shopping", "Three routes for the basket, My kitchen and catalogue. Supports package choices, actual spend, receipt undo, pantry edits, price provenance and exports."),
         ("FoodLog.jsx · FoodLog", "Logs foods, drinks, custom meals, reusable meals and approved estimates. Shows daily macros, remaining targets when available, and private meal photos."),
         ("Activity.jsx · Activity", "Records one daily step total and completed timed exercise. Uses activity type, intensity, duration and recorded weight for estimated active calories."),
         ("Progress.jsx · Progress", "Weekly/monthly check-in editing, private progress photos, trends, achievements, goal history and target revisions."),
         ("Settings.jsx · Settings", "Profile and avatar editing, targets, appearance, membership, account export and deletion."),
-        ("Coach.jsx · Coach", "Suggested questions on Free. Pro members can opt in to sharing recent conversation context for typed follow-ups."),
+        ("Coach.jsx · Coach, ChatTurn", "Coach sends suggestions or consented Pro messages to the AI service. ChatTurn renders each question and reply in the conversation."),
         ("Admin.jsx · Admin", "Role-gated management of accounts, products, manual price verification, recipe reviews, ingredient flags, reports and aggregate counts."),
     ]
     first = heading("Developer guide 01 / React", "From login to meal planning",
@@ -228,7 +228,7 @@ def react_pages():
     second = heading("Developer guide 02 / React", "Journal and administration") + [
         table(sections[9:], [157, WIDTH - 157]), Spacer(1, 16),
         p("Client modules", "section"),
-        p("api.js handles JSON, multipart uploads and API errors. core.js contains date, energy, nutrition and money calculations. planningRules.js shares recipe eligibility with Express. photos.js wraps photo routes. exports.js loads the shopping PDF and XLSX writers on demand."),
+        p("api.js handles JSON, multipart uploads and API errors. core.js contains date, energy, nutrition and money calculations. planningRules.js and kitchen.js share meal and appliance eligibility with Express. targetBalance.js preserves the edited value during linked adjustments. photos.js wraps photo routes. exports.js loads the shopping PDF and XLSX writers on demand."),
         p("State ownership", "section"),
         p("The journal and receipts live in MongoDB. React holds form inputs, the active view and fetched data in memory. The device theme is the browser’s one persistent UI preference."),
     ]
@@ -239,11 +239,11 @@ def react_components():
     return heading("Developer guide 03 / React", "Shared interface components") + [
         table([
             ("Layout", "Protected outlet, desktop links, mobile top navigation, account and notification menus, classroom banner and toast actions."),
-            ("ProfileFields", "Reuses form sections across Finish setup and Settings. initialProfile supplies a starting form shape, including store and check-in defaults."),
+            ("ProfileFields · KitchenPicker", "ProfileFields shares setup and settings inputs. KitchenPicker uses labelled picture hotspots and checkboxes to save available appliances."),
             ("ThemeControl", "Three-way system/light/dark control. AppProvider applies the chosen mode and frontend/public/theme.js sets it before React renders."),
-            ("RecipeDetails", "Recipe story and source links, prep/cook time, ingredient bases, substitutions and allergen uncertainty. Posts reports."),
+            ("RecipeDetails · RecipeFlag", "RecipeFlag shows the country of origin. RecipeDetails shows the story, fact, kitchen needs, shopping links and allergens, or an upgrade preview."),
             ("LogRecipeDialog", "Confirms servings, date, private meal photo, pantry deduction and save-for-reuse for a catalogue recipe."),
-            ("FoodEstimate", "Checks provider capabilities, presents consent controls and returns an editable text/photo estimate draft."),
+            ("FoodEstimate · TargetEditor", "FoodEstimate produces an editable meal estimate. TargetEditor keeps the changed field fixed, requests an AI split and shows the panda while waiting."),
             ("PhotoField", "File picker, temporary preview, optional centre crop and removal controls. The local server validates, processes and stores the image."),
             ("Icon · Brand", "Icon draws the existing UI glyphs. Brand places the supplied PNG mark beside a theme-coloured wordmark."),
             ("PageHeading · Empty · Field", "Consistent screen headings and actions, helpful empty states, accessible labelled inputs, errors and hints."),
@@ -263,17 +263,17 @@ def express_routes():
         table([
             ("app.js · config.js · index.js", "Compose middleware and routers, load server-only settings, connect Mongoose and listen. GET /api/health reports connection readiness."),
             ("auth.js · /api/auth", "POST register, login, logout, forgot-password and reset-password. GET session. Password hashing, token digests, rate limits, reset delivery and owner checks."),
-            ("profile.js · /api/profile", "POST setup and save. Validates age, goals and target ranges, updates histories, and marks upcoming plans for review after relevant changes."),
-            ("catalogue.js · /api/catalogue", "GET featured, recipes, products and ingredient-links. The recipe response includes IDs the selected stores can price. Public featured recipes also require complete pricing."),
+            ("profile.js · /api/profile", "POST setup and save. Validates age, goals, kitchen equipment and daily targets. Relevant profile changes flag upcoming plans for review."),
+            ("catalogue.js · /api/catalogue", "GET featured, recipes, products and ingredient-links. recipe-access.js assigns 100 Free titles. Other titles return previews to Free members. Unknown checkout costs stay visible."),
             ("planner.js · /api/planner", "All members can use choices and the entry routes. Weekly preview and apply require Pro. Saving checks the budget, stores and price snapshot."),
             ("shopping.js · /api/shopping", "POST refresh, item, custom, purchase, remove, pantry and pantry/remove. Rebuilds estimates, updates packages, records receipts and atomically changes stock."),
             ("records.js · /api/records", "POST update, food, food/remove, progress and report. Validates member changes, computes nutrition and exercise estimates, and updates check-in history."),
             ("photos.js · /api/photos", "POST an image, GET or DELETE by ID. Sharp validates format and dimensions, rotates, crops, resizes and writes metadata-free WebP. Owners retrieve their own files. New avatars live in MongoDB."),
             ("admin.js · /api/admin, /api/account", "GET aggregate counts and protected queues. POST account, product, product/hide, recipe and report moderation. DELETE /api/account removes the caller’s normal account."),
-            ("ai.js · /api/ai · billing.js", "Coach and estimates check consent and plan. POST /api/billing/simulate applies a Pro term with no charge."),
+            ("ai.js · /api/ai · billing.js", "GET /api/ai reports capabilities. POST coach, food, food-photo and targets run the AI features. POST /api/billing/simulate records a practice Pro term."),
         ], [153, WIDTH - 153]),
         Spacer(1, 11),
-        p("<b>Shared server services.</b> journal.js checks owner and revision. prices.js resolves usable retailer prices and ingredient matches. planning-service.js ranks meals and quotes packages or loose weights. http.js handles validation responses. seed.js creates classroom users and preserves existing edits.", "small"),
+        p("<b>Shared server services.</b> journal.js checks owner and revision. recipe-editions.js applies grocery substitutions. prices.js quotes packages and order weights. planning-service.js and planner-ai.js select eligible saved recipes under budget. http.js handles validation responses. seed.js creates classroom users and preserves existing edits.", "small"),
     ]
 
 
@@ -294,7 +294,7 @@ def data_model():
         table([
             ("users and sessions", "User has unique normalized username/email, role, status and a scrypt hash. Each Session references User and has a unique digest and TTL. One-time reset digest and expiry live on User."),
             ("journals", "One Journal per owner. It embeds Profile, Goals, Progress, MealPlan, FoodLog, Activity, daily Steps, ShoppingList, Pantry, SavedMeals, favourites, notifications and histories."),
-            ("recipes", "Unique recipeId, immutable source payload for that import, deterministic content version, and editorial review state/history. A plan stores the selected recipe version plus a snapshot."),
+            ("recipes", "Unique recipeId, import payload, content version and review history. Plans retain snapshots. The server adds grocery editions, kitchen requirements and dish facts by stable ID."),
             ("products and stores", "Store names identify Carrefour and Monoprix. A Product preserves raw input, source coordinates and price history. Its separate retail observation carries an online source or flyer and validity details."),
             ("ingredientlinks", "Unique ingredient ID, unit and preparation key. Candidates reference Product source IDs. Reviewed retailer matches survive source reimports. Allergen verification is a separate field."),
             ("photofiles", "Private photo ID, owner and size. Avatars can include WebP bytes. Meal and progress photos use the private upload directory."),
@@ -313,15 +313,15 @@ def import_and_budget():
         table([
             ("5,235 Carrefour", "Site-price snapshots. The 624 Carrefour sold-by-weight rows with unknown units are kept and excluded from automatic pricing."),
             ("272 Monoprix", "Dated flyer prices. Non-card price, card price, discount, loyalty credit and reference are separate. A price enters a current quote only within a confirmed validity window."),
-            ("281 recipes", "191 from the source catalogue and 90 Wellora additions. Browse illustrated goal, budget-friendly and premium collections."),
-            ("161 ingredient bases", "The base import reviewed 16 bases. The repeatable retail snapshot import adds verified price sources and sale quantities. Cross-contact labels are unverified."),
+            ("300 pictured dishes", "191 source recipes and 109 additions. Everyone can browse all cards. Free includes 100 full recipes and Pro unlocks the other 200."),
+            ("Ingredient links", "Reviewed retailer matches include package sizes, sale increments and validity dates. On 28 November 2026 all 300 dishes had a complete Carrefour quote. Cross-contact remains unverified."),
         ], [128, WIDTH - 128]),
         p("Whole-package example", "section"),
         commands("Need 600 g - use 200 g from pantry = 400 g remaining\nceil(400 / 500) = 1 pack\n1 × 6,250 millimes = 6.250 TND at checkout"),
         Spacer(1, 8),
         p("The quote deducts compatible stock by expiry and compares whole packs or advertised weight increments. With a 500 g order increment, 640 g of tomatoes requires ordering 1 kg. A new week archives previous estimates and receipts in Shopping history."),
         p("Nutrition and revisions", "section"),
-        p("Generated meals follow the profile, portion guidance and priced ingredients. Only the selected days and meal types are replaced. The planner tries cheaper choices when needed and checks that checkout pricing still matches the preview when saving. Log snapshots preserve what was eaten."),
+        p("Generated meals respect portion guidance, dietary rules and the available appliances. A saved allergy blocks automatic choices while cross-contact evidence is missing. Only the selected days and meal types are replaced. The planner tries cheaper choices when needed and checks that checkout pricing still matches the preview when saving. Log snapshots preserve what was eaten."),
         p("Goal estimates use the Mifflin-St Jeor equation as a starting point. Logged steps stay separate from completed exercise estimates. " + source("Original resting-energy study", "https://pubmed.ncbi.nlm.nih.gov/2305711/"), "small"),
     ]
 
@@ -329,13 +329,13 @@ def import_and_budget():
 def operations():
     return heading("Developer guide 07 / Operations", "Run, verify and present") + [
         p("Run locally from the project root", "section"),
-        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:recipes -- database/data/recipes/goal-collection.json\nnpm run import:recipes -- database/data/recipes/budget-and-premium.json\nnpm run import:links\nnpm run import:retail-prices -- database/data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
+        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:recipes -- database/data/recipes/goal-collection.json\nnpm run import:recipes -- database/data/recipes/budget-and-premium.json\nnpm run import:recipes -- database/data/recipes/kitchen-collection.json\nnpm run import:links\nnpm run import:retail-prices -- database/data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
         Spacer(1, 8),
         p("After the base imports, load a current price snapshot using the commands in README.md. The VS Code task Wellora: refresh Carrefour prices checks current listings. The dev app uses port 5173 and the Windows project database uses port 27018. In Windows PowerShell, use npm.cmd.", "small"),
         p("Verification", "section"),
         commands("npm test           # Unit and deterministic calculation checks\nnpm run test:api   # Real MongoDB, isolation, uploads and local SMTP\nnpm run build      # Vite production bundle\nnpm run test:browser  # Browser-to-API flow on the running app"),
         Spacer(1, 8),
-        p("The checked flow covers signup, separate setup, recipe stories, checkout, exports, food and movement records, progress, shared sessions, responsive navigation and the three-second reveal. SMTP was exercised with a local capture. AI fallback and refusal logic was tested with simulated responses."),
+        p("Checks cover account setup, kitchen selection, Free and Pro access, the weekly budget, shopping, photos, logs and the three-second reveal. API tests exercise local SMTP and provider failures. The live coach was also tested with the configured providers."),
         p("Optional online services and the $0 requirement", "section"),
         p("Preset questions try Gemini, Groq and OpenRouter in order. Typed Pro chat needs an eligible private-text provider and consent. Meal photos use a separate Groq vision model or eligible OpenRouter route. The member reviews calories, macros and portion assumptions. Gemini and Groq require confirmed Free accounts. OpenRouter requests have zero price ceilings. Keys belong in the ignored server environment."),
         p("The project separates frontend, backend and database. Configure the ignored MONGODB_URI to use an Atlas Free cluster. Replace local disk uploads before any stateless deployment. Check eligibility and allowance behavior, and pause affected features when quotas run out to avoid charges. "
