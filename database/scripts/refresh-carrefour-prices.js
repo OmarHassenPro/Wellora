@@ -9,6 +9,7 @@ const endpoint = "https://www.carrefour.tn/graphql";
 const reviewedFiles = [
   "../data/retail-prices/carrefour-2026-11-19.json",
   "../data/retail-prices/carrefour-budget-and-premium.json",
+  "../data/retail-prices/carrefour-kitchen.json",
 ].map((path) => new URL(path, import.meta.url));
 const normalize = (value) =>
   typeof value === "string"

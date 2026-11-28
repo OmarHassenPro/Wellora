@@ -1,0 +1,2323 @@
+{
+  "WEL-B-002": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        554
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-B-004": {
+    "swaps": [
+      [
+        "mlewi_bread",
+        "wheat_tortilla",
+        160
+      ]
+    ],
+    "name": "Tunisian Egg and Tomato Breakfast Wrap",
+    "steps": {
+      "2": "Warm wheat flatbread briefly in a dry pan until pliable."
+    }
+  },
+  "WEL-B-007": {
+    "swaps": [
+      [
+        "canned_tuna_water",
+        "tuna_jar",
+        186
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-B-008": {
+    "swaps": [
+      [
+        "greek_yogurt",
+        "plain_yogurt",
+        360
+      ]
+    ],
+    "name": "Greek-Inspired Honey Walnut Yogurt Bowl"
+  },
+  "WEL-B-013": {
+    "swaps": [
+      [
+        "banana",
+        "apple",
+        160
+      ]
+    ],
+    "steps": {
+      "4": "Top with apple slices and divide between two plates."
+    }
+  },
+  "WEL-B-014": {
+    "swaps": [
+      [
+        "pita_bread",
+        "wheat_tortilla",
+        140
+      ],
+      [
+        "labneh",
+        "ricotta",
+        170
+      ],
+      [
+        "mint",
+        "mint_bunch",
+        0.5
+      ],
+      [
+        "zaatar",
+        "oregano",
+        1
+      ]
+    ],
+    "name": "Lebanese-Inspired Ricotta and Cucumber Wrap",
+    "steps": {
+      "2": "Warm wheat flatbread in a dry pan for one minute per side.",
+      "3": "Spread the ricotta across the warm wheat wraps and add cucumber and mint.",
+      "4": "Finish with olive oil and oregano; fold and serve."
+    }
+  },
+  "WEL-B-015": {
+    "swaps": [
+      [
+        "fava_cooked",
+        "fava_tin",
+        585
+      ],
+      [
+        "pita_bread",
+        "wheat_tortilla",
+        100
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "name": "Egyptian Ful Medames with Wheat Flatbread",
+    "steps": {
+      "4": "Spoon into two bowls, drizzle oil and serve with wheat flatbread."
+    }
+  },
+  "WEL-B-016": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        462
+      ],
+      [
+        "pita_bread",
+        "wheat_tortilla",
+        100
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "name": "Syrian-Inspired Chickpea and Flatbread Fatteh",
+    "steps": {
+      "1": "Toast chopped wheat flatbread until crisp in the oven at 190 C for 8 minutes.",
+      "4": "Layer wheat flatbread, chickpeas and yogurt sauce; drizzle oil and serve immediately."
+    }
+  },
+  "WEL-B-018": {
+    "swaps": [
+      [
+        "flattened_rice",
+        "rice_dry",
+        140
+      ]
+    ],
+    "cook": 25,
+    "name": "Indian-Inspired Turmeric Rice with Peanuts",
+    "steps": {
+      "1": "Rinse the rice and simmer according to its package. Drain well and fluff.",
+      "3": "Toast the peanuts with the turmeric, then fold in the hot rice."
+    }
+  },
+  "WEL-B-019": {
+    "swaps": [
+      [
+        "banana",
+        "apple",
+        200
+      ]
+    ],
+    "name": "American Peanut Butter Apple Oats",
+    "steps": {
+      "2": "Slice apple while the oats cook.",
+      "4": "Top with apple and cinnamon."
+    }
+  },
+  "WEL-B-020": {
+    "swaps": [
+      [
+        "blueberries",
+        "berries_frozen",
+        100
+      ]
+    ],
+    "prepSteps": [
+      "Thaw the frozen strawberries in the refrigerator and drain excess juice."
+    ],
+    "name": "American Strawberry Pancakes",
+    "steps": {
+      "2": "Chop the thawed, drained strawberries and gently fold them into the batter."
+    }
+  },
+  "WEL-B-021": {
+    "swaps": [
+      [
+        "white_beans_cooked",
+        "white_bean_tin",
+        492
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        200
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "2": "Add tomato pulp, paprika and beans; simmer 10 minutes to thicken."
+    }
+  },
+  "WEL-B-025": {
+    "swaps": [
+      [
+        "corn_tortilla",
+        "wheat_tortilla",
+        120
+      ],
+      [
+        "black_beans_cooked",
+        "kidney_tin",
+        338
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "2": "Warm kidney beans separately with a spoon of water."
+    }
+  },
+  "WEL-B-026": {
+    "swaps": [
+      [
+        "cornmeal",
+        "semolina",
+        150
+      ]
+    ],
+    "name": "Colombian-Inspired Semolina Cakes with Eggs",
+    "steps": {
+      "1": "Heat the milk with 200 ml water. Stir in the semolina over low heat until it forms a stiff mash. Cool until easy to handle.",
+      "2": "Shape four thin cakes with damp hands. Pan-fry them in half the oil for 4–5 minutes per side.",
+      "3": "Fry the eggs in the remaining oil and slice the cheese and tomato.",
+      "4": "Top each pair of cakes with egg, cheese and tomato."
+    }
+  },
+  "WEL-B-027": {
+    "swaps": [
+      [
+        "tapioca_starch",
+        "flour",
+        130
+      ],
+      [
+        "banana",
+        "apple",
+        120
+      ]
+    ],
+    "name": "Brazilian-Inspired Apple and Cheese Crêpes",
+    "steps": {
+      "1": "Whisk the flour and milk with enough water to make a thin, smooth batter. Thinly slice the apple and cheese.",
+      "2": "Brush a nonstick pan with butter. Swirl in a thin layer of batter and cook until set, then turn.",
+      "3": "Add sliced apple and cheese to one half and fold while the cheese softens.",
+      "4": "Repeat with the remaining batter and filling."
+    }
+  },
+  "WEL-B-029": {
+    "swaps": [
+      [
+        "cornmeal",
+        "semolina",
+        125
+      ],
+      [
+        "banana",
+        "apple",
+        150
+      ]
+    ],
+    "name": "South African-Inspired Semolina Breakfast Porridge",
+    "steps": {
+      "2": "Whisk in semolina gradually to prevent lumps.",
+      "4": "Serve with sliced apple, peanuts and honey."
+    }
+  },
+  "WEL-B-030": {
+    "swaps": [
+      [
+        "canned_tuna_water",
+        "tuna_jar",
+        164
+      ],
+      [
+        "nori",
+        "sesame_seeds",
+        5
+      ],
+      [
+        "rice_vinegar",
+        "white_vinegar",
+        12
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "name": "Japanese Sesame Tuna Onigiri",
+    "steps": {
+      "4": "Roll the outside in sesame seeds. Eat promptly or cover and chill."
+    }
+  },
+  "WEL-B-034": {
+    "swaps": [
+      [
+        "tofu",
+        "mushroom",
+        180
+      ],
+      [
+        "miso",
+        "soy_sauce",
+        15
+      ]
+    ],
+    "name": "Japanese Mushroom and Spinach Soy Broth",
+    "steps": {
+      "2": "Simmer the sliced mushrooms in 550 ml water until tender, then wilt the spinach in the broth.",
+      "3": "Season the broth with the soy sauce, adding water to taste."
+    }
+  },
+  "WEL-B-037": {
+    "swaps": [
+      [
+        "rice_vinegar",
+        "white_vinegar",
+        15
+      ]
+    ],
+    "steps": {
+      "1": "Toss grated carrot with white vinegar and rest for 10 minutes."
+    }
+  },
+  "WEL-B-038": {
+    "swaps": [
+      [
+        "banana",
+        "apple",
+        190
+      ]
+    ],
+    "name": "Thai Coconut Apple Rice Porridge",
+    "steps": {
+      "3": "Slice apple and fold half into the porridge.",
+      "4": "Divide into bowls, topping with remaining apple and sesame."
+    }
+  },
+  "WEL-B-039": {
+    "swaps": [
+      [
+        "rice_cooked",
+        "rice_dry",
+        108
+      ]
+    ],
+    "prepSteps": [
+      "Cook the measured dry rice according to its packet. For a cooled-rice dish, spread it thinly and refrigerate promptly until needed."
+    ],
+    "cook": 30
+  },
+  "WEL-B-040": {
+    "swaps": [
+      [
+        "rice_cooked",
+        "rice_dry",
+        108
+      ]
+    ],
+    "prepSteps": [
+      "Cook the measured dry rice according to its packet. For a cooled-rice dish, spread it thinly and refrigerate promptly until needed."
+    ],
+    "cook": 30
+  },
+  "WEL-B-041": {
+    "swaps": [
+      [
+        "avocado",
+        "avocado_small",
+        2
+      ]
+    ],
+    "steps": {
+      "2": "Remove the avocado stone and mash the flesh with lemon juice."
+    }
+  },
+  "WEL-B-043": {
+    "swaps": [
+      [
+        "rye_bread",
+        "whole_wheat_bread",
+        140
+      ]
+    ],
+    "name": "Norwegian-Inspired Smoked Fish on Whole Wheat",
+    "steps": {
+      "1": "Toast whole wheat bread lightly if desired."
+    }
+  },
+  "WEL-B-045": {
+    "swaps": [
+      [
+        "cottage_cheese",
+        "ricotta",
+        220
+      ]
+    ],
+    "name": "Polish-Inspired Ricotta and Radish Toast",
+    "steps": {
+      "2": "Chop spring onion and stir into ricotta."
+    }
+  },
+  "WEL-B-047": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        292
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-B-048": {
+    "swaps": [
+      [
+        "flatbread_dough",
+        "wheat_tortilla",
+        230
+      ],
+      [
+        "zaatar",
+        "oregano",
+        4
+      ]
+    ],
+    "name": "Palestinian-Inspired Oregano Flatbread Crisps",
+    "steps": {
+      "1": "Heat the oven to 180 °C. Lay the prepared wheat flatbreads on a tray.",
+      "2": "Mix the oregano with olive oil and brush the breads thinly.",
+      "3": "Bake for 4–6 minutes until the edges are crisp."
+    }
+  },
+  "WEL-B-049": {
+    "swaps": [
+      [
+        "lavash",
+        "wheat_tortilla",
+        150
+      ]
+    ],
+    "name": "Armenian-Inspired Egg and Cheese Wrap",
+    "steps": {
+      "3": "Warm wheat flatbread until flexible, then spread cheese across it."
+    }
+  },
+  "WEL-B-050": {
+    "swaps": [
+      [
+        "orange_zest",
+        "orange",
+        100,
+        "zest"
+      ]
+    ],
+    "prepSteps": [
+      "Wash the listed orange and finely grate its coloured peel to taste. Save the flesh for another use."
+    ]
+  },
+  "WEL-B-051": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        354
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-B-053": {
+    "swaps": [
+      [
+        "parmesan",
+        "grana",
+        30
+      ]
+    ],
+    "steps": {
+      "3": "Add potato and beaten eggs mixed with Grana Padano."
+    }
+  },
+  "WEL-B-054": {
+    "swaps": [
+      [
+        "banana",
+        "apple",
+        200
+      ]
+    ],
+    "name": "Lebanese Apple Tahini Toast",
+    "steps": {
+      "3": "Top with apple rounds and sesame seeds."
+    }
+  },
+  "WEL-D-001": {
+    "swaps": [
+      [
+        "lamb_lean",
+        "veal_fillet",
+        300
+      ],
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        215
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        220
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "name": "Tunisian Veal and Vegetable Couscous",
+    "steps": {
+      "1": "Brown veal in half the oil in a deep pot.",
+      "2": "Add tomato, harissa, carrot, zucchini, chickpeas and 400 ml water; simmer 55 minutes until veal is tender.",
+      "4": "Divide grains and arrange veal, vegetables and sauce on top."
+    }
+  },
+  "WEL-D-002": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        458
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-D-003": {
+    "swaps": [
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        270
+      ]
+    ],
+    "steps": {
+      "1": "Cook garlic briefly in oil, then add tomato pulp and 260 ml water."
+    }
+  },
+  "WEL-D-004": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        403
+      ],
+      [
+        "peas",
+        "peas_frozen",
+        240
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        240
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ],
+    "steps": {
+      "2": "Add tomato pulp, potato, peas and 300 ml water; bring to simmer."
+    }
+  },
+  "WEL-D-006": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        403
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        310
+      ],
+      [
+        "parmesan",
+        "grana",
+        20
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ],
+    "steps": {
+      "2": "Add tomato pulp, harissa and 200 ml water; simmer 25 minutes to 74 C."
+    }
+  },
+  "WEL-D-007": {
+    "swaps": [
+      [
+        "cauliflower",
+        "cauliflower_head",
+        0.75
+      ]
+    ]
+  },
+  "WEL-D-009": {
+    "swaps": [
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        230
+      ]
+    ],
+    "steps": {
+      "2": "Add lentils, tomato pulp, harissa and 750 ml water."
+    }
+  },
+  "WEL-D-010": {
+    "swaps": [
+      [
+        "canned_tuna_water",
+        "tuna_jar",
+        257
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-D-011": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        385
+      ],
+      [
+        "brown_lentils_dry",
+        "green_lentils_dry",
+        95
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        300
+      ],
+      [
+        "celery",
+        "celery_bunch",
+        0.25
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "2": "Add lentils, tomato pulp and 750 ml water; simmer 20 minutes."
+    }
+  },
+  "WEL-D-012": {
+    "swaps": [
+      [
+        "cilantro",
+        "cilantro_bunch",
+        0.75
+      ]
+    ]
+  },
+  "WEL-D-013": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        389
+      ],
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        231
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids.",
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-D-014": {
+    "swaps": [
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        240
+      ]
+    ],
+    "steps": {
+      "3": "Place kofta in dish with potatoes, tomato pulp, remaining onion and oil."
+    }
+  },
+  "WEL-D-015": {
+    "swaps": [
+      [
+        "allspice",
+        "cinnamon",
+        2
+      ]
+    ],
+    "steps": {
+      "1": "Mix minced beef with parsley, grated onion and cinnamon."
+    }
+  },
+  "WEL-D-017": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        417
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-D-018": {
+    "swaps": [
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        310
+      ],
+      [
+        "parmesan",
+        "grana",
+        35
+      ]
+    ],
+    "steps": {
+      "2": "Simmer tomato pulp with garlic and basil for 10 minutes."
+    }
+  },
+  "WEL-D-019": {
+    "swaps": [
+      [
+        "ground_turkey",
+        "turkey_cutlet",
+        290
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        290
+      ],
+      [
+        "parmesan",
+        "grana",
+        26
+      ]
+    ],
+    "prepSteps": [
+      "Finely chop the turkey cutlet to make a coarse mince."
+    ],
+    "steps": {
+      "2": "Brown meatballs in oil, then add tomato pulp and remaining onion.",
+      "4": "Toss pasta in sauce and top with meatballs and Grana Padano."
+    }
+  },
+  "WEL-D-020": {
+    "swaps": [
+      [
+        "white_beans_cooked",
+        "white_bean_tin",
+        400
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-D-021": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        569
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        240
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "2": "Add tomato pulp and paprika and simmer 8 minutes."
+    }
+  },
+  "WEL-D-022": {
+    "swaps": [
+      [
+        "kale",
+        "spinach",
+        230
+      ]
+    ],
+    "steps": {
+      "3": "Add shredded spinach and diced chicken; simmer 12 minutes until chicken reaches 74 C."
+    }
+  },
+  "WEL-D-023": {
+    "swaps": [
+      [
+        "buckwheat_dry",
+        "rice_dry",
+        145
+      ],
+      [
+        "cabbage",
+        "cabbage_head",
+        0.5
+      ]
+    ],
+    "name": "Polish-Inspired Rice with Cabbage and Mushrooms",
+    "steps": {
+      "1": "Cook rice in water until tender according to package.",
+      "4": "Fold rice into vegetables and serve with yogurt."
+    }
+  },
+  "WEL-D-024": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        431
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        160
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ],
+    "steps": {
+      "2": "Stir paprika and tomato pulp into pan with 220 ml water, then simmer 25 minutes until chicken is 74 C."
+    }
+  },
+  "WEL-D-025": {
+    "swaps": [
+      [
+        "cabbage",
+        "cabbage_head",
+        0.5
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        270
+      ]
+    ],
+    "steps": {
+      "3": "Add shredded cabbage, tomato pulp, paprika and 200 ml water; simmer 15 minutes."
+    }
+  },
+  "WEL-D-027": {
+    "swaps": [
+      [
+        "ground_turkey",
+        "turkey_cutlet",
+        300
+      ],
+      [
+        "kidney_beans_cooked",
+        "kidney_tin",
+        462
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        300
+      ],
+      [
+        "chili_powder",
+        "paprika",
+        6
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids.",
+      "Finely chop the turkey cutlet to make a coarse mince."
+    ],
+    "steps": {
+      "3": "Add tomato pulp, beans, paprika and 200 ml water."
+    }
+  },
+  "WEL-D-028": {
+    "swaps": [
+      [
+        "black_beans_cooked",
+        "kidney_tin",
+        492
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "name": "Mexican Kidney Bean Stuffed Peppers"
+  },
+  "WEL-D-029": {
+    "swaps": [
+      [
+        "beef_lean",
+        "veal_fillet",
+        280
+      ]
+    ],
+    "name": "Peruvian Lomo Saltado-Inspired Veal",
+    "steps": {
+      "2": "Cook rice separately; slice veal thinly against the grain.",
+      "3": "Stir-fry veal and onion in remaining oil until veal is cooked, then add tomato and soy sauce."
+    }
+  },
+  "WEL-D-031": {
+    "swaps": [
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        180
+      ]
+    ],
+    "steps": {
+      "2": "Add garlic, paprika and tomato pulp, then simmer 5 minutes."
+    }
+  },
+  "WEL-D-032": {
+    "swaps": [
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        320
+      ]
+    ]
+  },
+  "WEL-D-033": {
+    "swaps": [
+      [
+        "curry_powder",
+        "turmeric",
+        5
+      ]
+    ],
+    "name": "South African-Inspired Turmeric Bobotie Bake",
+    "steps": {
+      "2": "Brown beef and onion in oil; add turmeric, raisins and soaked bread."
+    }
+  },
+  "WEL-D-034": {
+    "swaps": [
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        270
+      ],
+      [
+        "garam_masala",
+        "cumin",
+        6
+      ]
+    ],
+    "name": "Indian-Inspired Butter Chicken with Cumin",
+    "steps": {
+      "3": "Add tomato pulp and cumin; simmer 12 minutes until chicken reaches 74 C."
+    }
+  },
+  "WEL-D-035": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        477
+      ],
+      [
+        "garam_masala",
+        "cumin",
+        4
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "name": "Indian-Inspired Spinach and Chickpeas with Cumin",
+    "steps": {
+      "2": "Sauté onion and tomato in oil with cumin."
+    }
+  },
+  "WEL-D-036": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        403
+      ],
+      [
+        "garam_masala",
+        "cumin",
+        6
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ],
+    "steps": {
+      "2": "Brown chicken and onion in oil; add tomato, cumin and yogurt."
+    }
+  },
+  "WEL-D-037": {
+    "swaps": [
+      [
+        "curry_powder",
+        "turmeric",
+        7
+      ]
+    ],
+    "name": "Thai-Inspired Coconut Turmeric Chicken",
+    "steps": {
+      "3": "Add pepper, coconut milk and turmeric; simmer 12 minutes to 74 C."
+    }
+  },
+  "WEL-D-038": {
+    "swaps": [
+      [
+        "lime",
+        "lemon",
+        45
+      ]
+    ],
+    "steps": {
+      "4": "Shred chicken, ladle over hot broth and finish with spring onion and lemon."
+    }
+  },
+  "WEL-D-039": {
+    "swaps": [
+      [
+        "beef_lean",
+        "veal_fillet",
+        280
+      ],
+      [
+        "lettuce",
+        "lettuce_head",
+        0.5
+      ]
+    ],
+    "name": "Korean Veal Bulgogi-Style Lettuce Bowls",
+    "steps": {
+      "2": "Mix soy sauce, honey, sesame oil and garlic; marinate thin veal strips 10 minutes.",
+      "3": "Sear veal on a very hot pan in small batches until fully cooked."
+    }
+  },
+  "WEL-D-041": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        417
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-D-044": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        417
+      ],
+      [
+        "cabbage",
+        "cabbage_head",
+        0.25
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-D-045": {
+    "swaps": [
+      [
+        "rice_cooked",
+        "rice_dry",
+        119
+      ],
+      [
+        "tomato_ketchup",
+        "ketchup_ml",
+        50
+      ],
+      [
+        "peas",
+        "peas_frozen",
+        90
+      ]
+    ],
+    "prepSteps": [
+      "Cook the measured dry rice according to its packet. For a cooled-rice dish, spread it thinly and refrigerate promptly until needed."
+    ],
+    "cook": 38
+  },
+  "WEL-D-046": {
+    "swaps": [
+      [
+        "tofu",
+        "mushroom",
+        290
+      ]
+    ],
+    "name": "Japanese Mushroom and Carrot Donburi",
+    "steps": {
+      "2": "Slice the mushrooms thickly and brown them in batches in half the oil.",
+      "3": "Cook the carrot in the remaining oil, then add soy sauce and 70 ml water.",
+      "4": "Return the mushrooms, simmer for 3 minutes and serve over rice with sesame."
+    }
+  },
+  "WEL-D-047": {
+    "swaps": [
+      [
+        "panko",
+        "breadcrumbs",
+        65
+      ],
+      [
+        "cabbage",
+        "cabbage_head",
+        0.25
+      ]
+    ],
+    "steps": {
+      "2": "Shape mash into four patties; coat with flour, beaten egg and breadcrumbs."
+    }
+  },
+  "WEL-D-048": {
+    "swaps": [
+      [
+        "mackerel",
+        "mackerel_whole",
+        640
+      ],
+      [
+        "miso",
+        "soy_sauce",
+        19
+      ]
+    ],
+    "prepSteps": [
+      "Fillet the whole mackerel and check for pin bones before cooking."
+    ],
+    "name": "Japanese Ginger-Soy Mackerel Stew",
+    "steps": {
+      "2": "Mix soy sauce, grated ginger, sugar and 180 ml water in a small pot."
+    }
+  },
+  "WEL-D-049": {
+    "swaps": [
+      [
+        "udon_noodles_dry",
+        "wheat_noodles_dry",
+        160
+      ],
+      [
+        "cabbage",
+        "cabbage_head",
+        0.25
+      ]
+    ],
+    "name": "Japanese-Inspired Stir-Fried Wheat Noodles",
+    "steps": {
+      "1": "Cook wheat noodles according to pack, drain and rinse briefly."
+    }
+  },
+  "WEL-D-050": {
+    "swaps": [
+      [
+        "ground_chicken",
+        "chicken_breast",
+        190
+      ],
+      [
+        "panko",
+        "breadcrumbs",
+        70
+      ],
+      [
+        "curry_powder",
+        "turmeric",
+        5
+      ],
+      [
+        "lettuce",
+        "lettuce_head",
+        0.5
+      ]
+    ],
+    "prepSteps": [
+      "Finely chop the chicken breast to make a coarse mince."
+    ],
+    "name": "Japanese Turmeric Potato Croquettes and Salad",
+    "steps": {
+      "1": "Boil and mash potatoes; sauté chicken, onion and turmeric until chicken reaches 74 C.",
+      "3": "Dip patties in beaten egg and breadcrumbs; shallow-fry until crisp."
+    }
+  },
+  "WEL-D-051": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        444
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-D-052": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        538
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-D-054": {
+    "swaps": [
+      [
+        "white_beans_cooked",
+        "white_bean_tin",
+        523
+      ],
+      [
+        "canned_tuna_water",
+        "tuna_jar",
+        243
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        250
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "2": "Add garlic and tomato pulp; simmer 10 minutes."
+    }
+  },
+  "WEL-L-001": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        246
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        220
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "2": "Add tomato pulp, harissa, carrot, zucchini, chickpeas and 350 ml water; simmer 25 minutes until chicken reaches 74 C."
+    }
+  },
+  "WEL-L-002": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        185
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        200
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "1": "Simmer tomato pulp, carrot, chickpeas and harissa with 350 ml water for 15 minutes."
+    }
+  },
+  "WEL-L-003": {
+    "swaps": [
+      [
+        "malsouka",
+        "brick_sheet",
+        5
+      ],
+      [
+        "canned_tuna_water",
+        "tuna_jar",
+        214
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-L-005": {
+    "swaps": [
+      [
+        "canned_tuna_water",
+        "tuna_jar",
+        257
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-L-006": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        417
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        240
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ],
+    "steps": {
+      "2": "Add garlic, tomato pulp, cumin and 200 ml water."
+    }
+  },
+  "WEL-L-008": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        185
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        160
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "1": "Mix rinsed rice with small chicken cubes, chopped vegetables, tomato pulp and oil."
+    }
+  },
+  "WEL-L-009": {
+    "swaps": [
+      [
+        "sea_bream",
+        "bream_whole",
+        720
+      ]
+    ],
+    "prepSteps": [
+      "Clean, scale and gut the sea bream, or ask the fish counter to prepare it. The listed weight is for the whole fish."
+    ]
+  },
+  "WEL-L-010": {
+    "swaps": [
+      [
+        "beef_lean",
+        "veal_fillet",
+        300
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        90
+      ]
+    ],
+    "name": "Tunisian Mloukhiya with Lean Veal",
+    "steps": {
+      "2": "Warm oil and veal in a deep pot; add the mloukhiya mixture and garlic.",
+      "3": "Simmer gently for 2 hours, stirring often, adding water when needed, until veal is tender.",
+      "4": "Stir in tomato pulp near the end; serve with bread."
+    }
+  },
+  "WEL-L-011": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        403
+      ],
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        200
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids.",
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-L-012": {
+    "swaps": [
+      [
+        "freekeh_dry",
+        "pearl_barley",
+        110
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        180
+      ],
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        215
+      ],
+      [
+        "celery",
+        "celery_bunch",
+        0.25
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "cook": 45,
+    "name": "Algerian-Inspired Chicken and Pearl Barley Chorba",
+    "steps": {
+      "2": "Add chicken cubes, tomato pulp, chickpeas and 750 ml water.",
+      "3": "Add the rinsed pearl barley and simmer for 30–40 minutes, adding water as needed, until the barley is tender and the chicken is cooked through."
+    }
+  },
+  "WEL-L-013": {
+    "swaps": [
+      [
+        "beef_lean",
+        "veal_fillet",
+        220
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        220
+      ],
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        185
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "1": "Brown veal and chopped onion in oil.",
+      "2": "Add tomato pulp, paprika, chickpeas and 650 ml water; simmer 20 minutes.",
+      "4": "Ladle into two bowls, checking that veal is cooked through."
+    }
+  },
+  "WEL-L-014": {
+    "swaps": [
+      [
+        "brown_lentils_dry",
+        "green_lentils_dry",
+        90
+      ],
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        185
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        220
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "3": "Simmer tomato pulp with garlic and a splash of water for 10 minutes."
+    }
+  },
+  "WEL-L-015": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        417
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-L-016": {
+    "swaps": [
+      [
+        "brown_lentils_dry",
+        "green_lentils_dry",
+        115
+      ]
+    ]
+  },
+  "WEL-L-017": {
+    "swaps": [
+      [
+        "ground_chicken",
+        "chicken_breast",
+        270
+      ],
+      [
+        "bulgur_dry",
+        "couscous_dry",
+        135
+      ]
+    ],
+    "prepSteps": [
+      "Finely chop the chicken breast to make a coarse mince."
+    ],
+    "name": "Turkish Chicken Köfte with Couscous",
+    "steps": {
+      "2": "Cover the couscous with boiling water according to the packet. Let it stand covered, then fluff with a fork.",
+      "4": "Divide patties and couscous; serve with yogurt."
+    }
+  },
+  "WEL-L-019": {
+    "swaps": [
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        280
+      ],
+      [
+        "parmesan",
+        "grana",
+        25
+      ]
+    ],
+    "steps": {
+      "3": "Simmer tomato pulp with garlic in remaining oil for 10 minutes.",
+      "4": "Toss pasta and chicken with sauce; finish with basil and Grana Padano."
+    }
+  },
+  "WEL-L-020": {
+    "swaps": [
+      [
+        "canned_tuna_water",
+        "tuna_jar",
+        271
+      ],
+      [
+        "white_beans_cooked",
+        "white_bean_tin",
+        431
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-L-021": {
+    "swaps": [
+      [
+        "brown_lentils_dry",
+        "green_lentils_dry",
+        120
+      ],
+      [
+        "green_beans",
+        "beans_frozen",
+        180
+      ]
+    ]
+  },
+  "WEL-L-022": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        375
+      ],
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        200
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids.",
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-L-023": {
+    "swaps": [
+      [
+        "sardines_canned",
+        "sardine_tin",
+        264
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-L-025": {
+    "swaps": [
+      [
+        "sweetcorn",
+        "corn_tin",
+        186
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-L-026": {
+    "swaps": [
+      [
+        "black_beans_cooked",
+        "kidney_tin",
+        308
+      ],
+      [
+        "avocado",
+        "avocado_small",
+        1
+      ],
+      [
+        "lime",
+        "lemon",
+        35
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "2": "Season chicken with lemon and sear in oil until 74 C."
+    }
+  },
+  "WEL-L-027": {
+    "swaps": [
+      [
+        "lime",
+        "lemon",
+        35
+      ]
+    ],
+    "steps": {
+      "4": "Warm tortillas, fill and top with yogurt and lemon."
+    }
+  },
+  "WEL-L-028": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        375
+      ],
+      [
+        "peas",
+        "peas_frozen",
+        100
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-L-029": {
+    "swaps": [
+      [
+        "black_beans_cooked",
+        "kidney_tin",
+        508
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "name": "Brazilian Kidney Bean Rice Plate"
+  },
+  "WEL-L-030": {
+    "swaps": [
+      [
+        "beef_lean",
+        "veal_fillet",
+        300
+      ]
+    ],
+    "name": "Argentinian Veal Chimichurri Plate",
+    "steps": {
+      "3": "Sear veal steaks to the desired safe doneness in a hot pan and rest 5 minutes.",
+      "4": "Serve sliced veal with potatoes, tomato and chimichurri."
+    }
+  },
+  "WEL-L-032": {
+    "swaps": [
+      [
+        "garam_masala",
+        "cumin",
+        5
+      ]
+    ],
+    "steps": {
+      "1": "Marinate chicken cubes in half the yogurt and cumin for 15 minutes."
+    }
+  },
+  "WEL-L-033": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        585
+      ],
+      [
+        "tomato_passata",
+        "tomato_pulp",
+        240
+      ],
+      [
+        "garam_masala",
+        "cumin",
+        5
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "steps": {
+      "3": "Add cumin, tomato pulp and chickpeas; simmer 15 minutes."
+    }
+  },
+  "WEL-L-034": {
+    "swaps": [
+      [
+        "peas",
+        "peas_frozen",
+        190
+      ],
+      [
+        "garam_masala",
+        "cumin",
+        5
+      ],
+      [
+        "pita_bread",
+        "wheat_tortilla",
+        140
+      ]
+    ],
+    "steps": {
+      "3": "Stir in tomato, peas and cumin; cover and cook 15 minutes until beef is done.",
+      "4": "Serve with warmed wheat flatbread."
+    }
+  },
+  "WEL-L-036": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        361
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-L-037": {
+    "swaps": [
+      [
+        "panko",
+        "breadcrumbs",
+        65
+      ],
+      [
+        "cabbage",
+        "cabbage_head",
+        0.25
+      ]
+    ],
+    "steps": {
+      "2": "Flatten chicken into two cutlets; coat in flour, beaten egg and breadcrumbs."
+    }
+  },
+  "WEL-L-038": {
+    "swaps": [
+      [
+        "cabbage",
+        "cabbage_head",
+        0.25
+      ],
+      [
+        "tomato_ketchup",
+        "ketchup_ml",
+        23
+      ]
+    ]
+  },
+  "WEL-L-039": {
+    "swaps": [
+      [
+        "cabbage",
+        "cabbage_head",
+        0.5
+      ]
+    ]
+  },
+  "WEL-L-040": {
+    "swaps": [
+      [
+        "canned_tuna_water",
+        "tuna_jar",
+        243
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-L-041": {
+    "swaps": [
+      [
+        "beef_lean",
+        "veal_fillet",
+        250
+      ]
+    ],
+    "name": "Japanese Veal Gyudon-Style Bowl",
+    "steps": {
+      "2": "Soften sliced onion and grated ginger in oil; add veal strips.",
+      "3": "Stir soy sauce, sugar and 180 ml water into pan; simmer until veal is fully cooked.",
+      "4": "Divide rice into bowls and spoon veal and sauce over top."
+    }
+  },
+  "WEL-L-042": {
+    "swaps": [
+      [
+        "chicken_thigh",
+        "thigh_bone_in",
+        389
+      ]
+    ],
+    "prepSteps": [
+      "Remove the bones from the measured chicken thighs before following the steps below."
+    ]
+  },
+  "WEL-L-043": {
+    "swaps": [
+      [
+        "miso",
+        "soy_sauce",
+        19
+      ]
+    ],
+    "name": "Japanese Soy-Glazed Eggplant Rice",
+    "steps": {
+      "3": "Simmer the soy sauce, sugar and 35 ml water until syrupy. Brush over the eggplant and broil briefly."
+    }
+  },
+  "WEL-L-045": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        446
+      ],
+      [
+        "curry_powder",
+        "turmeric",
+        8
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ],
+    "name": "Japanese-Inspired Turmeric Chickpea Rice",
+    "steps": {
+      "3": "Stir in flour and turmeric; add 420 ml water and chickpeas."
+    }
+  },
+  "WEL-L-046": {
+    "swaps": [
+      [
+        "udon_noodles_dry",
+        "wheat_noodles_dry",
+        165
+      ]
+    ],
+    "name": "Japanese Chicken and Wheat Noodle Soup"
+  },
+  "WEL-L-047": {
+    "swaps": [
+      [
+        "beef_lean",
+        "veal_fillet",
+        240
+      ]
+    ],
+    "name": "Korean Bibimbap-Inspired Veal Bowl",
+    "steps": {
+      "2": "Sauté veal until browned and fully cooked; cook carrot and spinach separately.",
+      "4": "Arrange rice, veal, vegetables and egg in two bowls; drizzle dressing."
+    }
+  },
+  "WEL-L-048": {
+    "swaps": [
+      [
+        "rice_cooked",
+        "rice_dry",
+        112
+      ],
+      [
+        "cabbage",
+        "cabbage_head",
+        0.25
+      ],
+      [
+        "rice_vinegar",
+        "white_vinegar",
+        18
+      ],
+      [
+        "chili_flakes",
+        "paprika",
+        4
+      ]
+    ],
+    "prepSteps": [
+      "Cook the measured dry rice according to its packet. For a cooled-rice dish, spread it thinly and refrigerate promptly until needed."
+    ],
+    "cook": 33,
+    "steps": {
+      "1": "Shred cabbage and toss with vinegar and paprika for 10 minutes."
+    }
+  },
+  "WEL-L-050": {
+    "swaps": [
+      [
+        "lemon_zest",
+        "lemon",
+        120,
+        "zest"
+      ]
+    ],
+    "prepSteps": [
+      "Wash the listed lemon and finely grate its yellow peel to taste. Save the rest for another use."
+    ]
+  },
+  "WEL-L-051": {
+    "swaps": [
+      [
+        "ground_chicken",
+        "chicken_breast",
+        270
+      ]
+    ],
+    "prepSteps": [
+      "Finely chop the chicken breast to make a coarse mince."
+    ]
+  },
+  "WEL-L-052": {
+    "swaps": [
+      [
+        "lime",
+        "lemon",
+        35
+      ]
+    ],
+    "steps": {
+      "4": "Whisk peanut butter, soy sauce, lemon and warm water into sauce; serve with cucumber."
+    }
+  },
+  "WEL-S-001": {
+    "swaps": [
+      [
+        "orange_zest",
+        "orange",
+        120,
+        "zest"
+      ]
+    ],
+    "prepSteps": [
+      "Wash the listed orange and finely grate its coloured peel to taste. Save the flesh for another use."
+    ]
+  },
+  "WEL-S-002": {
+    "swaps": [
+      [
+        "orange_zest",
+        "orange",
+        100,
+        "zest"
+      ]
+    ],
+    "prepSteps": [
+      "Wash the listed orange and finely grate its coloured peel to taste. Save the flesh for another use."
+    ]
+  },
+  "WEL-S-004": {
+    "swaps": [
+      [
+        "orange_zest",
+        "orange",
+        150,
+        "zest"
+      ]
+    ],
+    "prepSteps": [
+      "Wash the listed orange and finely grate its coloured peel to taste. Save the flesh for another use."
+    ]
+  },
+  "WEL-S-005": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        492
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-S-006": {
+    "swaps": [
+      [
+        "fresh_fig",
+        "fig_dried",
+        74
+      ]
+    ],
+    "name": "Tunisian Dried Fig and Walnut Yogurt"
+  },
+  "WEL-S-007": {
+    "swaps": [
+      [
+        "malsouka",
+        "brick_sheet",
+        4
+      ],
+      [
+        "canned_tuna_water",
+        "tuna_jar",
+        193
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-S-009": {
+    "swaps": [
+      [
+        "greek_yogurt",
+        "plain_yogurt",
+        250
+      ],
+      [
+        "mint",
+        "mint_bunch",
+        0.5
+      ]
+    ]
+  },
+  "WEL-S-010": {
+    "swaps": [
+      [
+        "rolled_oats",
+        "oats",
+        55
+      ]
+    ]
+  },
+  "WEL-S-011": {
+    "swaps": [
+      [
+        "chickpeas_cooked",
+        "chickpea_tin",
+        462
+      ]
+    ],
+    "prepSteps": [
+      "Measure the listed quantity of each tinned or jarred ingredient with its liquid, then drain before using the solids."
+    ]
+  },
+  "WEL-S-012": {
+    "swaps": [
+      [
+        "pita_bread",
+        "wheat_tortilla",
+        150
+      ],
+      [
+        "zaatar",
+        "oregano",
+        2
+      ]
+    ],
+    "name": "Syrian-Inspired Oregano Flatbread Chips",
+    "steps": {
+      "1": "Cut wheat flatbread into triangles and toss with oil and oregano."
+    }
+  },
+  "WEL-S-013": {
+    "swaps": [
+      [
+        "mint",
+        "mint_bunch",
+        0.5
+      ]
+    ]
+  },
+  "WEL-S-017": {
+    "swaps": [
+      [
+        "lemon_zest",
+        "lemon",
+        80,
+        "zest"
+      ]
+    ],
+    "prepSteps": [
+      "Wash the listed lemon and finely grate its yellow peel to taste. Save the rest for another use."
+    ]
+  },
+  "WEL-S-018": {
+    "swaps": [
+      [
+        "strawberries",
+        "berries_frozen",
+        250
+      ]
+    ],
+    "prepSteps": [
+      "Thaw the frozen strawberries in the refrigerator and drain excess juice."
+    ]
+  },
+  "WEL-S-020": {
+    "swaps": [
+      [
+        "popcorn_kernels",
+        "popped_corn",
+        62
+      ],
+      [
+        "lime",
+        "lemon",
+        40
+      ],
+      [
+        "chili_flakes",
+        "paprika",
+        3
+      ]
+    ],
+    "name": "Mexican Lemon Chili Popcorn",
+    "steps": {
+      "1": "Warm the oil briefly in a pan with paprika over low heat.",
+      "2": "Take off the heat and toss in the ready-popped corn.",
+      "3": "Transfer to a bowl and toss once more to distribute the spices.",
+      "4": "Add fresh lemon juice a little at a time and share two portions immediately."
+    }
+  },
+  "WEL-S-021": {
+    "swaps": [
+      [
+        "garam_masala",
+        "cumin",
+        5
+      ]
+    ],
+    "steps": {
+      "2": "Mix peanuts with oil, cumin and paprika."
+    }
+  },
+  "WEL-S-022": {
+    "swaps": [
+      [
+        "banana",
+        "apple",
+        160
+      ],
+      [
+        "pomegranate",
+        "pomegranate_whole",
+        212
+      ]
+    ],
+    "steps": {
+      "1": "Dice apple and apple into bite-size pieces."
+    }
+  },
+  "WEL-S-025": {
+    "swaps": [
+      [
+        "rice_flour",
+        "rice_dry",
+        140
+      ]
+    ],
+    "cook": 35,
+    "name": "Japanese-Inspired Rice Cakes with Sweet Soy Glaze",
+    "steps": {
+      "1": "Cook the short-grain rice in water until very soft. While warm, mash until sticky and fold in the cornstarch.",
+      "2": "With damp hands form twelve small, flat cakes. Steam over simmering water for 10–12 minutes until firm."
+    }
+  },
+  "WEL-S-027": {
+    "swaps": [
+      [
+        "white_bread",
+        "whole_wheat_bread",
+        135
+      ],
+      [
+        "greek_yogurt",
+        "plain_yogurt",
+        200
+      ],
+      [
+        "strawberries",
+        "berries_frozen",
+        180
+      ],
+      [
+        "banana",
+        "apple",
+        130
+      ]
+    ],
+    "prepSteps": [
+      "Thaw the frozen strawberries in the refrigerator and drain excess juice."
+    ],
+    "name": "Japanese-Inspired Apple and Strawberry Fruit Sandwich",
+    "steps": {
+      "3": "Pat the thawed strawberries dry. Arrange them with thin apple slices and close the sandwiches."
+    }
+  },
+  "WEL-S-028": {
+    "swaps": [
+      [
+        "rice_cooked",
+        "rice_dry",
+        101
+      ]
+    ],
+    "prepSteps": [
+      "Cook the measured dry rice according to its packet. For a cooled-rice dish, spread it thinly and refrigerate promptly until needed."
+    ],
+    "cook": 46
+  },
+  "WEL-S-030": {
+    "swaps": [
+      [
+        "lettuce",
+        "lettuce_head",
+        0.5
+      ]
+    ]
+  },
+  "WEL-S-031": {
+    "swaps": [
+      [
+        "popcorn_kernels",
+        "popped_corn",
+        58
+      ],
+      [
+        "lemon_zest",
+        "lemon",
+        120,
+        "zest"
+      ]
+    ],
+    "prepSteps": [
+      "Wash the listed lemon and finely grate its yellow peel to taste. Save the rest for another use."
+    ],
+    "name": "Tunisian Lemon and Olive Oil Popcorn",
+    "steps": {
+      "1": "Put the ready-popped corn in a large bowl.",
+      "2": "Warm the olive oil briefly with paprika and drizzle it over the corn.",
+      "3": "Toss with finely grated lemon zest."
+    }
+  }
+}

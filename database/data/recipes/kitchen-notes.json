@@ -1,0 +1,2334 @@
+{
+  "WEL-B-001": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Eggs poached in little hollows in the sauce stay separate enough to scoop up with bread."
+  },
+  "WEL-B-002": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Tear the bread just before the broth goes in and the same bowl has both chewy edges and soft crumbs."
+  },
+  "WEL-B-003": {
+    "equipment": [],
+    "fact": "Stirring bsissa into cold yogurt gives the grain a gentler texture than eating the dry mixture straight from the spoon."
+  },
+  "WEL-B-004": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A few seconds of warming makes a flatbread much less likely to split at the fold."
+  },
+  "WEL-B-005": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Finely chopping the dates lets their sweetness spread throughout the porridge as it cooks."
+  },
+  "WEL-B-006": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "oven"
+      ]
+    ],
+    "fact": "The dark blisters on the pepper skin are useful. Peel them away and the smoky flavour stays in the flesh."
+  },
+  "WEL-B-007": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Mixing harissa into the tuna first spreads the heat all the way to the last corner of the sandwich."
+  },
+  "WEL-B-008": {
+    "equipment": [],
+    "fact": "Leave the walnuts until the last minute so the honey coats them before the yogurt softens them."
+  },
+  "WEL-B-009": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Let the tomatoes lose some liquid before the eggs go in for a soft scramble that stays on the bread."
+  },
+  "WEL-B-010": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Spread the mushrooms in one layer. Their exposed edges can brown while their centres stay juicy."
+  },
+  "WEL-B-011": {
+    "equipment": [
+      [
+        "stove",
+        "toaster",
+        "oven"
+      ]
+    ],
+    "fact": "Rubbing warm toast with the cut side of a tomato is an easy way to catch its juice in the crumb."
+  },
+  "WEL-B-012": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Ask for a pincho de tortilla in Spain and you can order a slice of potato omelette as a tapa. Some cooks add onion to the potato and egg.",
+    "source": {
+      "label": "Spain’s official tourism guide",
+      "url": "https://www.spain.info/en/top/recommended-popular-spanish-tapas/"
+    }
+  },
+  "WEL-B-013": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Cool the toasted almonds before blending and the nut spread is easier to portion onto the bread."
+  },
+  "WEL-B-014": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cucumber and mint both taste cool even when the bread underneath is still warm."
+  },
+  "WEL-B-015": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Mash just a spoonful of beans against the side of the pan and they thicken the rest of the bowl."
+  },
+  "WEL-B-016": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "oven"
+      ]
+    ],
+    "fact": "The best moment for fatteh is just after assembly, when some bread has caught the sauce and some still crackles."
+  },
+  "WEL-B-017": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A low flame gives you time to fold the eggs around the spices before the curds firm up."
+  },
+  "WEL-B-018": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The turmeric colours the rice much more evenly when it meets the oil before the grains."
+  },
+  "WEL-B-019": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Swirling peanut butter through the warm oats leaves pockets of flavour you would lose by stirring it completely smooth."
+  },
+  "WEL-B-020": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Chopping the berries into small pieces keeps the pancakes easy to turn."
+  },
+  "WEL-B-021": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Spoon the saucy beans on just before eating if you want the toast to keep its crunch."
+  },
+  "WEL-B-022": {
+    "equipment": [],
+    "fact": "Grating an apple instead of chopping it releases juice that sweetens a spoonful of thick fresh cheese."
+  },
+  "WEL-B-023": {
+    "equipment": [],
+    "fact": "The fridge does the night shift here. By breakfast the oats have softened without cooking."
+  },
+  "WEL-B-024": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Give the peppers a head start in the pan and the eggs can stay tender while the vegetables get soft."
+  },
+  "WEL-B-025": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Put a little tomato sauce beneath the egg as well as on top so the flatbread catches every drop."
+  },
+  "WEL-B-026": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cool the semolina until you can handle it, then dampen your fingers to shape neat little cakes."
+  },
+  "WEL-B-027": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A thin crêpe folds around the apple and melting cheese more easily while it is still hot."
+  },
+  "WEL-B-028": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Red lentils soften and break apart as they simmer, giving a breakfast bowl a creamy texture."
+  },
+  "WEL-B-029": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Sprinkle semolina into moving milk. Pouring it in a heap tends to make a dumpling instead of a porridge."
+  },
+  "WEL-B-030": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Damp hands keep the warm rice attached to the onigiri instead of the cook."
+  },
+  "WEL-B-031": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Each thin layer wraps around the one before it, so the stripes appear only when you cut the omelette."
+  },
+  "WEL-B-032": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The bowl works best when the rice is still warm enough to carry the aroma of the sesame."
+  },
+  "WEL-B-033": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cook the fish skin first if your fillet has skin. It makes a handy base for turning the portion."
+  },
+  "WEL-B-034": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Slice a few mushrooms thickly and a few thinly to give a simple broth two different textures."
+  },
+  "WEL-B-035": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Keep the vegetables in little piles and each spoonful of rice can have a different topping."
+  },
+  "WEL-B-036": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Add the eggs back at the end and you can see the yellow curds against the soft red tomato."
+  },
+  "WEL-B-037": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Grating the carrot exposes lots of surface to the vinegar, so a quick pickle can happen while the eggs cook."
+  },
+  "WEL-B-038": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Let the rice soften in water before adding the coconut milk for a creamier finish."
+  },
+  "WEL-B-039": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Yesterday’s rice inspired many fried-rice dishes. This edition starts from dry rice so the grocery list can price it."
+  },
+  "WEL-B-040": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cook the garlic gently and take it off the heat as it turns golden. It can darken a little more in the warm oil."
+  },
+  "WEL-B-041": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A fork leaves small pockets in mashed avocado that catch the lemon juice."
+  },
+  "WEL-B-042": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Stewing the apple with just a splash of water concentrates its flavour before it meets the oats."
+  },
+  "WEL-B-043": {
+    "equipment": [],
+    "fact": "A cucumber ribbon, folded instead of laid flat, gives a soft slice of smoked fish a little crunch."
+  },
+  "WEL-B-044": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Crushing cardamom just before it meets the warm oats makes its aroma especially noticeable."
+  },
+  "WEL-B-045": {
+    "equipment": [
+      [
+        "stove",
+        "toaster",
+        "oven"
+      ]
+    ],
+    "fact": "Thin radish slices are both topping and garnish, with their pink edges showing through the white ricotta."
+  },
+  "WEL-B-046": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Fan the apple slices across the batter and the first side of the pancake becomes the prettiest side."
+  },
+  "WEL-B-047": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A chickpea tucked into the tomato sauce gives each spoonful a different texture from the soft egg."
+  },
+  "WEL-B-048": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Watch the oven closely. A prepared flatbread turns crisp much faster than a round of raw dough."
+  },
+  "WEL-B-049": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Fold in the edges before rolling and the egg stays in the wrap when you pick it up."
+  },
+  "WEL-B-050": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Grate only the orange part of the peel. The fragrant oil sits near the surface, above the bitter white pith."
+  },
+  "WEL-B-051": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Soft chickpeas and set egg look alike from a distance, but give a completely different bite."
+  },
+  "WEL-B-052": {
+    "equipment": [],
+    "fact": "A little orange juice loosens the yogurt, while the dates keep their chewy centres."
+  },
+  "WEL-B-053": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Even thin potato cubes benefit from a brief boil before they meet the much quicker-cooking eggs."
+  },
+  "WEL-B-054": {
+    "equipment": [
+      [
+        "stove",
+        "toaster",
+        "oven"
+      ]
+    ],
+    "fact": "Stir tahini well before spreading. Its oil can rise to the top while the thicker sesame paste settles."
+  },
+  "WEL-B-101": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Fold the eggs through the tomato and peppers while the pan is warm to keep the curds soft."
+  },
+  "WEL-B-102": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Toast makes a good scoop for the little pieces of chopped salad left on the plate."
+  },
+  "WEL-B-103": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Ricotta melts less readily than many cheeses, so you get soft white pockets inside the omelette."
+  },
+  "WEL-B-104": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Baked oats can be cut like cake, especially after the tray has rested for a few minutes."
+  },
+  "WEL-B-105": {
+    "equipment": [],
+    "fact": "A grated apple distributes its juices through breakfast oats without needing a separate sweet sauce."
+  },
+  "WEL-B-106": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A thin slice of apple pressed into the batter leaves a neat ring when the pancake is turned."
+  },
+  "WEL-B-107": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Give the tortilla a short rest before slicing and its potato layers stay in place."
+  },
+  "WEL-B-201": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Savoury tomato changes the colour of semolina as you stir, long before the porridge is thick."
+  },
+  "WEL-B-202": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Wait until the flatbread puffs in spots before turning it over for its second side."
+  },
+  "WEL-B-203": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Orange zest carries the perfume while the pieces of fruit supply the juice."
+  },
+  "WEL-B-204": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Keep a few apple slices whole and they become the topping for the porridge they helped sweeten."
+  },
+  "WEL-B-205": {
+    "equipment": [
+      [
+        "stove",
+        "toaster",
+        "oven"
+      ]
+    ],
+    "fact": "Shave the onion thinly enough to bend and you get crunch in the toast without large raw pieces."
+  },
+  "WEL-B-206": {
+    "equipment": [
+      [
+        "stove",
+        "toaster",
+        "oven"
+      ]
+    ],
+    "fact": "Whipping the ricotta with a fork makes a soft bed for the delicate folds of smoked salmon."
+  },
+  "WEL-D-001": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Fluff the couscous with a fork before the sauce goes on so the grains can catch it separately."
+  },
+  "WEL-D-002": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Spread out the chicken and potato pieces so the edges roast while the juices pool beneath."
+  },
+  "WEL-D-003": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A few olives in a fish stew season the liquid as well as the bite that lands in the spoon."
+  },
+  "WEL-D-004": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Add the peas toward the end when using frozen ones so they keep their colour."
+  },
+  "WEL-D-005": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "In Tunisia a tajine can be sliced into squares like a savoury egg bake."
+  },
+  "WEL-D-006": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Finish the pasta in the sauce for a minute and some of the tomato clings inside each tube."
+  },
+  "WEL-D-007": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Steam escapes from cauliflower as it cooks. Draining it well helps keep a baked dish from turning watery."
+  },
+  "WEL-D-008": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Let the charred peppers sit briefly, covered, and their skins become easier to lift away."
+  },
+  "WEL-D-009": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Blending only part of the lentils thickens the broth while leaving a few distinct bites."
+  },
+  "WEL-D-010": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Slice the potatoes to a similar thickness and the top and middle of the gratin soften together."
+  },
+  "WEL-D-011": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Put the little pasta shapes in toward the end of cooking so they stay distinct from the soft beans."
+  },
+  "WEL-D-012": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Spoon marinade into the small gaps around the fish so its flavours reach the potatoes beneath."
+  },
+  "WEL-D-013": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Chicken and chickpeas turn the noodle cooking liquid into a sauce that coats the strands."
+  },
+  "WEL-D-014": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "A little space between the small kofta gives each one room to brown."
+  },
+  "WEL-D-015": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Grated onion brings both flavour and moisture to the kafta mixture."
+  },
+  "WEL-D-016": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Red lentils and a blender can give soup a silky body without a spoonful of cream."
+  },
+  "WEL-D-017": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Orzo looks like rice. It is actually pasta, and can absorb the lemony liquid in the baking dish."
+  },
+  "WEL-D-018": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Brown the eggplant before layering and each slice keeps more of its own character in the sauce."
+  },
+  "WEL-D-019": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Use damp hands to shape the turkey meatballs and more of the mixture stays in the bowl."
+  },
+  "WEL-D-020": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Small cubes of eggplant and courgette catch the tomato sauce differently, even at the same size."
+  },
+  "WEL-D-021": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Spinach looks like an enormous addition until it wilts down into the chickpeas."
+  },
+  "WEL-D-022": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "A ladle of soft potato blended into the broth gives the greens something silky to float in."
+  },
+  "WEL-D-023": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Slice the cabbage thinly across the leaves so it twists around a forkful of mushrooms and rice."
+  },
+  "WEL-D-024": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Stir paprika into the softened onions, then add liquid promptly to keep the spice from scorching."
+  },
+  "WEL-D-025": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cutting up the cabbage gives you the familiar flavours of a cabbage roll without having to roll a single leaf."
+  },
+  "WEL-D-026": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Ground walnuts thicken the sauce and leave tiny nutty specks throughout the stew."
+  },
+  "WEL-D-027": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Beans help a spoonful of chili hold its shape when lifted from the pot."
+  },
+  "WEL-D-028": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Leave a little space below the rims of the peppers so the cheese can melt without slipping off."
+  },
+  "WEL-D-029": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Fry the veal in small batches so the edges can colour before the onions release their juices."
+  },
+  "WEL-D-030": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A gentle simmer keeps the fish in pieces large enough to lift from the coconut broth."
+  },
+  "WEL-D-031": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "As split lentils soften, stirring breaks some apart and gives the stew its spoon-coating texture."
+  },
+  "WEL-D-032": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Blending the pepper and tomato gives the rice much of its red colour before it even starts to cook."
+  },
+  "WEL-D-033": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Pouring egg and milk over the spiced filling creates a separate golden lid as it bakes."
+  },
+  "WEL-D-034": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Stir the butter into the warm sauce so it coats the chicken evenly."
+  },
+  "WEL-D-035": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Spinach gives the sauce a deep green colour that contrasts with the pale chickpeas."
+  },
+  "WEL-D-036": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Rest the rice under its lid after cooking and the steam helps loosen the layers for serving."
+  },
+  "WEL-D-037": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Coconut milk carries the yellow turmeric through the sauce, making it easy to see when it is evenly mixed."
+  },
+  "WEL-D-038": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The noodles soften quickly, so the broth should be nearly ready before they go in."
+  },
+  "WEL-D-039": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Let everyone assemble a lettuce cup and the crisp leaf becomes both plate and wrapper."
+  },
+  "WEL-D-040": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Steam cooks the fish gently while the ginger perfumes the liquid around it."
+  },
+  "WEL-D-041": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cut the potatoes into similar pieces so they absorb the sweet-savoury broth at a similar pace."
+  },
+  "WEL-D-042": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Reduce the sauce in a wide pan and the glaze starts to cling to the salmon as the water evaporates."
+  },
+  "WEL-D-043": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Arrange the cooked toppings after pouring the broth so their colours stay visible."
+  },
+  "WEL-D-044": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Let pieces of chicken sit briefly on a rack after frying to keep their crust out of the oil."
+  },
+  "WEL-D-045": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A thin omelette can hide a whole mound of tomato rice underneath."
+  },
+  "WEL-D-046": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Browning the mushrooms before adding water gives the rice bowl both a browned edge and a glossy sauce."
+  },
+  "WEL-D-047": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cool the mash before coating it and the potato cakes are much easier to lift into the pan."
+  },
+  "WEL-D-048": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Thin slices of ginger bring fragrance to the cooking liquid while staying easy to spot on the plate."
+  },
+  "WEL-D-049": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A wide pan gives the noodles room to make contact with the hot surface as you toss them."
+  },
+  "WEL-D-050": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The flour, egg and breadcrumb layers each help the next one stick to the potato."
+  },
+  "WEL-D-051": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Garlic and vinegar season the cooking liquid, which becomes a glaze as it reduces."
+  },
+  "WEL-D-052": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Drying the drained chickpeas first gives them a better chance to brown in the stir-fry."
+  },
+  "WEL-D-053": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Couscous has a shared place on UNESCO’s heritage list. Tunisia, Algeria, Mauritania and Morocco submitted the nomination together in 2020.",
+    "source": {
+      "label": "UNESCO on couscous traditions",
+      "url": "https://www.unesco.org/en/articles/unescos-inscription-couscous-traditions-example-international-cultural-cooperation"
+    }
+  },
+  "WEL-D-054": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Crushing just a few white beans into the tomato makes a thicker sauce for the flaked tuna."
+  },
+  "WEL-D-101": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Thin zucchini slices soften fast enough to catch the lemony chicken juices on the tray."
+  },
+  "WEL-D-102": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Let the chopped tomatoes cook down before serving so their sauce clings to the pepper strips."
+  },
+  "WEL-D-103": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Pumpkin adds body to lentil soup as its edges soften and break into the broth."
+  },
+  "WEL-D-104": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A whisk through cooked red lentils gives the dal a softer texture without any special equipment."
+  },
+  "WEL-D-105": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A gently trembling custard firms a little more as it rests after steaming."
+  },
+  "WEL-D-106": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Fresh cucumber on the side gives the warm ginger chicken a cool, crisp counterpoint."
+  },
+  "WEL-D-107": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Slice the broccoli stalk thinly to make the most of both the stem and the florets."
+  },
+  "WEL-D-108": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Soy sauce grows saltier as it reduces. A small splash of water keeps the glaze easy to toss."
+  },
+  "WEL-D-109": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Cutting the sweet potato into small pieces helps it finish roasting alongside the chicken."
+  },
+  "WEL-D-110": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Harissa adds both pepper colour and heat as the split lentils soften."
+  },
+  "WEL-D-111": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Stop cooking the pasta while it still has some bite. It gets a second turn in the oven."
+  },
+  "WEL-D-112": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A layer of browned eggplant holds onto the meat juices between the slices of potato."
+  },
+  "WEL-D-113": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Bell peppers have their own serving bowls built in, right down to the little stem on the lid."
+  },
+  "WEL-D-114": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Potato slices directly below the kafta catch the seasoning as it runs down the tray."
+  },
+  "WEL-D-115": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Short macaroni traps small pockets of meat and tomato sauce inside the tubes."
+  },
+  "WEL-D-116": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Making hollows in the kefta sauce gives each egg its own place to set."
+  },
+  "WEL-D-117": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A spoonful of ricotta stirred into harissa makes streaks of pale pink in the sauce."
+  },
+  "WEL-D-118": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cooking the carrot with the rice gives even the grains without carrot a little of its sweetness."
+  },
+  "WEL-D-119": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Toss the long pasta with the red sauce before plating so the strands come out evenly coated."
+  },
+  "WEL-D-120": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Add sesame near serving time and its little seeds stay easy to spot on the dark beef."
+  },
+  "WEL-D-121": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Water added gradually to peanut butter makes a sauce that coats chicken without drowning the rice."
+  },
+  "WEL-D-122": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Leave some sauce aside and drizzle it over the rice just before eating."
+  },
+  "WEL-D-123": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Chickpeas stay whole as the peanut sauce thickens around them."
+  },
+  "WEL-D-124": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Raisins plump up alongside the couscous, so their sweetness is spread throughout the grain."
+  },
+  "WEL-D-125": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Pasta e ceci translates as pasta and chickpeas. Both parts of dinner are right there in its name."
+  },
+  "WEL-D-126": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Finish the chickpea sauce first and the plain rice can pick up its seasoning at the table."
+  },
+  "WEL-D-127": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cut the pumpkin into different-sized pieces if you like both a thick stew and a few soft chunks."
+  },
+  "WEL-D-201": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The potato cubes take longer than the couscous, so the sauce gets a head start."
+  },
+  "WEL-D-202": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove",
+        "kettle"
+      ]
+    ],
+    "fact": "Mash a few roasted tomatoes on the tray and their juices become the dressing for the grain."
+  },
+  "WEL-D-203": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "blender"
+      ],
+      [
+        "stove",
+        "kettle"
+      ]
+    ],
+    "fact": "Roast aubergine cut-side down and the peel becomes a handle when you scoop out the flesh."
+  },
+  "WEL-D-204": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A dusting of semolina gives the soft potato mash a crisp outer layer."
+  },
+  "WEL-D-205": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Swirl harissa through yogurt with a single turn of the spoon to keep the two colours visible."
+  },
+  "WEL-D-206": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Lentils can simmer while the pasta waits, which helps keep the macaroni from going soft."
+  },
+  "WEL-D-207": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Finely grated carrot nearly disappears into the tomato sauce, leaving its sweetness behind."
+  },
+  "WEL-D-208": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "A shallow dish exposes more potato to the oven while the slices underneath stay soft."
+  },
+  "WEL-D-209": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Slow-cooked onion does double duty as a sweet topping and a seasoning for plain lentils."
+  },
+  "WEL-D-210": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Start the vegetables first so their edges can brown before the salmon is ready."
+  },
+  "WEL-D-211": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Chopped pistachios stay crunchy when scattered on the fish just before serving."
+  },
+  "WEL-D-212": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A prawn changes from translucent to opaque as it cooks, which is easier to see against the red sauce."
+  },
+  "WEL-D-213": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cut the pistachios roughly so some pieces catch the rice and others stay crunchy."
+  },
+  "WEL-D-214": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Mustard does two jobs here. It flavours the veal and helps the walnut crust stick."
+  },
+  "WEL-D-215": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Folding chopped pistachios into ricotta makes a sauce with a little crunch in every spoonful."
+  },
+  "WEL-L-001": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Spoon the sauce into the couscous a little at a time and stop when the grains are plump."
+  },
+  "WEL-L-002": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Lay the fish over the grain at the very end so the fillet keeps its shape."
+  },
+  "WEL-L-003": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "One thin pastry sheet can wrap an entire egg. Seal the edges before the parcel goes near the pan."
+  },
+  "WEL-L-004": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Chop the cooked vegetables together at the end so the pieces share their juices on the plate."
+  },
+  "WEL-L-005": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The dark skin comes off the roasted peppers. The smoky flavour underneath is what goes into the salad."
+  },
+  "WEL-L-006": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cumin gives kamounia its distinctive aroma, especially as the sauce warms around the chicken."
+  },
+  "WEL-L-007": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Small potato cubes finish cooking more evenly in the sauce than a mix of large and small chunks."
+  },
+  "WEL-L-008": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Lift the lid only when necessary. The trapped steam does much of the work in this rice dish."
+  },
+  "WEL-L-009": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "A whole sea bream has a built-in guide for serving: the backbone separates the two sides."
+  },
+  "WEL-L-010": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Mloukhia powder gives the cooking liquid a dark colour quite unlike a tomato-based red stew."
+  },
+  "WEL-L-011": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The apricots take up some of the savoury cooking liquid and plump as the chicken cooks."
+  },
+  "WEL-L-012": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Pearl barley keeps a little bite even when the chicken and vegetables are tender."
+  },
+  "WEL-L-013": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The short pasta fits in a soup spoon alongside a chickpea and a piece of meat."
+  },
+  "WEL-L-014": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Koshari turns rice, pasta and lentils into one Egyptian street lunch. At a cart, each eater can finish their bowl with their own measure of vinegar, garlic or hot sauce.",
+    "source": {
+      "label": "UNESCO on Egypt’s koshary tradition",
+      "url": "https://www.unesco.org/en/intangible-cultural-heritage/committee-2025"
+    }
+  },
+  "WEL-L-015": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Slice the chicken after a short rest so the juices stay on the plate instead of the chopping board."
+  },
+  "WEL-L-016": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Give sliced onions time to darken and they can season a whole bowl of mild rice and lentils."
+  },
+  "WEL-L-017": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Make the patties similar in thickness so the centres finish cooking together."
+  },
+  "WEL-L-018": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Thread the chicken loosely enough that heat can reach the edges between the pieces."
+  },
+  "WEL-L-019": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A splash of pasta water helps the tomato and olive oil cling together on the pasta."
+  },
+  "WEL-L-020": {
+    "equipment": [],
+    "fact": "White beans are delicate. Folding them into the tuna keeps more of them whole for serving."
+  },
+  "WEL-L-021": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Dress the lentils while still warm and save the crisp salad ingredients until the end."
+  },
+  "WEL-L-022": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Tuck a few chickpeas into the rice as it cooks and they take on some of its colour."
+  },
+  "WEL-L-023": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Dress the potatoes while they are still warm, then add the sardines gently so they stay in flakes."
+  },
+  "WEL-L-024": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Potatoes hold neat slices more easily after a brief rest than straight from boiling water."
+  },
+  "WEL-L-025": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The potato skin keeps the filling on the plate even after the soft centre is fluffed with a fork."
+  },
+  "WEL-L-026": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A burrito bowl gives the tortilla filling a second life as a meal you can eat with a spoon."
+  },
+  "WEL-L-027": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Slice peppers and chicken into slim strips so a little of both fits into every fold."
+  },
+  "WEL-L-028": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Blending the greens into the cooking liquid colours the rice all the way through."
+  },
+  "WEL-L-029": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A spoonful of mashed beans can thicken the pot without adding anything else to the list."
+  },
+  "WEL-L-030": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Chopping the herbs for chimichurri by hand leaves little green flecks on the sliced meat."
+  },
+  "WEL-L-031": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Let the lemon sit on the cooked chicken briefly and the juices form a dressing for the bowl."
+  },
+  "WEL-L-032": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Small chicken pieces have more surface for the spice and yogurt coating."
+  },
+  "WEL-L-033": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Chickpeas keep their shape through a gentle simmer, giving the soft tomato sauce some bite."
+  },
+  "WEL-L-034": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Break up the mince as it cooks so it can sit on a flatbread without rolling off."
+  },
+  "WEL-L-035": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A spoonful of dal soaks into plain rice and seasons the grains beneath the surface."
+  },
+  "WEL-L-036": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The name oyakodon has a family joke in it. Oyako means parent and child, a nod to the chicken and egg that share the rice bowl.",
+    "source": {
+      "label": "Japan’s Ministry of Agriculture",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/3539/index.html"
+    }
+  },
+  "WEL-L-037": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Rest the crumbed chicken briefly before slicing so the coating stays on the cutlets."
+  },
+  "WEL-L-038": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Add the sauce after the vegetables have met the hot pan to keep a little crunch in the cabbage."
+  },
+  "WEL-L-039": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Thin strands of cabbage make a pancake that holds together with surprisingly little batter."
+  },
+  "WEL-L-040": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A little mayonnaise helps tuna flakes cling together on top of a mound of warm rice."
+  },
+  "WEL-L-041": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cutting across the grain makes a thin piece of veal easier to bite through in a rice bowl."
+  },
+  "WEL-L-042": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Glazing the chicken in the final minutes gives it a shiny finish as the sauce thickens."
+  },
+  "WEL-L-043": {
+    "equipment": [
+      [
+        "oven"
+      ],
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Scoring the eggplant makes tiny channels where the sweet soy glaze can settle."
+  },
+  "WEL-L-044": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cooling cooked pasta under water stops the cooking quickly for this cold sesame dressing."
+  },
+  "WEL-L-045": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Potatoes soften as the seasoned rice and chickpeas soak up the sauce."
+  },
+  "WEL-L-046": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Add the spinach near the end so it stays green against the pale wheat noodles."
+  },
+  "WEL-L-047": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Arrange the toppings separately first, then mix the bowl at the table for a different bite each time."
+  },
+  "WEL-L-048": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A splash of vinegar gives this quick cabbage dish tang without waiting for fermentation."
+  },
+  "WEL-L-049": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Cut the broccoli stems small and they cook alongside the florets in the noodle pan."
+  },
+  "WEL-L-050": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Grated lemon peel contributes a citrus aroma even before any juice goes into the bowl."
+  },
+  "WEL-L-051": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Tear the basil at the end so its fragrance reaches the table with the chicken."
+  },
+  "WEL-L-052": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Thin peanut butter with a little water at a time and it changes from a spread into a pourable sauce."
+  },
+  "WEL-L-101": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "In a pan of pisto the vegetables become the sauce in which the eggs finish cooking."
+  },
+  "WEL-L-102": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A small hollow in the ratatouille keeps a poached egg from drifting to the edge."
+  },
+  "WEL-L-103": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "The smaller you dice the carrot, the sooner it softens enough to blend with the lentils."
+  },
+  "WEL-L-104": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Squeeze in the lemon after cooking so the fresh citrus remains easy to taste."
+  },
+  "WEL-L-105": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Keep the cucumber cool while the chicken cooks to give the rice bowl two temperatures."
+  },
+  "WEL-L-106": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Let the egg set briefly before folding it through the tomatoes to keep the colours separate."
+  },
+  "WEL-L-107": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Chop the parsley with a sharp knife to keep the pieces bright and distinct in the chickpeas."
+  },
+  "WEL-L-108": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Separate strips of pepper look more colourful against plain rice than when buried under the chicken."
+  },
+  "WEL-L-109": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Dice the potatoes close to the size of the browned meat pieces so each spoonful catches both."
+  },
+  "WEL-L-110": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The egg yolk can act as a dressing when you mix it through a hot rice bowl."
+  },
+  "WEL-L-111": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "One Tokyo origin story starts with a restaurant customer eating leftover chicken with rice and egg. One early version of the bowl was available only by delivery.",
+    "source": {
+      "label": "Our Regional Cuisines, Japan",
+      "url": "https://www.maff.go.jp/e/policies/market/k_ryouri/search_menu/3539/index.html"
+    }
+  },
+  "WEL-L-112": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Put the toast into the salad at the last moment for a mix of crisp corners and juicy tomato."
+  },
+  "WEL-L-113": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Mashing a few cooked chickpeas against the pot makes their own broth thicker."
+  },
+  "WEL-L-114": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A few carrot ribbons curled around the chickpeas add crunch to a warm rice bowl."
+  },
+  "WEL-L-115": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "The toast is useful for catching the last of the thick carrot and lentil soup."
+  },
+  "WEL-L-201": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Softened onions can make a tomato sauce taste sweet without adding sugar."
+  },
+  "WEL-L-202": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Stir the yogurt into the pasta off the heat for a smooth coating around each piece."
+  },
+  "WEL-L-203": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Grate the carrots and their orange colour spreads through a forkful of couscous."
+  },
+  "WEL-L-204": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A hot dry skillet leaves a pattern of brown spots on each filled flatbread."
+  },
+  "WEL-L-205": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Let the onion soften before adding water so its flavour runs through the whole broth."
+  },
+  "WEL-L-206": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Potato starch thickens the soup enough to give a spoonful of milk a creamy texture."
+  },
+  "WEL-L-207": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Add the yogurt swirl after blending so it stays visible against the pale courgette soup."
+  },
+  "WEL-L-208": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Bread thickens the broth and becomes part of the soup instead of sitting on the side."
+  },
+  "WEL-L-209": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Elbow pasta curves around the little carrot pieces, making both easy to catch on a spoon."
+  },
+  "WEL-L-210": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Squeeze water from grated courgette and the fritter mixture is easier to turn in the pan."
+  },
+  "WEL-L-211": {
+    "equipment": [
+      [
+        "stove",
+        "kettle"
+      ]
+    ],
+    "fact": "Spread couscous on a plate to cool and the grains stay looser for a chopped salad."
+  },
+  "WEL-L-212": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A hot pan browns the aubergine surface before its soft centre meets the cool yogurt."
+  },
+  "WEL-L-213": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "A thin crêpe can fold over the tomato and onion like an edible envelope."
+  },
+  "WEL-L-214": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Let the crêpes cool first so the ricotta holds its shape between the layers."
+  },
+  "WEL-S-001": {
+    "equipment": [
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Damp fingertips make it easier to roll a sticky date mixture into even bites."
+  },
+  "WEL-S-002": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Let the semolina squares cool before lifting them so the date layer stays in place."
+  },
+  "WEL-S-003": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The hole in a doughnut helps the hot oil reach the centre as well as the outside."
+  },
+  "WEL-S-004": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Orange peel perfumes the cookie dough while the almonds bring the crunch."
+  },
+  "WEL-S-005": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "A well-dried chickpea crisps much more readily on the tray than one still wet from its tin."
+  },
+  "WEL-S-006": {
+    "equipment": [],
+    "fact": "Small pieces of dried fig soften in yogurt but keep the tiny crunch of their seeds."
+  },
+  "WEL-S-007": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "A seam tucked under a pastry bite helps keep it closed as it bakes."
+  },
+  "WEL-S-008": {
+    "equipment": [],
+    "fact": "Bsissa and dates can bind into a truffle-sized bite with very little added liquid."
+  },
+  "WEL-S-009": {
+    "equipment": [],
+    "fact": "Scoop just enough cucumber out of each round to make a cup while keeping a solid base."
+  },
+  "WEL-S-010": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Toasting the nuts before grinding gives the date balls a deeper roasted flavour."
+  },
+  "WEL-S-011": {
+    "equipment": [
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Save a little chickpea liquid if you like a softer hummus, and thin the dip a spoonful at a time."
+  },
+  "WEL-S-012": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Cut the bread into pieces of similar size so each chip is crisp at about the same moment."
+  },
+  "WEL-S-013": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Slice the orange across the segments and each round opens up like a little wheel."
+  },
+  "WEL-S-014": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "Press the date and sesame mixture firmly into its dish so the bars cut with clean edges."
+  },
+  "WEL-S-015": {
+    "equipment": [
+      [
+        "stove",
+        "toaster",
+        "oven"
+      ]
+    ],
+    "fact": "Rub garlic on warm toast and the rough surface does the work of a tiny grater."
+  },
+  "WEL-S-016": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Yogurt in the batter makes these little apple cakes soft enough to eat with a spoon."
+  },
+  "WEL-S-017": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Sprinkle zest onto the warm nuts and its citrus aroma arrives before the first bite."
+  },
+  "WEL-S-018": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "The fruit bubbles beneath the oats, so a little space at the rim of each cup helps."
+  },
+  "WEL-S-019": {
+    "equipment": [],
+    "fact": "Two apple rounds and peanut butter can make a sandwich without a slice of bread."
+  },
+  "WEL-S-020": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Season the popped corn while the oil is still warm and the paprika clings to more of the surface."
+  },
+  "WEL-S-021": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Spread the peanuts in a single layer so each one picks up the roasting heat."
+  },
+  "WEL-S-022": {
+    "equipment": [],
+    "fact": "Pomegranate arils add a tiny pop to the softer pieces of fruit."
+  },
+  "WEL-S-023": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "blender"
+      ]
+    ],
+    "fact": "A Japanese-style pancake sandwich hides the date filling until you take the first bite."
+  },
+  "WEL-S-024": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "The skin on a roasted sweet potato holds the soft flesh together after you split it open."
+  },
+  "WEL-S-025": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The sweet soy glaze looks glossy as it coats the small rice cakes."
+  },
+  "WEL-S-026": {
+    "equipment": [],
+    "fact": "Thin cucumber rounds fold without breaking, making them easy to coat with the light dressing."
+  },
+  "WEL-S-027": {
+    "equipment": [],
+    "fact": "Chill the fruit sandwiches before cutting to keep the colourful centre from slipping out."
+  },
+  "WEL-S-028": {
+    "equipment": [
+      [
+        "stove"
+      ],
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Press each rice cracker thinly so the heat can reach the middle before the edges get too dark."
+  },
+  "WEL-S-029": {
+    "equipment": [],
+    "fact": "Long carrot ribbons make a small side dish feel very different from a bowl of grated carrot."
+  },
+  "WEL-S-030": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Dampen one rice wrapper at a time. It keeps softening on the board while you add the filling."
+  },
+  "WEL-S-031": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "The yellow part of the peel carries the lemon aroma without adding enough juice to soften the popcorn."
+  },
+  "WEL-S-101": {
+    "equipment": [],
+    "fact": "Rolling the date mixture with slightly damp hands keeps more cocoa in the bites and less on your fingers."
+  },
+  "WEL-S-201": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Grated carrot releases enough moisture to help bring a simple flatbread dough together."
+  },
+  "WEL-S-202": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Wait for the semolina layer to cool and the yogurt sits neatly above it in the glass."
+  },
+  "WEL-S-203": {
+    "equipment": [
+      [
+        "stove"
+      ]
+    ],
+    "fact": "Firm, cooled semolina can be cut into wedges and crisped like little pieces of toast."
+  },
+  "WEL-S-204": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Semolina gives the cake a grainier crumb that can catch the honey-orange syrup."
+  },
+  "WEL-S-205": {
+    "equipment": [
+      [
+        "oven"
+      ]
+    ],
+    "fact": "Let the tart cool before slicing and the cocoa custard cuts cleanly beneath the pistachios."
+  }
+}

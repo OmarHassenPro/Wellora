@@ -1,4 +1,7 @@
 import { round } from "../frontend/src/lib/core.js";
+import groceryIngredients from "../database/data/recipes/grocery-ingredients.json" with { type: "json" };
+import groceryEditions from "../database/data/recipes/grocery-editions.json" with { type: "json" };
+import { createHash } from "node:crypto";
 
 const tunisia = [
   "Discover Tunisia",
@@ -6,6 +9,7 @@ const tunisia = [
 ];
 
 export const groceryEditionIngredients = [
+  ...groceryIngredients,
   {
     ingredient_id: "chickpeas_dry",
     name: "dried chickpeas",
@@ -142,13 +146,17 @@ export function editionIngredientIds(recipeId) {
   const edition = editions[recipeId];
   return [
     ...(edition?.swaps || []).map(([, to]) => to),
+    ...(groceryEditions[recipeId]?.swaps || []).map(([, to]) => to),
     edition?.add?.[0],
   ].filter(Boolean);
 }
 
 export function editionIngredientReferences(records, ids) {
   const wanted = new Set(
-    ids ?? Object.keys(editions).flatMap(editionIngredientIds),
+    ids ??
+      [...Object.keys(editions), ...Object.keys(groceryEditions)].flatMap(
+        editionIngredientIds,
+      ),
   );
   const references = new Map(
     groceryEditionIngredients
@@ -215,7 +223,7 @@ function calculateNutrition(previous, ingredients, servings) {
   return nutrition;
 }
 
-export function applyRecipeEdition(record, references) {
+function applyFirstEdition(record, references) {
   const edition = editions[record.recipeId];
   if (!edition) return record;
   const raw = record.raw;
@@ -283,6 +291,108 @@ export function applyRecipeEdition(record, references) {
       uncertainties: [
         ...raw.uncertainties,
         "Nutrition was recalculated using the catalogue's ingredient estimates for this grocery version.",
+      ],
+    },
+  };
+}
+
+export function applyRecipeEdition(record, references) {
+  const first = applyFirstEdition(record, references);
+  const edition = groceryEditions[record.recipeId];
+  if (!edition) return first;
+  const { raw } = first;
+  const substitutions = new Map(
+    edition.swaps.map(([from, to, quantity, use]) => [
+      from,
+      { to, quantity, use },
+    ]),
+  );
+  const ingredients = [];
+  const adaptations = [...(first.adaptations || [])];
+  for (const original of raw.ingredients) {
+    const swap = substitutions.get(original.ingredient_id);
+    const ref = swap && references?.get(swap.to);
+    if (swap && !ref) return first;
+    const next = swap ? portion(ref, swap.quantity) : original;
+    if (swap?.use === "zest") {
+      next.recipe_only_portion = true;
+      next.name = `${ref.name} (purchase weight, use the zest)`;
+      next.nutrition_calculation_weight_g =
+        original.nutrition_calculation_weight_g;
+      next.reference_nutrients_per_100g = original.reference_nutrients_per_100g;
+    }
+    if (swap)
+      adaptations.push(
+        `Uses ${next.quantity} ${next.unit} of ${next.name} in place of ${original.name}.`,
+      );
+    const index = ingredients.findIndex(
+      (part) =>
+        part.ingredient_id === next.ingredient_id &&
+        part.weight_basis === next.weight_basis &&
+        part.unit === next.unit &&
+        !part.recipe_only_portion && !next.recipe_only_portion,
+    );
+    if (index < 0) ingredients.push(next);
+    else
+      ingredients[index] = portion(
+        next,
+        ingredients[index].quantity + next.quantity,
+      );
+  }
+  const nutrition = calculateNutrition(
+    raw.nutrition_per_serving,
+    ingredients,
+    raw.yield.servings,
+  );
+  const allergens = [
+    ...new Set(ingredients.flatMap((part) => part.known_allergens || [])),
+  ];
+  const tags = raw.dietary_tags.filter(
+    (tag) =>
+      !(
+        tag.startsWith("no gluten") &&
+        allergens.some((a) => /gluten|wheat/i.test(a))
+      ) &&
+      !(
+        tag === "vegetarian" &&
+        ingredients.some((part) => part.ingredient_id === "grana")
+      ),
+  );
+  const steps = [
+    ...(edition.prepSteps || []),
+    ...raw.instructions.map((step) => edition.steps?.[step.step] || step.text),
+  ];
+  const version = createHash("sha256")
+    .update(JSON.stringify(edition))
+    .digest("hex")
+    .slice(0, 10);
+  return {
+    ...first,
+    adaptations,
+    contentVersion: `${first.contentVersion}-market-${version}`,
+    raw: {
+      ...raw,
+      name: edition.name || raw.name,
+      cook_time_minutes: edition.cook ?? raw.cook_time_minutes,
+      ingredients,
+      instructions: steps.map((text, i) => ({ step: i + 1, text })),
+      nutrition_per_serving: nutrition,
+      dietary_tags: tags,
+      known_allergens: allergens,
+      suggested_portions: Object.fromEntries(
+        Object.entries(raw.suggested_portions || {}).map(([key, portion]) => [
+          key,
+          {
+            ...portion,
+            estimated_calories_kcal: Math.round(
+              nutrition.calories_kcal * portion.servings_of_base_portion,
+            ),
+          },
+        ]),
+      ),
+      uncertainties: [
+        ...(raw.uncertainties || []),
+        "Grocery quantities use the listed purchase form. Nutrition uses estimated edible yields after peeling, deboning or draining.",
       ],
     },
   };

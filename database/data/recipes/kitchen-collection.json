@@ -1,0 +1,4298 @@
+[
+  {
+    "recipe_id": "WEL-S-301",
+    "name": "Moroccan Carrot Ribbons with Orange and Raisins",
+    "emoji": "🥕",
+    "meal_type": "snack",
+    "country_of_origin": {
+      "country": "Morocco",
+      "flag_emoji": "🇲🇦",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Carrots and oranges often share a Moroccan salad bowl. Cutting one into ribbons and leaving the other in juicy segments turns a simple pairing into two very different bites.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 12,
+    "cook_time_minutes": 0,
+    "ingredients": [
+      {
+        "ingredient_id": "carrot",
+        "name": "carrot",
+        "quantity": 200,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 200.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 41,
+          "protein_g": 0.9,
+          "carbohydrates_g": 9.6,
+          "fat_g": 0.2,
+          "fibre_g": 2.8,
+          "sugar_g": 4.7,
+          "sodium_mg": 69
+        }
+      },
+      {
+        "ingredient_id": "orange",
+        "name": "orange",
+        "quantity": 260,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 260.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 47,
+          "protein_g": 0.9,
+          "carbohydrates_g": 11.8,
+          "fat_g": 0.1,
+          "fibre_g": 2.4,
+          "sugar_g": 9.4,
+          "sodium_mg": 0
+        }
+      },
+      {
+        "ingredient_id": "raisins",
+        "name": "raisins",
+        "quantity": 30,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 30.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 299,
+          "protein_g": 3.1,
+          "carbohydrates_g": 79,
+          "fat_g": 0.5,
+          "fibre_g": 3.7,
+          "sugar_g": 59,
+          "sodium_mg": 11
+        }
+      },
+      {
+        "ingredient_id": "cinnamon",
+        "name": "cinnamon",
+        "quantity": 1,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 1.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 247,
+          "protein_g": 4,
+          "carbohydrates_g": 81,
+          "fat_g": 1.2,
+          "fibre_g": 53,
+          "sugar_g": 2.2,
+          "sodium_mg": 10
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Use a peeler to shave the carrots into ribbons. Peel and segment the orange over a bowl to catch the juice."
+      },
+      {
+        "step": 2,
+        "text": "Toss the ribbons and raisins with the juice and cinnamon. Add the orange segments and let stand for five minutes."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 148.0,
+      "protein_g": 2.6,
+      "carbohydrates_g": 37.2,
+      "fat_g": 0.4,
+      "fibre_g": 6.7,
+      "sugar_g": 25.8,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegan"
+    ],
+    "known_allergens": [],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 118
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 148
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 178
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 192
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "A vegetable peeler does double duty here. The thin ribbons bend around the orange segments and catch their juice.",
+    "kitchen_requirements": []
+  },
+  {
+    "recipe_id": "WEL-B-301",
+    "name": "Tunisian Date and Oat Lassi-Style Smoothie",
+    "emoji": "🥛",
+    "meal_type": "breakfast",
+    "country_of_origin": {
+      "country": "Tunisia",
+      "flag_emoji": "🇹🇳",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Dates, grains and fermented milk are familiar breakfast foods in Tunisia. This drink brings the three to the same glass, with a texture inspired by a South Asian lassi.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 6,
+    "cook_time_minutes": 0,
+    "ingredients": [
+      {
+        "ingredient_id": "dates",
+        "name": "dates",
+        "quantity": 65,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 65.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 282,
+          "protein_g": 2.5,
+          "carbohydrates_g": 75,
+          "fat_g": 0.4,
+          "fibre_g": 8,
+          "sugar_g": 63,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "plain_yogurt",
+        "name": "plain yogurt",
+        "quantity": 270,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 270.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "milk"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 63,
+          "protein_g": 3.5,
+          "carbohydrates_g": 7,
+          "fat_g": 2.7,
+          "fibre_g": 0,
+          "sugar_g": 7,
+          "sodium_mg": 70
+        }
+      },
+      {
+        "ingredient_id": "milk",
+        "name": "milk",
+        "quantity": 230,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 236.99,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "milk"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 61,
+          "protein_g": 3.2,
+          "carbohydrates_g": 4.8,
+          "fat_g": 3.3,
+          "fibre_g": 0,
+          "sugar_g": 5.1,
+          "sodium_mg": 43
+        }
+      },
+      {
+        "ingredient_id": "oats",
+        "name": "oats",
+        "quantity": 35,
+        "unit": "g",
+        "weight_basis": "dry/uncooked",
+        "nutrition_calculation_weight_g": 35.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "possible_gluten_cross_contact"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 389,
+          "protein_g": 16.9,
+          "carbohydrates_g": 66.3,
+          "fat_g": 6.9,
+          "fibre_g": 10.6,
+          "sugar_g": 0.9,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "cinnamon",
+        "name": "cinnamon",
+        "quantity": 1,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 1.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 247,
+          "protein_g": 4,
+          "carbohydrates_g": 81,
+          "fat_g": 1.2,
+          "fibre_g": 53,
+          "sugar_g": 2.2,
+          "sodium_mg": 10
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Pit and roughly chop the dates. Soften them in the measured milk for five minutes."
+      },
+      {
+        "step": 2,
+        "text": "Blend the dates and milk with the yogurt, oats and cinnamon until smooth. Divide between two glasses."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 318.0,
+      "protein_g": 12.3,
+      "carbohydrates_g": 51.5,
+      "fat_g": 8.9,
+      "fibre_g": 4.7,
+      "sugar_g": 36.1,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "known_allergens": [
+      "milk",
+      "possible_gluten_cross_contact"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 254
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 318
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 382
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 413
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Let the oats sit in the milk for a few minutes and the same spoonful goes further as a thickener.",
+    "kitchen_requirements": [
+      [
+        "blender"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-S-302",
+    "name": "Greek Cucumber and Walnut Yogurt Dip",
+    "emoji": "🥒",
+    "meal_type": "snack",
+    "country_of_origin": {
+      "country": "Greece",
+      "flag_emoji": "🇬🇷",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "A bowl of yogurt and cucumber belongs on many eastern Mediterranean tables. This Greek-inspired version makes the cucumber both the seasoning and the scoop.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 10,
+    "cook_time_minutes": 0,
+    "ingredients": [
+      {
+        "ingredient_id": "cucumber",
+        "name": "cucumber",
+        "quantity": 280,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 280.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 15,
+          "protein_g": 0.7,
+          "carbohydrates_g": 3.6,
+          "fat_g": 0.1,
+          "fibre_g": 0.5,
+          "sugar_g": 1.7,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "plain_yogurt",
+        "name": "plain yogurt",
+        "quantity": 260,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 260.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "milk"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 63,
+          "protein_g": 3.5,
+          "carbohydrates_g": 7,
+          "fat_g": 2.7,
+          "fibre_g": 0,
+          "sugar_g": 7,
+          "sodium_mg": 70
+        }
+      },
+      {
+        "ingredient_id": "walnuts",
+        "name": "walnuts",
+        "quantity": 35,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 35.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "tree_nuts"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 654,
+          "protein_g": 15.2,
+          "carbohydrates_g": 13.7,
+          "fat_g": 65.2,
+          "fibre_g": 6.7,
+          "sugar_g": 2.6,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "garlic",
+        "name": "garlic",
+        "quantity": 4,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 4.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 149,
+          "protein_g": 6.4,
+          "carbohydrates_g": 33,
+          "fat_g": 0.5,
+          "fibre_g": 2.1,
+          "sugar_g": 1,
+          "sodium_mg": 17
+        }
+      },
+      {
+        "ingredient_id": "lemon",
+        "name": "lemon",
+        "quantity": 35,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 35.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 29,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.3,
+          "fibre_g": 2.8,
+          "sugar_g": 2.5,
+          "sodium_mg": 2
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Grate half the cucumber and squeeze out its juice. Cut the rest into thick rounds."
+      },
+      {
+        "step": 2,
+        "text": "Fold the grated cucumber, finely grated garlic and a squeeze of lemon into the yogurt. Scatter with chopped walnuts and serve with the cucumber rounds."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 225.0,
+      "protein_g": 8.5,
+      "carbohydrates_g": 18.8,
+      "fat_g": 15.1,
+      "fibre_g": 2.4,
+      "sugar_g": 12.4,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "known_allergens": [
+      "milk",
+      "tree_nuts"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 180
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 225
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 270
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 292
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Squeezing the grated cucumber is what lets a cucumber slice carry the dip without spilling it.",
+    "kitchen_requirements": []
+  },
+  {
+    "recipe_id": "WEL-L-301",
+    "name": "Italian Lemon Ricotta Tomato Cups",
+    "emoji": "🍅",
+    "meal_type": "lunch",
+    "country_of_origin": {
+      "country": "Italy",
+      "flag_emoji": "🇮🇹",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Italian summer cooking makes generous use of tomato juices and yesterday's bread. These cups give both a purpose, with fresh ricotta spooned into the shells.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 12,
+    "cook_time_minutes": 0,
+    "ingredients": [
+      {
+        "ingredient_id": "tomato",
+        "name": "tomato",
+        "quantity": 480,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 480.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 18,
+          "protein_g": 0.9,
+          "carbohydrates_g": 3.9,
+          "fat_g": 0.2,
+          "fibre_g": 1.2,
+          "sugar_g": 2.6,
+          "sodium_mg": 5
+        }
+      },
+      {
+        "ingredient_id": "ricotta",
+        "name": "ricotta",
+        "quantity": 250,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 250.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "milk"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 174,
+          "protein_g": 11.3,
+          "carbohydrates_g": 3,
+          "fat_g": 13,
+          "fibre_g": 0,
+          "sugar_g": 0.3,
+          "sodium_mg": 84
+        }
+      },
+      {
+        "ingredient_id": "lemon",
+        "name": "lemon",
+        "quantity": 45,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 45.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 29,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.3,
+          "fibre_g": 2.8,
+          "sugar_g": 2.5,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "parsley",
+        "name": "parsley",
+        "quantity": 10,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 10.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 35,
+          "protein_g": 3,
+          "carbohydrates_g": 6,
+          "fat_g": 0.8,
+          "fibre_g": 3,
+          "sugar_g": 0.5,
+          "sodium_mg": 45
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 10,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 9.11,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      },
+      {
+        "ingredient_id": "whole_wheat_bread",
+        "name": "whole wheat bread",
+        "quantity": 120,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 120.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "wheat_gluten"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 247,
+          "protein_g": 13,
+          "carbohydrates_g": 41,
+          "fat_g": 4.2,
+          "fibre_g": 7,
+          "sugar_g": 5,
+          "sodium_mg": 400
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Halve the tomatoes across the middle. Scoop the seedy centres into a bowl and tear the bread into the juices."
+      },
+      {
+        "step": 2,
+        "text": "Beat the ricotta with lemon zest and parsley. Fill the tomatoes, drizzle with olive oil and serve with the tomato-soaked bread."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 457.0,
+      "protein_g": 24.5,
+      "carbohydrates_g": 40.1,
+      "fat_g": 23.9,
+      "fibre_g": 7.9,
+      "sugar_g": 10.2,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "known_allergens": [
+      "milk",
+      "wheat_gluten"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 366
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 457
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 548
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 594
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Cut across the tomato’s equator and the seed pockets become little bowls for the filling.",
+    "kitchen_requirements": []
+  },
+  {
+    "recipe_id": "WEL-L-302",
+    "name": "Sesame Rice Balls with Carrot Sticks",
+    "emoji": "🍙",
+    "meal_type": "lunch",
+    "country_of_origin": {
+      "country": "Japan",
+      "flag_emoji": "🇯🇵",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "The Japanese rice ball, onigiri, travels well because the rice itself forms the wrapper. This small sesame version needs no seaweed sheet.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 12,
+    "cook_time_minutes": 20,
+    "ingredients": [
+      {
+        "ingredient_id": "rice_dry",
+        "name": "rice dry",
+        "quantity": 185,
+        "unit": "g",
+        "weight_basis": "dry/uncooked",
+        "nutrition_calculation_weight_g": 185.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 365,
+          "protein_g": 7.1,
+          "carbohydrates_g": 80,
+          "fat_g": 0.7,
+          "fibre_g": 1.3,
+          "sugar_g": 0.1,
+          "sodium_mg": 5
+        }
+      },
+      {
+        "ingredient_id": "sesame_seeds",
+        "name": "sesame seeds",
+        "quantity": 18,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 18.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "sesame"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 573,
+          "protein_g": 17.7,
+          "carbohydrates_g": 23.5,
+          "fat_g": 49.7,
+          "fibre_g": 11.8,
+          "sugar_g": 0.3,
+          "sodium_mg": 11
+        }
+      },
+      {
+        "ingredient_id": "carrot",
+        "name": "carrot",
+        "quantity": 160,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 160.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 41,
+          "protein_g": 0.9,
+          "carbohydrates_g": 9.6,
+          "fat_g": 0.2,
+          "fibre_g": 2.8,
+          "sugar_g": 4.7,
+          "sodium_mg": 69
+        }
+      },
+      {
+        "ingredient_id": "table_salt",
+        "name": "fine table salt",
+        "quantity": 2,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 2.0,
+        "estimated_grams_per_piece": null,
+        "known_allergens": [],
+        "source_id": "USDA_FDC_GENERIC_PROXY",
+        "source_url": "https://fdc.nal.usda.gov/",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 0,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 0,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 38758
+        },
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": []
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Rinse the rice. Cook it in a rice cooker or on the stove according to the packet until soft and slightly sticky."
+      },
+      {
+        "step": 2,
+        "text": "With damp hands and a pinch of the salt, press warm rice into six balls. Roll in sesame and serve promptly with carrot sticks."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 422.0,
+      "protein_g": 8.9,
+      "carbohydrates_g": 83.8,
+      "fat_g": 5.3,
+      "fibre_g": 4.5,
+      "sugar_g": 3.9,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegan"
+    ],
+    "known_allergens": [
+      "sesame"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 338
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 422
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 506
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 549
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Damp palms keep most of the sticky rice on the outside of your lunch instead of on the outside of your hands.",
+    "kitchen_requirements": [
+      [
+        "stove",
+        "rice-cooker"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-L-303",
+    "name": "Lebanese Lemon Chickpea and Parsley Salad",
+    "emoji": "🥗",
+    "meal_type": "lunch",
+    "country_of_origin": {
+      "country": "Lebanon",
+      "flag_emoji": "🇱🇧",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Lemon and parsley can carry an entire Lebanese-style salad. Chickpeas give this one enough substance to take the middle of the table.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 12,
+    "cook_time_minutes": 0,
+    "ingredients": [
+      {
+        "ingredient_id": "chickpea_tin",
+        "name": "tinned chickpeas (weigh before draining)",
+        "quantity": 400,
+        "unit": "g",
+        "weight_basis": "net pack including liquid",
+        "nutrition_calculation_weight_g": 260.0,
+        "estimated_grams_per_piece": null,
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 164,
+          "protein_g": 8.9,
+          "carbohydrates_g": 27.4,
+          "fat_g": 2.6,
+          "fibre_g": 7.6,
+          "sugar_g": 4.8,
+          "sodium_mg": 7
+        },
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        }
+      },
+      {
+        "ingredient_id": "tomato",
+        "name": "tomato",
+        "quantity": 230,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 230.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 18,
+          "protein_g": 0.9,
+          "carbohydrates_g": 3.9,
+          "fat_g": 0.2,
+          "fibre_g": 1.2,
+          "sugar_g": 2.6,
+          "sodium_mg": 5
+        }
+      },
+      {
+        "ingredient_id": "red_onion",
+        "name": "red onion",
+        "quantity": 65,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 65.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 40.0,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.1,
+          "fibre_g": 1.7,
+          "sugar_g": 4.2,
+          "sodium_mg": 4.0
+        }
+      },
+      {
+        "ingredient_id": "parsley",
+        "name": "parsley",
+        "quantity": 25,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 25.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 35,
+          "protein_g": 3,
+          "carbohydrates_g": 6,
+          "fat_g": 0.8,
+          "fibre_g": 3,
+          "sugar_g": 0.5,
+          "sodium_mg": 45
+        }
+      },
+      {
+        "ingredient_id": "lemon",
+        "name": "lemon",
+        "quantity": 65,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 65.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 29,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.3,
+          "fibre_g": 2.8,
+          "sugar_g": 2.5,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 14,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 12.76,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Measure the chickpeas with their liquid, drain and rinse. Dice the tomatoes and red onion finely."
+      },
+      {
+        "step": 2,
+        "text": "Toss with chopped parsley, lemon juice and olive oil. Let stand for five minutes and serve with the juices."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 317.0,
+      "protein_g": 13.7,
+      "carbohydrates_g": 46.9,
+      "fat_g": 10.2,
+      "fibre_g": 13.1,
+      "sugar_g": 11.5,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegan"
+    ],
+    "known_allergens": [],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 254
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 317
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 380
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 412
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Chop the onions first and leave them in the lemon juice while you dice the tomatoes for a milder crunch.",
+    "kitchen_requirements": []
+  },
+  {
+    "recipe_id": "WEL-B-302",
+    "name": "Air-Fryer Red Pepper Frittatine",
+    "emoji": "🍳",
+    "meal_type": "breakfast",
+    "country_of_origin": {
+      "country": "Italy",
+      "flag_emoji": "🇮🇹",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Little Italian frittate suit small portions. Baking each one in its own dish gives everyone a share of the browned edge.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 8,
+    "cook_time_minutes": 13,
+    "ingredients": [
+      {
+        "ingredient_id": "egg",
+        "name": "egg",
+        "quantity": 4,
+        "unit": "piece",
+        "weight_basis": "one shell-free egg assumed 50 g edible mass",
+        "nutrition_calculation_weight_g": 200.0,
+        "estimated_grams_per_piece": 50,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "egg"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 143,
+          "protein_g": 12.6,
+          "carbohydrates_g": 0.7,
+          "fat_g": 9.5,
+          "fibre_g": 0,
+          "sugar_g": 0.4,
+          "sodium_mg": 142
+        }
+      },
+      {
+        "ingredient_id": "bell_pepper",
+        "name": "bell pepper",
+        "quantity": 140,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 140.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 31,
+          "protein_g": 1,
+          "carbohydrates_g": 6,
+          "fat_g": 0.3,
+          "fibre_g": 2.1,
+          "sugar_g": 4.2,
+          "sodium_mg": 4
+        }
+      },
+      {
+        "ingredient_id": "ricotta",
+        "name": "ricotta",
+        "quantity": 65,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 65.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "milk"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 174,
+          "protein_g": 11.3,
+          "carbohydrates_g": 3,
+          "fat_g": 13,
+          "fibre_g": 0,
+          "sugar_g": 0.3,
+          "sodium_mg": 84
+        }
+      },
+      {
+        "ingredient_id": "parsley",
+        "name": "parsley",
+        "quantity": 8,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 8.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 35,
+          "protein_g": 3,
+          "carbohydrates_g": 6,
+          "fat_g": 0.8,
+          "fibre_g": 3,
+          "sugar_g": 0.5,
+          "sodium_mg": 45
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 8,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 7.29,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Oil two heatproof ramekins that fit the air fryer. Dice the pepper finely and divide it between the dishes."
+      },
+      {
+        "step": 2,
+        "text": "Beat the eggs, ricotta and parsley. Pour over the pepper and air-fry at 160 °C for 11–15 minutes, until the centre is set. Rest briefly before serving."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 255.0,
+      "protein_g": 17.1,
+      "carbohydrates_g": 6.1,
+      "fat_g": 17.6,
+      "fibre_g": 1.6,
+      "sugar_g": 3.5,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "known_allergens": [
+      "egg",
+      "milk"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 204
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 255
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 306
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 332
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Even a small ramekin has an edge all the way around, so both diners get the browned part.",
+    "kitchen_requirements": [
+      [
+        "air-fryer"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-D-301",
+    "name": "Air-Fryer Cumin Sweet Potatoes and Chickpeas",
+    "emoji": "🍠",
+    "meal_type": "dinner",
+    "country_of_origin": {
+      "country": "Morocco",
+      "flag_emoji": "🇲🇦",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Cumin and lemon give this Moroccan-inspired plate its warm and bright flavours. Crisping the chickpeas alongside sweet potato turns the texture into part of the seasoning.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 10,
+    "cook_time_minutes": 23,
+    "ingredients": [
+      {
+        "ingredient_id": "sweet_potato",
+        "name": "sweet potato",
+        "quantity": 450,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 450.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 86,
+          "protein_g": 1.6,
+          "carbohydrates_g": 20.1,
+          "fat_g": 0.1,
+          "fibre_g": 3,
+          "sugar_g": 4.2,
+          "sodium_mg": 55
+        }
+      },
+      {
+        "ingredient_id": "chickpea_tin",
+        "name": "tinned chickpeas (weigh before draining)",
+        "quantity": 400,
+        "unit": "g",
+        "weight_basis": "net pack including liquid",
+        "nutrition_calculation_weight_g": 260.0,
+        "estimated_grams_per_piece": null,
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 164,
+          "protein_g": 8.9,
+          "carbohydrates_g": 27.4,
+          "fat_g": 2.6,
+          "fibre_g": 7.6,
+          "sugar_g": 4.8,
+          "sodium_mg": 7
+        },
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        }
+      },
+      {
+        "ingredient_id": "cumin",
+        "name": "cumin",
+        "quantity": 4,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 4.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 375,
+          "protein_g": 18,
+          "carbohydrates_g": 44,
+          "fat_g": 22,
+          "fibre_g": 10.5,
+          "sugar_g": 2.3,
+          "sodium_mg": 168
+        }
+      },
+      {
+        "ingredient_id": "paprika",
+        "name": "paprika",
+        "quantity": 3,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 3.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 282,
+          "protein_g": 14,
+          "carbohydrates_g": 54,
+          "fat_g": 13,
+          "fibre_g": 35,
+          "sugar_g": 10,
+          "sodium_mg": 68
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 20,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 18.22,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      },
+      {
+        "ingredient_id": "lemon",
+        "name": "lemon",
+        "quantity": 50,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 50.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 29,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.3,
+          "fibre_g": 2.8,
+          "sugar_g": 2.5,
+          "sodium_mg": 2
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Drain and dry the measured chickpeas. Cut sweet potato into small cubes, coat with half the oil and air-fry at 190 °C for 12 minutes."
+      },
+      {
+        "step": 2,
+        "text": "Toss chickpeas with the remaining oil and spices. Add in a loose layer and air-fry for 9–13 minutes, shaking once. Finish with lemon."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 506.0,
+      "protein_g": 16.0,
+      "carbohydrates_g": 84.9,
+      "fat_g": 13.4,
+      "fibre_g": 18.1,
+      "sugar_g": 16.5,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegan"
+    ],
+    "known_allergens": [],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 405
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 506
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 607
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 658
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Dry chickpeas rattle against the basket. That little sound is a good reminder to shake them for even browning.",
+    "kitchen_requirements": [
+      [
+        "air-fryer"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-D-302",
+    "name": "Air-Fryer Mustard Salmon and Carrot Batons",
+    "emoji": "🐟",
+    "meal_type": "dinner",
+    "country_of_origin": {
+      "country": "Norway",
+      "flag_emoji": "🇳🇴",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Salmon with mustard takes its cue from Scandinavian tables. Roasting the sweet carrots beside the fish brings the whole dish together in one basket.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 8,
+    "cook_time_minutes": 21,
+    "ingredients": [
+      {
+        "ingredient_id": "salmon",
+        "name": "salmon",
+        "quantity": 340,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 340.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "fish"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 208.0,
+          "protein_g": 20.0,
+          "carbohydrates_g": 0.0,
+          "fat_g": 13.0,
+          "fibre_g": 0.0,
+          "sugar_g": 0.0,
+          "sodium_mg": 59.0
+        }
+      },
+      {
+        "ingredient_id": "carrot",
+        "name": "carrot",
+        "quantity": 360,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 360.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 41,
+          "protein_g": 0.9,
+          "carbohydrates_g": 9.6,
+          "fat_g": 0.2,
+          "fibre_g": 2.8,
+          "sugar_g": 4.7,
+          "sodium_mg": 69
+        }
+      },
+      {
+        "ingredient_id": "mustard",
+        "name": "mustard",
+        "quantity": 22,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 22.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "mustard"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 66,
+          "protein_g": 4.4,
+          "carbohydrates_g": 5.8,
+          "fat_g": 4.4,
+          "fibre_g": 3.3,
+          "sugar_g": 2.9,
+          "sodium_mg": 1135
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 12,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 10.93,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      },
+      {
+        "ingredient_id": "lemon",
+        "name": "lemon",
+        "quantity": 45,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 45.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 29,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.3,
+          "fibre_g": 2.8,
+          "sugar_g": 2.5,
+          "sodium_mg": 2
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Cut carrots into slim batons, toss with oil and air-fry at 190 °C for 10 minutes."
+      },
+      {
+        "step": 2,
+        "text": "Brush salmon with mustard, nestle beside the carrots and cook for 8–12 minutes until the thickest part reaches 63 °C. Serve with lemon."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 489.0,
+      "protein_g": 36.4,
+      "carbohydrates_g": 20.0,
+      "fat_g": 28.5,
+      "fibre_g": 6.0,
+      "sugar_g": 9.3,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "pescatarian"
+    ],
+    "known_allergens": [
+      "fish",
+      "mustard"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 391
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 489
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 587
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 636
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Start the carrots first. A raw carrot and a salmon fillet have very different ideas about when dinner is ready.",
+    "kitchen_requirements": [
+      [
+        "air-fryer"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-D-303",
+    "name": "Tunisian Couscous Peppers with Raisins and Almonds",
+    "emoji": "🫑",
+    "meal_type": "dinner",
+    "country_of_origin": {
+      "country": "Tunisia",
+      "flag_emoji": "🇹🇳",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Sweet and savoury accompaniments both have a place with Maghrebi couscous. Here raisins plump in the same steam as the grain before the pepper becomes its serving dish.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 12,
+    "cook_time_minutes": 32,
+    "ingredients": [
+      {
+        "ingredient_id": "bell_pepper",
+        "name": "bell pepper",
+        "quantity": 430,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 430.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 31,
+          "protein_g": 1,
+          "carbohydrates_g": 6,
+          "fat_g": 0.3,
+          "fibre_g": 2.1,
+          "sugar_g": 4.2,
+          "sodium_mg": 4
+        }
+      },
+      {
+        "ingredient_id": "couscous_dry",
+        "name": "couscous dry",
+        "quantity": 150,
+        "unit": "g",
+        "weight_basis": "dry/uncooked",
+        "nutrition_calculation_weight_g": 150.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "wheat_gluten"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 376,
+          "protein_g": 12.8,
+          "carbohydrates_g": 77.4,
+          "fat_g": 0.6,
+          "fibre_g": 5,
+          "sugar_g": 0,
+          "sodium_mg": 10
+        }
+      },
+      {
+        "ingredient_id": "raisins",
+        "name": "raisins",
+        "quantity": 36,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 36.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 299,
+          "protein_g": 3.1,
+          "carbohydrates_g": 79,
+          "fat_g": 0.5,
+          "fibre_g": 3.7,
+          "sugar_g": 59,
+          "sodium_mg": 11
+        }
+      },
+      {
+        "ingredient_id": "almonds",
+        "name": "almonds",
+        "quantity": 35,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 35.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "tree_nuts"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 579,
+          "protein_g": 21.2,
+          "carbohydrates_g": 21.6,
+          "fat_g": 49.9,
+          "fibre_g": 12.5,
+          "sugar_g": 4.4,
+          "sodium_mg": 1
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 14,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 12.76,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      },
+      {
+        "ingredient_id": "lemon",
+        "name": "lemon",
+        "quantity": 45,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 45.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 29,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.3,
+          "fibre_g": 2.8,
+          "sugar_g": 2.5,
+          "sodium_mg": 2
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Halve and seed the peppers. In a heatproof bowl, cover the couscous and raisins with boiling water according to the packet, using a kettle or saucepan. Cover and fluff."
+      },
+      {
+        "step": 2,
+        "text": "Fold in chopped almonds, olive oil and lemon juice. Fill the peppers and bake at 190 °C for 28–32 minutes until tender."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 567.0,
+      "protein_g": 16.3,
+      "carbohydrates_g": 91.0,
+      "fat_g": 16.4,
+      "fibre_g": 11.7,
+      "sugar_g": 21.0,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegan"
+    ],
+    "known_allergens": [
+      "tree_nuts",
+      "wheat_gluten"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 454
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 567
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 680
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 737
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "The raisins soak beside the couscous, so one pour of hot water does two jobs.",
+    "kitchen_requirements": [
+      [
+        "oven"
+      ],
+      [
+        "stove",
+        "kettle"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-D-304",
+    "name": "Harissa Chicken and Potato Tray with Lemon",
+    "emoji": "🍗",
+    "meal_type": "dinner",
+    "country_of_origin": {
+      "country": "Tunisia",
+      "flag_emoji": "🇹🇳",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "A Tunisian tray of chicken and potatoes can go from oven to table in its baking dish. Harissa seasons the juices that catch beneath the wedges.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 12,
+    "cook_time_minutes": 38,
+    "ingredients": [
+      {
+        "ingredient_id": "chicken_breast",
+        "name": "chicken breast",
+        "quantity": 360,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 360.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 120,
+          "protein_g": 22.5,
+          "carbohydrates_g": 0,
+          "fat_g": 2.6,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 45
+        }
+      },
+      {
+        "ingredient_id": "potato",
+        "name": "potato",
+        "quantity": 450,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 450.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 77,
+          "protein_g": 2,
+          "carbohydrates_g": 17,
+          "fat_g": 0.1,
+          "fibre_g": 2.2,
+          "sugar_g": 0.8,
+          "sodium_mg": 6
+        }
+      },
+      {
+        "ingredient_id": "harissa",
+        "name": "harissa",
+        "quantity": 22,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 22.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 105,
+          "protein_g": 2.5,
+          "carbohydrates_g": 12,
+          "fat_g": 5.5,
+          "fibre_g": 3,
+          "sugar_g": 5,
+          "sodium_mg": 1100
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 18,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 16.4,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      },
+      {
+        "ingredient_id": "lemon",
+        "name": "lemon",
+        "quantity": 70,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 70.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 29,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.3,
+          "fibre_g": 2.8,
+          "sugar_g": 2.5,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "garlic",
+        "name": "garlic",
+        "quantity": 8,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 8.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 149,
+          "protein_g": 6.4,
+          "carbohydrates_g": 33,
+          "fat_g": 0.5,
+          "fibre_g": 2.1,
+          "sugar_g": 1,
+          "sodium_mg": 17
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Cut potatoes into wedges and coat with half the oil. Roast at 205 °C for 15 minutes."
+      },
+      {
+        "step": 2,
+        "text": "Cut the chicken into large pieces and toss with harissa, garlic, lemon juice and the remaining oil. Add to the tray and roast until the chicken reaches 74 °C and the potatoes are tender, about 20–25 minutes."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 489.0,
+      "protein_g": 45.9,
+      "carbohydrates_g": 44.1,
+      "fat_g": 13.8,
+      "fibre_g": 6.3,
+      "sugar_g": 3.3,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [],
+    "known_allergens": [],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 391
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 489
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 587
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 636
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "The potatoes get a head start so you can serve roast wedges and juicy chicken at the same time.",
+    "kitchen_requirements": [
+      [
+        "oven"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-D-305",
+    "name": "French-Style Potato and Onion Gratin with Mozzarella",
+    "emoji": "🥔",
+    "meal_type": "dinner",
+    "country_of_origin": {
+      "country": "France",
+      "flag_emoji": "🇫🇷",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "In French cooking the gratin is named for the browned surface. This version puts mozzarella over the milk-softened potato layers so the top can blister.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 15,
+    "cook_time_minutes": 55,
+    "ingredients": [
+      {
+        "ingredient_id": "potato",
+        "name": "potato",
+        "quantity": 550,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 550.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 77,
+          "protein_g": 2,
+          "carbohydrates_g": 17,
+          "fat_g": 0.1,
+          "fibre_g": 2.2,
+          "sugar_g": 0.8,
+          "sodium_mg": 6
+        }
+      },
+      {
+        "ingredient_id": "onion",
+        "name": "onion",
+        "quantity": 140,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 140.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 40,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.1,
+          "fibre_g": 1.7,
+          "sugar_g": 4.2,
+          "sodium_mg": 4
+        }
+      },
+      {
+        "ingredient_id": "milk",
+        "name": "milk",
+        "quantity": 300,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 309.12,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "milk"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 61,
+          "protein_g": 3.2,
+          "carbohydrates_g": 4.8,
+          "fat_g": 3.3,
+          "fibre_g": 0,
+          "sugar_g": 5.1,
+          "sodium_mg": 43
+        }
+      },
+      {
+        "ingredient_id": "mozzarella",
+        "name": "mozzarella",
+        "quantity": 110,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 110.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "milk"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 280,
+          "protein_g": 22.2,
+          "carbohydrates_g": 2.2,
+          "fat_g": 21,
+          "fibre_g": 0,
+          "sugar_g": 1,
+          "sodium_mg": 373
+        }
+      },
+      {
+        "ingredient_id": "garlic",
+        "name": "garlic",
+        "quantity": 5,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 5.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 149,
+          "protein_g": 6.4,
+          "carbohydrates_g": 33,
+          "fat_g": 0.5,
+          "fibre_g": 2.1,
+          "sugar_g": 1,
+          "sodium_mg": 17
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Rub a shallow dish with cut garlic. Slice potatoes and onion very thinly, layer them in the dish and pour over the milk."
+      },
+      {
+        "step": 2,
+        "text": "Cover and bake at 180 °C for 35 minutes. Scatter over torn mozzarella and bake uncovered for another 18–22 minutes, until a knife slides through the potatoes."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 492.0,
+      "protein_g": 23.6,
+      "carbohydrates_g": 62.7,
+      "fat_g": 17.0,
+      "fibre_g": 7.3,
+      "sugar_g": 13.6,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "known_allergens": [
+      "milk"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 394
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 492
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 590
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 640
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "The test for a gratin is underneath the golden top. A knife should slide through the centre with almost no resistance.",
+    "kitchen_requirements": [
+      [
+        "oven"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-L-304",
+    "name": "Japanese Ginger Chicken and Scallion Rice",
+    "emoji": "🍗",
+    "meal_type": "lunch",
+    "country_of_origin": {
+      "country": "Japan",
+      "flag_emoji": "🇯🇵",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Japanese ginger-fried dishes pair a fragrant pan sauce with plain rice. Here the rice catches the last spoonful of the chicken’s ginger glaze.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 10,
+    "cook_time_minutes": 22,
+    "ingredients": [
+      {
+        "ingredient_id": "chicken_breast",
+        "name": "chicken breast",
+        "quantity": 320,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 320.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 120,
+          "protein_g": 22.5,
+          "carbohydrates_g": 0,
+          "fat_g": 2.6,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 45
+        }
+      },
+      {
+        "ingredient_id": "rice_dry",
+        "name": "rice dry",
+        "quantity": 155,
+        "unit": "g",
+        "weight_basis": "dry/uncooked",
+        "nutrition_calculation_weight_g": 155.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 365,
+          "protein_g": 7.1,
+          "carbohydrates_g": 80,
+          "fat_g": 0.7,
+          "fibre_g": 1.3,
+          "sugar_g": 0.1,
+          "sodium_mg": 5
+        }
+      },
+      {
+        "ingredient_id": "spring_onion",
+        "name": "spring onion",
+        "quantity": 45,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 45.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 32,
+          "protein_g": 1.8,
+          "carbohydrates_g": 7.3,
+          "fat_g": 0.2,
+          "fibre_g": 2.6,
+          "sugar_g": 2.3,
+          "sodium_mg": 16
+        }
+      },
+      {
+        "ingredient_id": "ginger",
+        "name": "ginger",
+        "quantity": 13,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 13.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 80,
+          "protein_g": 1.8,
+          "carbohydrates_g": 17.8,
+          "fat_g": 0.8,
+          "fibre_g": 2,
+          "sugar_g": 1.7,
+          "sodium_mg": 13
+        }
+      },
+      {
+        "ingredient_id": "soy_sauce",
+        "name": "soy sauce",
+        "quantity": 24,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 27.77,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "soy",
+          "wheat_gluten"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 53,
+          "protein_g": 8.1,
+          "carbohydrates_g": 4.9,
+          "fat_g": 0.6,
+          "fibre_g": 0.8,
+          "sugar_g": 0.4,
+          "sodium_mg": 5493
+        }
+      },
+      {
+        "ingredient_id": "sunflower_oil",
+        "name": "sunflower oil",
+        "quantity": 12,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 11.07,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Cook the rice. Slice the chicken thinly across the grain and finely grate the ginger."
+      },
+      {
+        "step": 2,
+        "text": "Sear the chicken in oil until cooked through to 74 °C. Add ginger, soy and a little water and toss until glossy. Spoon over rice with sliced scallion."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 544.0,
+      "protein_g": 43.1,
+      "carbohydrates_g": 65.5,
+      "fat_g": 10.4,
+      "fibre_g": 1.8,
+      "sugar_g": 0.8,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [],
+    "known_allergens": [
+      "soy",
+      "wheat_gluten"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 435
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 544
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 653
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 707
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Grate the ginger over the pan or a bowl. The juice left on the grater is part of the seasoning.",
+    "kitchen_requirements": [
+      [
+        "stove"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-L-305",
+    "name": "Turkish Red Lentil and Tomato Soup with Lemon",
+    "emoji": "🥣",
+    "meal_type": "lunch",
+    "country_of_origin": {
+      "country": "Türkiye",
+      "flag_emoji": "🇹🇷",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Turkish lentil soups often arrive with a wedge of lemon. Squeezing it into the bowl at the table lets every diner decide how bright the soup will taste.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 8,
+    "cook_time_minutes": 25,
+    "ingredients": [
+      {
+        "ingredient_id": "red_lentils_dry",
+        "name": "red lentils dry",
+        "quantity": 165,
+        "unit": "g",
+        "weight_basis": "dry/uncooked",
+        "nutrition_calculation_weight_g": 165.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 352,
+          "protein_g": 25.1,
+          "carbohydrates_g": 60,
+          "fat_g": 1.1,
+          "fibre_g": 10.7,
+          "sugar_g": 2,
+          "sodium_mg": 6
+        }
+      },
+      {
+        "ingredient_id": "tomato",
+        "name": "tomato",
+        "quantity": 350,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 350.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 18,
+          "protein_g": 0.9,
+          "carbohydrates_g": 3.9,
+          "fat_g": 0.2,
+          "fibre_g": 1.2,
+          "sugar_g": 2.6,
+          "sodium_mg": 5
+        }
+      },
+      {
+        "ingredient_id": "onion",
+        "name": "onion",
+        "quantity": 110,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 110.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 40,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.1,
+          "fibre_g": 1.7,
+          "sugar_g": 4.2,
+          "sodium_mg": 4
+        }
+      },
+      {
+        "ingredient_id": "carrot",
+        "name": "carrot",
+        "quantity": 110,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 110.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 41,
+          "protein_g": 0.9,
+          "carbohydrates_g": 9.6,
+          "fat_g": 0.2,
+          "fibre_g": 2.8,
+          "sugar_g": 4.7,
+          "sodium_mg": 69
+        }
+      },
+      {
+        "ingredient_id": "cumin",
+        "name": "cumin",
+        "quantity": 3,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 3.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 375,
+          "protein_g": 18,
+          "carbohydrates_g": 44,
+          "fat_g": 22,
+          "fibre_g": 10.5,
+          "sugar_g": 2.3,
+          "sodium_mg": 168
+        }
+      },
+      {
+        "ingredient_id": "lemon",
+        "name": "lemon",
+        "quantity": 60,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 60.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 29,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.3,
+          "fibre_g": 2.8,
+          "sugar_g": 2.5,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 12,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 10.93,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Soften diced onion and carrot in olive oil. Stir in cumin, chopped tomato, rinsed lentils and 800 ml water."
+      },
+      {
+        "step": 2,
+        "text": "Simmer until the lentils break down, about 20 minutes. Whisk the soup or mash with a spoon, then serve with lemon wedges."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 429.0,
+      "protein_g": 24.0,
+      "carbohydrates_g": 70.2,
+      "fat_g": 7.3,
+      "fibre_g": 14.4,
+      "sugar_g": 11.9,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegan"
+    ],
+    "known_allergens": [],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 343
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 429
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 515
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 558
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Split red lentils lose their shape as they soften, so a spoon can do the work of a blender here.",
+    "kitchen_requirements": [
+      [
+        "stove"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-L-306",
+    "name": "Microwave Jacket Potatoes with Chickpeas and Yogurt",
+    "emoji": "🥔",
+    "meal_type": "lunch",
+    "country_of_origin": {
+      "country": "United Kingdom",
+      "flag_emoji": "🇬🇧",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "A British jacket potato gets its name from the skin left around it. This quicker microwave version keeps that edible jacket and a cool yogurt filling.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 7,
+    "cook_time_minutes": 14,
+    "ingredients": [
+      {
+        "ingredient_id": "potato",
+        "name": "potato",
+        "quantity": 500,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 500.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 77,
+          "protein_g": 2,
+          "carbohydrates_g": 17,
+          "fat_g": 0.1,
+          "fibre_g": 2.2,
+          "sugar_g": 0.8,
+          "sodium_mg": 6
+        }
+      },
+      {
+        "ingredient_id": "chickpea_tin",
+        "name": "tinned chickpeas (weigh before draining)",
+        "quantity": 250,
+        "unit": "g",
+        "weight_basis": "net pack including liquid",
+        "nutrition_calculation_weight_g": 162.5,
+        "estimated_grams_per_piece": null,
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 164,
+          "protein_g": 8.9,
+          "carbohydrates_g": 27.4,
+          "fat_g": 2.6,
+          "fibre_g": 7.6,
+          "sugar_g": 4.8,
+          "sodium_mg": 7
+        },
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        }
+      },
+      {
+        "ingredient_id": "plain_yogurt",
+        "name": "plain yogurt",
+        "quantity": 170,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 170.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "milk"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 63,
+          "protein_g": 3.5,
+          "carbohydrates_g": 7,
+          "fat_g": 2.7,
+          "fibre_g": 0,
+          "sugar_g": 7,
+          "sodium_mg": 70
+        }
+      },
+      {
+        "ingredient_id": "spring_onion",
+        "name": "spring onion",
+        "quantity": 25,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 25.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 32,
+          "protein_g": 1.8,
+          "carbohydrates_g": 7.3,
+          "fat_g": 0.2,
+          "fibre_g": 2.6,
+          "sugar_g": 2.3,
+          "sodium_mg": 16
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 10,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 9.11,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Scrub two potatoes and prick the skins several times. Microwave in a microwave-safe dish, turning halfway, until tender throughout, about 9–14 minutes depending on size and wattage."
+      },
+      {
+        "step": 2,
+        "text": "Drain the chickpeas and warm them separately in a covered, vented dish. Split the potatoes and top with chickpeas, yogurt, oil and sliced spring onion."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 424.0,
+      "protein_g": 15.4,
+      "carbohydrates_g": 71.6,
+      "fat_g": 9.2,
+      "fibre_g": 12.0,
+      "sugar_g": 12.1,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "known_allergens": [
+      "milk"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 339
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 424
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 509
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 551
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "The split in a hot potato opens with a gentle squeeze, making room for an impressive mound of filling.",
+    "kitchen_requirements": [
+      [
+        "microwave"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-B-303",
+    "name": "Microwave Tomato and Parsley Egg Cups",
+    "emoji": "🍳",
+    "meal_type": "breakfast",
+    "country_of_origin": {
+      "country": "Tunisia",
+      "flag_emoji": "🇹🇳",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Eggs, parsley and a piece of bread make a familiar Tunisian breakfast. This version borrows those flavours for a kitchen with just a microwave.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 5,
+    "cook_time_minutes": 4,
+    "ingredients": [
+      {
+        "ingredient_id": "egg",
+        "name": "egg",
+        "quantity": 3,
+        "unit": "piece",
+        "weight_basis": "one shell-free egg assumed 50 g edible mass",
+        "nutrition_calculation_weight_g": 150.0,
+        "estimated_grams_per_piece": 50,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "egg"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 143,
+          "protein_g": 12.6,
+          "carbohydrates_g": 0.7,
+          "fat_g": 9.5,
+          "fibre_g": 0,
+          "sugar_g": 0.4,
+          "sodium_mg": 142
+        }
+      },
+      {
+        "ingredient_id": "tomato",
+        "name": "tomato",
+        "quantity": 110,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 110.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 18,
+          "protein_g": 0.9,
+          "carbohydrates_g": 3.9,
+          "fat_g": 0.2,
+          "fibre_g": 1.2,
+          "sugar_g": 2.6,
+          "sodium_mg": 5
+        }
+      },
+      {
+        "ingredient_id": "parsley",
+        "name": "parsley",
+        "quantity": 7,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 7.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 35,
+          "protein_g": 3,
+          "carbohydrates_g": 6,
+          "fat_g": 0.8,
+          "fibre_g": 3,
+          "sugar_g": 0.5,
+          "sodium_mg": 45
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 6,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 5.47,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      },
+      {
+        "ingredient_id": "whole_wheat_bread",
+        "name": "whole wheat bread",
+        "quantity": 100,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 100.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "wheat_gluten"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 247,
+          "protein_g": 13,
+          "carbohydrates_g": 41,
+          "fat_g": 4.2,
+          "fibre_g": 7,
+          "sugar_g": 5,
+          "sodium_mg": 400
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Oil two large microwave-safe mugs. Beat the eggs thoroughly with diced, deseeded tomato and chopped parsley and divide evenly between the mugs."
+      },
+      {
+        "step": 2,
+        "text": "Microwave one at a time in 20-second bursts, stirring after each, until the eggs are fully set. Let stand one minute and serve with bread."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 266.0,
+      "protein_g": 16.6,
+      "carbohydrates_g": 23.4,
+      "fat_g": 12.1,
+      "fibre_g": 4.3,
+      "sugar_g": 4.2,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "known_allergens": [
+      "egg",
+      "wheat_gluten"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 213
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 266
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 319
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 346
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "A mug looks enormous before the eggs go in. The empty space gives them room to puff up.",
+    "kitchen_requirements": [
+      [
+        "microwave"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-S-303",
+    "name": "Warm Microwave Apples with Cinnamon Oat Crumble",
+    "emoji": "🍎",
+    "meal_type": "snack",
+    "country_of_origin": {
+      "country": "United Kingdom",
+      "flag_emoji": "🇬🇧",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "The flavour of a British apple crumble comes from warm fruit and a spiced topping. Here the apple skin holds the filling, with a soft oat centre instead of an oven crust.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 8,
+    "cook_time_minutes": 6,
+    "ingredients": [
+      {
+        "ingredient_id": "apple",
+        "name": "apple",
+        "quantity": 360,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 360.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 52,
+          "protein_g": 0.3,
+          "carbohydrates_g": 13.8,
+          "fat_g": 0.2,
+          "fibre_g": 2.4,
+          "sugar_g": 10.4,
+          "sodium_mg": 1
+        }
+      },
+      {
+        "ingredient_id": "oats",
+        "name": "oats",
+        "quantity": 40,
+        "unit": "g",
+        "weight_basis": "dry/uncooked",
+        "nutrition_calculation_weight_g": 40.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "possible_gluten_cross_contact"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 389,
+          "protein_g": 16.9,
+          "carbohydrates_g": 66.3,
+          "fat_g": 6.9,
+          "fibre_g": 10.6,
+          "sugar_g": 0.9,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "raisins",
+        "name": "raisins",
+        "quantity": 25,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 25.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 299,
+          "protein_g": 3.1,
+          "carbohydrates_g": 79,
+          "fat_g": 0.5,
+          "fibre_g": 3.7,
+          "sugar_g": 59,
+          "sodium_mg": 11
+        }
+      },
+      {
+        "ingredient_id": "cinnamon",
+        "name": "cinnamon",
+        "quantity": 2,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 2.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 247,
+          "protein_g": 4,
+          "carbohydrates_g": 81,
+          "fat_g": 1.2,
+          "fibre_g": 53,
+          "sugar_g": 2.2,
+          "sodium_mg": 10
+        }
+      },
+      {
+        "ingredient_id": "honey",
+        "name": "honey",
+        "quantity": 16,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 16.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 304,
+          "protein_g": 0.3,
+          "carbohydrates_g": 82.4,
+          "fat_g": 0,
+          "fibre_g": 0.2,
+          "sugar_g": 82.1,
+          "sodium_mg": 4
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Halve and core the apples. Mix oats, raisins, cinnamon and honey with a spoonful of water and mound the mixture in the centres."
+      },
+      {
+        "step": 2,
+        "text": "Set in a microwave-safe dish with a splash of water. Cover loosely and microwave until the apples soften, about 4–6 minutes. Stand for one minute."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 236.0,
+      "protein_g": 4.4,
+      "carbohydrates_g": 55.4,
+      "fat_g": 1.8,
+      "fibre_g": 7.4,
+      "sugar_g": 32.9,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "known_allergens": [
+      "possible_gluten_cross_contact"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 189
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 236
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 283
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 307
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "A melon baller or teaspoon can scoop out the core and shape the filling pocket in the same turn.",
+    "kitchen_requirements": [
+      [
+        "microwave"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-L-307",
+    "name": "Chilled Cucumber and Lemon Yogurt Soup",
+    "emoji": "🥒",
+    "meal_type": "lunch",
+    "country_of_origin": {
+      "country": "Greece",
+      "flag_emoji": "🇬🇷",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Cucumber and yogurt are a familiar eastern Mediterranean pairing. Letting that pairing flow into a bowl makes a cool summer lunch.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 9,
+    "cook_time_minutes": 0,
+    "ingredients": [
+      {
+        "ingredient_id": "cucumber",
+        "name": "cucumber",
+        "quantity": 450,
+        "unit": "g",
+        "weight_basis": "raw, edible portion",
+        "nutrition_calculation_weight_g": 450.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 15,
+          "protein_g": 0.7,
+          "carbohydrates_g": 3.6,
+          "fat_g": 0.1,
+          "fibre_g": 0.5,
+          "sugar_g": 1.7,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "plain_yogurt",
+        "name": "plain yogurt",
+        "quantity": 290,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 290.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "milk"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 63,
+          "protein_g": 3.5,
+          "carbohydrates_g": 7,
+          "fat_g": 2.7,
+          "fibre_g": 0,
+          "sugar_g": 7,
+          "sodium_mg": 70
+        }
+      },
+      {
+        "ingredient_id": "lemon",
+        "name": "lemon",
+        "quantity": 45,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 45.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 29,
+          "protein_g": 1.1,
+          "carbohydrates_g": 9.3,
+          "fat_g": 0.3,
+          "fibre_g": 2.8,
+          "sugar_g": 2.5,
+          "sodium_mg": 2
+        }
+      },
+      {
+        "ingredient_id": "parsley",
+        "name": "parsley",
+        "quantity": 12,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 12.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 35,
+          "protein_g": 3,
+          "carbohydrates_g": 6,
+          "fat_g": 0.8,
+          "fibre_g": 3,
+          "sugar_g": 0.5,
+          "sodium_mg": 45
+        }
+      },
+      {
+        "ingredient_id": "olive_oil",
+        "name": "olive oil",
+        "quantity": 12,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 10.93,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 884,
+          "protein_g": 0,
+          "carbohydrates_g": 0,
+          "fat_g": 100,
+          "fibre_g": 0,
+          "sugar_g": 0,
+          "sodium_mg": 0
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Peel stripes from the cucumber skin. Reserve a handful of fine dice for serving."
+      },
+      {
+        "step": 2,
+        "text": "Blend the rest with yogurt, parsley, lemon juice, olive oil and a little cold water. Serve cold with the cucumber dice on top."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 182.0,
+      "protein_g": 7.1,
+      "carbohydrates_g": 20.7,
+      "fat_g": 9.7,
+      "fibre_g": 1.9,
+      "sugar_g": 14.6,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "known_allergens": [
+      "milk"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 146
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 182
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 218
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 237
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Leaving stripes of peel gives the soup its pale green flecks without any colouring.",
+    "kitchen_requirements": [
+      [
+        "blender"
+      ]
+    ]
+  },
+  {
+    "recipe_id": "WEL-S-304",
+    "name": "Cocoa Peanut Butter and Date Shake",
+    "emoji": "🥜",
+    "meal_type": "snack",
+    "country_of_origin": {
+      "country": "United States",
+      "flag_emoji": "🇺🇸",
+      "association_not_exclusive_birthplace": true
+    },
+    "cultural_background": {
+      "paragraph": "Peanut butter and chocolate are a familiar American pairing. Tunisian dates bring their own caramel sweetness to this cold version.",
+      "verification_status": "original_editorial_adaptation",
+      "source_ids": [],
+      "source_urls": []
+    },
+    "serving_size": {
+      "description": "One of two equal portions.",
+      "fraction_of_batch": 0.5,
+      "prepared_weight_g": null
+    },
+    "prep_time_minutes": 6,
+    "cook_time_minutes": 0,
+    "ingredients": [
+      {
+        "ingredient_id": "milk",
+        "name": "milk",
+        "quantity": 380,
+        "unit": "ml",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 391.55,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "milk"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 61,
+          "protein_g": 3.2,
+          "carbohydrates_g": 4.8,
+          "fat_g": 3.3,
+          "fibre_g": 0,
+          "sugar_g": 5.1,
+          "sodium_mg": 43
+        }
+      },
+      {
+        "ingredient_id": "peanut_butter",
+        "name": "peanut butter",
+        "quantity": 38,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 38.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [
+          "peanut"
+        ],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 588,
+          "protein_g": 25,
+          "carbohydrates_g": 20,
+          "fat_g": 50,
+          "fibre_g": 6,
+          "sugar_g": 9.2,
+          "sodium_mg": 450
+        }
+      },
+      {
+        "ingredient_id": "cocoa_powder",
+        "name": "cocoa powder",
+        "quantity": 12,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 12.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 228,
+          "protein_g": 19.6,
+          "carbohydrates_g": 57.9,
+          "fat_g": 13.7,
+          "fibre_g": 33.2,
+          "sugar_g": 1.8,
+          "sodium_mg": 21
+        }
+      },
+      {
+        "ingredient_id": "dates",
+        "name": "dates",
+        "quantity": 58,
+        "unit": "g",
+        "weight_basis": "as sold or ready to use",
+        "nutrition_calculation_weight_g": 58.0,
+        "estimated_grams_per_piece": null,
+        "catalogue_match": {
+          "status": "reviewed_matches_resolved_at_runtime"
+        },
+        "substitutions": [],
+        "known_allergens": [],
+        "source_id": "USDA_FDC_PROXY_2026",
+        "reference_nutrients_per_100g": {
+          "calories_kcal": 282,
+          "protein_g": 2.5,
+          "carbohydrates_g": 75,
+          "fat_g": 0.4,
+          "fibre_g": 8,
+          "sugar_g": 63,
+          "sodium_mg": 2
+        }
+      }
+    ],
+    "instructions": [
+      {
+        "step": 1,
+        "text": "Pit and chop the dates, then let them soften briefly in a little of the measured milk."
+      },
+      {
+        "step": 2,
+        "text": "Blend with the remaining milk, cocoa and peanut butter until smooth. Add cold water if you prefer a thinner shake."
+      }
+    ],
+    "nutrition_per_serving": {
+      "calories_kcal": 327.0,
+      "protein_g": 12.9,
+      "carbohydrates_g": 38.4,
+      "fat_g": 16.9,
+      "fibre_g": 5.5,
+      "sugar_g": 30.1,
+      "sodium_mg": null,
+      "status": "illustrative_unverified_estimate",
+      "basis": "One of two equal portions"
+    },
+    "dietary_tags": [
+      "vegetarian"
+    ],
+    "known_allergens": [
+      "milk",
+      "peanut"
+    ],
+    "allergen_uncertainty": "Check the actual product labels and cross-contact information.",
+    "goal_tags": [],
+    "suggested_portions": {
+      "weight_loss": {
+        "applies": true,
+        "servings_of_base_portion": 0.8,
+        "suggested_fraction_of_batch": 0.4,
+        "estimated_calories_kcal": 262
+      },
+      "maintenance": {
+        "applies": true,
+        "servings_of_base_portion": 1,
+        "suggested_fraction_of_batch": 0.5,
+        "estimated_calories_kcal": 327
+      },
+      "weight_gain": {
+        "applies": true,
+        "servings_of_base_portion": 1.2,
+        "suggested_fraction_of_batch": 0.6,
+        "estimated_calories_kcal": 392
+      },
+      "bulking": {
+        "applies": true,
+        "servings_of_base_portion": 1.3,
+        "suggested_fraction_of_batch": 0.65,
+        "estimated_calories_kcal": 425
+      }
+    },
+    "uncertainties": [
+      "Nutrition and edible yields are estimates. Packaged legumes are priced by their net weight before draining."
+    ],
+    "editorial_status": "draft_requires_nutrition_and_allergen_review",
+    "review_status": "draft",
+    "catalogue_mapping_status": "runtime_reviewed_grocery_links",
+    "schema_version": "1.0.0",
+    "yield": {
+      "servings": 2,
+      "description": "Two equal portions"
+    },
+    "fun_fact": "Cocoa tends to float on milk. Add it between the dates and peanut butter to keep it in the blender instead of on the lid.",
+    "kitchen_requirements": [
+      [
+        "blender"
+      ]
+    ]
+  }
+]

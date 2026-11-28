@@ -1,0 +1,1226 @@
+[
+  {
+    "id": "2800449000000",
+    "store": "Carrefour",
+    "name": "Épinard",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/epinard-2800449000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "spinach",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 3450,
+    "observedAt": "2026-11-27",
+    "increment": 100,
+    "minQuantity": 100
+  },
+  {
+    "id": "2822135000000",
+    "store": "Carrefour",
+    "name": "Champignon entier",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/champignon-entier-2822135000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "mushroom",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 20600,
+    "observedAt": "2026-11-27",
+    "increment": 250,
+    "minQuantity": 250
+  },
+  {
+    "id": "2828655000000",
+    "store": "Carrefour",
+    "name": "Olives noires dénoyautées",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/olives-noires-denoyautees-2828655000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "olives",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 12900,
+    "observedAt": "2026-11-27",
+    "increment": 50,
+    "minQuantity": 50
+  },
+  {
+    "id": "2820003000000",
+    "store": "Carrefour",
+    "name": "Beurre extra fin",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/beurre-extra-fin-2820003000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "butter",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 45300,
+    "observedAt": "2026-11-27",
+    "increment": 200,
+    "minQuantity": 200
+  },
+  {
+    "id": "8436552520901",
+    "store": "Carrefour",
+    "name": "Filet de pangasius",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 800,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/filet-de-pangasius-8436552520901.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "white_fish",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Reviewed as sold. Carrefour package label: Le sachet de 800g."
+      }
+    ],
+    "millimes": 21410,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191451000382",
+    "store": "Carrefour",
+    "name": "Basilic en barquette",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 50,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/basilic-en-barquette-6191451000382.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "basil",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Reviewed as sold. Carrefour package label: La barquette de 50g."
+      }
+    ],
+    "millimes": 2300,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6194004001270",
+    "store": "Carrefour",
+    "name": "Tahina 100% pâte de sésame",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/tahina-100-pate-de-sesame-6194004001270.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "tahini",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Reviewed as sold. Carrefour package label: La boite de 500g."
+      }
+    ],
+    "millimes": 12850,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2828145000000",
+    "store": "Carrefour",
+    "name": "Curcuma moulu",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/curcuma-moulu-2828145000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "turmeric",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 15500,
+    "observedAt": "2026-11-27",
+    "increment": 100,
+    "minQuantity": 100
+  },
+  {
+    "id": "2828569000000",
+    "store": "Carrefour",
+    "name": "Cacahuètes décortiquées",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/cacahuetes-decortiquees-2828569000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "peanuts",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 10850,
+    "observedAt": "2026-11-27",
+    "increment": 100,
+    "minQuantity": 100
+  },
+  {
+    "id": "93856990014",
+    "store": "Carrefour",
+    "name": "Lait de coco",
+    "category": "Groceries",
+    "unit": "ml",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/lait-de-coco-93856990014.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "coconut_milk",
+        "unit": "ml",
+        "basis": "as sold or ready to use",
+        "evidence": "Reviewed as sold. Carrefour package label: La boîte de 400ml."
+      }
+    ],
+    "millimes": 15940,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2054540003777",
+    "store": "Carrefour",
+    "name": "Baguette à la semoule",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 200,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/baguette-a-la-semoule-2054540003777.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "baguette",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Reviewed as sold. Carrefour package label: <p>La baguette de 200g</p>."
+      }
+    ],
+    "millimes": 800,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "93856998553",
+    "store": "Carrefour",
+    "name": "Nouilles de riz 'Rice Stick' 5mm",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 375,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/nouilles-de-riz-rice-stick-5mm-93856998553.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "rice_noodles_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Reviewed as sold. Carrefour package label: Le sachet de 375g."
+      }
+    ],
+    "millimes": 11990,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "8437011503138",
+    "store": "Carrefour",
+    "name": "Tortillas de farine",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 320,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/tortillas-de-farine-8437011503138.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "wheat_tortilla",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Reviewed as sold. Carrefour package label: Le paquet de 320g."
+      }
+    ],
+    "millimes": 9990,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191585702404",
+    "store": "Carrefour",
+    "name": "Fromage à tartiner nature",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 130,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/fromage-a-tartiner-nature-6191585702404.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "cream_cheese",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Reviewed as sold. Carrefour package label: La barquette de 130g."
+      }
+    ],
+    "millimes": 5090,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2822712000000",
+    "store": "Carrefour",
+    "name": "Cardamome",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/cardamome-2822712000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "cardamom",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 220500,
+    "observedAt": "2026-11-27",
+    "increment": 100,
+    "minQuantity": 100
+  },
+  {
+    "id": "2856271000000",
+    "store": "Carrefour",
+    "name": "Radis rose",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/radis-rose-2856271000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "radish",
+        "unit": "g",
+        "basis": "raw, edible portion",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 1725,
+    "observedAt": "2026-11-27",
+    "increment": 250,
+    "minQuantity": 250
+  },
+  {
+    "id": "6194003361061",
+    "store": "Carrefour",
+    "name": "Langue d'oiseau",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/langue-d-oiseau-6194003361061.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "orzo_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Reviewed as sold. Carrefour package label: Le paquet de 500g."
+      }
+    ],
+    "millimes": 410,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2825826000000",
+    "store": "Carrefour",
+    "name": "Mloukhia Tunisienne / Corète Extra",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/mloukhia-tunisienne-corete-extra-2825826000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "mloukhiya_powder",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 11900,
+    "observedAt": "2026-11-27",
+    "increment": 100,
+    "minQuantity": 100
+  },
+  {
+    "id": "2812856000000",
+    "store": "Carrefour",
+    "name": "Abricots séchés",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/abricots-seches-2812856000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "dried_apricot",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 60000,
+    "observedAt": "2026-11-27",
+    "increment": 100,
+    "minQuantity": 100
+  },
+  {
+    "id": "2828176000000",
+    "store": "Carrefour",
+    "name": "Noisettes décortiquées",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/noisettes-decortiquees-2828176000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "hazelnuts",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 60000,
+    "observedAt": "2026-11-27",
+    "increment": 100,
+    "minQuantity": 100
+  },
+  {
+    "id": "6191402803048",
+    "store": "Carrefour",
+    "name": "Amidon de maïs",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 75,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/amidon-de-mais-6191402803048.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "cornstarch",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Reviewed as sold. Carrefour package label: Le paquet de 75g."
+      }
+    ],
+    "millimes": 1600,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "93856996627",
+    "store": "Carrefour",
+    "name": "Galette de riz - 22cm",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 375,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/galette-de-riz-22cm-93856996627.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "rice_paper",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Reviewed as sold. Carrefour package label: Le sachet de 375g."
+      }
+    ],
+    "millimes": 21490,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6194003320099",
+    "store": "Carrefour",
+    "name": "Nouilles n°2",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 500,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/nouilles-n-2-6194003320099.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "wheat_noodles_dry",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Reviewed as sold. Carrefour package label: Le paquet de 500g."
+      }
+    ],
+    "millimes": 410,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2022220010025",
+    "store": "Carrefour",
+    "name": "Chou vert",
+    "category": "Groceries",
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/chou-vert-2022220010025.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "cabbage_head",
+        "unit": "piece",
+        "basis": "whole head as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: La pièce."
+      }
+    ],
+    "millimes": 2300,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2022144800009",
+    "store": "Carrefour",
+    "name": "Laitue",
+    "category": "Groceries",
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/laitue-2022144800009.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "lettuce_head",
+        "unit": "piece",
+        "basis": "whole head as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: La pièce."
+      }
+    ],
+    "millimes": 1150,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2022220049797",
+    "store": "Carrefour",
+    "name": "Avocat petit calibre",
+    "category": "Groceries",
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/avocat-petit-calibre-2022220049797.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "avocado_small",
+        "unit": "piece",
+        "basis": "whole fruit as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: La pièce."
+      }
+    ],
+    "millimes": 6900,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2022220010018",
+    "store": "Carrefour",
+    "name": "Chou fleur",
+    "category": "Groceries",
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/chou-fleur-2022220010018.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "cauliflower_head",
+        "unit": "piece",
+        "basis": "whole head as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: La pièce."
+      }
+    ],
+    "millimes": 2875,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2022220016539",
+    "store": "Carrefour",
+    "name": "Céleri",
+    "category": "Groceries",
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/celeri-2022220016539.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "celery_bunch",
+        "unit": "piece",
+        "basis": "whole bunch as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: La botte."
+      }
+    ],
+    "millimes": 690,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2056560002471",
+    "store": "Carrefour",
+    "name": "Menthe fraiche",
+    "category": "Groceries",
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/menthe-fraiche-2056560002471.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "mint_bunch",
+        "unit": "piece",
+        "basis": "whole bunch as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: La botte."
+      }
+    ],
+    "millimes": 570,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2056835000003",
+    "store": "Carrefour",
+    "name": "Coriandre",
+    "category": "Groceries",
+    "unit": "piece",
+    "quantity": 1,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/coriandre-2056835000003.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "cilantro_bunch",
+        "unit": "piece",
+        "basis": "whole bunch as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: La pièce."
+      }
+    ],
+    "millimes": 1150,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191441100016",
+    "store": "Carrefour",
+    "name": "Feuilles de brick",
+    "category": "Groceries",
+    "unit": "piece",
+    "quantity": 5,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/feuilles-de-brick-6191441100016.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "brick_sheet",
+        "unit": "piece",
+        "basis": "individual pastry sheet",
+        "evidence": "Reviewed as sold. Carrefour package label: Le paquet de 5 pièces."
+      }
+    ],
+    "millimes": 1150,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "8435434304318",
+    "store": "Carrefour",
+    "name": "Petits pois fins",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/petits-pois-fins-8435434304318.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "peas_frozen",
+        "unit": "g",
+        "basis": "frozen as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: Le sachet de 400g."
+      }
+    ],
+    "millimes": 8940,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "8436541318144",
+    "store": "Carrefour",
+    "name": "Haricots verts surgelés",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/haricots-verts-surgeles-8436541318144.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "beans_frozen",
+        "unit": "g",
+        "basis": "frozen as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: Le sachet de 400g."
+      }
+    ],
+    "millimes": 6390,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "5413408122109",
+    "store": "Carrefour",
+    "name": "Fraises congelées",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 450,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/fraises-congelees-5413408122109.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "berries_frozen",
+        "unit": "g",
+        "basis": "frozen as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: Le sachet de 450g."
+      }
+    ],
+    "millimes": 15990,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2821672000000",
+    "store": "Carrefour",
+    "name": "Grana Padano",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/grana-padano-2821672000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "grana",
+        "unit": "g",
+        "basis": "as sold or ready to use",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 179500,
+    "observedAt": "2026-11-27",
+    "increment": 100,
+    "minQuantity": 100
+  },
+  {
+    "id": "6194021199981",
+    "store": "Carrefour",
+    "name": "Chapelure",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 200,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/chapelure-6194021199981.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "breadcrumbs",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Reviewed as sold. Carrefour package label: Le sachet de 200g."
+      }
+    ],
+    "millimes": 1590,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6194006261139",
+    "store": "Carrefour",
+    "name": "Pulpe de tomates 100% naturel Tomacoulis",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/pulpe-de-tomates-100-naturel-tomacoulis-6194006261139.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "tomato_pulp",
+        "unit": "g",
+        "basis": "net packaged weight",
+        "evidence": "Reviewed as sold. Carrefour package label: La boite de 400g."
+      }
+    ],
+    "millimes": 2100,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6194029101115",
+    "store": "Carrefour",
+    "name": "Filet de thon au naturel",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 200,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/filet-de-thon-au-naturel-6194029101115.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "tuna_jar",
+        "unit": "g",
+        "basis": "net pack including liquid",
+        "evidence": "Reviewed as sold. Carrefour package label: La bocal de 200g."
+      }
+    ],
+    "millimes": 11490,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191460400845",
+    "store": "Carrefour",
+    "name": "Pois chiches",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/pois-chiches-6191460400845.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "chickpea_tin",
+        "unit": "g",
+        "basis": "net pack including liquid",
+        "evidence": "Reviewed as sold. Carrefour package label: La boite de 400g."
+      }
+    ],
+    "millimes": 4820,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191460400227",
+    "store": "Carrefour",
+    "name": "Haricots blancs",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/haricots-blancs-6191460400227.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "white_bean_tin",
+        "unit": "g",
+        "basis": "net pack including liquid",
+        "evidence": "Reviewed as sold. Carrefour package label: La boite de 400g."
+      }
+    ],
+    "millimes": 5360,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191460400210",
+    "store": "Carrefour",
+    "name": "Haricots rouges",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/haricots-rouges-6191460400210.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "kidney_tin",
+        "unit": "g",
+        "basis": "net pack including liquid",
+        "evidence": "Reviewed as sold. Carrefour package label: La boite de 400g."
+      }
+    ],
+    "millimes": 5490,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191460400883",
+    "store": "Carrefour",
+    "name": "Fèves cuites grosses graines",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 400,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/feves-cuites-grosses-graines-6191460400883.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "fava_tin",
+        "unit": "g",
+        "basis": "net pack including liquid",
+        "evidence": "Reviewed as sold. Carrefour package label: La boite de 400g."
+      }
+    ],
+    "millimes": 5100,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191460401224",
+    "store": "Carrefour",
+    "name": "Sardines à l'huile d'olive",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 110,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/sardines-a-l-huile-d-olive-6191460401224.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "sardine_tin",
+        "unit": "g",
+        "basis": "net pack including oil",
+        "evidence": "Reviewed as sold. Carrefour package label: La boîte de 110g."
+      }
+    ],
+    "millimes": 2950,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191460400821",
+    "store": "Carrefour",
+    "name": "Maïs doux",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 340,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/mais-doux-6191460400821.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "corn_tin",
+        "unit": "g",
+        "basis": "net pack including liquid",
+        "evidence": "Reviewed as sold. Carrefour package label: La boite de 340g."
+      }
+    ],
+    "millimes": 7200,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "2400938000000",
+    "store": "Carrefour",
+    "name": "Haut de cuisse",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/haut-de-cuisse-2400938000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "thigh_bone_in",
+        "unit": "g",
+        "basis": "raw bone-in purchase weight",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 16390,
+    "observedAt": "2026-11-27",
+    "increment": 500,
+    "minQuantity": 500
+  },
+  {
+    "id": "2824108000000",
+    "store": "Carrefour",
+    "name": "Escalope de dinde",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/escalope-de-dinde-2824108000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "turkey_cutlet",
+        "unit": "g",
+        "basis": "raw boneless as sold",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 19300,
+    "observedAt": "2026-11-27",
+    "increment": 500,
+    "minQuantity": 500
+  },
+  {
+    "id": "2800732000000",
+    "store": "Carrefour",
+    "name": "Filet de veau",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/filet-de-veau-2800732000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "veal_fillet",
+        "unit": "g",
+        "basis": "raw boneless as sold",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 79000,
+    "observedAt": "2026-11-27",
+    "increment": 500,
+    "minQuantity": 500
+  },
+  {
+    "id": "2800186000000",
+    "store": "Carrefour",
+    "name": "Daurade d'élevage",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/daurade-d-elevage-2800186000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "bream_whole",
+        "unit": "g",
+        "basis": "raw whole fish",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 15990,
+    "observedAt": "2026-11-27",
+    "increment": 500,
+    "minQuantity": 500
+  },
+  {
+    "id": "2800086000000",
+    "store": "Carrefour",
+    "name": "Maquereau",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/maquereau-2800086000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "mackerel_whole",
+        "unit": "g",
+        "basis": "raw whole fish",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 9990,
+    "observedAt": "2026-11-27",
+    "increment": 500,
+    "minQuantity": 500
+  },
+  {
+    "id": "2800119000000",
+    "store": "Carrefour",
+    "name": "Grenades moyen calibre",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "by-weight",
+    "url": "https://www.carrefour.tn/grenades-moyen-calibre-2800119000000.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "pomegranate_whole",
+        "unit": "g",
+        "basis": "whole fruit as sold",
+        "evidence": "Retailer lists loose goods by kg with a specified order increment."
+      }
+    ],
+    "millimes": 2875,
+    "observedAt": "2026-11-27",
+    "increment": 500,
+    "minQuantity": 500
+  },
+  {
+    "id": "6191575100463",
+    "store": "Carrefour",
+    "name": "Ketchup",
+    "category": "Groceries",
+    "unit": "ml",
+    "quantity": 450,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/ketchup-6191575100463.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "ketchup_ml",
+        "unit": "ml",
+        "basis": "as sold by volume",
+        "evidence": "Reviewed as sold. Carrefour package label: Le flacon de 450ml."
+      }
+    ],
+    "millimes": 6960,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191547201297",
+    "store": "Carrefour",
+    "name": "Popcorn au sel",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 60,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/popcorn-au-sel-6191547201297.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "popped_corn",
+        "unit": "g",
+        "basis": "popped, as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: Le paquet de 60g."
+      }
+    ],
+    "millimes": 2170,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6191453400234",
+    "store": "Carrefour",
+    "name": "Figues séchées DJEBBA",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 190,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/figues-sechees-djebba-6191453400234.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "fig_dried",
+        "unit": "g",
+        "basis": "dried as sold",
+        "evidence": "Reviewed as sold. Carrefour package label: Le paquet de 190g."
+      }
+    ],
+    "millimes": 11990,
+    "observedAt": "2026-11-27"
+  },
+  {
+    "id": "6194011714101",
+    "store": "Carrefour",
+    "name": "Orge perlée",
+    "category": "Groceries",
+    "unit": "g",
+    "quantity": 1000,
+    "sale": "pack",
+    "url": "https://www.carrefour.tn/orge-perlee-6194011714101.html",
+    "location": "Carrefour Tunisia online storefront (default store view)",
+    "availability": "Listed in stock when checked",
+    "ingredients": [
+      {
+        "ingredientId": "pearl_barley",
+        "unit": "g",
+        "basis": "dry/uncooked",
+        "evidence": "Reviewed as sold. Carrefour package label: Le paquet de 1Kg."
+      }
+    ],
+    "millimes": 3700,
+    "observedAt": "2026-11-27"
+  }
+]
