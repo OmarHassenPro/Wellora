@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
-import { Overlay } from "react-bootstrap";
 import { useApp } from "../context/AppContext";
 import {
   Brand,
@@ -8,7 +7,7 @@ import {
   Field,
   Icon,
   Intro,
-  WorkingStatus,
+  PandaMessage,
 } from "../components/UI";
 import ThemeControl from "../components/ThemeControl";
 import { RecipeDetails } from "../components/RecipeDetails";
@@ -56,6 +55,13 @@ const toolkit = [
       "Add your weight and a note at each check-in. Switch between a month and three months to see how your trend changes.",
   },
 ];
+const usernameFeedback = {
+  checking: ["thinking", "Checking username…"],
+  available: ["happy", "Username available."],
+  taken: ["sad", "That username is already taken."],
+  invalid: ["worried", usernameHint],
+  unavailable: ["worried", "Availability will be checked when you sign up."],
+};
 function AccountDialog({ mode, changeMode, close }) {
   const { login, register } = useApp();
   const [values, setValues] = useState({
@@ -76,17 +82,15 @@ function AccountDialog({ mode, changeMode, close }) {
   const recovery = mode === "recover";
   const candidate = values.username.trim().toLowerCase();
   const validUsername = usernamePattern.test(candidate);
-  const usernameStatus =
-    usernameCheck?.candidate === candidate ? usernameCheck.status : "checking";
-  const checkingName =
-    signingUp && validUsername && usernameStatus === "checking";
-  const usernameError =
-    candidate &&
-    (!validUsername
-      ? usernameHint
-      : usernameStatus === "taken"
-        ? "That username is already taken."
-        : "");
+  const usernameStatus = !validUsername
+    ? "invalid"
+    : usernameCheck?.candidate === candidate
+      ? usernameCheck.status
+      : "checking";
+  const checkingName = signingUp && usernameStatus === "checking";
+  const invalidName =
+    Boolean(candidate) && ["invalid", "taken"].includes(usernameStatus);
+  const [expression, usernameMessage] = usernameFeedback[usernameStatus];
   useEffect(() => {
     if (!signingUp || !validUsername) return;
     const controller = new AbortController();
@@ -121,7 +125,7 @@ function AccountDialog({ mode, changeMode, close }) {
   });
   async function submit(event) {
     event.preventDefault();
-    if (busy || (signingUp && (checkingName || usernameError))) return;
+    if (busy || (signingUp && (checkingName || invalidName))) return;
     setBusy(true);
     setError("");
     try {
@@ -181,37 +185,21 @@ function AccountDialog({ mode, changeMode, close }) {
               autoComplete="username"
               minLength={3}
               maxLength={30}
-              aria-invalid={Boolean(usernameError)}
-              aria-describedby="signup-username-status"
+              aria-invalid={invalidName}
+              aria-describedby={
+                candidate ? "signup-username-status" : undefined
+              }
               {...fieldProps("username")}
               hint={
-                checkingName ? (
-                  <WorkingStatus
-                    mascot
+                candidate && (
+                  <PandaMessage
+                    expression={expression}
+                    size={32}
                     id="signup-username-status"
-                    className="username-check"
+                    className={`username-feedback ${usernameStatus}`}
                   >
-                    Checking username…
-                  </WorkingStatus>
-                ) : (
-                  <span
-                    id="signup-username-status"
-                    role="status"
-                    className={
-                      usernameError
-                        ? "field-error"
-                        : usernameStatus === "available" && validUsername
-                          ? "username-available"
-                          : ""
-                    }
-                  >
-                    {usernameError ||
-                      (usernameStatus === "available" && validUsername
-                        ? "Username available."
-                        : usernameStatus === "unavailable" && validUsername
-                          ? "Availability will be checked when you sign up."
-                          : "")}
-                  </span>
+                    {usernameMessage}
+                  </PandaMessage>
                 )
               }
             />
@@ -282,9 +270,7 @@ function AccountDialog({ mode, changeMode, close }) {
         )}
         <button
           className="landing-primary account-submit"
-          disabled={
-            busy || checkingName || (signingUp && Boolean(usernameError))
-          }
+          disabled={busy || checkingName || (signingUp && invalidName)}
         >
           {busy
             ? "Please wait…"
@@ -358,23 +344,7 @@ export default function Auth() {
       !user && !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const closeIntro = useCallback(() => setIntro(false), []);
-  const [previewButton, setPreviewButton] = useState(null);
-  useEffect(() => {
-    if (!previewButton) return;
-    const dismissOutside = (event) => {
-      if (!previewButton.parentElement?.contains(event.target))
-        setPreviewButton(null);
-    };
-    const dismissOnEscape = (event) => {
-      if (event.key === "Escape") setPreviewButton(null);
-    };
-    document.addEventListener("pointerdown", dismissOutside);
-    document.addEventListener("keydown", dismissOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", dismissOutside);
-      document.removeEventListener("keydown", dismissOnEscape);
-    };
-  }, [previewButton]);
+  const [activeTool, setActiveTool] = useState(null);
   useEffect(() => {
     if (user) return;
     const controller = new AbortController();
@@ -519,7 +489,6 @@ export default function Auth() {
           <div className="toolkit-grid">
             {toolkit.map((tool) => {
               const id = `tool-${tool.id}`;
-              const open = previewButton?.id === id;
               return (
                 <div key={tool.id} className="tool-item">
                   <button
@@ -527,17 +496,9 @@ export default function Auth() {
                     className="tool-card"
                     id={id}
                     aria-labelledby={`${id}-title`}
-                    aria-describedby={
-                      open ? `${id}-summary ${id}-preview` : `${id}-summary`
-                    }
-                    aria-expanded={open}
-                    aria-controls={open ? `${id}-preview` : undefined}
-                    onBlur={(event) => {
-                      if (open && event.relatedTarget) setPreviewButton(null);
-                    }}
-                    onClick={(event) =>
-                      setPreviewButton(open ? null : event.currentTarget)
-                    }
+                    aria-describedby={`${id}-summary`}
+                    aria-haspopup="dialog"
+                    onClick={() => setActiveTool(tool)}
                   >
                     <span className={`tool-icon tool-${tool.color}`}>
                       <Icon name={tool.icon} size={22} />
@@ -548,32 +509,6 @@ export default function Auth() {
                       {tool.detail}
                     </span>
                   </button>
-                  {open && (
-                    <Overlay
-                      show
-                      flip
-                      placement="top"
-                      containerPadding={12}
-                      transition={false}
-                      target={previewButton}
-                      container={previewButton.parentElement}
-                    >
-                      {({ ref, style, hasDoneInitialMeasure }) => (
-                        <div
-                          ref={ref}
-                          style={{
-                            ...style,
-                            visibility: hasDoneInitialMeasure
-                              ? "visible"
-                              : "hidden",
-                          }}
-                          className="tool-preview"
-                        >
-                          <p id={`${id}-preview`}>{tool.preview}</p>
-                        </div>
-                      )}
-                    </Overlay>
-                  )}
                 </div>
               );
             })}
@@ -587,6 +522,23 @@ export default function Auth() {
           Sign in <Icon name="arrow" size={14} />
         </button>
       </footer>
+      {activeTool && (
+        <Dialog
+          show
+          title={activeTool.title}
+          onHide={() => setActiveTool(null)}
+          className="toolkit-preview-modal"
+          descriptionId="toolkit-preview-description"
+          tapToDismiss
+        >
+          <div className="toolkit-preview">
+            <span className={`tool-icon tool-${activeTool.color}`}>
+              <Icon name={activeTool.icon} size={26} />
+            </span>
+            <p id="toolkit-preview-description">{activeTool.preview}</p>
+          </div>
+        </Dialog>
+      )}
       {mode && (
         <AccountDialog
           mode={mode}

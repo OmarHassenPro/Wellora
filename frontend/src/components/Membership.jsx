@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { proPlans } from "../data/plans";
-import { Dialog, Field, Icon, Pill } from "./UI";
+import { Dialog, Field, Icon, Panda, Pill } from "./UI";
 
 const featureLinks = {
   "/recipes": "Back to Recipes",
@@ -175,12 +175,7 @@ export default function Membership() {
           ) : (
             <div className="membership-options">
               <div className="membership-hero">
-                <img
-                  src="/brand/coach-panda.webp"
-                  alt=""
-                  width="68"
-                  height="68"
-                />
+                <Panda expression="happy" size={68} />
                 <div>
                   <h3>What Pro adds</h3>
                   <p>Up to twice your daily AI allowance.</p>

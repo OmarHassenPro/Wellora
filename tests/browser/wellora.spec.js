@@ -119,7 +119,7 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
   ).toBeDisabled();
 });
 
-test("the sign-in toolkit previews open only when a card is activated", async ({
+test("the sign-in toolkit opens a centered dialog only on activation", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -129,33 +129,41 @@ test("the sign-in toolkit previews open only when a card is activated", async ({
     exact: true,
   });
   const shopping = page.getByRole("button", { name: "Shopping & pantry" });
-  const preview = page.locator(".tool-preview");
+  const preview = page.getByRole("dialog");
   await expect(page.getByText(/for adults|18\+/i)).toHaveCount(0);
   await planner.hover();
   await expect(preview).toHaveCount(0);
   await planner.click();
-  await expect(preview).toContainText("four servings");
-  await expect(planner).toHaveAttribute("aria-expanded", "true");
-  await shopping.hover();
-  await expect(preview).toContainText("four servings");
-  await shopping.click();
-  await expect(preview).toContainText("remaining 400 g");
-  await shopping.click();
+  await expect(preview).toHaveAccessibleName("Meal planner");
+  await expect(preview).toHaveAccessibleDescription(/four servings/);
+  await expect(preview.locator(".modal-content")).toBeInViewport({ ratio: 1 });
+  const placement = await preview
+    .locator(".modal-content")
+    .evaluate((modal) => {
+      const { top, height, left, width } = modal.getBoundingClientRect();
+      return {
+        vertical: Math.abs(top + height / 2 - innerHeight / 2),
+        horizontal: Math.abs(left + width / 2 - innerWidth / 2),
+      };
+    });
+  expect(placement.vertical).toBeLessThan(3);
+  expect(placement.horizontal).toBeLessThan(3);
+  await page.mouse.click(12, 12);
   await expect(preview).toHaveCount(0);
-  await page.getByRole("button", { name: /View recipe for/ }).focus();
-  await page.keyboard.press("Tab");
   await expect(planner).toBeFocused();
-  await expect(preview).toHaveCount(0);
+
   await page.keyboard.press("Tab");
   await expect(shopping).toBeFocused();
   await expect(preview).toHaveCount(0);
   await page.keyboard.press("Enter");
-  await expect(shopping).toHaveAccessibleDescription(/remaining 400 g/);
+  await expect(preview).toHaveAccessibleDescription(/remaining 400 g/);
   await page.keyboard.press("Escape");
   await expect(preview).toHaveCount(0);
   await expect(shopping).toBeFocused();
+
   await page.keyboard.press("Space");
-  await expect(preview).toBeVisible();
+  await preview.getByText(/remaining 400 g/).click();
+  await expect(preview).toHaveCount(0);
 });
 
 test.describe("sign-in on a phone", () => {
@@ -166,24 +174,26 @@ test.describe("sign-in on a phone", () => {
     reducedMotion: "reduce",
   });
 
-  test("tapping a card opens a preview that fits the screen", async ({
+  test("tapping a card opens a dialog that fits the phone screen", async ({
     page,
   }) => {
     await page.goto("/");
     const activity = page.getByRole("button", { name: "Activity tracker" });
     const journal = page.getByRole("button", { name: "Progress journal" });
-    const tip = page.locator(".tool-preview");
+    const preview = page.getByRole("dialog");
     await activity.tap();
-    await expect(tip).toContainText("how many minutes you walked");
+    await expect(preview).toHaveAccessibleDescription(
+      /how many minutes you walked/,
+    );
+    await page.touchscreen.tap(12, 12);
+    await expect(preview).toHaveCount(0);
     await journal.tap();
-    await expect(tip).toContainText("three months");
-    await expect(tip).toBeInViewport({ ratio: 1 });
-    await expect(activity).toHaveAttribute("aria-expanded", "false");
-    await journal.tap();
-    await expect(tip).toHaveCount(0);
-    await journal.tap();
-    await page.getByRole("heading", { name: "Your daily toolkit." }).tap();
-    await expect(tip).toHaveCount(0);
+    await expect(preview).toHaveAccessibleDescription(/three months/);
+    await expect(preview.locator(".modal-content")).toBeInViewport({
+      ratio: 1,
+    });
+    await preview.getByRole("button", { name: "Close" }).tap();
+    await expect(preview).toHaveCount(0);
   });
 });
 
@@ -204,12 +214,21 @@ test("an isolated account can finish setup and use the main features", async ({
   await dialog.getByLabel("First name").fill("Browser");
   const username = dialog.getByLabel("Username");
   await username.fill("AMINE");
-  await expect(dialog.getByText("Checking username…")).toBeVisible();
+  const feedback = dialog.locator("#signup-username-status");
+  await expect(feedback.locator("[data-expression=thinking]")).toBeVisible();
   await expect(
     dialog.getByText("That username is already taken."),
   ).toBeVisible();
+  await expect(feedback.locator("[data-expression=sad]")).toHaveJSProperty(
+    "naturalWidth",
+    256,
+  );
   await username.fill(id);
   await expect(dialog.getByText("Username available.")).toBeVisible();
+  await expect(feedback.locator("[data-expression=happy]")).toHaveJSProperty(
+    "naturalWidth",
+    256,
+  );
   await dialog.getByLabel("Email address").fill(email);
   await dialog.getByLabel("Password", { exact: true }).fill(password);
   await dialog.getByLabel(/at least 18/).check();
@@ -265,6 +284,9 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(
       page.getByText("This target is very low for most adults."),
     ).toBeVisible();
+    await expect(
+      page.locator("#calorie-feedback [data-expression=worried]"),
+    ).toHaveJSProperty("naturalWidth", 256);
     await expect(finishSetup).toBeDisabled();
     await calories.fill("3600");
     await expect(
@@ -781,11 +803,10 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   try {
     const waiting = reply.getByRole("status");
     await expect(waiting).toHaveText("The coach is preparing a reply…");
-    await expect(waiting.locator(".thinking-panda")).toHaveJSProperty(
-      "naturalWidth",
-      256,
-    );
-    await expect(waiting.locator(".thinking-panda")).toHaveCSS(
+    await expect(
+      waiting.locator("[data-expression=thinking]"),
+    ).toHaveJSProperty("naturalWidth", 256);
+    await expect(waiting.locator("[data-expression=thinking]")).toHaveCSS(
       "animation-name",
       "none",
     );

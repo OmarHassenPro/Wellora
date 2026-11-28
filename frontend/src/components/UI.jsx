@@ -97,17 +97,44 @@ export function Empty({ emoji = "🌱", title = "A fresh start", text, action })
     </div>
   );
 }
-export function WorkingStatus({ children, className = "", mascot = false, id }) {
+const pandaArt = {
+  happy: "/brand/coach-panda.webp",
+  thinking: "/brand/panda-thinking.webp",
+  worried: "/brand/panda-worried.webp",
+  sad: "/brand/panda-sad.webp",
+};
+export function Panda({ expression, size = 40 }) {
   return (
-    <span className={`working-status ${className}`} role="status" id={id}>
+    <img
+      className="panda"
+      data-expression={expression}
+      src={pandaArt[expression]}
+      alt=""
+      width={size}
+      height={size}
+    />
+  );
+}
+export function PandaMessage({
+  expression,
+  children,
+  className = "",
+  size,
+  id,
+  role = "status",
+}) {
+  return (
+    <span className={`panda-message ${className}`} role={role} id={id}>
+      <Panda expression={expression} size={size} />
+      <span>{children}</span>
+    </span>
+  );
+}
+export function WorkingStatus({ children, className = "", mascot = false }) {
+  return (
+    <span className={`working-status ${className}`} role="status">
       {mascot ? (
-        <img
-          className="thinking-panda"
-          src="/brand/coach-panda.webp"
-          alt=""
-          width="40"
-          height="40"
-        />
+        <Panda expression="thinking" />
       ) : (
         <span className="working-indicator" aria-hidden="true" />
       )}
@@ -137,23 +164,38 @@ export function Field({ label, error, hint, children, ...props }) {
     </div>
   );
 }
-export function Dialog({ show, onHide, title, children, wide = false }) {
+export function Dialog({
+  show,
+  onHide,
+  title,
+  children,
+  wide = false,
+  className = "",
+  tapToDismiss = false,
+  descriptionId,
+}) {
   const titleId = useId();
+  const dismissContent = tapToDismiss
+    ? (event) => {
+        if (!event.target.closest("button")) onHide();
+      }
+    : undefined;
   return (
     <Modal
       show={show}
       onHide={onHide}
       centered
       size={wide ? "lg" : undefined}
-      className="wellora-modal"
+      className={`wellora-modal ${className}`}
       aria-labelledby={titleId}
+      aria-describedby={descriptionId}
     >
-      <Modal.Header closeButton>
+      <Modal.Header closeButton onClick={dismissContent}>
         <Modal.Title as="h2" id={titleId}>
           {title}
         </Modal.Title>
       </Modal.Header>
-      <Modal.Body>{children}</Modal.Body>
+      <Modal.Body onClick={dismissContent}>{children}</Modal.Body>
     </Modal>
   );
 }

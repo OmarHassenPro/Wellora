@@ -108,7 +108,7 @@ Recipe ingredients link to matching grocery listings. Selected recipes use groce
 3. On Pro, preview a future week from Planner. Enter that week’s budget and the number of diners. Review the full checkout total and the appliances used. If the lower-cost attempt goes over budget, revise the weekly amount in the planner or select fewer meals.
 4. Open Shopping, My kitchen, and Grocery catalogue. Record a receipt and choose whether to add matching packages to pantry stock. Use the PDF or XLSX export to see known estimates and actual spending. Imported promotional prices, card prices and loyalty credits are presented separately.
 5. Log a meal and choose whether to deduct matching pantry stock. Log steps or completed exercise, then add a progress check-in. Use your own account to test private photos. Amine’s publicly known classroom credentials are designed for fictional records.
-6. Register with a first name. Enter a username and watch the panda check availability, then show the 18+ checkbox and separate Finish setup flow. Select the appliances you have and change your calorie target to see protein, carbs and fat adjust.
+6. Register with a first name. Watch the panda think while checking your username, then react to the result. Complete the 18+ checkbox and Finish setup. Select your appliances and change your calorie target to see protein, carbs and fat adjust.
 
 ## How the application works
 

@@ -6,7 +6,7 @@ import {
   validateTargets,
 } from "../lib/core";
 import { balanceTargets } from "../lib/targetBalance";
-import { Field, WorkingStatus } from "./UI";
+import { Field, PandaMessage, WorkingStatus } from "./UI";
 
 const labels = {
   calories: "Calories (kcal)",
@@ -22,7 +22,7 @@ export default function TargetEditor({
   prefix = "",
 }) {
   const [linked, setLinked] = useState(true);
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
   const feedback = calorieTargetFeedback(profile, targets.calories);
   const pending = useRef();
@@ -53,7 +53,7 @@ export default function TargetEditor({
   }
   function edit(field, rawValue) {
     cancel();
-    setStatus("");
+    setStatus(null);
     const value = rawValue === "" ? "" : Number(rawValue);
     const draft = { ...targets, [field]: value };
     if (
@@ -72,7 +72,7 @@ export default function TargetEditor({
       local = balanceTargets(previous, field, value);
     } catch (error) {
       onChange(draft);
-      setStatus(error.message);
+      setStatus({ expression: "worried", message: error.message });
       finish();
       return;
     }
@@ -94,14 +94,23 @@ export default function TargetEditor({
         lastValid.current = data.targets;
         setStatus(
           data.mode === "ai"
-            ? "AI balanced your targets. Your edited value is fixed."
-            : data.reason,
+            ? {
+                expression: "happy",
+                message:
+                  "AI balanced your targets. Your edited value is fixed.",
+              }
+            : {
+                expression: "worried",
+                message: data.reason,
+              },
         );
       } catch (error) {
         if (!controller.signal.aborted)
-          setStatus(
-            "AI adjustment unavailable. Your other targets follow their previous proportions.",
-          );
+          setStatus({
+            expression: "worried",
+            message:
+              "AI adjustment unavailable. Your other targets follow their previous proportions.",
+          });
       } finally {
         if (!controller.signal.aborted) {
           pending.current = null;
@@ -119,7 +128,7 @@ export default function TargetEditor({
           onChange={(e) => {
             cancel();
             finish();
-            setStatus("");
+            setStatus(null);
             setLinked(e.target.checked);
           }}
         />
@@ -153,8 +162,8 @@ export default function TargetEditor({
         ))}
       </div>
       {feedback && (
-        <WorkingStatus
-          mascot
+        <PandaMessage
+          expression="worried"
           id={`${prefix}calorie-feedback`}
           className={`target-feedback ${feedback.kind}`}
         >
@@ -162,15 +171,20 @@ export default function TargetEditor({
             <strong>{feedback.title}</strong>
             <span>{feedback.message}</span>
           </span>
-        </WorkingStatus>
+        </PandaMessage>
       )}
       {busy ? (
         <WorkingStatus mascot>Balancing your daily targets…</WorkingStatus>
       ) : (
-        status && (
-          <p className="form-hint" role="status">
-            {status}
-          </p>
+        status &&
+        !feedback && (
+          <PandaMessage
+            expression={status.expression}
+            size={32}
+            className="form-hint"
+          >
+            {status.message}
+          </PandaMessage>
         )
       )}
     </div>

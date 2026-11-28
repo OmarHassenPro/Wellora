@@ -439,7 +439,8 @@
 .estimate-form .action-row {
   gap: 10px;
 }
-.working-status {
+.working-status,
+.panda-message {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -455,9 +456,11 @@
   border-radius: 50%;
   animation: working-spin 0.85s linear infinite;
 }
-.thinking-panda {
+.panda {
   flex: 0 0 auto;
   object-fit: contain;
+}
+.panda[data-expression="thinking"] {
   animation: panda-ponder 1.65s ease-in-out infinite;
 }
 .target-feedback {
@@ -479,14 +482,16 @@
 .target-feedback.low strong {
   color: var(--danger);
 }
-.target-feedback .thinking-panda {
-  animation: none;
+.panda-message.form-error,
+.username-feedback:is(.invalid, .taken) {
+  color: var(--danger);
 }
-.username-check .thinking-panda {
-  width: 28px;
-  height: 28px;
+.username-feedback {
+  gap: 5px;
+  font-size: inherit;
+  letter-spacing: normal;
 }
-.username-available {
+.username-feedback.available {
   color: var(--green-ink);
 }
 @keyframes panda-ponder {
@@ -559,6 +564,11 @@
   background: var(--paper);
   border: 1px solid var(--line);
   border-bottom-left-radius: 5px;
+  display: flow-root;
+}
+.coach-message-answer > .panda {
+  float: inline-start;
+  margin-inline-end: 8px;
 }
 .coach-message-answer p:last-child {
   margin-bottom: 0;
@@ -827,7 +837,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .working-indicator,
-  .thinking-panda {
+  .panda[data-expression="thinking"] {
     animation: none;
   }
 }

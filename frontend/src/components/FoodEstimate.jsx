@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Dialog, Field, Icon, WorkingStatus } from "./UI";
+import { Dialog, Field, Icon, PandaMessage, WorkingStatus } from "./UI";
 import PhotoField from "./PhotoField";
 import { api } from "../lib/api";
 
@@ -108,9 +108,14 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
         <div className="ai-panel">
           {loadError ? (
             <>
-              <p role="alert" className="form-error">
+              <PandaMessage
+                expression="worried"
+                size={32}
+                role="alert"
+                className="form-error"
+              >
                 {loadError}
-              </p>
+              </PandaMessage>
               <button
                 className="btn-soft"
                 type="button"
@@ -134,7 +139,9 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
       )}
       {availability && methods.length === 0 && (
         <div className="ai-panel">
-          <p>AI food estimation is unavailable in this setup.</p>
+          <PandaMessage expression="worried" size={32}>
+            AI food estimation is unavailable in this setup.
+          </PandaMessage>
           <button className="btn-primary" type="button" onClick={logManually}>
             Log manually
           </button>
@@ -255,9 +262,14 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
             </WorkingStatus>
           )}
           {estimateError && (
-            <p role="alert" className="form-error">
+            <PandaMessage
+              expression="worried"
+              size={32}
+              role="alert"
+              className="form-error"
+            >
               {estimateError}
-            </p>
+            </PandaMessage>
           )}
           <div className="action-row">
             <button

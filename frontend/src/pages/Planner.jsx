@@ -9,6 +9,7 @@ import {
   Dialog,
   Confirm,
   Field,
+  PandaMessage,
   WorkingStatus,
 } from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
@@ -751,9 +752,14 @@ export default function Planner() {
             </label>
           </fieldset>
           {error && (
-            <p role="alert" className="form-error">
+            <PandaMessage
+              expression="worried"
+              size={32}
+              role="alert"
+              className="form-error"
+            >
               {error}
-            </p>
+            </PandaMessage>
           )}
           {requiredBudget > 0 && (
             <button
@@ -794,13 +800,21 @@ export default function Planner() {
               {preview.quote.chosenStore || preview.quote.stores.join(" and ")}{" "}
               · Weekly budget {money(preview.quote.budget)}
             </p>
-            <p>
-              <strong>
-                {preview.quote.totals.total === null
-                  ? `${money(checkoutKnown)} in known costs`
-                  : `${money(checkoutKnown)} estimated total`}
-              </strong>
-            </p>
+            {preview.kind === "week" &&
+            preview.quote.totals.total !== null &&
+            shortfall === 0 ? (
+              <PandaMessage expression="happy" size={32}>
+                <strong>{money(checkoutKnown)} estimated total</strong>
+              </PandaMessage>
+            ) : (
+              <p>
+                <strong>
+                  {preview.quote.totals.total === null
+                    ? `${money(checkoutKnown)} in known costs`
+                    : `${money(checkoutKnown)} estimated total`}
+                </strong>
+              </p>
+            )}
             {shortfall > 0 && (
               <p className="alert-banner" role="alert">
                 Known costs exceed your budget by {money(shortfall)}.{" "}

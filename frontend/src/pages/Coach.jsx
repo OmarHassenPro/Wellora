@@ -5,6 +5,8 @@ import {
   Field,
   Icon,
   PageHeading,
+  Panda,
+  PandaMessage,
   WorkingStatus,
 } from "../components/UI";
 import { api } from "../lib/api";
@@ -23,6 +25,7 @@ function ChatTurn({ entry, isNew }) {
     <div className={isNew ? "coach-turn coach-turn-new" : "coach-turn"}>
       <p className="coach-message coach-message-user">{question}</p>
       <div className="coach-message coach-message-answer">
+        {isNew && <Panda expression="happy" size={30} />}
         {entry.answer
           .trim()
           .split(/\r?\n\s*\r?\n/)
@@ -146,9 +149,14 @@ export default function Coach() {
         <div className="panel">
           {loadError ? (
             <>
-              <p role="alert" className="form-error">
+              <PandaMessage
+                expression="worried"
+                size={32}
+                role="alert"
+                className="form-error"
+              >
                 {loadError}
-              </p>
+              </PandaMessage>
               <button
                 type="button"
                 className="btn-soft"
@@ -219,9 +227,14 @@ export default function Coach() {
               )}
             </div>
             {sendError && (
-              <p role="alert" className="form-error">
+              <PandaMessage
+                expression="worried"
+                size={32}
+                role="alert"
+                className="form-error"
+              >
                 {sendError}
-              </p>
+              </PandaMessage>
             )}
             {state.coachText ? (
               <form

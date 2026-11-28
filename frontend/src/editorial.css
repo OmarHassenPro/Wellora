@@ -405,45 +405,27 @@
   text-align: left;
   color: var(--text);
 }
-.tool-card[aria-expanded="true"] {
-  border-color: var(--green);
-  box-shadow: var(--shadow);
-}
 .tool-card:focus-visible {
   border-radius: 14px;
 }
-.tool-card[aria-expanded="true"] .tool-indicator {
-  color: var(--green);
+.toolkit-preview-modal .modal-content {
+  cursor: pointer;
 }
-.tool-preview {
-  z-index: 5;
-  width: max-content;
-  max-width: min(17rem, calc(100vw - 24px));
-  padding-block: 5px;
+.toolkit-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(12px, 4vw, 20px);
 }
-.tool-preview p {
+.toolkit-preview .tool-icon {
+  flex: 0 0 auto;
+  width: 46px;
+  height: 46px;
   margin: 0;
-  padding: 12px 15px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-  line-height: 1.55;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .tool-preview p {
-    animation: tool-preview-in 140ms ease-out;
-  }
-  @keyframes tool-preview-in {
-    from {
-      opacity: 0;
-    }
-    to {
-      opacity: 1;
-    }
-  }
+.toolkit-preview p {
+  margin: 0;
+  font-size: clamp(0.92rem, 3vw, 1.04rem);
+  line-height: 1.65;
 }
 .tool-icon {
   display: grid;
@@ -531,6 +513,12 @@
 }
 .account-form .field {
   margin: 0;
+}
+.account-form input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.account-form input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
 }
 .account-password {
   position: relative;

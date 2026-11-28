@@ -10,6 +10,7 @@ import {
   Field,
   ProgressLine,
   Photo,
+  Panda,
 } from "../components/UI";
 import {
   today,
@@ -576,6 +577,7 @@ export default function FoodLog() {
                 )}
                 {form.estimateSource && (
                   <div className="note-box">
+                    <Panda expression="happy" size={32} />
                     Editable AI estimate. {form.assumptions}
                   </div>
                 )}
