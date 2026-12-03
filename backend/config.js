@@ -1,25 +1,53 @@
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
 import { openDatabase } from "../database/connection.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
 export const localMongoPort = Number(process.env.MONGO_LOCAL_PORT || 27018);
-const defaultMongoPort = process.platform === "win32" ? localMongoPort : 27017;
 
 export const config = {
   production: process.env.NODE_ENV === "production",
-  database:
-    process.env.MONGODB_URI ||
-    `mongodb://127.0.0.1:${defaultMongoPort}/wellora`,
+  database: process.env.MONGODB_URI?.trim(),
   host: process.env.HOST || "127.0.0.1",
   port: Number(process.env.PORT || 5000),
   origin: process.env.APP_ORIGIN || "http://localhost:5173",
   secret: process.env.SESSION_SECRET,
   resetUrl: process.env.RESET_URL || "http://localhost:5173/reset-password",
-  uploadDir: resolve(process.env.UPLOAD_DIR || ".wellora/uploads"),
 };
 
-export async function connectDatabase(uri = config.database) {
-  await openDatabase(uri);
+export function requireAtlasDatabase(uri = config.database) {
+  const match =
+    /^(mongodb(?:\+srv)?):\/\/([^/?#]+)\/([^/?#]+)(?:\?([^#]*))?$/.exec(
+      uri ?? "",
+    );
+  const hosts =
+    match?.[2].slice(match[2].lastIndexOf("@") + 1).split(",") || [];
+  const options = new URLSearchParams(match?.[4]?.toLowerCase());
+  const secure =
+    !options.has("tls", "false") &&
+    !options.has("ssl", "false") &&
+    ![
+      "tlsinsecure",
+      "tlsallowinvalidcertificates",
+      "tlsallowinvalidhostnames",
+    ].some((option) => options.has(option, "true"));
+  if (
+    !match ||
+    !hosts.every((host) =>
+      /^[a-z0-9.-]+\.mongodb\.net(?::27017)?$/i.test(host),
+    ) ||
+    !secure ||
+    (match[1] === "mongodb" &&
+      !options.has("tls", "true") &&
+      !options.has("ssl", "true"))
+  )
+    throw new Error(
+      "Set MONGODB_URI to a MongoDB Atlas connection string with a database name and TLS enabled.",
+    );
+  return uri;
+}
+
+export async function connectDatabase(uri = config.database, options) {
+  if (!uri) throw new Error("Set MONGODB_URI before connecting to MongoDB.");
+  await openDatabase(uri, options);
 }

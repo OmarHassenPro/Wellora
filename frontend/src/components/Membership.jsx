@@ -70,18 +70,21 @@ export default function Membership() {
       ref={section}
       tabIndex={-1}
     >
-      <div>
-        <div className="membership-heading">
-          <h2 id="membership-title">Your plan</h2>
-          <Pill>{isPro ? `Pro · ${proPlans[plan].label}` : "Free"}</Pill>
+      <div className="membership-hero">
+        <Panda expression="happy" size={64} />
+        <div>
+          <div className="membership-heading">
+            <h2 id="membership-title">Your plan</h2>
+            <Pill>{isPro ? `Pro · ${proPlans[plan].label}` : "Free"}</Pill>
+          </div>
+          <p>
+            {isPro
+              ? expiresAt
+                ? `Your Pro access runs through ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(expiresAt))}.`
+                : "Your lifetime Pro membership is active."
+              : "Plan meals, price your basket, track activity and choose from Coach’s suggested questions."}
+          </p>
         </div>
-        <p>
-          {isPro
-            ? expiresAt
-              ? `Your Pro access runs through ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(expiresAt))}.`
-              : "Your lifetime Pro membership is active."
-            : "Plan meals, price your basket, track activity and choose from Coach’s suggested questions."}
-        </p>
       </div>
       {isPro && Object.hasOwn(featureLinks, returnTo) && (
         <Link className="btn-primary" to={returnTo}>
@@ -197,7 +200,7 @@ export default function Membership() {
                   </span>
                 </li>
                 <li>
-                  <Icon name="food" size={18} />
+                  <Panda expression="thinking" size={25} />
                   <span>Estimate calories and macros from a meal photo.</span>
                 </li>
               </ul>

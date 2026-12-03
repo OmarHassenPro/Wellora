@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
+import { requireAtlasDatabase } from "../backend/config.js";
 
 const useEditor = process.argv.includes("--vscode");
 const viteArgs = process.argv.slice(2).filter((arg) => arg !== "--vscode");
@@ -24,6 +25,7 @@ async function previewReady() {
 }
 
 async function launch() {
+  requireAtlasDatabase();
   if (useEditor) {
     console.log("Opening Wellora in VS Code…");
     if (await previewReady()) {
@@ -36,9 +38,13 @@ async function launch() {
     spawn(process.execPath, ["--watch", "backend/index.js"], {
       stdio: "inherit",
     }),
-    spawn(process.execPath, ["node_modules/vite/bin/vite.js", "frontend", ...viteArgs], {
-      stdio: "inherit",
-    }),
+    spawn(
+      process.execPath,
+      ["node_modules/vite/bin/vite.js", "frontend", ...viteArgs],
+      {
+        stdio: "inherit",
+      },
+    ),
   ];
   let closing = false;
   function close(code = 0) {

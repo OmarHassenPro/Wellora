@@ -1,10 +1,12 @@
 # Wellora
 
-Wellora is Omar Hassen’s SMU MedTech MERN project for adults in Tunisia. It connects a meal planner, grocery basket and pantry with a food, activity and progress journal. The local build uses React and Vite, Express, and MongoDB with Mongoose. Core features run with zero paid services or AI keys.
+Wellora connects meal planning, grocery budgets and pantry stock with a food, activity and progress journal for adults in Tunisia. It uses React and Vite, Express, and MongoDB with Mongoose. Core features run with zero paid services or AI keys.
+
+Copyright © 2026 Omar Hassen, Kmar Sahnoun, Khalil Fakhfakh, and Farah Tababi. All rights reserved. See [LICENSE](LICENSE).
 
 ## Open and run in VS Code
 
-Use Node.js 22.12 or newer, npm, and MongoDB Community Server. The bundled Windows task finds a standard MongoDB installation. Python is optional for the catalogue cross-check and project PDF.
+Use Node.js 22.12 or newer, npm, and a MongoDB Atlas database. Python is optional for the catalogue cross-check and project PDF.
 
 ```powershell
 code Wellora.code-workspace
@@ -13,34 +15,35 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 ```
 
-Paste the generated value into `SESSION_SECRET` in the local `.env`. For the fictional classroom account, set `SEED_DEMO=true`. Set `SEED_ADMIN=true` to enable the local administration seed. Use `Terminal → Run Task → Wellora: run local app` in VS Code, or run the following in its terminal.
+Paste the generated value into `SESSION_SECRET` in the ignored `.env` and configure `MONGODB_URI` for Atlas. Select `Terminal → Run Task → Wellora: run local app` in VS Code, or run the following in its terminal.
 
 ```powershell
-npm.cmd run mongo:windows
 npm.cmd run dev
 ```
 
 On Windows, open the project folder in VS Code and press **F5** with **Wellora in VS Code** selected. This starts or reuses the local app and opens it in an editor tab. You can also [open Wellora in your browser](http://127.0.0.1:5173).
 
-The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. On Windows, the project starts MongoDB on loopback port 27018 and keeps its existing database in `.wellora/mongo`. If an older local `.env` points to port 27017 and you use the project database, update `MONGODB_URI` to `mongodb://127.0.0.1:27018/wellora` and restart the app. Set `MONGOD_PATH` if MongoDB is installed in a custom location.
-
-To inspect the Windows project database in MongoDB Compass, connect to `mongodb://127.0.0.1:27018` and open `wellora`. On macOS or Linux, start your MongoDB instance on port 27017 before running `npm run dev`. To use a different server on any platform, set `MONGODB_URI`, start that server and run `npm run dev`. The app accepts MongoDB Atlas through the same Mongoose connection.
+The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. The backend requires a TLS connection to a named Atlas database. Accounts, sessions, recipes, grocery records, journals and private photo bytes are stored in Atlas.
 
 Run `npm run build` followed by `npm start` to serve the compiled frontend and API together on port 5000. Stop the dev task first if it already holds that port. `npm run api:watch` and `npm run web` are available as separate processes. Set `APP_ORIGIN` and `RESET_URL` to the actual browser origin and reset page URL when changing the local address.
 
 ## Use MongoDB Atlas
 
-Wellora is a MERN app. React and Vite are in `frontend/`, Node.js and Express are in `backend/`, and the MongoDB connection, schemas and catalogue tools are in `database/`. The default development database lives on the local machine.
+Wellora is a MERN app. React and Vite are in `frontend/`, Node.js and Express are in `backend/`, and the MongoDB connection, schemas and catalogue tools are in `database/`. Use Atlas for both the VS Code launcher and production startup.
 
 1. Create a Free Atlas cluster, add a database user with access to the `wellora` database, and add your current IP address in Network Access.
 2. For a fresh database, set `MONGODB_URI` in the ignored root `.env` to the Atlas connection string with `/wellora` in its path, then use the import and seed commands below.
-3. To preserve existing accounts and records, stop the app and back up the local `wellora` database with `mongodump --archive`. Restore that archive into an empty Atlas target using `mongorestore --archive`. Keep the archive private. Verify the restored catalogue and member records before switching `MONGODB_URI` and restarting. Preserve the private upload directory on the server that runs Express. Current avatars are stored inside MongoDB, while meal and progress photos still use that directory.
+3. To move a pre-Atlas installation, stop its app writes and export its local database with `mongodump --archive`. Restore into an empty Atlas database using `mongorestore --archive` and verify the records before starting Wellora against Atlas. If the restored database contains photos from the old disk-based implementation, run `npm run migrate:photos -- path/to/old/uploads` once from the original computer. The script copies the WebP contents into Atlas and preserves originals.
 
 [Connect to an Atlas cluster](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/) · [Restore an existing database into Atlas](https://www.mongodb.com/docs/atlas/import/mongorestore/)
 
+MongoDB Atlas shares data with a connected backend. A clone still needs its own ignored `.env`, and its Express server needs its own AI provider credentials if it will run live AI requests. Give teammates the app URL when you host a shared backend. A raw database login grants direct access to the collections, so keep it with database operators.
+
 ## Import the catalogues and seed accounts
 
-Place the original attachments in `private/sources/` using the names below. This folder is ignored by Git. The four attachments, local database, cross-check output, private uploads, and credentials stay on the local PC.
+Run `npm run setup:catalogue` once against a new Atlas database. It loads 109 bundled recipes, recipe photos already in the repo, and reviewed retailer observations. To use all 300 recipes, connect to the populated team database or follow the full import below. Price observations keep their dates and expire independently of recipe browsing.
+
+Place the original attachments in `private/sources/` using the names below. This folder is ignored by Git. Keep the original attachments, database backups, cross-check output, and credentials outside GitHub.
 
 | Local source name                             | Purpose                                               |
 | --------------------------------------------- | ----------------------------------------------------- |
@@ -58,7 +61,8 @@ npm.cmd run import:recipes -- database/data/recipes/goal-collection.json
 npm.cmd run import:recipes -- database/data/recipes/budget-and-premium.json
 npm.cmd run import:recipes -- database/data/recipes/kitchen-collection.json
 npm.cmd run import:links
-npm.cmd run import:retail-prices -- database/data/retail-prices/carrefour-2026-11-19.json database/data/retail-prices/monoprix-2026-11-19.json database/data/retail-prices/carrefour-budget-and-premium.json database/data/retail-prices/carrefour-kitchen.json database/data/retail-prices/monoprix-glovo-2026-11-28.json
+npm.cmd run import:retail-prices -- database/data/retail-prices/carrefour-2026-11-19.json database/data/retail-prices/monoprix-2026-11-19.json database/data/retail-prices/carrefour-budget-and-premium.json database/data/retail-prices/carrefour-kitchen.json
+npm.cmd run import:retail-prices -- database/data/retail-prices/monoprix-glovo-2026-11-28.json
 npm.cmd run refresh:carrefour
 npm.cmd run seed
 ```
@@ -114,12 +118,12 @@ Recipe ingredients link to matching grocery listings. Selected recipes use groce
 
 ```text
 React pages + AppProvider  →  same-origin Express API  →  Mongoose / MongoDB
-                                    └──────────────────→  private WebP directory
+                               Catalogue, accounts, journals and private WebP files live in Atlas.
 ```
 
 `frontend/src/components` contains shared UI and profile forms. `frontend/src/pages` contains the feature screens. `frontend/src/context/AppContext.jsx` restores the cookie-based session, fetches the recipe catalogue, serializes record changes, and refreshes shared records on focus. Local storage holds appearance preferences. Each protected route derives the user from the server session.
 
-`backend/app.js` mounts the routers. `backend/planning-service.js` ranks saved recipes against meal slots, nutrition targets and dietary preferences, then tries a lower-cost candidate plan. `backend/journal.js` uses an owner and revision condition for every personal write. The MongoDB journal intentionally embeds the plan, grocery list, pantry and personal records so a purchase and its pantry update use one atomic document write on local standalone MongoDB. Plan snapshots retain their recipe version and goal reference. Checkout stores the package and price snapshot separately.
+`backend/app.js` mounts the routers. `backend/planning-service.js` ranks saved recipes against meal slots, nutrition targets and dietary preferences, then tries a lower-cost candidate plan. `backend/journal.js` uses an owner and revision condition for every personal write. The MongoDB journal intentionally embeds the plan, grocery list, pantry and personal records so a purchase and its pantry update use one atomic document write in Atlas. Plan snapshots retain their recipe version and goal reference. Checkout stores the package and price snapshot separately.
 
 Prices use integer millimes. Packaged goods round up to whole packs after pantry stock is deducted. For loose goods, the estimate rounds up to the retailer's advertised order increment and multiplies that weight by the listed rate. With 500 g order increments, a 640 g tomato requirement with an empty pantry needs 1 kg at checkout. Retail weights are as sold, and trims can affect the usable portion. Refresh stale checkout estimates from Shopping. Starting this week's list saves the previous list and receipts in Shopping history.
 
@@ -155,7 +159,7 @@ For photo estimates with Groq, configure the confirmed Free account, set `GROQ_V
 
 ## Tests and verification
 
-Run these commands from the repository root. The MongoDB integration suite creates and drops an isolated test database, and the browser suite uses a temporary classroom member that it deletes. For the browser suite, run the app with the catalogues, current retailer prices, and Amine seed loaded.
+Run these commands from the repository root. The integration suite creates and drops a uniquely named database using `WELLORA_TEST_MONGODB_URI` if provided, or the configured Atlas cluster. The database user needs rights to create and drop that temporary database. The browser suite creates a temporary member and deletes it afterward. For the browser suite, run the app with the catalogues, current retailer prices, and Amine seed loaded.
 
 ```powershell
 npm.cmd test
@@ -172,11 +176,11 @@ The browser test task defaults to Edge on Windows. To use Playwright Chromium, r
 
 ## Copyright
 
-Wellora is a private coursework project. The project authors reserve their rights and permit authorized collaborators to develop, test, and demonstrate Wellora. See [LICENSE](LICENSE).
+Original Wellora materials are all rights reserved. The license describes permitted collaborator use. See [LICENSE](LICENSE).
 
 ## Future public release
 
-Deployment is a separate, strictly **$0** phase. Evaluate a `vercel.app` Hobby frontend and a same-origin Express API on a supported free runtime, MongoDB Atlas Free, and Supabase Free private object storage as a candidate for photos. Keep owner checks and same-origin cookies, replace the local filesystem implementation with a private storage adapter, and use a configured HTTPS origin. Check free-tier eligibility, quotas, backup, inactivity, privacy and payload limits before enabling services. Vercel Functions provide writable temporary scratch space, which cannot hold persistent uploads. Keep SMTP and AI disabled until the intended account, data terms, and no-overage behavior are verified. If a free allowance runs out, pause the affected feature and keep manual workflows available. [Vercel Hobby](https://vercel.com/docs/plans/hobby) · [Vercel Functions runtime](https://vercel.com/docs/functions/runtimes) · [Atlas Free](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) · [Supabase Storage pricing](https://supabase.com/docs/guides/storage/pricing) · [Supabase private storage](https://supabase.com/docs/guides/storage/buckets/fundamentals)
+Deployment is a separate, strictly **$0** phase. Host the compiled frontend and Express API on a supported HTTPS runtime. Set `APP_ORIGIN`, `RESET_URL`, `SESSION_SECRET` and `MONGODB_URI` as server settings, then allow the host to connect in Atlas Network Access. Private images are compressed on upload and stored in Atlas with owner checks. Check Atlas storage, the host’s request size limit for photo uploads, and AI provider quotas before sharing the app. [Atlas Free limits](https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/) · [Atlas network access](https://www.mongodb.com/docs/atlas/security/ip-access-list/)
 
 ### Kitchen and daily targets
 
@@ -185,3 +189,5 @@ Finish setup includes an illustrated appliance picker. The hotspots and checkbox
 Setup and Settings rebalance calories, protein, carbohydrate and fat. The edited value is held fixed and macro edits preserve total calories. Express sends only those four numbers and the edit to an eligible private-text provider, then checks and reconciles the response with 4/4/9 kcal per gram. The panda shows when AI is working. Offline or exhausted quota uses a labelled local calculation. Turn off balancing to enter a clinician’s targets independently.
 
 The panda flags calorie targets below Wellora’s 1,200 kcal setup minimum and warns when a weight-loss target meets or exceeds estimated maintenance. These checks run locally. A confirmed initial target is saved even if future updates after check-ins are enabled. [NIDDK Body Weight Planner](https://www.niddk.nih.gov/bwp)
+
+Food log offers editable reference estimates for common meals when the server has no eligible provider, an allowance runs out, or a provider fails. The estimates are labelled in the log. Meal photos still require Pro, consent, and an enabled vision provider on the server.

@@ -2,19 +2,11 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Wellora: MongoDB (Windows)",
-      "type": "process",
-      "command": "node",
-      "args": ["database/scripts/start-mongo.js", "--if-needed"],
-      "problemMatcher": []
-    },
-    {
       "label": "Wellora: run local app",
       "type": "process",
       "command": "node",
       "args": ["scripts/dev.js", "--vscode"],
       "isBackground": true,
-      "dependsOn": "Wellora: MongoDB (Windows)",
       "problemMatcher": {
         "pattern": {
           "regexp": "^(.+):(\\d+):(\\d+):\\s*(.+)$",

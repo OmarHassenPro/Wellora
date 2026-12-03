@@ -177,7 +177,7 @@ export const PhotoFile = model("PhotoFile", {
   bytes: Number,
   width: Number,
   height: Number,
-  content: { type: Buffer, select: false },
+  content: { type: Buffer, required: true, select: false },
 });
 export const Report = model("Report", {
   owner,

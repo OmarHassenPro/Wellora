@@ -1,13 +1,10 @@
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
-import { mkdtemp, readdir, rmdir, unlink } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
 import sharp from "sharp";
-import { config, connectDatabase, localMongoPort } from "../backend/config.js";
+import { config, connectDatabase } from "../backend/config.js";
 import { createApp } from "../backend/app.js";
 import { hashPassword } from "../backend/auth.js";
 import {
@@ -16,6 +13,7 @@ import {
   Session,
   Journal,
   IngredientLink,
+  PhotoFile,
   Product,
   Recipe,
 } from "../database/models.js";
@@ -24,7 +22,6 @@ import { addDays, today, weekStart } from "../frontend/src/lib/core.js";
 
 let server;
 let base;
-let uploads;
 const input = {
   firstName: "Test",
   username: "member",
@@ -32,17 +29,17 @@ const input = {
   password: "test-password",
   adult: true,
 };
-const mongoUrl = new URL(process.env.WELLORA_TEST_MONGODB_URI ||
-  `mongodb://127.0.0.1:${process.platform === "win32" ? localMongoPort : 27017}`);
-mongoUrl.pathname = `/wellora_test_${randomUUID().replaceAll("-", "")}`;
+const testDb = `wellora_test_${randomBytes(10).toString("hex")}`;
 
 before(async () => {
   config.secret = "local-integration-tests-only-session-secret";
   for (const key of ["GEMINI", "GROQ", "OPENROUTER"])
     process.env[`${key}_ZERO_COST_CONFIRMED`] = "false";
-  uploads = await mkdtemp(join(tmpdir(), "wellora-test-photos-"));
-  config.uploadDir = uploads;
-  await connectDatabase(mongoUrl.toString());
+  await connectDatabase(
+    process.env.WELLORA_TEST_MONGODB_URI || config.database,
+    { dbName: testDb },
+  );
+  assert.equal(mongoose.connection.name, testDb);
   await Promise.all([User.init(), Session.init(), Journal.init()]);
   server = createApp().listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
@@ -50,13 +47,11 @@ before(async () => {
 });
 after(async () => {
   if (server) server.close();
-  if (mongoose.connection.readyState === 1)
-    await mongoose.connection.dropDatabase();
-  await mongoose.disconnect();
-  if (uploads) {
-    for (const name of await readdir(uploads))
-      await unlink(join(uploads, name));
-    await rmdir(uploads);
+  try {
+    if (mongoose.connection.readyState === 1 && mongoose.connection.name === testDb)
+      await mongoose.connection.dropDatabase();
+  } finally {
+    await mongoose.disconnect();
   }
 });
 
@@ -720,12 +715,18 @@ test("uploads are private, stripped of metadata, linked to a log, and removed wi
   });
   assert.equal(upload.status, 201);
   const { id } = await upload.json();
+  const stored = await PhotoFile.findOne({ id }).select("+content");
+  assert.equal(stored.kind, "meal");
+  assert.equal(stored.content.length, stored.bytes);
   const own = await fetch(`${base}/photos/${id}`, {
     headers: { cookie: ownerCookie },
   });
   assert.equal(own.status, 200);
   assert.match(own.headers.get("content-type"), /image\/webp/);
-  const metadata = await sharp(Buffer.from(await own.arrayBuffer())).metadata();
+  assert.equal(own.headers.get("cache-control"), "private, no-store");
+  const received = Buffer.from(await own.arrayBuffer());
+  assert.deepEqual(received, Buffer.from(stored.content));
+  const metadata = await sharp(received).metadata();
   assert.equal(metadata.exif, undefined);
   assert.equal(metadata.width, metadata.height);
   assert.equal(
@@ -780,10 +781,15 @@ test("uploads are private, stripped of metadata, linked to a log, and removed wi
       .status,
     404,
   );
+  assert.equal(await PhotoFile.exists({ id }), null);
   const ai = await request("/ai", undefined, first.cookie);
   assert.equal(ai.data.publicCoach, false);
   assert.ok(ai.data.foodPresets.some(({ id }) => id === "chickpeas"));
-  const reference = await request("/ai/food", { preset: "chickpeas" }, first.cookie);
+  const reference = await request(
+    "/ai/food",
+    { preset: "chickpeas" },
+    first.cookie,
+  );
   assert.equal(reference.status, 200);
   assert.equal(reference.data.provider, "reference");
   assert.equal(reference.data.nutrition.calories, 164);

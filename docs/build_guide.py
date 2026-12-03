@@ -141,7 +141,7 @@ def frame(canvas, doc):
     page = doc.page
     canvas.saveState()
     canvas.setTitle("Wellora | Project overview and developer guide")
-    canvas.setAuthor("Omar Hassen | SMU MedTech")
+    canvas.setAuthor("Omar Hassen, Kmar Sahnoun, Khalil Fakhfakh, Farah Tababi")
     canvas.setSubject("A locally running nutrition, groceries and activity application")
     canvas.setFillColor(GREEN)
     canvas.rect(MARGIN + 6, PAGE_HEIGHT - 47, 27, 2.4, fill=1, stroke=0)
@@ -171,10 +171,10 @@ def project_overview():
     ]))
     return [Spacer(1, 114), p("PROJECT OVERVIEW AND DEVELOPER GUIDE", "kicker"),
             p("Wellora", "cover"), p("Meal planning, grocery budgets and a daily journal for adults in Tunisia.", "hero"),
-            p("<b>Omar Hassen</b> &nbsp; | &nbsp; South Mediterranean University, MedTech &nbsp; | &nbsp; November 2026", "small"),
+            p("Copyright © 2026 Omar Hassen, Kmar Sahnoun, Khalil Fakhfakh and Farah Tababi. All rights reserved.", "small"),
             Spacer(1, 14), metrics, Spacer(1, 21),
             p("Members plan meals with priced ingredients, check what is already in the kitchen, and see which packages and order weights they need. The same account stores food, completed exercise, steps and weight check-ins."),
-            p("The core app runs locally from VS Code with React, Express and MongoDB. The catalogue keeps the source evidence visible, including uncertain ingredient matches, historical promotions and draft nutrition estimates."),
+            p("VS Code runs the React and Express app, and MongoDB Atlas stores its data. The catalogue keeps the source evidence visible, including uncertain ingredient matches, historical promotions and draft nutrition estimates."),
             p("READING MAP", "kicker"),
             p("02-03 &nbsp; Classroom demonstration &nbsp;&nbsp; 04-06 &nbsp; React components<br/>07-08 &nbsp; API and data model &nbsp;&nbsp; 09-10 &nbsp; Calculation, setup and verification", "small")]
 
@@ -268,7 +268,7 @@ def express_routes():
             ("planner.js · /api/planner", "All members can use choices and the entry routes. Weekly preview and apply require Pro. Saving checks the budget, stores and price snapshot."),
             ("shopping.js · /api/shopping", "POST refresh, item, custom, purchase, remove, pantry and pantry/remove. Rebuilds estimates, updates packages, records receipts and atomically changes stock."),
             ("records.js · /api/records", "POST update, food, food/remove, progress and report. Validates member changes, computes nutrition and exercise estimates, and updates check-in history."),
-            ("photos.js · /api/photos", "POST an image, GET or DELETE by ID. Sharp validates format and dimensions, rotates, crops, resizes and writes metadata-free WebP. Owners retrieve their own files. New avatars live in MongoDB."),
+            ("photos.js · /api/photos", "POST an image, GET or DELETE by ID. Sharp validates format and dimensions, rotates, crops, resizes and writes metadata-free WebP. Owners retrieve their own WebP images from Atlas."),
             ("admin.js · /api/admin, /api/account", "GET aggregate counts and protected queues. POST account, product, product/hide, recipe and report moderation. DELETE /api/account removes the caller’s normal account."),
             ("ai.js · /api/ai · billing.js", "GET /api/ai reports capabilities. POST coach, food, food-photo and targets run the AI features. POST /api/billing/simulate records a practice Pro term."),
         ], [153, WIDTH - 153]),
@@ -279,7 +279,7 @@ def express_routes():
 
 def data_model():
     layout = Table(
-        [[p("React and browser cookie", "cell"), p("Express sessions and routes", "cell"), p("MongoDB and private files", "cell")],
+        [[p("React and browser cookie", "cell"), p("Express sessions and routes", "cell"), p("MongoDB Atlas", "cell")],
          [p("Form or button sends a same-origin API request.", "compact"),
           p("Resolve user, validate input and check owner/role.", "compact"),
           p("Persist record, return updated user or catalogue projection.", "compact")]],
@@ -297,7 +297,7 @@ def data_model():
             ("recipes", "Unique recipeId, import payload, content version and review history. Plans retain snapshots. The server adds grocery editions, kitchen requirements and dish facts by stable ID."),
             ("products and stores", "Store names identify Carrefour and Monoprix. A Product preserves raw input, source coordinates and price history. Its separate retail observation carries an online source or flyer and validity details."),
             ("ingredientlinks", "Unique ingredient ID, unit and preparation key. Candidates reference Product source IDs. Reviewed retailer matches survive source reimports. Allergen verification is a separate field."),
-            ("photofiles", "Private photo ID, owner and size. Avatars can include WebP bytes. Meal and progress photos use the private upload directory."),
+            ("photofiles", "Private photo ID, owner, size and WebP image bytes for avatars, meals and progress check-ins."),
             ("reports", "Owned reports link to a recipe ID. Admins see the issue and moderation status, without reading anyone’s private journal."),
             ("coachthreads and aiusages", "One bounded CoachThread per owner. AiUsage uses owner/day uniqueness for the quota and expires with a TTL."),
         ], [155, WIDTH - 155]), Spacer(1, 12),
@@ -329,19 +329,18 @@ def import_and_budget():
 def operations():
     return heading("Developer guide 07 / Operations", "Run, verify and present") + [
         p("Run locally from the project root", "section"),
-        commands("npm ci\n# Copy .env.example to .env and set a random SESSION_SECRET.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run mongo:windows\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:recipes -- database/data/recipes/goal-collection.json\nnpm run import:recipes -- database/data/recipes/budget-and-premium.json\nnpm run import:recipes -- database/data/recipes/kitchen-collection.json\nnpm run import:links\nnpm run import:retail-prices -- database/data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
+        commands("npm ci\n# Add the Atlas MONGODB_URI and a random SESSION_SECRET to .env.\n# For the classroom accounts set SEED_DEMO and SEED_ADMIN.\nnpm run import:grocery -- private/sources/grocery_database.xlsx\nnpm run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json\nnpm run import:recipes -- database/data/recipes/goal-collection.json\nnpm run import:recipes -- database/data/recipes/budget-and-premium.json\nnpm run import:recipes -- database/data/recipes/kitchen-collection.json\nnpm run import:links\nnpm run import:retail-prices -- database/data/retail-prices/monoprix-2026-11-19.json\nnpm run refresh:carrefour\nnpm run seed\nnpm run dev"),
         Spacer(1, 8),
-        p("The README includes the 28 November Monoprix delivery snapshot and the full import commands. Run Wellora: refresh Carrefour prices in VS Code to check current listings. The dev app uses port 5173 and the Windows database uses port 27018. In Windows PowerShell, use npm.cmd.", "small"),
+        p("The README includes the 28 November Monoprix delivery snapshot and the full import commands. Run Wellora: refresh Carrefour prices in VS Code to check current listings. The dev app uses port 5173 and the Express API uses port 5000. Both use Atlas for persisted data. In Windows PowerShell, use npm.cmd.", "small"),
         p("Verification", "section"),
         commands("npm test           # Unit and deterministic calculation checks\nnpm run test:api   # Real MongoDB, isolation, uploads and local SMTP\nnpm run build      # Vite production bundle\nnpm run test:browser  # Browser-to-API flow on the running app"),
         Spacer(1, 8),
         p("Checks cover account setup, kitchen selection, Free and Pro access, the weekly budget, shopping, photos, logs and the three-second reveal. API tests exercise local SMTP and provider failures. The live coach was also tested with the configured providers."),
         p("Optional online services and the $0 requirement", "section"),
         p("Preset questions try Gemini, Groq and OpenRouter in order. Typed Pro chat needs an eligible private-text provider and consent. Meal photos use a separate Groq vision model or eligible OpenRouter route. The member reviews calories, macros and portion assumptions. Gemini and Groq require confirmed Free accounts. OpenRouter requests have zero price ceilings. Keys belong in the ignored server environment."),
-        p("The project separates frontend, backend and database. Configure the ignored MONGODB_URI to use an Atlas Free cluster. Replace local disk uploads before any stateless deployment. Check eligibility and allowance behavior, and pause affected features when quotas run out to avoid charges. "
+        p("The project separates frontend, backend and database. Configure the ignored MONGODB_URI to use an Atlas Free cluster. Private photo bytes already live in Atlas. Check eligibility and allowance behavior, and pause affected features when quotas run out to avoid charges. "
           + " · ".join([source("Vercel Hobby", "https://vercel.com/docs/plans/hobby"),
                         source("Atlas Free", "https://www.mongodb.com/docs/atlas/reference/free-shared-limitations/"),
-                        source("Supabase private buckets", "https://supabase.com/docs/guides/storage/buckets/fundamentals"),
                         source("Gemini terms", "https://ai.google.dev/gemini-api/terms")]), "small"),
     ]
 
@@ -354,7 +353,7 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     document = SimpleDocTemplate(str(args.output), pagesize=A4, leftMargin=MARGIN, rightMargin=MARGIN,
                                  topMargin=70, bottomMargin=65, title="Wellora | Project overview and developer guide",
-                                 author="Omar Hassen | SMU MedTech")
+                                 author="Omar Hassen, Kmar Sahnoun, Khalil Fakhfakh, Farah Tababi")
     pages = [project_overview(), demo_one(args.captures), demo_two(args.captures), *react_pages(),
              react_components(), express_routes(), data_model(), import_and_budget(), operations()]
     content = []
