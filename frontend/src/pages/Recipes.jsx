@@ -179,11 +179,22 @@ export default function Recipes() {
               placeholder="Search in English, français, العربية"
               value={search}
               onChange={(e) => changeFilter("q", e.target.value)}
+              onKeyDown={(e) => {
+                if (
+                  e.key === "Escape" &&
+                  search &&
+                  !e.nativeEvent.isComposing
+                ) {
+                  e.preventDefault();
+                  changeFilter("q", "");
+                }
+              }}
             />
             {search && (
               <button
                 type="button"
                 aria-label="Clear recipe search"
+                title="Clear search (Esc)"
                 onClick={() => {
                   changeFilter("q", "");
                   searchInput.current?.focus();
@@ -343,7 +354,9 @@ export default function Recipes() {
             "Loading recipes…"
           ) : (
             <>
-              {rows.length} {rows.length === 1 ? "recipe" : "recipes"}
+              <strong>{rows.length}</strong>
+              {rows.length < recipes.length ? ` of ${recipes.length}` : ""}
+              {recipes.length === 1 ? " recipe" : " recipes"}
             </>
           )}
         </span>
@@ -480,13 +493,23 @@ export default function Recipes() {
           }
           text={
             !recipes.length
-              ? "Load the starter catalogue with npm run setup:catalogue, or connect this app to the team’s populated database."
+              ? "The recipe collection is currently empty."
               : pricedOnly
                 ? "Try another store in your profile or clear the price filter."
-                : "Try another ingredient, country or goal."
+                : favorites
+                  ? "Try turning off Favourites, or save a recipe using the heart on its card."
+                  : "Try another ingredient, country or goal."
           }
           action={
-            filtered ? (
+            !recipes.length ? (
+              <button
+                type="button"
+                className="btn-soft"
+                onClick={() => refreshCatalogue()}
+              >
+                Refresh collection
+              </button>
+            ) : filtered ? (
               <button type="button" className="btn-soft" onClick={clearFilters}>
                 Reset search
               </button>

@@ -912,7 +912,7 @@ test("cook mode scales ingredients and the offline checklist syncs after reconne
   expect(registered.ok()).toBe(true);
   try {
     const { user } = await registered.json();
-    await page.goto("/recipes?q=no-results-for-browser-check");
+    await page.goto("/recipes?q=no-results-for-browser-check&meal=Lunch");
     const empty = page
       .locator(".empty-state")
       .filter({ hasText: "No matching recipes" });
@@ -923,6 +923,14 @@ test("cook mode scales ingredients and the offline checklist syncs after reconne
     await expect(
       empty.getByRole("button", { name: "Reset search" }),
     ).toBeVisible();
+    await expect(page.locator(".recipe-results")).toContainText(
+      /0 of \d+ recipes/,
+    );
+    const search = page.getByRole("textbox", { name: "Search recipes" });
+    await search.press("Escape");
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue("");
+    await expect(page).toHaveURL(/\/recipes\?meal=Lunch$/);
     await page.setViewportSize({ width: 390, height: 844 });
     const filters = page.getByRole("button", { name: "Filters", exact: true });
     const country = page.getByRole("combobox", {

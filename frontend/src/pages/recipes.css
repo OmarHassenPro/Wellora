@@ -44,6 +44,14 @@
   border-radius: 8px;
   color: var(--muted);
 }
+.recipe-search:focus-within > svg,
+.recipe-results strong {
+  color: var(--green-ink);
+}
+.recipe-search button:is(:hover, :focus-visible) {
+  background: var(--green-soft);
+  color: var(--green-ink);
+}
 
 .recipe-categories {
   gap: 4px;
