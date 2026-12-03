@@ -11,19 +11,9 @@ import { membership } from "./subscriptions.js";
 import { hasAcceptedTerms } from "../frontend/src/lib/terms.js";
 import { today } from "../frontend/src/lib/core.js";
 import { balanceTargets } from "../frontend/src/lib/targetBalance.js";
+import { coachSuggestions } from "../frontend/src/data/coachSuggestions.js";
 
-const topics = {
-  leftovers:
-    "Share a general food-prep strategy for planning leftovers and reducing waste.",
-  pantry:
-    "Explain how to plan balanced meals around staple foods from a Tunisian pantry.",
-  budget:
-    "Explain how to compare package sizes and plan a grocery budget in Tunisia.",
-  movement:
-    "Give general ideas for fitting comfortable walking into a student schedule.",
-  meals:
-    "Explain how to assemble a balanced meal using familiar affordable ingredients in Tunisia.",
-};
+const topics = Object.fromEntries(Object.entries(coachSuggestions).map(([key, item]) => [key, item.prompt]));
 const foodPresets = {
   lablabi: {
     label: "Lablabi · 1 bowl",
@@ -480,7 +470,7 @@ aiRouter.post("/coach", async (req, res) => {
         {
           history,
           instructions:
-            'You are Wellora’s conversational food, grocery and movement coach in Tunisia. Answer the latest message directly, remember details in this conversation and match the user’s language. Give general ideas, never diagnose or claim to have verified prices or allergens. Return a JSON object with one string field "answer".',
+            'You are Wellora’s conversational food, grocery and movement coach in Tunisia. Answer the latest message directly, remember details in this conversation and match the user’s language. For suggested questions, give two or three practical steps and keep the reply concise. Give general ideas, never diagnose or claim to have verified prices or allergens. Return a JSON object with one string field "answer".',
         },
       ),
     coachShape,

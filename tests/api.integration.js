@@ -932,6 +932,7 @@ test("coach allows free suggestions and requires current terms for Pro conversat
   assert.equal(free.text, true);
   assert.equal(free.coachText, false);
   assert.equal(free.coachUpgrade, true);
+  assert.equal(new Set(free.topics).size, 18);
   assert.equal((await ask({ message, consent: true })).status, 403);
   assert.equal(
     (await ask({ topic: "pantry", message, consent: true })).status,
@@ -967,7 +968,7 @@ test("coach allows free suggestions and requires current terms for Pro conversat
   const expired = await availability();
   assert.deepEqual(expired.entries.map((entry) => entry.topicKey), ["pantry"]);
   assert.equal((await ask({ message, consent: true })).status, 403);
-  assert.equal((await ask({ topic: "budget" })).status, 200);
+  assert.equal((await ask({ topic: "useFirst" })).status, 200);
   assert.ok(prompts.at(-1).every((turn) => !turn.content.includes(message)));
   assert.equal(prompts.length, 4);
 });

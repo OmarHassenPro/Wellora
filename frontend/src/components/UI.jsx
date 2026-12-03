@@ -21,6 +21,7 @@ export function Icon({ name, size = 20, ...props }) {
     bell: "M5 17h14l-2-3V9a5 5 0 0 0-10 0v5ZM10 21h4",
     plus: "M12 5v14M5 12h14",
     arrow: "M4 12h16M14 6l6 6-6 6",
+    chevrons: "m5 6 6 6-6 6m7-12 6 6-6 6",
     chevron: "m9 5 7 7-7 7",
     check: "m4 12 5 5L20 6",
     close: "m6 6 12 12M6 18 18 6",

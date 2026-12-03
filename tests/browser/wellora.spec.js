@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 import { termsVersion } from "../../frontend/src/lib/terms.js";
+import { coachSuggestions } from "../../frontend/src/data/coachSuggestions.js";
 import { balanceTargets } from "../../frontend/src/lib/targetBalance.js";
 
 test.beforeEach(async ({ page }) => {
@@ -1063,13 +1064,16 @@ test("AI coach and food estimates handle retries and editable drafts without per
     text: true,
     photos: false,
     foodPresets: [{ id: "lentil-soup", label: "Lentil soup · 1 bowl" }],
-    topics: ["meals", "pantry"],
+    topics: Object.keys(coachSuggestions),
     entries: [],
   };
   await page.route("**/api/auth/session", async (route) => {
     const response = await route.fetch();
     const data = await response.json();
-    if (data.user) data.user.termsAcceptedVersion = termsVersion;
+    if (data.user) {
+      data.user.termsAcceptedVersion = termsVersion;
+      data.user.pantry = [{ key: "coach-fixture", foodId: "split peas", quantity: 250, unit: "g" }];
+    }
     return route.fulfill({ response, json: data });
   });
   await page.route("**/api/ai", (route) =>
@@ -1119,6 +1123,19 @@ test("AI coach and food estimates handle retries and editable drafts without per
   await expect(
     page.getByRole("heading", { name: "Wellness coach" }),
   ).toBeVisible();
+  const panel = page.getByRole("complementary", { name: "Suggested questions" });
+  const topicButtons = panel.locator(".coach-topic-list button");
+  const more = panel.getByRole("button", { name: "Show all suggestions" });
+  await expect(topicButtons).toHaveCount(6);
+  const firstSix = await topicButtons.allTextContents();
+  await more.click();
+  await expect(topicButtons).toHaveCount(18);
+  await page.keyboard.press("Tab");
+  await expect(topicButtons.nth(6)).toBeFocused();
+  await panel.getByRole("button", { name: "Show fewer suggestions" }).click();
+  await expect(topicButtons).toHaveCount(6);
+  expect(await topicButtons.allTextContents()).toEqual(firstSix);
+  await more.click();
   const suggestion = page.getByRole("button", { name: "Use pantry staples" });
   await suggestion.click();
   await expect(page.getByRole("alert")).toHaveText(
@@ -1130,9 +1147,12 @@ test("AI coach and food estimates handle retries and editable drafts without per
     "href",
     "/settings#membership",
   );
+  if (!(await suggestion.isVisible())) await more.click();
   await suggestion.click();
   const reply = page.getByRole("log", { name: "Coach messages" });
   await expect(reply.locator("strong")).toHaveText("lentils");
+  await expect(reply.getByRole("link", { name: "Open pantry" })).toHaveAttribute("href", "/pantry");
+  await expect(reply.getByText("Your pantry has 250 g of split peas.")).toBeVisible();
   availability.coachText = true;
   availability.coachUpgrade = false;
   await page.reload();
