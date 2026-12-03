@@ -48,6 +48,7 @@ export default function Recipes() {
   const navigate = useNavigate();
   const location = useLocation();
   const searchInput = useRef(null);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const search = params.get("q") || "";
   const meal = params.get("meal");
   const category = categories.includes(meal) ? meal : categories[0];
@@ -59,6 +60,7 @@ export default function Recipes() {
   const goal = params.get("goal") || "";
   const tier = params.get("tier") || "";
   const order = params.get("sort") || "";
+  const advancedCount = [country, goal, tier, order].filter(Boolean).length;
   const pricedOnly = params.get("priced") === "1";
   const kitchenOnly = params.get("kitchen") === "1";
   const collectionTag = Object.hasOwn(collections, collection)
@@ -199,6 +201,16 @@ export default function Recipes() {
             ))}
           </select>
           <button
+            className="btn-soft recipe-filter-toggle"
+            type="button"
+            aria-controls="recipe-advanced-filters"
+            aria-expanded={advancedOpen}
+            onClick={() => setAdvancedOpen((open) => !open)}
+          >
+            Filters{advancedCount > 0 && ` (${advancedCount})`}
+            <Icon name="chevron" size={14} />
+          </button>
+          <button
             className={favorites ? "btn-primary" : "btn-soft"}
             onClick={() => changeFilter("favourites", favorites ? "" : "1")}
             aria-pressed={favorites}
@@ -226,7 +238,11 @@ export default function Recipes() {
             </label>
           )}
         </div>
-        <div className="recipe-filter-details">
+        <div
+          className="recipe-filter-details"
+          id="recipe-advanced-filters"
+          data-open={advancedOpen}
+        >
           <label>
             Country
             <select
@@ -347,6 +363,17 @@ export default function Recipes() {
             complete checkout price.
           </p>
         )}
+      {catalogueLoading && !recipes.length && (
+        <div className="recipe-grid" aria-hidden="true">
+          {Array.from({ length: 3 }, (_, index) => (
+            <div className="recipe-card recipe-skeleton" key={index}>
+              <div />
+              <span />
+              <span />
+            </div>
+          ))}
+        </div>
+      )}
       <div className="recipe-grid">
         {rows.map((r) => {
           const n = recipeNutrition(r, foods),
@@ -441,7 +468,7 @@ export default function Recipes() {
       )}
       {!catalogueLoading && !catalogueError && !rows.length && (
         <Empty
-          emoji="🍃"
+          mascot={recipes.length ? "thinking" : "worried"}
           title={
             recipes.length ? "No matching recipes" : "No recipes available"
           }

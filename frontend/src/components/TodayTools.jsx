@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 import { addDays, money, niceDate, weekStart } from "../lib/core";
-import { Icon, WorkingStatus } from "./UI";
+import { Icon, Panda, PandaMessage, WorkingStatus } from "./UI";
 
 export default function TodayTools({ user, date }) {
   const [ideas, setIdeas] = useState(null);
@@ -29,10 +29,14 @@ export default function TodayTools({ user, date }) {
   }
   return (
     <>
-      <section className="journal-card">
+      <section className="journal-card pantry-ideas-card">
         <header className="journal-card-head">
           <h2>Use what I have</h2>
-          <Icon name="food" />
+          {user.pantry.length ? (
+            <Icon name="food" />
+          ) : (
+            <Panda expression="happy" size={40} />
+          )}
         </header>
         <p>Find meals that use groceries already in your pantry.</p>
         {user.pantry.length > 0 ? (
@@ -44,27 +48,39 @@ export default function TodayTools({ user, date }) {
             Add pantry stock
           </Link>
         )}
-        {busy && <WorkingStatus>Matching your kitchen stock…</WorkingStatus>}
+        {busy && (
+          <WorkingStatus mascot>Matching your kitchen stock…</WorkingStatus>
+        )}
         {error && (
           <p className="form-error" role="alert">
             {error}
           </p>
         )}
-        {ideas?.length === 0 && (
-          <p>No matches fit your profile and current stock.</p>
+        {!busy && ideas?.length === 0 && (
+          <PandaMessage expression="worried" size={32}>
+            No matches fit your profile and current stock. Try adding more of
+            what you have on hand.
+          </PandaMessage>
         )}
         {ideas?.length > 0 && (
           <ul className="today-pantry-ideas">
             {ideas.map((idea) => (
               <li key={idea.id}>
-                <Link to={`/recipes?recipe=${encodeURIComponent(idea.id)}`}>
+                <Link
+                  className="pantry-idea-link"
+                  to={`/recipes?recipe=${encodeURIComponent(idea.id)}`}
+                >
                   {idea.name}
+                  <Icon name="arrow" size={14} />
                 </Link>
-                <small>
-                  {idea.missing.length
-                    ? `Still needed: ${idea.missing.join(", ")}`
-                    : "You have every ingredient."}
-                </small>
+                {idea.missing.length === 0 && (
+                  <span className="pantry-ready">
+                    <Icon name="check" size={14} /> Ready to cook
+                  </span>
+                )}
+                {idea.missing.length > 0 && (
+                  <small>Still needed: {idea.missing.join(", ")}</small>
+                )}
               </li>
             ))}
           </ul>

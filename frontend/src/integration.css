@@ -463,6 +463,28 @@
 .panda[data-expression="thinking"] {
   animation: panda-ponder 1.65s ease-in-out infinite;
 }
+.empty-mascot {
+  display: inline-grid;
+  place-items: center;
+  width: 5.25rem;
+  height: 5.25rem;
+  margin-bottom: 0.7rem;
+  border-radius: 24px;
+  background: var(--green-pale);
+}
+.empty-mascot .panda {
+  animation: mascot-arrive 280ms ease-out both;
+}
+@keyframes mascot-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 .target-feedback {
   width: 100%;
   margin: 12px 0;

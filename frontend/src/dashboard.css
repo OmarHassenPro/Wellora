@@ -112,6 +112,42 @@
   letter-spacing: -0.045em;
   font-weight: 600;
 }
+.pantry-ideas-card {
+  border-color: color-mix(in srgb, var(--green-ink) 17%, var(--line));
+}
+.pantry-ideas-card > p {
+  margin: 0.45rem 0 0.85rem;
+}
+.pantry-ideas-card :is(.working-status, .panda-message) {
+  margin-top: 0.7rem;
+}
+.pantry-ideas-card .today-pantry-ideas {
+  list-style: none;
+  padding-left: 0;
+}
+.today-pantry-ideas li {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  animation: mascot-arrive 230ms ease-out both;
+}
+.pantry-idea-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  font-weight: 600;
+}
+.pantry-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--green-ink);
+  font-size: 0.75rem;
+}
+.today-pantry-ideas small {
+  color: var(--muted);
+}
 .journal-link {
   display: inline-flex;
   align-items: center;

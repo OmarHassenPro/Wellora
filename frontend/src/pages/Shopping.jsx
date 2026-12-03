@@ -8,6 +8,7 @@ import {
   Field,
   Dialog,
   Pill,
+  PandaMessage,
   WorkingStatus,
 } from "../components/UI";
 import { api } from "../lib/api";
@@ -50,6 +51,9 @@ export default function Shopping({ initialTab = "list" }) {
   const totals = list?.totals;
   const past = shoppingIsPast(list);
   const stale = !past && shoppingEstimateStale(list);
+  const estimate =
+    !past && !stale && totals?.total != null ? totals.total : null;
+  const difference = estimate === null ? null : list.budget - estimate;
   const parts = db.ingredientBases;
   const part = parts.find((part) => part.key === dialog?.key);
 
@@ -279,6 +283,7 @@ export default function Shopping({ initialTab = "list" }) {
           {busy && !dialog && <WorkingStatus>{pending}</WorkingStatus>}
           {!list ? (
             <Empty
+              mascot="happy"
               title="Your list is empty"
               text="Add a shopping item or preview a plan to calculate a basket."
             />
@@ -326,11 +331,37 @@ export default function Shopping({ initialTab = "list" }) {
                     </strong>
                   </div>
                 </div>
+                {difference !== null && list.budget > 0 && (
+                  <div
+                    className={`shopping-budget ${difference < 0 ? "shopping-budget-over" : ""}`}
+                  >
+                    <div className="shopping-budget-label">
+                      <strong>Estimated budget use</strong>
+                      <span>
+                        {difference < 0
+                          ? `${money(-difference)} over budget`
+                          : `${money(difference)} remaining`}
+                      </span>
+                    </div>
+                    <progress
+                      className="shopping-budget-progress"
+                      aria-label="Estimated budget use"
+                      aria-valuetext={`${money(estimate)} of ${money(list.budget)}`}
+                      max={list.budget}
+                      value={Math.min(estimate, list.budget)}
+                    />
+                  </div>
+                )}
                 {!stale && totals.missing.length > 0 && (
-                  <p className="note-box">
-                    {totals.missing.length} item(s) lack a usable price. The
-                    known subtotal cannot verify your full budget.
-                  </p>
+                  <div className="note-box">
+                    <PandaMessage expression="worried" size={32}>
+                      {totals.missing.length}{" "}
+                      {totals.missing.length === 1
+                        ? "item still needs a price."
+                        : "items still need prices."}{" "}
+                      The known subtotal cannot verify your full budget.
+                    </PandaMessage>
+                  </div>
                 )}
                 {!past &&
                   !stale &&

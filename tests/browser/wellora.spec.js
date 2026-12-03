@@ -782,14 +782,53 @@ test("cook mode scales ingredients and the offline checklist syncs after reconne
   expect(registered.ok()).toBe(true);
   try {
     const { user } = await registered.json();
+    await page.goto("/recipes?q=no-results-for-browser-check");
+    const empty = page
+      .locator(".empty-state")
+      .filter({ hasText: "No matching recipes" });
+    await expect(empty.locator(".panda")).toHaveAttribute(
+      "data-expression",
+      "thinking",
+    );
+    await expect(
+      empty.getByRole("button", { name: "Reset search" }),
+    ).toBeVisible();
+    await page.setViewportSize({ width: 390, height: 844 });
+    const filters = page.getByRole("button", { name: "Filters", exact: true });
+    const country = page.getByRole("combobox", { name: "Country", exact: true });
+    await expect(country).toBeHidden();
+    await filters.click();
+    await expect(country).toBeVisible();
+    await filters.click();
+    await expect(country).toBeHidden();
+    await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto("/recipes?recipe=WEL-B-401");
     await page.getByRole("button", { name: "Cook now" }).click();
     const cooking = page.getByRole("dialog", { name: /Cook now/ });
+    await expect(
+      cooking.getByRole("progressbar", { name: "Current cooking step" }),
+    ).toHaveJSProperty("value", 1);
     await cooking.getByLabel("Servings").fill("4");
     await expect(cooking.getByText("440 g", { exact: true })).toBeVisible();
     await cooking.getByRole("button", { name: "Next step" }).click();
     await expect(cooking.getByText("Step 2 of 2")).toBeVisible();
+    await expect(
+      cooking.getByRole("progressbar", { name: "Current cooking step" }),
+    ).toHaveJSProperty("value", 2);
     await cooking.getByRole("button", { name: "Start timer" }).click();
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await cooking.getByRole("button", { name: "Finish cooking" }).click();
+    await expect(
+      cooking.getByRole("heading", { name: "Cooking complete" }),
+    ).toBeFocused();
+    await expect(cooking.locator(".cook-finished .panda")).toHaveAttribute(
+      "data-expression",
+      "happy",
+    );
+    await expect(cooking.locator(".cook-finished .panda")).toHaveCSS(
+      "animation-name",
+      "none",
+    );
     await expect(cooking.getByRole("timer")).toBeVisible();
     const custom = await page.request.post("/api/shopping/custom", {
       data: {
@@ -801,6 +840,9 @@ test("cook mode scales ingredients and the offline checklist syncs after reconne
     });
     expect(custom.ok()).toBe(true);
     await page.goto("/shopping");
+    await expect(
+      page.getByRole("progressbar", { name: "Estimated budget use" }),
+    ).toBeVisible();
     await page.getByRole("button", { name: "Open offline checklist" }).click();
     await expect(page).toHaveURL(/offline-shop/);
     const item = page.getByRole("checkbox", { name: /Bring apples/ });

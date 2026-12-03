@@ -28,3 +28,32 @@
 .cook-timer strong {
   font-variant-numeric: tabular-nums;
 }
+.cook-progress {
+  display: block;
+  width: 100%;
+  height: 0.4rem;
+  margin-top: 0.65rem;
+  accent-color: var(--green);
+}
+.cook-instruction,
+.cook-finished > .panda {
+  animation: mascot-arrive 230ms ease-out both;
+}
+.cook-finished {
+  background: var(--green-pale);
+}
+.cook-finished h3 {
+  margin-bottom: 0.25rem;
+}
+.cook-finished .action-row {
+  margin-top: 1rem;
+}
+.cook-prepared {
+  display: inline-block;
+  margin-left: 0.65rem;
+  color: var(--green-ink);
+  font-variant-numeric: tabular-nums;
+}
+.cook-mode .ingredient-list label:has(input:checked) {
+  color: var(--green-ink);
+}

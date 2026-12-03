@@ -87,10 +87,24 @@ export function PageHeading({ eyebrow, title, description, action }) {
     </div>
   );
 }
-export function Empty({ emoji = "🌱", title = "A fresh start", text, action }) {
+export function Empty({
+  emoji = "🌱",
+  mascot,
+  title = "A fresh start",
+  text,
+  action,
+}) {
   return (
     <div className="empty-state">
-      <span className="empty-emoji">{emoji}</span>
+      {mascot ? (
+        <span className="empty-mascot">
+          <Panda expression={mascot} size={68} />
+        </span>
+      ) : (
+        <span className="empty-emoji" aria-hidden="true">
+          {emoji}
+        </span>
+      )}
       <h3>{title}</h3>
       <p>{text}</p>
       {action}

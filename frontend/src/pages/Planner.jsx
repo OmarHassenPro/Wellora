@@ -591,7 +591,7 @@ export default function Planner() {
               complete checkout estimate.
             </p>
             {!currentChoices && (
-              <WorkingStatus>Checking recipe prices…</WorkingStatus>
+              <WorkingStatus mascot>Checking recipe prices…</WorkingStatus>
             )}
             {currentChoices?.error && (
               <p role="alert" className="form-error">
