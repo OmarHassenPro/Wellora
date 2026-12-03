@@ -4,6 +4,8 @@ import { useApp } from "../context/AppContext";
 import { proPlans } from "../data/plans";
 import { Dialog, Field, Icon, Panda, Pill, PremiumBadge } from "./UI";
 
+import CancelMembership from "./CancelMembership";
+
 const featureLinks = {
   "/recipes": "Back to Recipes",
   "/coach": "Back to Coach",
@@ -20,8 +22,20 @@ export default function Membership() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const { tier, plan, expiresAt } = user.membership || { tier: "free" };
+  const [cancellation, setCancellation] = useState(null);
+  const { tier, plan, expiresAt, autoRenew } = user.membership || {
+    tier: "free",
+  };
   const isPro = tier === "pro";
+  const endDate =
+    expiresAt &&
+    new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(
+      new Date(expiresAt),
+    );
+  const renewalNote =
+    selected === "lifetime"
+      ? "One payment for lifetime access."
+      : "Renews automatically. Cancel anytime in Settings.";
   const chosenPlan = proPlans[selected];
   const returnTo = state?.returnTo;
   const section = useRef(null);
@@ -84,13 +98,46 @@ export default function Membership() {
           </div>
           <p>
             {isPro
-              ? expiresAt
-                ? `Your Pro access runs through ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(expiresAt))}.`
-                : "Your lifetime Pro membership is active."
-              : "Plan meals, price your basket, track activity and choose from Coach’s suggested questions."}
+              ? endDate
+                ? autoRenew
+                  ? `Renews on ${endDate} at ${proPlans[plan].price} USD.`
+                  : `Renewal is off. Pro expires on ${endDate}.`
+                : "Lifetime access · No expiry or renewal."
+              : "Free membership · No expiry."}
           </p>
+          {isPro && (
+            <div className="plan-manage-actions">
+              {autoRenew && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCancellation({ action: "stop-renewal", plan, endDate })
+                  }
+                >
+                  Cancel automatic renewal
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() =>
+                  setCancellation({ action: "end-now", plan, endDate })
+                }
+              >
+                Cancel subscription
+              </button>
+            </div>
+          )}
         </div>
       </div>
+      {cancellation && (
+        <CancelMembership
+          request={cancellation}
+          onClose={() => {
+            setCancellation(null);
+            section.current?.focus();
+          }}
+        />
+      )}
       {isPro && Object.hasOwn(featureLinks, returnTo) && (
         <Link className="btn-primary premium-button" to={returnTo}>
           {featureLinks[returnTo]} <Icon name="arrow" size={16} />
@@ -127,6 +174,7 @@ export default function Membership() {
                   {chosenPlan.price} <small>USD</small>
                 </strong>
               </div>
+              <p className="membership-fine-print">{renewalNote}</p>
               <h3>Payment method</h3>
               <div className="membership-payment-card">
                 <Icon name="wallet" size={21} />
@@ -189,52 +237,41 @@ export default function Membership() {
             </form>
           ) : (
             <div className="membership-options">
-              <div className="plan-comparison">
-                <section className="plan-overview">
-                  <header>
-                    <h3>Free</h3>
-                    <span className="current-plan-label">Current plan</span>
-                  </header>
-                  <p className="plan-price">$0</p>
-                  <ul>
-                    <li>
-                      <Icon name="calendar" size={17} /> Weekly meal plans and
-                      shopping lists
-                    </li>
-                    <li>
-                      <Icon name="food" size={17} /> Free recipes and manual
-                      food logging
-                    </li>
-                    <li>
-                      <Icon name="spark" size={17} /> Suggested Coach questions
-                    </li>
-                  </ul>
-                </section>
-                <section className="plan-overview plan-overview-pro">
-                  <header>
-                    <h3>Wellora Pro</h3>
-                    <Panda expression="happy" size={48} />
-                  </header>
-                  <p className="plan-price">
-                    {chosenPlan.price}{" "}
-                    <small>USD · {chosenPlan.interval}</small>
-                  </p>
-                  <ul>
-                    <li>
-                      <Icon name="book" size={17} /> Everything in Free and the
-                      full recipe collection
-                    </li>
-                    <li>
-                      <Icon name="spark" size={17} /> Coach conversations and up
-                      to twice the AI allowance
-                    </li>
-                    <li>
-                      <Icon name="camera" size={17} /> Meal photo estimates and
-                      spreadsheet exports
-                    </li>
-                  </ul>
-                </section>
+              <div className="compare-intro">
+                <div>
+                  <small>Your current plan</small>
+                  <h3>Wellora Free</h3>
+                </div>
+                <Panda expression="happy" size={45} />
               </div>
+              <table className="plan-matrix">
+                <thead>
+                  <tr>
+                    <th scope="col">Included features</th>
+                    <th scope="col">
+                      Free <small>$0</small>
+                    </th>
+                    <th scope="col">
+                      <Icon name="spark" size={15} /> Pro
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["Weekly plans & shopping lists", "Included", "Included"],
+                    ["Recipes", "Free collection", "Full collection"],
+                    ["Wellness Coach", "18 suggestions", "Suggestions & chat"],
+                    ["Food log", "Manual entry", "Manual & photo estimates"],
+                    ["CSV & Excel exports", "$0.99 unlock", "Included"],
+                  ].map(([feature, free, premium]) => (
+                    <tr key={feature}>
+                      <th scope="row">{feature}</th>
+                      <td>{free}</td>
+                      <td>{premium}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
               <fieldset className="membership-plan-picker">
                 <legend>Choose your Pro billing period</legend>
                 <div className="membership-choices">
@@ -258,14 +295,17 @@ export default function Membership() {
                   ))}
                 </div>
               </fieldset>
-              {!user.simulatedCheckout && (
-                <p className="membership-notice">
-                  {user.demo || user.role === "admin"
-                    ? "Use a personal member account to check out."
-                    : "Checkout is currently unavailable."}
-                </p>
-              )}
-              <div className="dialog-actions">
+              <div className="dialog-actions compare-actions">
+                <div className="compare-terms">
+                  <p>{renewalNote}</p>
+                  {!user.simulatedCheckout && (
+                    <p>
+                      {user.demo || user.role === "admin"
+                        ? "Use a personal member account to check out."
+                        : "Checkout is currently unavailable."}
+                    </p>
+                  )}
+                </div>
                 <button type="button" className="btn-soft" onClick={close}>
                   Keep Free
                 </button>

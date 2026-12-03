@@ -589,7 +589,7 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   }
   await User.updateOne(
     { _id: owner },
-    { $set: { "subscription.expiresAt": new Date(0) } },
+    { $set: { "subscription.expiresAt": new Date(0), "subscription.autoRenew": false } },
   );
   assert.equal((await request("/planner/preview", scope, auth)).status, 200);
   await Journal.updateOne(
@@ -963,7 +963,7 @@ test("coach allows free suggestions and requires current terms for Pro conversat
 
   await User.updateOne(
     { _id: owner },
-    { $set: { "subscription.expiresAt": new Date(0) } },
+    { $set: { "subscription.expiresAt": new Date(0), "subscription.autoRenew": false } },
   );
   const expired = await availability();
   assert.deepEqual(expired.entries.map((entry) => entry.topicKey), ["pantry"]);
@@ -1026,6 +1026,24 @@ test("simulated checkout persists access and enforces the Pro photo gate", async
     body: foodUpload,
   });
   assert.equal(foodResponse.status, 503);
+});
+
+test("turning off renewal preserves the current term and ending Pro restores Free", async () => {
+  const { cookie } = await request("/auth/register", { ...input, username: "renew-member", email: "renew@example.test" });
+  const purchase = async (plan) => (await request("/billing/simulate", { plan }, cookie)).data.user.membership;
+  const cancel = (plan, action) => request("/billing/cancel", { plan, action }, cookie);
+  const first = await purchase("monthly");
+  assert.equal(first.autoRenew, true);
+  assert.equal((await cancel("yearly", "end-now")).status, 409);
+  const stopped = (await cancel("monthly", "stop-renewal")).data.user.membership;
+  assert.equal(stopped.autoRenew, false);
+  assert.equal(stopped.expiresAt, first.expiresAt);
+  assert.deepEqual((await cancel("monthly", "stop-renewal")).data.user.membership, stopped);
+  assert.equal((await cancel("monthly", "end-now")).data.user.membership.tier, "free");
+  assert.equal((await purchase("lifetime")).plan, "lifetime");
+  assert.equal((await cancel("lifetime", "stop-renewal")).status, 400);
+  assert.equal((await cancel("lifetime", "end-now")).data.user.membership.tier, "free");
+  assert.equal((await purchase("yearly")).autoRenew, true);
 });
 
 test("password recovery sends a one-time link and revokes existing sessions", async () => {

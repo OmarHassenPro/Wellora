@@ -139,6 +139,9 @@ export default function Layout() {
                       <Icon name="settings" />
                       Settings
                     </Link>
+                    <Link to="/settings#membership" onClick={() => setMenu(false)}>
+                      <Icon name="wallet" /> My plan
+                    </Link>
                     {user.role === "admin" && (
                       <Link to="/admin" onClick={() => setMenu(false)}>
                         <Icon name="shield" />

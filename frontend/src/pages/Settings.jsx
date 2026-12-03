@@ -1,6 +1,6 @@
 import TargetEditor from "../components/TargetEditor";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Field, Icon, PageHeading, Photo, Pill } from "../components/UI";
 import { ProfileFields } from "../components/ProfileFields";
@@ -20,6 +20,7 @@ const checklist = [
 ];
 
 export default function Settings({ profileFirst = false }) {
+  const { hash } = useLocation();
   const [targetPending, setTargetPending] = useState(false);
   const { user, mutate, notify, logout } = useApp();
   const [profile, setProfile] = useState(user.profile);
@@ -98,11 +99,36 @@ export default function Settings({ profileFirst = false }) {
                 ? "Administrator"
                 : "Wellora member"}
           </Pill>
-          <div className="settings-links">
-            <Link to="/profile">Profile</Link>
-            <Link to="/settings">Settings</Link>
-            {user.role !== "admin" && <Link to="/coach">Coach</Link>}
-          </div>
+          <nav className="settings-links" aria-label="Account settings">
+            <Link
+              to="/profile"
+              aria-current={profileFirst ? "page" : undefined}
+            >
+              <Icon name="users" size={17} />
+              Profile
+            </Link>
+            <Link
+              to="/settings"
+              aria-current={!profileFirst && !hash ? "page" : undefined}
+            >
+              <Icon name="settings" size={17} />
+              Settings
+            </Link>
+            <Link
+              to="/settings#membership"
+              aria-current={hash === "#membership" ? "location" : undefined}
+            >
+              <Icon name="wallet" size={17} />
+              My plan{" "}
+              <small>{user.membership?.tier === "pro" ? "Pro" : "Free"}</small>
+            </Link>
+            {user.role !== "admin" && (
+              <Link to="/coach">
+                <Icon name="spark" size={17} />
+                Coach
+              </Link>
+            )}
+          </nav>
           <button className="btn-soft" onClick={logout}>
             <Icon name="logout" size={16} /> Sign out
           </button>
@@ -241,7 +267,7 @@ export default function Settings({ profileFirst = false }) {
           <section className="panel">
             <h2>Appearance</h2>
             <p>Use your device appearance or choose a theme.</p>
-            <ThemeControl />
+            <ThemeControl inline />
           </section>
           <AccountData />
         </div>

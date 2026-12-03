@@ -8,7 +8,7 @@ const options = [
   ["dark", "moon", "Dark"],
 ];
 
-export default function ThemeControl() {
+export default function ThemeControl({ inline = false }) {
   const { theme, setTheme } = useApp();
   const [open, setOpen] = useState(false);
   const root = useRef(null);
@@ -31,6 +31,27 @@ export default function ThemeControl() {
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
+  if (inline)
+    return (
+      <div
+        className="theme-options"
+        role="group"
+        aria-label="Choose appearance"
+      >
+        {options.map(([value, icon, label]) => (
+          <button
+            type="button"
+            key={value}
+            aria-pressed={theme === value}
+            onClick={() => setTheme(value)}
+          >
+            <Icon name={icon} size={17} />
+            {label}
+            {theme === value && <Icon name="check" size={14} />}
+          </button>
+        ))}
+      </div>
+    );
   return (
     <div
       className="appearance-control"

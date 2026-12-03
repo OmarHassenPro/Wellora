@@ -93,6 +93,8 @@ export const User = model("User", {
     id: { type: String, enum: ["monthly", "yearly", "lifetime"] },
     startedAt: Date,
     expiresAt: Date,
+    autoRenew: Boolean,
+    endedAt: Date,
   }, { _id: false }),
   adultConfirmedAt: Date,
   termsAcceptedVersion: String,

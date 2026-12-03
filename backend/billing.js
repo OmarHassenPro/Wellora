@@ -57,10 +57,15 @@ billingRouter.post("/simulate", async (req, res) => {
   const user = await User.findOneAndUpdate(
     {
       _id: req.user._id,
-      "subscription.id": { $ne: "lifetime" },
+      status: "active",
       $or: [
         { "subscription.id": { $exists: false } },
-        { "subscription.expiresAt": { $lte: now } },
+        { "subscription.endedAt": { $type: "date" } },
+        {
+          "subscription.expiresAt": { $lte: now },
+          "subscription.autoRenew": { $ne: true },
+          "subscription.id": { $ne: "lifetime" },
+        },
       ],
     },
     {
@@ -68,6 +73,7 @@ billingRouter.post("/simulate", async (req, res) => {
         subscription: {
           id: plan,
           startedAt: now,
+          autoRenew: plan !== "lifetime",
           expiresAt: subscriptionExpiry(plan, now),
         },
       },
@@ -76,5 +82,57 @@ billingRouter.post("/simulate", async (req, res) => {
   );
   if (!user)
     throw new HttpError(409, "This account already has an active Pro plan.");
+  res.json({ user: await memberState(user) });
+});
+
+billingRouter.post("/cancel", async (req, res) => {
+  const { action, plan } = parse(
+    z.object({
+      action: z.enum(["stop-renewal", "end-now"]),
+      plan: z.enum(Object.keys(proPlans)),
+    }),
+    req.body,
+  );
+  if (req.user.demo || req.user.role !== "user")
+    throw new HttpError(
+      403,
+      "Use a personal member account to manage a subscription.",
+    );
+  const now = new Date();
+  const current = membership(req.user, now);
+  const stopRenewal = action === "stop-renewal";
+  if (current.tier === "free")
+    return res.json({ user: await memberState(req.user) });
+  if (current.plan !== plan)
+    throw new HttpError(
+      409,
+      "Your plan changed. Reopen Settings to review it.",
+    );
+  if (stopRenewal && plan === "lifetime")
+    throw new HttpError(400, "Lifetime access has no renewal.");
+  if (stopRenewal && !current.autoRenew)
+    return res.json({ user: await memberState(req.user) });
+  const changes = stopRenewal
+    ? {
+        "subscription.autoRenew": false,
+        "subscription.expiresAt": current.expiresAt,
+      }
+    : { "subscription.autoRenew": false, "subscription.endedAt": now };
+  const user = await User.findOneAndUpdate(
+    {
+      _id: req.user._id,
+      status: "active",
+      "subscription.id": plan,
+      "subscription.startedAt": req.user.subscription.startedAt,
+      "subscription.endedAt": null,
+    },
+    { $set: changes },
+    { returnDocument: "after" },
+  );
+  if (!user)
+    throw new HttpError(
+      409,
+      "Your plan changed. Reopen Settings to review it.",
+    );
   res.json({ user: await memberState(user) });
 });

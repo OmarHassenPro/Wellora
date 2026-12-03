@@ -3,27 +3,40 @@ import { proPlans } from "../frontend/src/data/plans.js";
 export function membership(user, now = new Date()) {
   if (user.demo) return { tier: "free" };
   const plan = user.subscription;
-  if (
-    plan &&
-    Object.hasOwn(proPlans, plan.id) &&
-    (plan.id === "lifetime" || plan.expiresAt > now)
-  ) {
+  if (!plan || plan.endedAt || !Object.hasOwn(proPlans, plan.id))
+    return { tier: "free" };
+  let expiresAt = plan.expiresAt;
+  const recurring = plan.autoRenew === true && plan.id !== "lifetime";
+  if (recurring && expiresAt && expiresAt <= now && plan.startedAt) {
+    const anchor = plan.startedAt;
+    const interval = proPlans[plan.id].months;
+    const months =
+      (now.getUTCFullYear() - anchor.getUTCFullYear()) * 12 +
+      now.getUTCMonth() -
+      anchor.getUTCMonth();
+    const periods = Math.max(1, Math.floor(months / interval));
+    expiresAt = subscriptionExpiry(plan.id, anchor, periods);
+    if (expiresAt <= now)
+      expiresAt = subscriptionExpiry(plan.id, anchor, periods + 1);
+  }
+  if (plan.id === "lifetime" || expiresAt > now) {
     return {
       tier: "pro",
       plan: plan.id,
-      expiresAt: plan.expiresAt,
+      expiresAt,
+      ...(plan.id === "lifetime" ? {} : { autoRenew: recurring }),
       simulated: true,
     };
   }
   return { tier: "free" };
 }
 
-export function subscriptionExpiry(plan, now) {
+export function subscriptionExpiry(plan, now, periods = 1) {
   const months = proPlans[plan].months;
   if (!months) return null;
   const expires = new Date(now);
   expires.setUTCDate(1);
-  expires.setUTCMonth(expires.getUTCMonth() + months);
+  expires.setUTCMonth(expires.getUTCMonth() + months * periods);
   const lastDay = new Date(expires);
   lastDay.setUTCMonth(lastDay.getUTCMonth() + 1, 0);
   expires.setUTCDate(Math.min(now.getUTCDate(), lastDay.getUTCDate()));

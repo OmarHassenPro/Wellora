@@ -505,9 +505,10 @@ test("an isolated account can finish setup and use the main features", async ({
     ).json();
     expect(recipes).toHaveLength(346);
     expect(pricedRecipeIds).toContain("WEL-B-001");
+    const resultCount = page.locator(".recipe-results [aria-live] strong");
     const collection = page.getByLabel("Recipe collection", { exact: true });
     await collection.selectOption("occasions");
-    await expect(page.getByText("6 recipes", { exact: true })).toBeVisible();
+    await expect(resultCount).toHaveText("6");
     const brik = page.getByRole("button", {
       name: "View Tunisian Baked Potato and Egg Brik",
       exact: true,
@@ -518,7 +519,7 @@ test("an isolated account can finish setup and use the main features", async ({
       0,
     );
     await collection.selectOption("vegan");
-    await expect(page.getByText("10 recipes", { exact: true })).toBeVisible();
+    await expect(resultCount).toHaveText("10");
     await expect(
       page
         .getByRole("button", {
@@ -530,16 +531,12 @@ test("an isolated account can finish setup and use the main features", async ({
     const budgetCount = recipes.filter((recipe) =>
       recipe.tags.includes("Budget-friendly collection"),
     ).length;
-    await expect(
-      page.getByText(`${budgetCount} recipes`, { exact: true }),
-    ).toBeVisible();
+    await expect(resultCount).toHaveText(String(budgetCount));
     await collection.selectOption("premium");
     const premiumCount = recipes.filter((recipe) =>
       recipe.tags.includes("Premium collection"),
     ).length;
-    await expect(
-      page.getByText(`${premiumCount} recipes`, { exact: true }),
-    ).toBeVisible();
+    await expect(resultCount).toHaveText(String(premiumCount));
     const salmonPhoto = page
       .getByRole("button", {
         name: "View Smoked Salmon and Whipped Ricotta Toasts",
@@ -567,11 +564,11 @@ test("an isolated account can finish setup and use the main features", async ({
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("free");
-    await expect(page.getByText("113 recipes", { exact: true })).toBeVisible();
+    await expect(resultCount).toHaveText("113");
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("pro");
-    await expect(page.getByText("233 recipes", { exact: true })).toBeVisible();
+    await expect(resultCount).toHaveText("233");
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("");
