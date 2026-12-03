@@ -60,7 +60,7 @@ const usernameFeedback = {
   available: ["happy", "Username available."],
   taken: ["sad", "That username is already taken."],
   invalid: ["worried", usernameHint],
-  unavailable: ["worried", "Availability will be checked when you sign up."],
+  unavailable: ["worried", "Username check is unavailable right now."],
 };
 function AccountDialog({ mode, changeMode, close }) {
   const { login, register } = useApp();
@@ -78,6 +78,7 @@ function AccountDialog({ mode, changeMode, close }) {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [usernameCheck, setUsernameCheck] = useState(null);
+  const [checkAttempt, setCheckAttempt] = useState(0);
   const signingUp = mode === "register";
   const recovery = mode === "recover";
   const candidate = values.username.trim().toLowerCase();
@@ -87,15 +88,16 @@ function AccountDialog({ mode, changeMode, close }) {
     : usernameCheck?.candidate === candidate
       ? usernameCheck.status
       : "checking";
-  const checkingName = signingUp && usernameStatus === "checking";
+  const canRegister = validUsername && usernameStatus === "available";
   const invalidName =
     Boolean(candidate) && ["invalid", "taken"].includes(usernameStatus);
   const [expression, usernameMessage] = usernameFeedback[usernameStatus];
   useEffect(() => {
     if (!signingUp || !validUsername) return;
     const controller = new AbortController();
-    const update = (status) => {
-      if (!controller.signal.aborted) setUsernameCheck({ candidate, status });
+    const update = (status, reason) => {
+      if (!controller.signal.aborted)
+        setUsernameCheck({ candidate, status, reason });
     };
     const timer = setTimeout(async () => {
       try {
@@ -104,16 +106,22 @@ function AccountDialog({ mode, changeMode, close }) {
           body: { username: candidate },
           signal: controller.signal,
         });
-        update(available ? "available" : "taken");
-      } catch {
-        update("unavailable");
+        update(
+          typeof available === "boolean"
+            ? available
+              ? "available"
+              : "taken"
+            : "unavailable",
+        );
+      } catch (err) {
+        update("unavailable", err.status === 429 ? err.message : undefined);
       }
-    }, 400);
+    }, 120);
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [candidate, signingUp, validUsername]);
+  }, [candidate, signingUp, validUsername, checkAttempt]);
   const fieldProps = (name) => ({
     name,
     value: values[name],
@@ -125,7 +133,7 @@ function AccountDialog({ mode, changeMode, close }) {
   });
   async function submit(event) {
     event.preventDefault();
-    if (busy || (signingUp && (checkingName || invalidName))) return;
+    if (busy || (signingUp && !canRegister)) return;
     setBusy(true);
     setError("");
     try {
@@ -192,14 +200,30 @@ function AccountDialog({ mode, changeMode, close }) {
               {...fieldProps("username")}
               hint={
                 candidate && (
-                  <PandaMessage
-                    expression={expression}
-                    size={32}
-                    id="signup-username-status"
-                    className={`username-feedback ${usernameStatus}`}
-                  >
-                    {usernameMessage}
-                  </PandaMessage>
+                  <>
+                    <PandaMessage
+                      expression={expression}
+                      size={32}
+                      id="signup-username-status"
+                      className={`username-feedback ${usernameStatus}`}
+                    >
+                      {usernameStatus === "unavailable" && usernameCheck?.reason
+                        ? usernameCheck.reason
+                        : usernameMessage}
+                    </PandaMessage>
+                    {usernameStatus === "unavailable" && (
+                      <button
+                        type="button"
+                        className="text-button"
+                        onClick={() => {
+                          setUsernameCheck(null);
+                          setCheckAttempt((attempt) => attempt + 1);
+                        }}
+                      >
+                        Retry username check
+                      </button>
+                    )}
+                  </>
                 )
               }
             />
@@ -270,7 +294,7 @@ function AccountDialog({ mode, changeMode, close }) {
         )}
         <button
           className="landing-primary account-submit"
-          disabled={busy || checkingName || (signingUp && invalidName)}
+          disabled={busy || (signingUp && !canRegister)}
         >
           {busy
             ? "Please wait…"
@@ -335,7 +359,8 @@ function AccountDialog({ mode, changeMode, close }) {
 }
 
 export default function Auth() {
-  const { user, storageError } = useApp();
+  const { user, storageError, refresh } = useApp();
+  const sessionUnavailable = Boolean(storageError);
   const [mode, setMode] = useState(null);
   const [recipeOpen, setRecipeOpen] = useState(false);
   const [featuredRecipe, setFeaturedRecipe] = useState(null);
@@ -369,7 +394,7 @@ export default function Auth() {
       clearTimeout(retry);
       controller.abort();
     };
-  }, [user?.id]);
+  }, [user?.id, sessionUnavailable]);
   if (user)
     return (
       <Navigate to={user.role === "admin" ? "/admin" : "/today"} replace />
@@ -413,9 +438,12 @@ export default function Auth() {
       </header>
       <main id="landing-main" tabIndex={-1} className="landing-main">
         {storageError && (
-          <p className="alert-banner" role="alert">
-            {storageError}
-          </p>
+          <div className="alert-banner">
+            <span role="alert">{storageError}</span>{" "}
+            <button className="text-button" type="button" onClick={refresh}>
+              Try again
+            </button>
+          </div>
         )}
         <section className="landing-hero" aria-labelledby="hero-title">
           <div className="hero-copy">

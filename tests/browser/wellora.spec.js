@@ -121,6 +121,60 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
   ).toBeDisabled();
 });
 
+test("signup checks usernames as they change and can recover after a service outage", async ({
+  page,
+}) => {
+  let sessionFailed = true;
+  let lookupFailed = true;
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route("**/api/auth/session", (route) =>
+    sessionFailed
+      ? route.fulfill({ status: 502, body: "Bad gateway" })
+      : route.fulfill({ status: 401, json: { error: "Sign in to continue." } }),
+  );
+  await page.route("**/api/catalogue/featured", (route) =>
+    route.fulfill({ json: { recipe: null } }),
+  );
+  await page.route("**/api/auth/username-availability", (route) => {
+    const { username } = route.request().postDataJSON();
+    if (lookupFailed)
+      return route.fulfill({
+        status: 503,
+        json: { error: "Database unavailable." },
+      });
+    return route.fulfill({ json: { available: username !== "taken-name" } });
+  });
+  await page.goto("/");
+  const banner = page
+    .getByRole("alert")
+    .filter({ hasText: "temporarily unavailable" });
+  await expect(banner).toBeVisible();
+  sessionFailed = false;
+  await page.getByRole("button", { name: "Try again", exact: true }).click();
+  await expect(banner).toHaveCount(0);
+  await page.getByRole("button", { name: "Get started" }).click();
+  const dialog = page.getByRole("dialog");
+  const field = dialog.getByLabel("Username", { exact: true });
+  const submit = dialog.getByRole("button", {
+    name: "Create account",
+    exact: true,
+  });
+  await field.fill("test-name");
+  await expect(
+    dialog.getByText("Username check is unavailable right now."),
+  ).toBeVisible();
+  await expect(submit).toBeDisabled();
+  lookupFailed = false;
+  await dialog.getByRole("button", { name: "Retry username check" }).click();
+  await expect(dialog.getByText("Username available.")).toBeVisible();
+  await expect(submit).toBeEnabled();
+  await field.fill("taken-name");
+  await expect(
+    dialog.getByText("That username is already taken."),
+  ).toBeVisible();
+  await expect(submit).toBeDisabled();
+});
+
 test("the sign-in toolkit opens a centered dialog only on activation", async ({
   page,
 }) => {

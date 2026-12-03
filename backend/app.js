@@ -18,10 +18,19 @@ import { accountRouter, adminRouter } from "./admin.js";
 import { aiRouter } from "./ai.js";
 import { billingRouter } from "./billing.js";
 
-export function createApp() {
+const databaseUnavailable = (res) =>
+  res.status(503).json({
+    error:
+      "Wellora can’t reach its database right now. Please try again shortly.",
+    details: { code: "DATABASE_UNAVAILABLE" },
+  });
+
+export function createApp({ isInitialized = () => true } = {}) {
   if (!config.secret || config.secret.length < 32)
     throw new Error("Set SESSION_SECRET to at least 32 random characters.");
   const app = express();
+  const databaseReady = () =>
+    mongoose.connection.readyState === 1 && isInitialized();
   app.disable("x-powered-by");
   app.use(
     helmet({
@@ -61,10 +70,14 @@ export function createApp() {
     cookieParser(),
   );
   app.get("/api/health", (_req, res) => {
-    const ready = mongoose.connection.readyState === 1;
+    const ready = databaseReady();
     res
       .status(ready ? 200 : 503)
       .json({ status: ready ? "ready" : "database unavailable" });
+  });
+  app.use("/api", (_req, res, next) => {
+    if (!databaseReady()) return databaseUnavailable(res);
+    next();
   });
   app.use("/api/auth", authRouter);
   app.use("/api/profile", profileRouter);
@@ -108,6 +121,12 @@ export function createApp() {
       return res.status(413).json({ error: "Use an image under 8 MB." });
     if (err.name === "MulterError")
       return res.status(400).json({ error: "Choose one supported photo." });
+    if (
+      err instanceof mongoose.mongo.MongoServerSelectionError ||
+      err instanceof mongoose.mongo.MongoNetworkError ||
+      !databaseReady()
+    )
+      return databaseUnavailable(res);
     console.error("Wellora request failed.", err.name, err.code || "");
     return res
       .status(500)

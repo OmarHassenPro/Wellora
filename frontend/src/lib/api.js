@@ -1,3 +1,6 @@
+export const serviceUnavailableMessage =
+  "Wellora’s server is temporarily unavailable. Please try again shortly.";
+
 export class ApiError extends Error {
   constructor(status, message, details) {
     super(message);
@@ -29,10 +32,7 @@ export async function api(
     });
   } catch (error) {
     if (error.name === "AbortError") throw error;
-    throw new ApiError(
-      0,
-      "Wellora could not reach its server. Check that the server is running and connected to MongoDB Atlas.",
-    );
+    throw new ApiError(0, serviceUnavailableMessage);
   }
   if (response.status === 204) return null;
   if (response.ok && download) return response.blob();
@@ -42,7 +42,9 @@ export async function api(
   } catch {
     throw new ApiError(
       response.status,
-      "Wellora received an unexpected response. Check the server terminal.",
+      response.status >= 500
+        ? serviceUnavailableMessage
+        : "Wellora received an unexpected response. Please try again.",
     );
   }
   if (!response.ok)

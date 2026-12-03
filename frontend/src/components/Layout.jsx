@@ -14,8 +14,15 @@ const nav = [
   ["/coach", "Coach", "spark"],
 ];
 export default function Layout() {
-  const { user, logout, toast, dismissToast, storageError, updateUser } =
-    useApp();
+  const {
+    user,
+    logout,
+    toast,
+    dismissToast,
+    storageError,
+    updateUser,
+    refresh,
+  } = useApp();
   const [mobile, setMobile] = useState(false),
     [notifications, setNotifications] = useState(false),
     [menu, setMenu] = useState(false);
@@ -206,8 +213,11 @@ export default function Layout() {
         </div>
       )}
       {storageError && (
-        <div className="alert-banner" role="alert">
-          {storageError}
+        <div className="alert-banner">
+          <span role="alert">{storageError}</span>{" "}
+          <button className="text-button" type="button" onClick={refresh}>
+            Try again
+          </button>
         </div>
       )}
       <main

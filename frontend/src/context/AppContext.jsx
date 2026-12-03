@@ -33,6 +33,7 @@ export function AppProvider({ children }) {
   const generation = useRef(0);
   const catalogueRequests = useRef(0);
   const queue = useRef(Promise.resolve());
+  const sessionNeedsRetry = useRef(false);
 
   function adopt(next) {
     try {
@@ -61,6 +62,7 @@ export function AppProvider({ children }) {
     try {
       const { user: next } = await api("/auth/session");
       if (attempt !== generation.current) return;
+      sessionNeedsRetry.current = false;
       if (
         member.current?.id !== next.id ||
         member.current?.revision <= next.revision
@@ -69,8 +71,11 @@ export function AppProvider({ children }) {
       setStorageError("");
     } catch (error) {
       if (attempt !== generation.current) return;
-      if (error.status === 401) adopt(null);
-      else setStorageError(error.message);
+      sessionNeedsRetry.current = error.status !== 401;
+      if (error.status === 401) {
+        adopt(null);
+        setStorageError("");
+      } else setStorageError(error.message);
     } finally {
       if (attempt === generation.current) setReady(true);
     }
@@ -79,7 +84,10 @@ export function AppProvider({ children }) {
   useEffect(() => {
     void refresh();
     function sync() {
-      if (member.current && document.visibilityState !== "hidden")
+      if (
+        (member.current || sessionNeedsRetry.current) &&
+        document.visibilityState !== "hidden"
+      )
         void refresh();
     }
     window.addEventListener("focus", sync);
