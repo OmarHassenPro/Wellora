@@ -23,9 +23,15 @@ self.addEventListener("fetch", (event) => {
     !files.includes(url.pathname)
   )
     return;
+  const cache = caches.open(name);
+  const refreshed = fetch(event.request).then(async (response) => {
+    if (response.ok) await (await cache).put(url.pathname, response.clone());
+    return response;
+  });
+  event.waitUntil(refreshed.catch(() => {}));
   event.respondWith(
-    fetch(event.request).catch(async () =>
-      (await caches.open(name)).match(url.pathname),
-    ),
+    cache
+      .then((stored) => stored.match(url.pathname))
+      .then((saved) => saved || refreshed),
   );
 });

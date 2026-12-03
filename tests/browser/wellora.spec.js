@@ -795,7 +795,10 @@ test("cook mode scales ingredients and the offline checklist syncs after reconne
     ).toBeVisible();
     await page.setViewportSize({ width: 390, height: 844 });
     const filters = page.getByRole("button", { name: "Filters", exact: true });
-    const country = page.getByRole("combobox", { name: "Country", exact: true });
+    const country = page.getByRole("combobox", {
+      name: "Country",
+      exact: true,
+    });
     await expect(country).toBeHidden();
     await filters.click();
     await expect(country).toBeVisible();
@@ -848,7 +851,7 @@ test("cook mode scales ingredients and the offline checklist syncs after reconne
     const item = page.getByRole("checkbox", { name: /Bring apples/ });
     await expect(item).toBeVisible();
     await context.setOffline(true);
-    await page.reload();
+    await page.reload({ waitUntil: "domcontentloaded", timeout: 12000 });
     await item.check();
     await expect(page.getByRole("status")).toContainText(
       "saved on this device",
