@@ -21,7 +21,6 @@
     "build": "vite build frontend",
     "preview": "vite preview frontend --host 127.0.0.1",
     "test:browser": "playwright test",
-    "mongo:windows": "node database/scripts/start-mongo.js",
     "test": "node --test tests/*.test.js",
     "format": "prettier --write frontend/src tests README.md package.json frontend/index.html frontend/vite.config.js"
   },

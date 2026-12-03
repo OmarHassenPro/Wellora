@@ -3,8 +3,6 @@ import { openDatabase } from "../database/connection.js";
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
-export const localMongoPort = Number(process.env.MONGO_LOCAL_PORT || 27018);
-
 export const config = {
   production: process.env.NODE_ENV === "production",
   database: process.env.MONGODB_URI?.trim(),
@@ -16,6 +14,10 @@ export const config = {
 };
 
 export function requireAtlasDatabase(uri = config.database) {
+  if (uri?.includes("<atlas-"))
+    throw new Error(
+      "Replace the Atlas username and password placeholders in MONGODB_URI.",
+    );
   const match =
     /^(mongodb(?:\+srv)?):\/\/([^/?#]+)\/([^/?#]+)(?:\?([^#]*))?$/.exec(
       uri ?? "",
@@ -48,6 +50,5 @@ export function requireAtlasDatabase(uri = config.database) {
 }
 
 export async function connectDatabase(uri = config.database, options) {
-  if (!uri) throw new Error("Set MONGODB_URI before connecting to MongoDB.");
-  await openDatabase(uri, options);
+  await openDatabase(requireAtlasDatabase(uri), options);
 }

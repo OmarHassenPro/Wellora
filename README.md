@@ -23,7 +23,7 @@ npm.cmd run dev
 
 On Windows, open the project folder in VS Code and press **F5** with **Wellora in VS Code** selected. This starts or reuses the local app and opens it in an editor tab. You can also [open Wellora in your browser](http://127.0.0.1:5173).
 
-The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. The backend requires a TLS connection to a named Atlas database. Accounts, sessions, recipes, grocery records, journals and private photo bytes are stored in Atlas.
+The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. The backend, imports and seeds require a TLS connection to a named Atlas database. Accounts, sessions, recipes, grocery records, journals and private photo bytes are stored in Atlas.
 
 Run `npm run build` followed by `npm start` to serve the compiled frontend and API together on port 5000. Stop the dev task first if it already holds that port. `npm run api:watch` and `npm run web` are available as separate processes. Set `APP_ORIGIN` and `RESET_URL` to the actual browser origin and reset page URL when changing the local address.
 
@@ -31,13 +31,15 @@ Run `npm run build` followed by `npm start` to serve the compiled frontend and A
 
 Wellora is a MERN app. React and Vite are in `frontend/`, Node.js and Express are in `backend/`, and the MongoDB connection, schemas and catalogue tools are in `database/`. Use Atlas for both the VS Code launcher and production startup.
 
-1. Create a Free Atlas cluster, add a database user with access to the `wellora` database, and add your current IP address in Network Access.
-2. For a fresh database, set `MONGODB_URI` in the ignored root `.env` to the Atlas connection string with `/wellora` in its path, then use the import and seed commands below.
+1. The shared cluster address and database are already in `.env.example`. Copy it to the ignored `.env`, replace the username and password placeholders with credentials from your Atlas administrator, and have the administrator add your backend’s IP address in Atlas Network Access.
+2. Run `npm run dev` and sign in to browse the full 300-recipe catalogue on the team cluster. For a separate empty Atlas database, use the starter import below. If your network fails to resolve Atlas SRV records, the Atlas Connect dialog offers a legacy URI. Keep TLS enabled and include the database name in that URI.
 3. To move a pre-Atlas installation, stop its app writes and export its local database with `mongodump --archive`. Restore into an empty Atlas database using `mongorestore --archive` and verify the records before starting Wellora against Atlas. If the restored database contains photos from the old disk-based implementation, run `npm run migrate:photos -- path/to/old/uploads` once from the original computer. The script copies the WebP contents into Atlas and preserves originals.
 
 [Connect to an Atlas cluster](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/) · [Restore an existing database into Atlas](https://www.mongodb.com/docs/atlas/import/mongorestore/)
 
 MongoDB Atlas shares data with a connected backend. A clone still needs its own ignored `.env`, and its Express server needs its own AI provider credentials if it will run live AI requests. Give teammates the app URL when you host a shared backend. A raw database login grants direct access to the collections, so keep it with database operators.
+
+Earlier clones could show an empty recipe list because the original catalogue attachments are private and the clone used an unpopulated database. The shared Atlas cluster holds the full catalogue. A fresh clone needs authorization before it can read that cluster.
 
 ## Import the catalogues and seed accounts
 

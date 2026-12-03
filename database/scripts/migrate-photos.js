@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import mongoose from "mongoose";
-import { connectDatabase, requireAtlasDatabase } from "../../backend/config.js";
+import { connectDatabase } from "../../backend/config.js";
 import { PhotoFile } from "../models.js";
 
 const source = resolve(
@@ -11,7 +11,7 @@ const missingContent = { content: null };
 const failures = [];
 let copied = 0;
 try {
-  await connectDatabase(requireAtlasDatabase());
+  await connectDatabase();
   for await (const photo of PhotoFile.find(missingContent).lean().cursor()) {
     try {
       if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(photo.id))
