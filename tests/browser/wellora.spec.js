@@ -468,18 +468,17 @@ test("an isolated account can finish setup and use the main features", async ({
       .getByRole("button", { name: "Continue to checkout" })
       .click();
     await expect(
-      membership.getByRole("heading", { name: "Payment", exact: true }),
+      membership.getByRole("heading", { name: "Review your order", exact: true }),
     ).toBeVisible();
-    await expect(membership.getByText("No charge will be made.")).toBeVisible();
-    await membership.getByLabel("Billing name").fill("Test Member");
-    await membership.getByLabel("Billing email").fill("member@example.test");
+    await expect(membership.getByText("Demo checkout")).toBeVisible();
+    await expect(membership.getByText("$99.99 USD")).toBeVisible();
     const paymentRequest = page.waitForRequest(
       (request) =>
         request.method() === "POST" &&
         new URL(request.url()).pathname === "/api/billing/simulate",
     );
     await membership
-      .getByRole("button", { name: "Confirm payment of $99.99" })
+      .getByRole("button", { name: "Activate Pro" })
       .click();
     expect((await paymentRequest).postDataJSON()).toEqual({
       plan: "yearly",
@@ -860,12 +859,12 @@ test("Settings downloads a data copy, unlocks spreadsheets and deletes the accou
       .click();
     const checkout = page.getByRole("dialog", { name: "Spreadsheet exports" });
     await expect(
-      checkout.getByText("No charge will be made in this version."),
+      checkout.getByText("Demo checkout"),
     ).toBeVisible();
     const [spreadsheet] = await Promise.all([
       page.waitForEvent("download"),
       checkout
-        .getByRole("button", { name: "Confirm payment of $0.99" })
+        .getByRole("button", { name: "Unlock exports" })
         .click(),
     ]);
     expect(spreadsheet.suggestedFilename()).toBe("Wellora-my-data.csv");

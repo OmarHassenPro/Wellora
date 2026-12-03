@@ -58,11 +58,17 @@ test("members can compare plans, play the farewell or cancel directly", async ({
     expect(
       await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
     ).toBe(true);
-    await dialog.getByRole("button", { name: "Keep Free" }).click();
-    const buy = await page.request.post("/api/billing/simulate", {
-      data: { plan: "yearly" },
-    });
-    expect(buy.ok()).toBe(true);
+    await dialog.getByRole("radio", { name: /Yearly/ }).check();
+    await dialog.getByRole("button", { name: "Continue to checkout" }).click();
+    await expect(
+      dialog.getByRole("heading", { name: "Review your order" }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByText("Demo checkout", { exact: true }),
+    ).toHaveCount(1);
+    await expect(dialog.getByText("$99.99 USD")).toBeVisible();
+    await dialog.getByRole("button", { name: "Activate Pro" }).click();
+    await expect(page.getByText(/Renews on/)).toBeVisible();
     await page.reload();
     await expect(page.getByText(/Renews on/)).toBeVisible();
     await page

@@ -136,13 +136,16 @@ export default function AccountData() {
       )}
       {dialog === "checkout" && (
         <Dialog show onHide={close} title="Spreadsheet exports">
-          <p>
-            Unlock CSV and Excel exports for this account with a one-time{" "}
-            {spreadsheetPrice}
-            USD payment.
-          </p>
+          <div className="membership-order">
+            <span>
+              CSV and Excel exports <small>One-time unlock</small>
+            </span>
+            <strong>
+              {spreadsheetPrice} <small>USD</small>
+            </strong>
+          </div>
           {canPurchaseExport ? (
-            <p className="form-hint">No charge will be made in this version.</p>
+            <p className="checkout-mode">Demo checkout</p>
           ) : (
             <p className="form-hint">
               Checkout is unavailable. You can still download your complete JSON
@@ -169,7 +172,7 @@ export default function AccountData() {
               onClick={purchase}
               disabled={busy || !canPurchaseExport}
             >
-              {busy ? "Unlocking…" : `Confirm payment of ${spreadsheetPrice}`}
+              {busy ? "Unlocking…" : "Unlock exports"}
             </button>
           </div>
         </Dialog>

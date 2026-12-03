@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { proPlans } from "../data/plans";
-import { Dialog, Field, Icon, Panda, PremiumBadge } from "./UI";
+import { Dialog, Icon, Panda, PremiumBadge } from "./UI";
 
 import CancelMembership from "./CancelMembership";
 
@@ -18,8 +18,6 @@ export default function Membership() {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState("yearly");
   const [checkout, setCheckout] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [cancellation, setCancellation] = useState(null);
@@ -44,13 +42,11 @@ export default function Membership() {
     setOpen(false);
     setCheckout(false);
     setError("");
-    setName("");
-    setEmail("");
   }
 
   async function confirmPayment(event) {
     event.preventDefault();
-    if (busy || !name.trim()) return;
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -180,7 +176,7 @@ export default function Membership() {
         <Dialog
           show
           onHide={close}
-          title={checkout ? "Payment" : "Compare plans"}
+          title={checkout ? "Review your order" : "Compare plans"}
           wide
           scrollable
           className={
@@ -191,6 +187,7 @@ export default function Membership() {
         >
           {checkout ? (
             <form className="membership-checkout" onSubmit={confirmPayment}>
+              <p className="checkout-mode">Demo checkout</p>
               <div className="membership-order">
                 <span>
                   <PremiumBadge>Wellora Pro</PremiumBadge>
@@ -203,44 +200,11 @@ export default function Membership() {
                 </strong>
               </div>
               <p className="membership-fine-print">{renewalNote}</p>
-              <h3>Payment method</h3>
-              <div className="membership-payment-card">
-                <Icon name="wallet" size={21} />
-                <span>
-                  Card ending in <b>4242</b>
-                </span>
-                <Icon name="check" size={18} />
-              </div>
-              <div className="membership-contact">
-                <Field
-                  label="Billing name"
-                  name="demo-billing-name"
-                  value={name}
-                  placeholder="e.g. Alex Sample"
-                  autoComplete="off"
-                  maxLength={80}
-                  required
-                  onChange={(event) => setName(event.target.value)}
-                />
-                <Field
-                  label="Billing email"
-                  name="demo-billing-email"
-                  value={email}
-                  placeholder="e.g. alex@example.test"
-                  type="email"
-                  autoComplete="off"
-                  required
-                  onChange={(event) => setEmail(event.target.value)}
-                />
-              </div>
               {error && (
                 <p role="alert" className="form-error">
                   {error}
                 </p>
               )}
-              <p className="membership-payment-note">
-                <Icon name="info" size={16} /> No charge will be made.
-              </p>
               <div className="dialog-actions">
                 <button
                   type="button"
@@ -253,13 +217,8 @@ export default function Membership() {
                 >
                   Change plan
                 </button>
-                <button
-                  className="btn-primary premium-button"
-                  disabled={busy || !name.trim()}
-                >
-                  {busy
-                    ? "Activating Pro…"
-                    : `Confirm payment of ${chosenPlan.price}`}
+                <button className="btn-primary premium-button" disabled={busy}>
+                  {busy ? "Activating Pro…" : "Activate Pro"}
                 </button>
               </div>
             </form>

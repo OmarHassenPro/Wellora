@@ -1037,8 +1037,7 @@
   border: 1px solid var(--line);
   border-radius: 10px;
 }
-.membership-order,
-.membership-payment-card {
+.membership-order {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1066,32 +1065,14 @@
 .membership-order strong small {
   font-size: 0.7em;
 }
-.membership-checkout h3 {
-  margin: 16px 0 8px;
-  font-size: 1rem;
-}
-.membership-payment-card svg {
-  color: var(--green-ink);
-}
-.membership-payment-card svg:last-child {
-  margin-left: auto;
-}
-.membership-contact {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 12px;
-  margin-block: 16px;
-}
-.membership-contact .field {
-  margin: 0;
-}
-.membership-payment-note {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
+.checkout-mode {
+  display: inline-block;
+  margin: 0 0 .75rem;
+  padding: .2rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: 99px;
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: .78rem;
 }
 .btn-primary.premium-button {
   background: var(--pro-button);
@@ -1124,9 +1105,6 @@ a.btn-primary.premium-button:hover {
     padding-block: 0.65rem;
     border-top: 1px solid var(--line);
     background: var(--surface);
-  }
-  .membership-contact input {
-    font-size: 1rem;
   }
   .membership-choices {
     grid-template-columns: 1fr;
