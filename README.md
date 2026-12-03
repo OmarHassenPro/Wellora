@@ -146,7 +146,7 @@ Recipe photographs are visual illustrations generated from catalogue recipes. Th
 ## Optional email and AI
 
 - Configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, optional SMTP credentials, `RESET_FROM`, and `RESET_URL` in `.env`. Recovery responses do not disclose whether a member exists. The email contains a reset link and a copyable one-time recovery code. Both use the same token, expire after 30 minutes, and a successful reset invalidates earlier sessions. To use the code, choose **I already have a recovery code** in the recovery form. The live sender stays off until it is configured. The test suite exercises delivery through a local SMTP capture.
-- For Gmail, set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, and `SMTP_SECURE=true`. Use your Gmail address for `SMTP_USER` and `RESET_FROM`, and a Google App Password in `SMTP_PASSWORD`. Restart the API after updating the file. Set `RESET_URL` to the public HTTPS reset page when hosting Wellora. [Gmail SMTP settings](https://support.google.com/mail/answer/7104828) · [Google App Passwords](https://support.google.com/mail/answer/185833)
+- For Gmail, set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, and `SMTP_SECURE=true`. Use your Gmail address for `SMTP_USER` and `RESET_FROM`, and a Google App Password without spaces in `SMTP_PASSWORD`. Restart the API after updating the file. In local development, current email settings in `.env` override values inherited from an earlier launch. When hosting Wellora, configure email in the hosting environment and set `RESET_URL` to the public HTTPS reset page. [Gmail SMTP settings](https://support.google.com/mail/answer/7104828) · [Google App Passwords](https://support.google.com/mail/answer/185833)
 
 ### Terms and AI privacy
 

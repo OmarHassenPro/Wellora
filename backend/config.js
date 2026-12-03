@@ -1,7 +1,18 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { parseEnv } from "node:util";
 import { openDatabase } from "../database/connection.js";
 
-if (existsSync(".env")) process.loadEnvFile(".env");
+if (existsSync(".env")) {
+  process.loadEnvFile(".env");
+  if (process.env.NODE_ENV !== "production") {
+    // The development launcher may pass email settings from before a watch restart.
+    const local = parseEnv(readFileSync(".env", "utf8"));
+    for (const key of Object.keys(local)) {
+      if (key.startsWith("SMTP_") || key === "RESET_FROM" || key === "RESET_URL")
+        process.env[key] = local[key];
+    }
+  }
+}
 
 export const config = {
   production: process.env.NODE_ENV === "production",
