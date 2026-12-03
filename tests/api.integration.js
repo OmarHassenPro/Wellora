@@ -606,6 +606,34 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     );
     revision = reviewed.data.user.revision;
   }
+  const cook = upcoming.find((meal) => meal.date === week);
+  await Journal.updateOne({ owner, "plan.id": cook.id }, { $set: { "plan.$.extra": 1 } });
+  const leftover = await request("/planner/leftovers", {
+    source: cook.id, date: addDays(week, 2), slot: "Dinner", servings: 1, revision,
+  }, auth);
+  assert.equal(leftover.status, 200, JSON.stringify(leftover.data));
+  assert.ok(leftover.data.user.plan.some((row) => row.leftoverFrom === cook.id));
+  const remaining = leftover.data.user.shopping.items.find((row) => row.id && row.needed);
+  assert.ok(remaining);
+  const synced = await request("/shopping/checklist", {
+    account: String(owner), week, changes: [{ id: remaining.id, checked: true }],
+  }, auth);
+  assert.equal(synced.status, 200, JSON.stringify(synced.data));
+  assert.deepEqual(synced.data.checked, [remaining.id]);
+  const memberState = (await request("/auth/session", undefined, auth)).data.user;
+  const note = await request("/records/recipe-note", {
+    recipeId: cook.recipeId, text: "Use less oil next time", revision: memberState.revision,
+  }, auth);
+  assert.equal(note.status, 200, JSON.stringify(note.data));
+  assert.equal(note.data.user.recipeNotes[0].text, "Use less oil next time");
+  const repeat = { week: addDays(week, 7), source: week, people: 2, weeklyBudget: 120000 };
+  const repeated = await request("/planner/repeat/preview", repeat, auth);
+  assert.equal(repeated.status, 200, JSON.stringify(repeated.data));
+  assert.ok(repeated.data.entries.every((row) => row.servings === 2 && !row.leftoverFrom));
+  const repeatSaved = await request("/planner/repeat/apply", {
+    ...repeat, revision: repeated.data.revision, checkoutVersion: repeated.data.checkoutVersion,
+  }, auth);
+  assert.equal(repeatSaved.status, 200, JSON.stringify(repeatSaved.data));
 });
 
 test("shopping reprices catalogue items and carries past receipts into history", async () => {

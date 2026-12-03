@@ -3,6 +3,7 @@ import { IngredientLink, Product, Recipe } from "../database/models.js";
 import { memberState, requireUser } from "./auth.js";
 import { hasRecipeAccess, recipeTier } from "./recipe-access.js";
 import kitchenNotes from "../database/data/recipes/kitchen-notes.json" with { type: "json" };
+import { foodSearchTerms } from "../frontend/src/data/foodSearch.js";
 import {
   availablePrices,
   recipeCheckout,
@@ -169,7 +170,14 @@ function withGroceryProducts(
           .get(part.key)
           ?.find((row) => row.store === store && row.unit === part.unit);
         return product
-          ? [{ id: product.productId, name: product.name, store }]
+          ? [
+              {
+                id: product.productId,
+                name: product.name,
+                store,
+                priceDetails: product.priceDetails,
+              },
+            ]
           : [];
       }),
     })),
@@ -268,7 +276,9 @@ catalogueRouter.get("/products", async (req, res) => {
     typeof req.query.q === "string" ? req.query.q.trim().slice(0, 90) : "";
   if (search) {
     const query = {
-      $regex: search.replace(/[.*+?^$${}()|[\]\\]/g, "\\$&"),
+      $regex: foodSearchTerms(search)
+        .map((word) => word.replace(/[.*+?^$${}()|[\]\\]/g, "\\$&"))
+        .join("|"),
       $options: "i",
     };
     where.$or = [{ name: query }, { "displayOverride.name": query }];

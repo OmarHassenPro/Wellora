@@ -127,6 +127,8 @@ export const Journal = model("Journal", {
   goalHistory: [record],
   notifications: [notification],
   favorites: [String],
+  recipeNotes: [record],
+  shoppingChecks: [record],
   savedMeals: [record],
 });
 

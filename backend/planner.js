@@ -12,6 +12,7 @@ import {
   assertPlannerProfile,
   availablePrices,
   defaultWeekBudget,
+  deductRecipe,
   findRecipe,
   generatePlan,
   plannerInputs,
@@ -91,6 +92,7 @@ function checkoutVersion(quote, entries) {
     entry.recipeVersion,
     entry.servings,
     entry.extra,
+    entry.leftoverFrom,
   ]);
   const pricing = quote.items.map((item) => [
     item.id,
@@ -168,6 +170,53 @@ function planUpdate(state, entries, quote, label) {
 
 export const plannerRouter = Router();
 plannerRouter.use(requireUser);
+plannerRouter.get("/pantry-ideas", async (req, res) => {
+  const state = await memberState(req.user);
+  if (!state.profile || !state.pantry.length) return res.json({ ideas: [] });
+  const { recipes } = await plannerInputs();
+  const ideas = recipes
+    .filter(
+      (recipe) =>
+        hasRecipeAccess(req.user, recipe.id) &&
+        allowRecipe(recipe, state.profile),
+    )
+    .flatMap((recipe) => {
+      const { uncovered } = deductRecipe(
+        state.pantry,
+        recipe,
+        recipe.servings,
+        today(),
+      );
+      const needed = new Set(uncovered.map((row) => row.key));
+      const have = recipe.ingredients.filter(
+        (part) => !needed.has(part.key),
+      ).length;
+      return have
+        ? [
+            {
+              id: recipe.id,
+              name: recipe.name,
+              have,
+              missing: [
+                ...new Set(
+                  recipe.ingredients
+                    .filter((part) => needed.has(part.key))
+                    .map((part) => part.name),
+                ),
+              ],
+              coverage: have / recipe.ingredients.length,
+              minutes: recipe.time,
+            },
+          ]
+        : [];
+    })
+    .sort(
+      (a, b) =>
+        b.coverage - a.coverage || b.have - a.have || a.minutes - b.minutes,
+    )
+    .slice(0, 4);
+  res.json({ ideas });
+});
 
 function previousEntry(state, input) {
   const old = state.plan.find((row) =>
@@ -188,6 +237,14 @@ function previousEntry(state, input) {
     );
   }
   return old;
+}
+
+function keepLeftovers(state, id) {
+  if (id && state.plan.some((entry) => entry.leftoverFrom === id))
+    throw new HttpError(
+      422,
+      "Remove the linked leftover meals before changing this cook.",
+    );
 }
 
 function entryQuote(state, input, id, recipe, prices, previous) {
@@ -239,18 +296,207 @@ plannerRouter.post("/choices", async (req, res) => {
     shoppingForPricing(state, weekStart(input.date)),
   ]);
   const { stores, storePolicy } = state.profile;
-  const recipeIds = recipes
+  const baseline = quotePlanWeek(
+    state,
+    state.plan,
+    weekStart(input.date),
+    prices,
+    previous,
+  ).totals.total;
+  const alternatives = recipes
     .filter(
       (recipe) =>
         hasRecipeAccess(req.user, recipe.id) &&
         allowRecipe(recipe, state.profile) &&
-        recipeCanBePriced(recipe, prices, stores, storePolicy) &&
-        entryQuote(state, input, id, recipe, prices, previous).quote.totals
-          .total !== null,
+        recipeCanBePriced(recipe, prices, stores, storePolicy),
     )
-    .map((recipe) => recipe.id);
-  res.json({ recipeIds });
+    .flatMap((recipe) => {
+      const { quote } = entryQuote(state, input, id, recipe, prices, previous);
+      return quote.totals.total === null
+        ? []
+        : [
+            {
+              id: recipe.id,
+              total: quote.totals.total,
+              budget: quote.budget,
+              delta: baseline === null ? null : quote.totals.total - baseline,
+            },
+          ];
+    });
+  res.json({ recipeIds: alternatives.map(({ id }) => id), alternatives });
 });
+
+plannerRouter.post("/leftovers", async (req, res) => {
+  const input = parse(
+    entryChoice.extend({
+      source: z.string().min(1).max(100),
+      revision: revisionField,
+    }),
+    req.body,
+  );
+  safeDate(input.date);
+  const state = await memberState(req.user);
+  assertPlannerProfile(state);
+  verifyRevision(state, input.revision);
+  const source = state.plan.find((row) => row.id === input.source);
+  if (
+    !source ||
+    source.leftoverFrom ||
+    !source.extra ||
+    input.date <= source.date ||
+    input.date > addDays(source.date, 3)
+  )
+    throw new HttpError(
+      422,
+      "Choose a date one to three days after a meal with extra portions.",
+    );
+  requireRecipeAccess(req.user, source.recipeId);
+  if (!allowRecipe(source.snapshot, state.profile))
+    throw new HttpError(422, "This dish no longer fits your profile.");
+  if (
+    state.plan.some(
+      (entry) => entry.date === input.date && entry.slot === input.slot,
+    )
+  )
+    throw new HttpError(422, "Choose an empty meal slot.");
+  const allocated = state.plan
+    .filter((row) => row.leftoverFrom === source.id)
+    .reduce((sum, row) => sum + row.servings, 0);
+  if (allocated + input.servings > source.extra + 1e-8)
+    throw new HttpError(
+      422,
+      "There are not enough unassigned portions from this meal.",
+    );
+  const entries = [
+    ...state.plan,
+    {
+      ...source,
+      id: uid(),
+      date: input.date,
+      slot: input.slot,
+      servings: input.servings,
+      extra: 0,
+      leftoverFrom: source.id,
+    },
+  ];
+  const week = weekStart(input.date);
+  const [prices, previous] = await Promise.all([
+    availablePrices(),
+    shoppingForPricing(state, week),
+  ]);
+  const quote = quotePlanWeek(state, entries, week, prices, previous);
+  res.json({
+    user: await saveJournal(
+      req.user,
+      state.revision,
+      planUpdate(state, entries, quote, "Before scheduling leftovers"),
+    ),
+  });
+});
+
+for (const save of [false, true]) {
+  plannerRouter.post(
+    save ? "/repeat/apply" : "/repeat/preview",
+    async (req, res) => {
+      const input = parse(
+        z.object({
+          week: weekField,
+          source: weekField,
+          people: settings.shape.people,
+          weeklyBudget: settings.shape.weeklyBudget,
+          revision: save ? revisionField : revisionField.optional(),
+          checkoutVersion: save ? previewField.unwrap() : previewField,
+        }),
+        req.body,
+      );
+      safeDate(addDays(input.week, 6));
+      if (input.source >= input.week)
+        throw new HttpError(422, "Choose an earlier week to copy.");
+      const state = await memberState(req.user);
+      assertPlannerProfile(state);
+      if (save) verifyRevision(state, input.revision);
+      const { recipes, prices } = await plannerInputs();
+      const lookup = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+      const previous = await shoppingForPricing(state, input.week);
+      const existing = state.plan.filter(
+        (entry) => weekStart(entry.date) === input.week,
+      );
+      const copies = [];
+      const skipped = [];
+      const originals = state.plan.filter(
+        (row) => weekStart(row.date) === input.source,
+      );
+      for (let day = 0; day < 7; day++) {
+        for (const old of originals.filter(
+          (row) => row.date === addDays(input.source, day),
+        )) {
+          const date = addDays(input.week, day);
+          const recipe = lookup.get(old.recipeId);
+          if (
+            old.leftoverFrom ||
+            date < today() ||
+            existing.some(
+              (row) => row.date === date && row.slot === old.slot,
+            ) ||
+            !hasRecipeAccess(req.user, old.recipeId) ||
+            !allowRecipe(recipe, state.profile)
+          ) {
+            skipped.push(old.snapshot.name);
+            continue;
+          }
+          copies.push({
+            id: uid(),
+            date,
+            slot: old.slot,
+            servings: input.people,
+            extra: 0,
+            recipeId: recipe.id,
+            recipeVersion: recipe.version,
+            snapshot: recipe,
+            goalRevisionId: state.goalHistory[0]?.id,
+            targetRevisionId: state.targetHistory[0]?.id,
+          });
+        }
+      }
+      if (!copies.length)
+        throw new HttpError(
+          422,
+          "No meals could be copied to open slots this week.",
+        );
+      const entries = [...state.plan, ...copies];
+      const quote = quoteBasket({
+        plan: entries,
+        logs: state.logs,
+        pantry: state.pantry,
+        prices,
+        stores: state.profile.stores,
+        policy: state.profile.storePolicy,
+        week: input.week,
+        previous,
+        budget: input.weeklyBudget,
+        budgetSource: "weekly-plan",
+      });
+      const version = checkoutVersion(quote, [...existing, ...copies]);
+      if (save) verifyCheckout(input.checkoutVersion, version);
+      assertBudget(quote);
+      if (!save)
+        return res.json({
+          entries: copies,
+          quote,
+          revision: state.revision,
+          checkoutVersion: version,
+          skipped,
+        });
+      res.json({
+        user: await saveJournal(
+          req.user,
+          state.revision,
+          planUpdate(state, entries, quote, "Before repeating a week"),
+        ),
+      });
+    },
+  );
+}
 
 plannerRouter.post("/entry/remove", async (req, res) => {
   const { id, revision } = parse(
@@ -262,6 +508,7 @@ plannerRouter.post("/entry/remove", async (req, res) => {
   verifyRevision(state, revision);
   const old = state.plan.find((entry) => entry.id === id);
   if (!old) throw new HttpError(404, "This planned meal is unavailable.");
+  keepLeftovers(state, id);
   safeDate(old.date);
   if (state.logs.some((log) => log.planId === id))
     throw new HttpError(422, "This meal is already in your food log.");
@@ -318,6 +565,16 @@ for (const save of [false, true]) {
     const weeklyEntries = entries.filter(
       (row) => weekStart(row.date) === input.week,
     );
+    const remainingIds = new Set(entries.map((row) => row.id));
+    if (
+      entries.some(
+        (row) => row.leftoverFrom && !remainingIds.has(row.leftoverFrom),
+      )
+    )
+      throw new HttpError(
+        422,
+        "Remove leftover meals linked to this week's cooks before replacing the plan.",
+      );
     const version = checkoutVersion(quote, weeklyEntries);
     if (!save) {
       assertBudget(quote);
@@ -346,6 +603,12 @@ for (const save of [false, true]) {
     assertPlannerProfile(state);
     if (save) verifyRevision(state, input.revision);
     const old = previousEntry(state, input);
+    keepLeftovers(state, old?.id);
+    if (old?.leftoverFrom)
+      throw new HttpError(
+        422,
+        "Remove this leftover from the calendar to plan a fresh meal instead.",
+      );
     requireRecipeAccess(req.user, input.recipeId);
     const [recipe, prices, previous] = await Promise.all([
       findRecipe(input.recipeId),

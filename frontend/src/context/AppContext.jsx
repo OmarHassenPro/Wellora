@@ -1,5 +1,9 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { api, post } from "../lib/api.js";
+import {
+  clearOfflineShopping,
+  offlineShoppingKey,
+} from "../lib/offlineShopping.js";
 
 const AppContext = createContext(null);
 const emptyCatalogue = {
@@ -31,6 +35,12 @@ export function AppProvider({ children }) {
   const queue = useRef(Promise.resolve());
 
   function adopt(next) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(offlineShoppingKey));
+      if (saved && saved.account !== next?.id) clearOfflineShopping();
+    } catch {
+      clearOfflineShopping();
+    }
     const last = member.current;
     member.current = next;
     setUser(next);

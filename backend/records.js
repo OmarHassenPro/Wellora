@@ -78,11 +78,25 @@ const activityPatch = z.object({
   revision: revisionField,
   activities: z.array(recordActivity).max(2000).optional(),
   stepLogs: z.array(steps).max(2000).optional(),
-  favorites: z.array(id).max(300).optional(),
+  favorites: z.array(id).max(1000).optional(),
   readNotifications: z.array(id).max(200).optional(),
 });
 export const recordsRouter = Router();
 recordsRouter.use(requireUser);
+recordsRouter.post("/recipe-note", async (req, res) => {
+  const { recipeId, text, revision } = parse(z.object({
+    recipeId: id, text: z.string().trim().max(500), revision: revisionField,
+  }), req.body);
+  if (req.user.demo)
+    throw new HttpError(403, "Sign in to your own account to save a private note.");
+  requireRecipeAccess(req.user, recipeId);
+  const state = await memberState(req.user);
+  verifyRevision(state, revision);
+  const recipeNotes = (state.recipeNotes || []).filter((row) => row.recipeId !== recipeId);
+  if (text) recipeNotes.unshift({ id: recipeId, recipeId, text });
+  if (recipeNotes.length > 400) throw new HttpError(422, "Remove a recipe note to make room.");
+  res.json({ user: await saveJournal(req.user, revision, { recipeNotes }) });
+});
 recordsRouter.post("/update", async (req, res) => {
   const input = parse(activityPatch, req.body);
   const state = await memberState(req.user);
@@ -260,7 +274,7 @@ recordsRouter.post("/food", async (req, res) => {
         quantity: (part.quantity * servings) / old.servings,
       }));
   }
-  const deduct = Boolean(!old && input.deduct && snapshot);
+  const deduct = Boolean(!old && input.deduct && snapshot && !planned?.leftoverFrom);
   const stock = deduct
     ? deductRecipe(
         state.pantry,

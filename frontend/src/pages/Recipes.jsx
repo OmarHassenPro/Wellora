@@ -12,6 +12,7 @@ import RecipeFlag from "../components/RecipeFlag";
 import RecipeArtwork from "../components/RecipeArtwork";
 import { recipeNutrition, isSafeRecipe, money, round } from "../lib/core";
 import { kitchenFits } from "../data/kitchen";
+import { matchesFoodSearch } from "../data/foodSearch";
 import "./recipes.css";
 
 const categories = ["All recipes", "Breakfast", "Lunch", "Dinner", "Snack"];
@@ -21,6 +22,7 @@ const collections = {
   vegan: "Vegan maintenance",
   budget: "Budget-friendly",
   premium: "Premium",
+  countries: "Tunisia & United States",
 };
 
 export default function Recipes() {
@@ -46,9 +48,6 @@ export default function Recipes() {
   const location = useLocation();
   const searchInput = useRef(null);
   const search = params.get("q") || "";
-  const normalize = (s) =>
-    s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-  const searchTerm = normalize(search.trim());
   const meal = params.get("meal");
   const category = categories.includes(meal) ? meal : categories[0];
   const favorites = params.get("favourites") === "1";
@@ -127,12 +126,12 @@ export default function Recipes() {
   }
   const rows = recipes.filter(
     (r) =>
-      [
+      matchesFoodSearch(search, [
         r.name,
         r.origin,
         ...r.tags,
         ...(r.ingredientNames || r.ingredients.map((part) => part.name)),
-      ].some((name) => normalize(name).includes(searchTerm)) &&
+      ]) &&
       (!country || r.origin === country) &&
       (!tier || r.tier === tier) &&
       (!goal || goalMatches(r, goal)) &&
@@ -168,7 +167,7 @@ export default function Recipes() {
             <input
               ref={searchInput}
               aria-label="Search recipes"
-              placeholder="Search dishes or ingredients"
+              placeholder="Search in English, français, العربية"
               value={search}
               onChange={(e) => changeFilter("q", e.target.value)}
             />

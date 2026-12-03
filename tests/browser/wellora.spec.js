@@ -384,7 +384,7 @@ test("an isolated account can finish setup and use the main features", async ({
     const { recipes, pricedRecipeIds } = await (
       await page.request.get("/api/catalogue/recipes")
     ).json();
-    expect(recipes).toHaveLength(300);
+    expect(recipes).toHaveLength(340);
     expect(pricedRecipeIds).toContain("WEL-B-001");
     const collection = page.getByLabel("Recipe collection", { exact: true });
     await collection.selectOption("vegan");
@@ -397,9 +397,19 @@ test("an isolated account can finish setup and use the main features", async ({
         .locator("img.recipe-artwork"),
     ).toHaveJSProperty("complete", true);
     await collection.selectOption("budget");
-    await expect(page.getByText("30 recipes", { exact: true })).toBeVisible();
+    const budgetCount = recipes.filter((recipe) =>
+      recipe.tags.includes("Budget-friendly collection"),
+    ).length;
+    await expect(
+      page.getByText(`${budgetCount} recipes`, { exact: true }),
+    ).toBeVisible();
     await collection.selectOption("premium");
-    await expect(page.getByText("10 recipes", { exact: true })).toBeVisible();
+    const premiumCount = recipes.filter((recipe) =>
+      recipe.tags.includes("Premium collection"),
+    ).length;
+    await expect(
+      page.getByText(`${premiumCount} recipes`, { exact: true }),
+    ).toBeVisible();
     const salmonPhoto = page
       .getByRole("button", {
         name: "View Smoked Salmon and Whipped Ricotta Toasts",
@@ -427,11 +437,11 @@ test("an isolated account can finish setup and use the main features", async ({
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("free");
-    await expect(page.getByText("100 recipes", { exact: true })).toBeVisible();
+    await expect(page.getByText("110 recipes", { exact: true })).toBeVisible();
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("pro");
-    await expect(page.getByText("200 recipes", { exact: true })).toBeVisible();
+    await expect(page.getByText("230 recipes", { exact: true })).toBeVisible();
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("");
@@ -740,6 +750,60 @@ test("Profile downloads a data copy, unlocks spreadsheets and deletes the accoun
     await expect(page).toHaveURL("/");
     expect((await page.request.get("/api/auth/session")).status()).toBe(401);
   } finally {
+    await page.request.delete("/api/account");
+  }
+});
+
+test("cook mode scales ingredients and the offline checklist syncs after reconnecting", async ({
+  page,
+  context,
+}) => {
+  const username = `kitchen-${randomUUID().slice(0, 8)}`;
+  const registered = await page.request.post("/api/auth/register", {
+    data: {
+      firstName: "Kitchen test",
+      username,
+      email: `${username}@example.test`,
+      password: randomUUID(),
+      adult: true,
+    },
+  });
+  expect(registered.ok()).toBe(true);
+  try {
+    const { user } = await registered.json();
+    await page.goto("/recipes?recipe=WEL-B-401");
+    await page.getByRole("button", { name: "Cook now" }).click();
+    const cooking = page.getByRole("dialog", { name: /Cook now/ });
+    await cooking.getByLabel("Servings").fill("4");
+    await expect(cooking.getByText("440 g", { exact: true })).toBeVisible();
+    await cooking.getByRole("button", { name: "Next step" }).click();
+    await expect(cooking.getByText("Step 2 of 2")).toBeVisible();
+    await cooking.getByRole("button", { name: "Start timer" }).click();
+    await expect(cooking.getByRole("timer")).toBeVisible();
+    const custom = await page.request.post("/api/shopping/custom", {
+      data: {
+        name: "Bring apples",
+        count: 1,
+        unitPrice: 1000,
+        revision: user.revision,
+      },
+    });
+    expect(custom.ok()).toBe(true);
+    await page.goto("/shopping");
+    await page.getByRole("button", { name: "Open offline checklist" }).click();
+    await expect(page).toHaveURL(/offline-shop/);
+    const item = page.getByRole("checkbox", { name: /Bring apples/ });
+    await expect(item).toBeVisible();
+    await context.setOffline(true);
+    await page.reload();
+    await item.check();
+    await expect(page.getByRole("status")).toContainText(
+      "saved on this device",
+    );
+    await context.setOffline(false);
+    await expect(page.getByRole("status")).toHaveText("Checkmarks synced.");
+  } finally {
+    await context.setOffline(false);
     await page.request.delete("/api/account");
   }
 });

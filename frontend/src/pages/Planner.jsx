@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import PlannerTools from "../components/PlannerTools";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -63,6 +64,7 @@ export default function Planner() {
     extra: 0,
   });
   const [extra, setExtra] = useState(0);
+  const [plannerTool, setPlannerTool] = useState(null);
   const [preview, setPreview] = useState(null);
   const [removal, setRemoval] = useState(null);
   const [choiceResult, setChoiceResult] = useState(null);
@@ -83,6 +85,9 @@ export default function Planner() {
       ? choiceResult
       : null;
   const availableIds = new Set(currentChoices?.recipeIds);
+  const estimates = new Map(
+    currentChoices?.alternatives?.map((row) => [row.id, row]),
+  );
   const choices = picker
     ? db.recipes
         .filter(
@@ -91,8 +96,14 @@ export default function Planner() {
         )
         .sort(
           (a, b) =>
+            Number(estimates.get(a.id)?.total > estimates.get(a.id)?.budget) -
+              Number(
+                estimates.get(b.id)?.total > estimates.get(b.id)?.budget,
+              ) ||
             Number(b.category === picker.slot) -
-            Number(a.category === picker.slot),
+              Number(a.category === picker.slot) ||
+            (estimates.get(a.id)?.total ?? 0) -
+              (estimates.get(b.id)?.total ?? 0),
         )
     : [];
 
@@ -111,9 +122,9 @@ export default function Planner() {
         extra: picker.extra || 0,
       },
     })
-      .then(({ recipeIds }) => {
+      .then(({ recipeIds, alternatives }) => {
         if (!controller.signal.aborted)
-          setChoiceResult({ picker, revision, recipeIds });
+          setChoiceResult({ picker, revision, recipeIds, alternatives });
       })
       .catch((error) => {
         if (!controller.signal.aborted)
@@ -134,12 +145,17 @@ export default function Planner() {
     setRequiredBudget(null);
     try {
       const result = await post(
-        kind === "week" ? "/planner/preview" : "/planner/entry/preview",
+        {
+          week: "/planner/preview",
+          entry: "/planner/entry/preview",
+          repeat: "/planner/repeat/preview",
+        }[kind],
         input,
       );
       setBuilder(false);
       setPicker(null);
       setPortion(null);
+      setPlannerTool(null);
       setPreview({
         ...result,
         input: { ...input, recipeRanks: result.recipeRanks },
@@ -149,6 +165,7 @@ export default function Planner() {
       setError(plannerError(error));
       if (kind === "week" && error.details?.shortfall)
         setRequiredBudget(error.details.knownCost);
+      return plannerError(error);
     } finally {
       setBusy(false);
     }
@@ -158,14 +175,18 @@ export default function Planner() {
     setError("");
     try {
       await mutate(
-        preview.kind === "week" ? "/planner/apply" : "/planner/entry",
+        {
+          week: "/planner/apply",
+          entry: "/planner/entry",
+          repeat: "/planner/repeat/apply",
+        }[preview.kind],
         {
           ...preview.input,
           revision: preview.revision,
           checkoutVersion: preview.checkoutVersion,
         },
       );
-      if (preview.kind === "week") {
+      if (preview.kind !== "entry") {
         setDate(preview.input.week);
         setView("week");
       }
@@ -219,6 +240,11 @@ export default function Planner() {
       return <p key={p.id}>Recipe unavailable for {p.slot.toLowerCase()}.</p>;
     const safe = isSafeRecipe(r, foods, user.profile?.allergies || []),
       done = user.logs.some((l) => l.planId === p.id);
+    const linked = user.plan.filter((row) => row.leftoverFrom === p.id);
+    const unassigned = round(
+      (p.extra || 0) - linked.reduce((n, row) => n + row.servings, 0),
+      2,
+    );
     return (
       <article className={`plan-card ${small ? "compact" : ""}`} key={p.id}>
         <button
@@ -241,7 +267,7 @@ export default function Planner() {
             {r.time} min
           </p>
           <div className="plan-actions">
-            {p.date >= today() && !done ? (
+            {p.date >= today() && !done && !p.leftoverFrom && !linked.length ? (
               <button
                 className="text-button"
                 onClick={() => {
@@ -259,10 +285,22 @@ export default function Planner() {
               </span>
             )}
             {p.extra > 0 && <Pill>+{p.extra} for leftovers</Pill>}
+            {p.leftoverFrom && <Pill>Leftovers · already in basket</Pill>}
+            {unassigned > 0 && addDays(p.date, 3) >= today() && (
+              <button
+                className="text-button"
+                onClick={() =>
+                  setPlannerTool({ type: "leftover", source: p, unassigned })
+                }
+              >
+                Schedule leftovers
+              </button>
+            )}
             {!done && p.date >= today() && (
               <>
                 <button
                   className="text-button"
+                  disabled={Boolean(p.leftoverFrom || linked.length)}
                   onClick={() => openPicker(p)}
                   aria-label={`Swap ${r.name}`}
                 >
@@ -270,6 +308,7 @@ export default function Planner() {
                 </button>
                 <button
                   className="text-button"
+                  disabled={Boolean(linked.length)}
                   onClick={() => setRemoval({ id: p.id, name: r.name })}
                   aria-label={`Remove ${r.name} from plan`}
                 >
@@ -365,6 +404,13 @@ export default function Planner() {
             <button className="btn-soft" onClick={() => setHistory(true)}>
               <Icon name="clock" size={17} />
               Plan history
+            </button>
+            <button
+              className="btn-soft"
+              type="button"
+              onClick={() => setPlannerTool({ type: "repeat" })}
+            >
+              <Icon name="calendar" size={16} /> Repeat a past week
             </button>
           </div>
         }
@@ -485,7 +531,26 @@ export default function Planner() {
           })}
         </div>
       )}
+      {plannerTool && (
+        <PlannerTools
+          tool={plannerTool}
+          user={user}
+          slots={slots}
+          weeks={upcomingWeeks}
+          onClose={() => setPlannerTool(null)}
+          onRepeat={(input) => quote("repeat", input)}
+          onLeftover={async (input) => {
+            await mutate("/planner/leftovers", input);
+            setDate(input.date);
+            setPlannerTool(null);
+            notify(
+              "Leftovers scheduled. The grocery list counts the ingredients only once.",
+            );
+          }}
+        />
+      )}
       <RecipeDetails
+        initialServings={selected?.servings}
         recipe={selected?.snapshot}
         onHide={() => setSelected(null)}
         onLog={
@@ -556,6 +621,16 @@ export default function Planner() {
                       )}{" "}
                       kcal
                     </small>
+                    {estimates.has(recipe.id) && (
+                      <small>
+                        {money(estimates.get(recipe.id).total)} for the week
+                        {estimates.get(recipe.id).delta !== null &&
+                          picker.id &&
+                          ` · ${estimates.get(recipe.id).delta > 0 ? "+" : ""}${money(estimates.get(recipe.id).delta)}`}
+                        {estimates.get(recipe.id).total >
+                          estimates.get(recipe.id).budget && " · Over budget"}
+                      </small>
+                    )}
                   </span>
                   <Icon name="plus" size={16} />
                 </button>
@@ -852,6 +927,13 @@ export default function Planner() {
                   ))}
                 </ul>
               </details>
+            )}
+            {preview.skipped?.length > 0 && (
+              <p className="form-hint">
+                Skipped {preview.skipped.length} meals because the slot was
+                occupied, the date had passed, or the meal was a leftover or no
+                longer fit your profile.
+              </p>
             )}
             {error && (
               <p role="alert" className="form-error">

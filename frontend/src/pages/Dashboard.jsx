@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Empty, Icon, WeightChart } from "../components/UI";
 import { LogRecipeDialog, RecipeDetails } from "../components/RecipeDetails";
+import TodayTools from "../components/TodayTools";
 import RecipeArtwork from "../components/RecipeArtwork";
 import {
   addDays,
@@ -276,6 +277,7 @@ export default function Dashboard() {
       <div className="journal-grid">
         <Nutrition total={total} target={target} date={date} />
         <Movement user={user} date={date} days={days} selectDate={setDate} />
+        <TodayTools user={user} date={date} />
         <section className="journal-card journal-meals">
           <header className="journal-card-head">
             <h2>On the menu</h2>
@@ -422,6 +424,7 @@ export default function Dashboard() {
       </div>
       {detail && (
         <RecipeDetails
+          initialServings={detail.entry?.servings}
           recipe={detail.recipe}
           onHide={() => setDetail(null)}
           onLog={

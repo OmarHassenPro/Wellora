@@ -7,6 +7,45 @@ import { balanceTargets } from "../frontend/src/lib/targetBalance.js";
 import { recipeCheckout } from "../backend/prices.js";
 import notes from "../database/data/recipes/kitchen-notes.json" with { type: "json" };
 import added from "../database/data/recipes/kitchen-collection.json" with { type: "json" };
+import countries from "../database/data/recipes/tunisia-and-us.json" with { type: "json" };
+import {
+  foodSearchTerms,
+  matchesFoodSearch,
+} from "../frontend/src/data/foodSearch.js";
+
+test("the new collection has ten Free dishes, forty photos, and twenty recipes per country", () => {
+  assert.equal(countries.length, 40);
+  assert.equal(
+    countries.filter((r) => r.country_of_origin.country === "Tunisia").length,
+    20,
+  );
+  assert.equal(
+    countries.filter((r) => r.country_of_origin.country === "United States")
+      .length,
+    20,
+  );
+  assert.equal(
+    countries.filter((r) => recipeTier(r.recipe_id) === "free").length,
+    10,
+  );
+  const ids = new Set(countries.map((r) => r.recipe_id));
+  assert.equal(ids.size, 40);
+  for (const id of ids)
+    assert.ok(
+      existsSync(
+        new URL(`../frontend/public/recipes/${id}.webp`, import.meta.url),
+      ),
+      id,
+    );
+});
+
+test("French and Arabic ingredient aliases match English recipes and French retailer names", () => {
+  assert.ok(matchesFoodSearch("حُمّص", ["Chickpea stew"]));
+  assert.ok(matchesFoodSearch("pois chiches", ["Chickpea stew"]));
+  assert.ok(matchesFoodSearch("أمريكي", ["United States"]));
+  assert.ok(foodSearchTerms("أرز").includes("riz"));
+  assert.ok(!matchesFoodSearch("حمص", ["Potato salad"]));
+});
 
 test("all 300 dishes have a picture, kitchen requirements, a distinct fact and stable membership", () => {
   const items = {

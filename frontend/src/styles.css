@@ -3777,3 +3777,7 @@ em {
 .log-section .panel-heading h2 > span {
   margin-right: 8px;
 }
+.today-pantry-ideas { display: grid; gap: .8rem; padding-left: 1.25rem; margin: 1rem 0 0; }
+.today-pantry-ideas small { display: block; }
+.weekly-recap { display: flex; flex-wrap: wrap; gap: .8rem 1.4rem; }
+.weekly-recap dd { margin: .15rem 0 0; font-weight: 600; }

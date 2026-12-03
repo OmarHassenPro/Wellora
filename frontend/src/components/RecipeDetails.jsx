@@ -11,12 +11,25 @@ import { useApp } from "../context/AppContext";
 import { today, scaleNutrition, round, uid } from "../lib/core";
 import { post } from "../lib/api";
 import { savePhoto, removePhoto } from "../lib/photos";
+import CookMode from "./CookMode";
+import { ingredientAlternative } from "../data/ingredientAlternatives";
+import { priceSourceLabel } from "../lib/shoppingPrices";
 
-export function RecipeDetails({ recipe, onHide, onLog }) {
-  const { user, notify, db } = useApp();
+export function RecipeDetails(props) {
+  return props.recipe && <RecipeContent key={props.recipe.id} {...props} />;
+}
+
+function RecipeContent({ recipe, onHide, onLog, initialServings }) {
+  const { user, notify, db, mutate } = useApp();
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
-  if (!recipe) return null;
+  const [cooking, setCooking] = useState(false);
+  const [note, setNote] = useState(
+    () =>
+      user?.recipeNotes?.find((row) => row.recipeId === recipe.id)?.text || "",
+  );
+  const [noteBusy, setNoteBusy] = useState(false);
+  const [noteError, setNoteError] = useState("");
   if (recipe.locked)
     return (
       <Dialog show onHide={onHide} title={recipe.name}>
@@ -57,6 +70,18 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
       setError(error.message);
     }
   }
+  if (cooking)
+    return (
+      <Dialog show onHide={onHide} title={`Cook now · ${recipe.name}`} wide>
+        <CookMode
+          recipe={recipe}
+          bases={db.ingredientBases}
+          profile={user?.profile}
+          initialServings={initialServings}
+          onClose={() => setCooking(false)}
+        />
+      </Dialog>
+    );
   return (
     <Dialog show onHide={onHide} title={recipe.name} wide>
       <div className="recipe-detail-top">
@@ -78,6 +103,14 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
             {recipe.prep} min prep · {recipe.cook} min cook · {recipe.servings}{" "}
             servings
           </span>
+          <button
+            className="btn-primary"
+            type="button"
+            disabled={blocked}
+            onClick={() => setCooking(true)}
+          >
+            <Icon name="food" size={16} /> Cook now
+          </button>
           {recipe.id === featuredCouscous.id && (
             <p className="recipe-kitchen-note">
               {featuredCouscous.kitchenNote}
@@ -177,32 +210,49 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
         <section>
           <h3>Ingredients for the full recipe</h3>
           <ul className="ingredient-list">
-            {recipe.ingredients.map((item, index) => (
-              <li key={`${item.key}-${index}`}>
-                <div>
-                  <span className="ingredient-icon" aria-hidden="true">
-                    {ingredientIcon(item)}
-                  </span>
-                  {item.name}
-                  <small className="d-block muted">{item.weight_basis}</small>
-                  {user &&
-                    (productsByIngredient.get(item.key) || []).map(
-                      (product) => (
-                        <Link
-                          className="ingredient-grocery-link"
-                          key={product.id}
-                          to={`/groceries?${new URLSearchParams({ product: product.id })}`}
-                        >
-                          {product.store} · {product.name}
-                        </Link>
-                      ),
+            {recipe.ingredients.map((item, index) => {
+              const alternative = ingredientAlternative(
+                item,
+                db.ingredientBases,
+                user?.profile,
+              );
+              return (
+                <li key={`${item.key}-${index}`}>
+                  <div>
+                    <span className="ingredient-icon" aria-hidden="true">
+                      {ingredientIcon(item)}
+                    </span>
+                    {item.name}
+                    <small className="d-block muted">{item.weight_basis}</small>
+                    {alternative && (
+                      <small className="d-block muted">
+                        Alternative: {alternative.name}. {alternative.tip}
+                      </small>
                     )}
-                </div>
-                <strong>
-                  {item.quantity} {item.unit}
-                </strong>
-              </li>
-            ))}
+                    {user &&
+                      (productsByIngredient.get(item.key) || []).map(
+                        (product) => (
+                          <Link
+                            className="ingredient-grocery-link"
+                            key={product.id}
+                            to={`/groceries?${new URLSearchParams({ product: product.id })}`}
+                          >
+                            {product.store} · {product.name}
+                            {priceSourceLabel(product.priceDetails) && (
+                              <small className="d-block muted">
+                                {priceSourceLabel(product.priceDetails)}
+                              </small>
+                            )}
+                          </Link>
+                        ),
+                      )}
+                  </div>
+                  <strong>
+                    {item.quantity} {item.unit}
+                  </strong>
+                </li>
+              );
+            })}
           </ul>
         </section>
         <section>
@@ -251,6 +301,48 @@ export function RecipeDetails({ recipe, onHide, onLog }) {
             onClick={report}
           >
             Send report
+          </button>
+        </details>
+      )}
+      {user && !user.demo && (
+        <details className="recipe-story">
+          <summary>My private recipe note</summary>
+          <Field label="Recipe note" id="private-recipe-note">
+            <textarea
+              id="private-recipe-note"
+              rows={3}
+              maxLength={500}
+              value={note}
+              onChange={(event) => setNote(event.target.value)}
+            />
+          </Field>
+          {noteError && (
+            <p className="form-error" role="alert">
+              {noteError}
+            </p>
+          )}
+          <button
+            className="btn-soft"
+            disabled={noteBusy}
+            onClick={async () => {
+              setNoteBusy(true);
+              setNoteError("");
+              try {
+                await mutate("/records/recipe-note", {
+                  recipeId: recipe.id,
+                  text: note,
+                });
+                notify(
+                  note.trim() ? "Recipe note saved." : "Recipe note cleared.",
+                );
+              } catch (error) {
+                setNoteError(error.message);
+              } finally {
+                setNoteBusy(false);
+              }
+            }}
+          >
+            Save note
           </button>
         </details>
       )}
@@ -366,17 +458,19 @@ export function LogRecipeDialog({ recipe, entry, onHide }) {
             onRemove={() => setFile(null)}
           />
         )}
-        <label className="check-label">
-          <input
-            type="checkbox"
-            checked={deduct}
-            onChange={(event) => setDeduct(event.target.checked)}
-          />
-          Deduct matching ingredients from My kitchen
-          {entry?.extra
-            ? `, including ${entry.extra} extra servings cooked`
-            : ""}
-        </label>
+        {!entry?.leftoverFrom && (
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={deduct}
+              onChange={(event) => setDeduct(event.target.checked)}
+            />
+            Deduct matching ingredients from My kitchen
+            {entry?.extra
+              ? `, including ${entry.extra} extra servings cooked`
+              : ""}
+          </label>
+        )}
         <label className="check-label">
           <input
             type="checkbox"

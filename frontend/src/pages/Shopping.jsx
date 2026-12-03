@@ -13,6 +13,7 @@ import {
 import { api } from "../lib/api";
 import { money, niceDate, round, toMillimes, today, uid } from "../lib/core";
 import { exportShopping } from "../lib/exports";
+import { openOfflineShopping } from "../lib/offlineShopping";
 import {
   priceBasis,
   priceSourceLabel,
@@ -210,6 +211,25 @@ export default function Shopping({ initialTab = "list" }) {
             </p>
           )}
           <div className="action-row shopping-actions mb-3">
+            {list?.items.length > 0 && (
+              <button
+                className="btn-soft"
+                disabled={busy}
+                onClick={async () => {
+                  setPending("Preparing offline checklist…");
+                  setError("");
+                  try {
+                    await openOfflineShopping(user, list);
+                  } catch (err) {
+                    setError(err.message);
+                  } finally {
+                    setPending("");
+                  }
+                }}
+              >
+                <Icon name="bag" size={16} /> Open offline checklist
+              </button>
+            )}
             {refreshFirst && refreshButton}
             <button
               className={refreshFirst ? "btn-soft" : "btn-primary"}

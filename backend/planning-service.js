@@ -181,6 +181,7 @@ export function quoteBasket({
     if (
       weekStart(entry.date) !== week ||
       logged.has(entry.id) ||
+      entry.leftoverFrom ||
       entry.date < date
     )
       continue;

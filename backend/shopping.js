@@ -114,6 +114,49 @@ function approve(list, flag) {
 
 export const shoppingRouter = Router();
 shoppingRouter.use(requireUser);
+shoppingRouter.post("/checklist", async (req, res) => {
+  const input = parse(
+    z.object({
+      account: z.string().length(24),
+      week: z.iso.date(),
+      changes: z
+        .array(z.object({ id: idField, checked: z.boolean() }))
+        .max(500),
+    }),
+    req.body,
+  );
+  if (input.account !== req.user.id)
+    throw new HttpError(
+      403,
+      "Sign in to the account that saved this shopping list.",
+    );
+  const state = await memberState(req.user);
+  const list = shoppingForWeek(state, input.week);
+  if (!list)
+    throw new HttpError(
+      404,
+      "This saved shopping week is no longer available.",
+    );
+  const saved = state.shoppingChecks || [];
+  const items = new Set(list.items.map((item) => item.id));
+  const checked = new Set(
+    saved
+      .find((row) => row.week === input.week)
+      ?.checked?.filter((id) => items.has(id)),
+  );
+  for (const change of input.changes) {
+    if (!items.has(change.id)) continue;
+    if (change.checked) checked.add(change.id);
+    else checked.delete(change.id);
+  }
+  await saveJournal(req.user, state.revision, {
+    shoppingChecks: [
+      { id: input.week, week: input.week, checked: [...checked] },
+      ...saved.filter((row) => row.week !== input.week),
+    ].slice(0, 16),
+  });
+  res.json({ checked: [...checked] });
+});
 shoppingRouter.post("/refresh", async (req, res) => {
   const input = parse(
     z.object({
