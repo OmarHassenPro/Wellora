@@ -159,7 +159,11 @@ export default function Membership() {
           title={checkout ? "Payment" : "Compare plans"}
           wide
           scrollable
-          className="membership-modal"
+          className={
+            checkout
+              ? "membership-modal"
+              : "membership-modal membership-modal-compare"
+          }
         >
           {checkout ? (
             <form className="membership-checkout" onSubmit={confirmPayment}>
@@ -237,64 +241,88 @@ export default function Membership() {
             </form>
           ) : (
             <div className="membership-options">
-              <div className="compare-intro">
-                <div>
-                  <small>Your current plan</small>
-                  <h3>Wellora Free</h3>
+              <div className="membership-comparison-content">
+                <div className="compare-intro">
+                  <div>
+                    <p className="compare-pro-label">
+                      <Icon name="spark" size={15} /> Wellora Pro
+                    </p>
+                    <h3>
+                      Ask <em>AI</em>. Cook something new.
+                    </h3>
+                    <p>
+                      Get ideas for what to cook tonight, estimate a meal from a
+                      photo, and explore 200+ more recipes.
+                    </p>
+                  </div>
+                  <Panda expression="happy" size={76} />
                 </div>
-                <Panda expression="happy" size={45} />
-              </div>
-              <table className="plan-matrix">
-                <thead>
-                  <tr>
-                    <th scope="col">Included features</th>
-                    <th scope="col">
-                      Free <small>$0</small>
-                    </th>
-                    <th scope="col">
-                      <Icon name="spark" size={15} /> Pro
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {[
-                    ["Weekly plans & shopping lists", "Included", "Included"],
-                    ["Recipes", "Free collection", "Full collection"],
-                    ["Wellness Coach", "18 suggestions", "Suggestions & chat"],
-                    ["Food log", "Manual entry", "Manual & photo estimates"],
-                    ["CSV & Excel exports", "$0.99 unlock", "Included"],
-                  ].map(([feature, free, premium]) => (
-                    <tr key={feature}>
-                      <th scope="row">{feature}</th>
-                      <td>{free}</td>
-                      <td>{premium}</td>
+                <table className="plan-matrix">
+                  <thead>
+                    <tr>
+                      <th scope="col">Included features</th>
+                      <th scope="col">
+                        Free <small>· $0</small>
+                      </th>
+                      <th scope="col">
+                        <Icon name="spark" size={15} /> Pro
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              <fieldset className="membership-plan-picker">
-                <legend>Choose your Pro billing period</legend>
-                <div className="membership-choices">
-                  {Object.entries(proPlans).map(([id, option]) => (
-                    <label className="membership-choice" key={id}>
-                      <input
-                        type="radio"
-                        name="pro-plan"
-                        value={id}
-                        checked={selected === id}
-                        onChange={() => setSelected(id)}
-                      />
-                      <b>{option.label}</b>
-                      <span className="membership-price">
-                        <strong>{option.price}</strong> <small>USD</small>
-                      </span>
-                      <small className="membership-period">
-                        {option.interval}
-                      </small>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+                  </thead>
+                  <tbody>
+                    {[
+                      [
+                        "Wellness Coach",
+                        "18 guided questions",
+                        <strong>Open-ended AI chat</strong>,
+                      ],
+                      [
+                        "Food log",
+                        "Manual entry",
+                        <strong>
+                          AI estimates calories and macros from photos
+                        </strong>,
+                      ],
+                      [
+                        "Recipe collection",
+                        "Limited selection",
+                        <strong>200+ more unique recipes</strong>,
+                      ],
+                      ["Weekly plans & shopping lists", "Included", "Included"],
+                      ["CSV & Excel exports", "$0.99 unlock", "Included"],
+                    ].map(([feature, free, premium]) => (
+                      <tr key={feature}>
+                        <th scope="row">{feature}</th>
+                        <td>{free}</td>
+                        <td>{premium}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <fieldset className="membership-plan-picker">
+                  <legend>Choose your Pro billing period</legend>
+                  <div className="membership-choices">
+                    {Object.entries(proPlans).map(([id, option]) => (
+                      <label className="membership-choice" key={id}>
+                        <input
+                          type="radio"
+                          name="pro-plan"
+                          value={id}
+                          checked={selected === id}
+                          onChange={() => setSelected(id)}
+                        />
+                        <b>{option.label}</b>
+                        <span className="membership-price">
+                          <strong>{option.price}</strong> <small>USD</small>
+                        </span>
+                        <small className="membership-period">
+                          {option.interval}
+                        </small>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              </div>
               <div className="dialog-actions compare-actions">
                 <div className="compare-terms">
                   <p>{renewalNote}</p>

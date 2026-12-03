@@ -23,6 +23,12 @@ test("members can compare plans, play the farewell or cancel directly", async ({
     const dialog = page.getByRole("dialog");
     await page.getByRole("button", { name: "Explore Pro" }).click();
     await expect(dialog.getByRole("table")).toBeVisible();
+    await expect(
+      dialog.getByRole("cell", { name: "200+ more unique recipes" }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("cell", { name: "Open-ended AI chat" }),
+    ).toBeVisible();
     await expect(dialog.getByText(/Renews automatically/)).toBeVisible();
     await dialog.getByRole("radio", { name: /Lifetime/ }).check();
     await expect(
@@ -51,6 +57,14 @@ test("members can compare plans, play the farewell or cancel directly", async ({
         await choices.first().click();
         await expect(dialog.getByRole("alert")).toContainText("circled B");
         await choices.nth(1).click();
+      } else if (index === 10) {
+        const answer = dialog.getByRole("textbox", { name: "Your answer" });
+        await expect(dialog.locator("math")).toHaveCount(2);
+        await answer.fill("66");
+        await dialog.getByRole("button", { name: "Check answer" }).click();
+        await expect(dialog.getByRole("alert")).toContainText("integrand");
+        await answer.fill("67");
+        await answer.press("Enter");
       } else {
         if (index === 6 || index === 13)
           await dialog
@@ -67,7 +81,8 @@ test("members can compare plans, play the farewell or cancel directly", async ({
     await page.reload();
     await expect(page.getByText(/Pro expires on/)).toBeVisible();
     await page.getByRole("button", { name: "Cancel subscription" }).click();
-    await dialog.getByRole("button", { name: "End Pro now" }).click();
+    await dialog.getByRole("button", { name: /15-step farewell/ }).click();
+    await dialog.getByRole("button", { name: /Skip · End Pro now/ }).click();
     await expect(
       dialog.getByRole("heading", { name: "You’re on Free" }),
     ).toBeVisible();

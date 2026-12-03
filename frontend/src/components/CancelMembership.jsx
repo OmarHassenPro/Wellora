@@ -32,7 +32,11 @@ const tasks = [
     title: "How sad should Panda look?",
     choices: ["One tear", "Two tears", "Call the mop"],
   },
-  { title: "Fold the exit slip", button: "Fold into a tiny hat" },
+  {
+    title: "Panda’s calculus final",
+    note: "Is F differentiable at 0? If it is, find F′(0).",
+    answer: "67",
+  },
   {
     title: "Choose a parting snack",
     choices: ["Dates", "Popcorn", "Bamboo crisps"],
@@ -52,6 +56,105 @@ const tasks = [
     button: "Finish the challenge",
   },
 ];
+
+function FarewellEquation() {
+  return (
+    <div className="farewell-equation">
+      <math display="block">
+        <mi>g</mi>
+        <mo>(</mo>
+        <mi>x</mi>
+        <mo>)</mo>
+        <mo>=</mo>
+        <mi>arctan</mi>
+        <mo>(</mo>
+        <msup>
+          <mn>4</mn>
+          <mn>3</mn>
+        </msup>
+        <mi>x</mi>
+        <mo>+</mo>
+        <mn>3</mn>
+        <mi>sin</mi>
+        <mo>(</mo>
+        <mi>x</mi>
+        <mo>)</mo>
+        <mo>+</mo>
+        <msup>
+          <mi>x</mi>
+          <mn>5</mn>
+        </msup>
+        <mo>)</mo>
+      </math>
+      <math display="block">
+        <mi>F</mi>
+        <mo>(</mo>
+        <mi>x</mi>
+        <mo>)</mo>
+        <mo>=</mo>
+        <msubsup>
+          <mo>∫</mo>
+          <mn>0</mn>
+          <mrow>
+            <mi>g</mi>
+            <mo>(</mo>
+            <mi>x</mi>
+            <mo>)</mo>
+          </mrow>
+        </msubsup>
+        <mfrac>
+          <mrow>
+            <msup>
+              <mrow>
+                <mo>(</mo>
+                <mn>1</mn>
+                <mo>+</mo>
+                <msup>
+                  <mi>t</mi>
+                  <mn>2</mn>
+                </msup>
+                <mo>)</mo>
+              </mrow>
+              <mn>3</mn>
+            </msup>
+            <msup>
+              <mi>e</mi>
+              <msup>
+                <mi>t</mi>
+                <mn>4</mn>
+              </msup>
+            </msup>
+            <mi>cos</mi>
+            <mo>(</mo>
+            <msup>
+              <mi>t</mi>
+              <mn>3</mn>
+            </msup>
+            <mo>)</mo>
+          </mrow>
+          <mrow>
+            <mn>1</mn>
+            <mo>+</mo>
+            <msup>
+              <mi>ln</mi>
+              <mn>2</mn>
+            </msup>
+            <mo>(</mo>
+            <mn>1</mn>
+            <mo>+</mo>
+            <msup>
+              <mi>t</mi>
+              <mn>2</mn>
+            </msup>
+            <mo>)</mo>
+          </mrow>
+        </mfrac>
+        <mi mathvariant="normal">d</mi>
+        <mi>t</mi>
+      </math>
+    </div>
+  );
+}
 
 export default function CancelMembership({ request, onClose }) {
   const { mutate } = useApp();
@@ -95,6 +198,10 @@ export default function CancelMembership({ request, onClose }) {
     const task = tasks[step];
     if (task.correct !== undefined && choice !== task.correct) {
       setHint("An excellent yes. Panda has circled B in red ink.");
+      return;
+    }
+    if (task.answer && entry.trim() !== task.answer) {
+      setHint("Panda’s hint: the integrand is 1 at zero. What’s g′(0)?");
       return;
     }
     if (
@@ -162,6 +269,24 @@ export default function CancelMembership({ request, onClose }) {
                 {task.title}
               </h3>
               {task.note && <p>{task.note}</p>}
+              {task.answer && (
+                <>
+                  <FarewellEquation />
+                  <label className="farewell-phrase">
+                    Your answer
+                    <input
+                      value={entry}
+                      disabled={busy}
+                      autoComplete="off"
+                      inputMode="numeric"
+                      onChange={(event) => setEntry(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") advance();
+                      }}
+                    />
+                  </label>
+                </>
+              )}
               {task.phrase && (
                 <label className="farewell-phrase">
                   Type or paste this sentence <q>{task.phrase}</q>
@@ -191,7 +316,9 @@ export default function CancelMembership({ request, onClose }) {
                     disabled={busy}
                     onClick={() => advance()}
                   >
-                    {task.button || "Submit signature"}
+                    {task.answer
+                      ? "Check answer"
+                      : task.button || "Submit signature"}
                     {task.taps ? ` (${taps}/${task.taps})` : ""}
                   </button>
                 )}
@@ -219,7 +346,11 @@ export default function CancelMembership({ request, onClose }) {
             <button className="btn-soft" disabled={busy} onClick={onClose}>
               Keep my plan
             </button>
-            <button className="btn-primary" disabled={busy} onClick={finish}>
+            <button
+              className={task ? "btn-soft farewell-skip" : "btn-primary"}
+              disabled={busy}
+              onClick={finish}
+            >
               {busy ? "Saving…" : task ? `Skip · ${confirm}` : confirm}
             </button>
           </div>
