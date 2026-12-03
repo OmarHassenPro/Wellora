@@ -11,7 +11,11 @@ import nodemailer from "nodemailer";
 import { z } from "zod";
 import { config } from "./config.js";
 import { HttpError, parse } from "./http.js";
-import { membership, simulationEnabled } from "./subscriptions.js";
+import {
+  canExportSpreadsheets,
+  membership,
+  simulationEnabled,
+} from "./subscriptions.js";
 import { Journal, Session, User } from "../database/models.js";
 import { periodKey, today } from "../frontend/src/lib/core.js";
 import { usernameHint, usernamePattern } from "../frontend/src/lib/username.js";
@@ -24,6 +28,8 @@ const cookieOptions = () => ({
   secure: config.production,
   path: "/",
 });
+export const clearSessionCookie = (res) =>
+  res.clearCookie(cookie, cookieOptions());
 const day = 86_400_000;
 const newToken = () => randomBytes(32).toString("base64url");
 const digest = (token) =>
@@ -132,6 +138,7 @@ export async function memberState(user) {
     ...records,
     ...publicAccount(user),
     membership: membership(user),
+    spreadsheetExports: canExportSpreadsheets(user),
     simulatedCheckout: simulationEnabled() && !user.demo && user.role === "user",
     firstName: records.profile?.firstName || user.firstName,
     lastName: records.profile?.lastName || user.lastName,

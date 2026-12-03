@@ -6,7 +6,10 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(path, { method = "GET", body, signal } = {}) {
+export async function api(
+  path,
+  { method = "GET", body, signal, download = false } = {},
+) {
   let response;
   try {
     response = await fetch(`/api${path}`, {
@@ -28,17 +31,18 @@ export async function api(path, { method = "GET", body, signal } = {}) {
     if (error.name === "AbortError") throw error;
     throw new ApiError(
       0,
-      "Wellora could not reach the local API. Check that the server and MongoDB are running.",
+      "Wellora could not reach its server. Check that the server is running and connected to MongoDB Atlas.",
     );
   }
   if (response.status === 204) return null;
+  if (response.ok && download) return response.blob();
   let data;
   try {
     data = await response.json();
   } catch {
     throw new ApiError(
       response.status,
-      "Wellora could not reach the local API. Check the server terminal.",
+      "Wellora received an unexpected response. Check the server terminal.",
     );
   }
   if (!response.ok)

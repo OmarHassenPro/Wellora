@@ -1,7 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { Router } from "express";
+import mongoose from "mongoose";
 import { z } from "zod";
-import { publicAccount, requireAdmin, requireUser } from "./auth.js";
+import {
+  clearSessionCookie,
+  publicAccount,
+  requireAdmin,
+  requireUser,
+} from "./auth.js";
+import { exportAccount } from "./account-export.js";
 import { normalQuantity, normalUnit, productView } from "./catalogue.js";
 import { HttpError, parse } from "./http.js";
 import {
@@ -15,7 +22,6 @@ import {
   Session,
   User,
 } from "../database/models.js";
-import { removePhotoFile } from "./photos.js";
 import { today } from "../frontend/src/lib/core.js";
 
 const sourceId = z.string().min(1).max(100);
@@ -29,21 +35,26 @@ export async function deleteAccount(user) {
       422,
       "Classroom demo and administrator accounts cannot be deleted here.",
     );
-  await User.updateOne({ _id: user._id }, { status: "deleted" });
-  await Session.deleteMany({ owner: user._id });
-  for (const photo of await PhotoFile.find({ owner: user._id }))
-    await removePhotoFile(photo);
-  await Journal.deleteOne({ owner: user._id });
-  await Report.deleteMany({ owner: user._id });
-  await AiUsage.deleteMany({ owner: user._id });
-  await CoachThread.deleteOne({ owner: user._id });
-  await User.deleteOne({ _id: user._id, status: "deleted" });
+  await mongoose.connection.transaction(async (session) => {
+    const owner = { owner: user._id };
+    await User.deleteOne({ _id: user._id }, { session });
+    for (const Model of [
+      Session,
+      PhotoFile,
+      Journal,
+      Report,
+      AiUsage,
+      CoachThread,
+    ])
+      await Model.deleteMany(owner, { session });
+  });
 }
 
 export const accountRouter = Router();
+accountRouter.get("/export", requireUser, exportAccount);
 accountRouter.delete("/", requireUser, async (req, res) => {
   await deleteAccount(req.user);
-  res.sendStatus(204);
+  clearSessionCookie(res).sendStatus(204);
 });
 
 export const adminRouter = Router();

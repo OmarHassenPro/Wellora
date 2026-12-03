@@ -33,3 +33,6 @@ export const simulationEnabled = () =>
   process.env.BILLING_ALLOW_SIMULATION !== "false" &&
   (process.env.NODE_ENV !== "production" ||
     process.env.BILLING_ALLOW_SIMULATION === "true");
+
+export const canExportSpreadsheets = (user) =>
+  membership(user).tier === "pro" || Boolean(user.exportPurchase?.purchasedAt);

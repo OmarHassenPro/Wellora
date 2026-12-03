@@ -682,6 +682,68 @@ test("an isolated account can finish setup and use the main features", async ({
   }
 });
 
+test("Profile downloads a data copy, unlocks spreadsheets and deletes the account", async ({
+  page,
+}) => {
+  const username = `export-${randomUUID().slice(0, 8)}`;
+  const registered = await page.request.post("/api/auth/register", {
+    data: {
+      firstName: "Export test",
+      username,
+      email: `${username}@example.com`,
+      password: "wellora-export-test-password",
+      adult: true,
+    },
+  });
+  expect(registered.ok()).toBe(true);
+  try {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/profile");
+    const panel = page.getByRole("region", { name: "Account data" });
+    const [copy] = await Promise.all([
+      page.waitForEvent("download"),
+      panel.getByRole("button", { name: "Download my data" }).click(),
+    ]);
+    expect(copy.suggestedFilename()).toBe("Wellora-my-data.json");
+    const format = panel.getByLabel("Export format");
+    await format.selectOption("csv");
+    await panel
+      .getByRole("button", { name: "Unlock spreadsheet exports" })
+      .click();
+    const checkout = page.getByRole("dialog", { name: "Spreadsheet exports" });
+    await expect(
+      checkout.getByText("No charge will be made in this version."),
+    ).toBeVisible();
+    const [spreadsheet] = await Promise.all([
+      page.waitForEvent("download"),
+      checkout
+        .getByRole("button", { name: "Confirm payment of $0.99" })
+        .click(),
+    ]);
+    expect(spreadsheet.suggestedFilename()).toBe("Wellora-my-data.csv");
+    await format.selectOption("xlsx");
+    const [workbook] = await Promise.all([
+      page.waitForEvent("download"),
+      panel.getByRole("button", { name: "Download my data" }).click(),
+    ]);
+    expect(workbook.suggestedFilename()).toBe("Wellora-my-data.xlsx");
+    await panel.getByRole("button", { name: "Delete account" }).click();
+    const confirmation = page.getByRole("dialog", {
+      name: "Delete your Wellora account?",
+    });
+    const remove = confirmation.getByRole("button", {
+      name: "Permanently delete account",
+    });
+    await expect(remove).toBeDisabled();
+    await confirmation.getByLabel("Type DELETE to confirm").fill("DELETE");
+    await remove.click();
+    await expect(page).toHaveURL("/");
+    expect((await page.request.get("/api/auth/session")).status()).toBe(401);
+  } finally {
+    await page.request.delete("/api/account");
+  }
+});
+
 test("the seed is shared and the administration data is role-protected", async ({
   page,
 }) => {

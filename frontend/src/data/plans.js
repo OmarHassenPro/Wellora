@@ -1,3 +1,5 @@
+export const spreadsheetExportPriceCents = 99;
+
 export const proPlans = {
   monthly: {
     label: "Monthly",

@@ -1,6 +1,9 @@
 import { Router } from "express";
 import { z } from "zod";
-import { proPlans } from "../frontend/src/data/plans.js";
+import {
+  proPlans,
+  spreadsheetExportPriceCents,
+} from "../frontend/src/data/plans.js";
 import { memberState, requireUser } from "./auth.js";
 import { HttpError, parse } from "./http.js";
 import { User } from "../database/models.js";
@@ -12,12 +15,37 @@ import {
 
 export const billingRouter = Router();
 billingRouter.use(requireUser);
-billingRouter.post("/simulate", async (req, res) => {
-  if (!simulationEnabled() || req.user.demo || req.user.role === "admin")
+billingRouter.post("/export/simulate", async (req, res) => {
+  if (!simulationEnabled() || req.user.demo || req.user.role !== "user")
     throw new HttpError(
       403,
-      "Checkout is unavailable for this account.",
+      "Export checkout is unavailable for this account.",
     );
+  if (membership(req.user).tier !== "pro") {
+    await User.updateOne(
+      {
+        _id: req.user._id,
+        status: "active",
+        "exportPurchase.purchasedAt": { $exists: false },
+      },
+      {
+        $set: {
+          exportPurchase: {
+            purchasedAt: new Date(),
+            amountCents: spreadsheetExportPriceCents,
+            currency: "USD",
+          },
+        },
+      },
+    );
+  }
+  const user = await User.findOne({ _id: req.user._id, status: "active" });
+  if (!user) throw new HttpError(401, "Your session has ended. Sign in again.");
+  res.json({ user: await memberState(user) });
+});
+billingRouter.post("/simulate", async (req, res) => {
+  if (!simulationEnabled() || req.user.demo || req.user.role === "admin")
+    throw new HttpError(403, "Checkout is unavailable for this account.");
   const { plan } = parse(
     z.object({ plan: z.enum(Object.keys(proPlans)) }),
     req.body,

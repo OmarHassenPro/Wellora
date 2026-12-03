@@ -729,6 +729,14 @@ test("uploads are private, stripped of metadata, linked to a log, and removed wi
   const metadata = await sharp(received).metadata();
   assert.equal(metadata.exif, undefined);
   assert.equal(metadata.width, metadata.height);
+  const exportResponse = await request("/account/export", undefined, first.cookie);
+  assert.equal(exportResponse.status, 200);
+  assert.equal(exportResponse.data.account.passwordHash, undefined);
+  assert.equal(exportResponse.data.account.resetDigest, undefined);
+  assert.equal(exportResponse.data.photoFiles[0].id, id);
+  assert.deepEqual(Buffer.from(exportResponse.data.photoFiles[0].data, "base64"), received);
+  const otherExport = await request("/account/export", undefined, other.cookie);
+  assert.deepEqual(otherExport.data.photoFiles, []);
   assert.equal(
     (
       await fetch(`${base}/photos/${id}`, {
@@ -798,6 +806,41 @@ test("uploads are private, stripped of metadata, linked to a log, and removed wi
     503,
   );
   assert.equal((await request("/admin", undefined, first.cookie)).status, 403);
+});
+
+test("one spreadsheet purchase unlocks CSV and Excel, and deleting the account revokes its session", async () => {
+  const { cookie, data } = await request("/auth/register", {
+    ...input, firstName: "=1+1", username: "export-test", email: "export@example.com",
+  });
+  const auth = { cookie: cookie.split(";")[0] };
+  const headers = { headers: auth };
+  assert.equal((await fetch(`${base}/account/export`)).status, 401);
+  assert.equal((await request("/account/export?format=csv", undefined, cookie)).status, 402);
+  const purchase = await request("/billing/export/simulate", {}, cookie);
+  assert.equal(purchase.status, 200);
+  assert.equal(purchase.data.user.spreadsheetExports, true);
+  const saved = await User.findById(data.user.id).lean();
+  const again = await request("/billing/export/simulate", {}, cookie);
+  assert.equal(again.status, 200);
+  const stillSaved = await User.findById(data.user.id).lean();
+  assert.deepEqual(saved.exportPurchase, stillSaved.exportPurchase);
+  assert.equal(saved.exportPurchase.amountCents, 99);
+  const csv = await fetch(`${base}/account/export?format=csv`, headers);
+  assert.equal(csv.status, 200);
+  assert.match(csv.headers.get("content-type"), /text\/csv/);
+  assert.match(await csv.text(), /"\/account\/firstName","'=1\+1"/);
+  const excel = await fetch(`${base}/account/export?format=xlsx`, headers);
+  assert.equal(excel.status, 200);
+  assert.match(excel.headers.get("content-disposition"), /Wellora-my-data.xlsx/);
+  const { default: ExcelJS } = await import("exceljs");
+  const book = new ExcelJS.Workbook();
+  await book.xlsx.load(Buffer.from(await excel.arrayBuffer()));
+  assert.ok(book.getWorksheet("account"));
+  const deleted = await fetch(`${base}/account`, { method: "DELETE", headers: auth });
+  assert.equal(deleted.status, 204);
+  assert.equal((await request("/account/export", undefined, cookie)).status, 401);
+  assert.equal(await User.exists({ _id: data.user.id }), null);
+  assert.equal(await Journal.exists({ owner: data.user.id }), null);
 });
 
 test("coach allows free suggestions and reserves consented personal conversations for an active Pro plan", async (t) => {
@@ -888,6 +931,12 @@ test("simulated checkout persists access and enforces the Pro photo gate", async
   assert.equal(checkout.status, 200);
   const plan = { tier: "pro", plan: "lifetime", expiresAt: null, simulated: true };
   assert.deepEqual(checkout.data.user.membership, plan);
+  assert.equal(checkout.data.user.spreadsheetExports, true);
+  const exportResponse = await fetch(`${base}/account/export?format=csv`, {
+    headers: { cookie: cookie.split(";")[0] },
+  });
+  assert.equal(exportResponse.status, 200);
+  await exportResponse.text();
   assert.deepEqual((await request("/auth/session", undefined, cookie)).data.user.membership, plan);
   assert.equal((await request("/billing/simulate", { plan: "monthly" }, cookie)).status, 409);
   assert.equal((await request("/billing/simulate", { plan: "lifetime" }, cookie)).status, 200);

@@ -95,6 +95,11 @@ export const User = model("User", {
     expiresAt: Date,
   }, { _id: false }),
   adultConfirmedAt: Date,
+  exportPurchase: new Schema({
+    purchasedAt: Date,
+    amountCents: Number,
+    currency: String,
+  }, { _id: false }),
   credentialVersion: { type: Number, default: 0 },
   resetDigest: { type: String, select: false },
   resetExpiry: { type: Date, select: false },

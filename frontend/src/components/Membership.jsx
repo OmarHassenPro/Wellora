@@ -203,6 +203,10 @@ export default function Membership() {
                   <Panda expression="thinking" size={25} />
                   <span>Estimate calories and macros from a meal photo.</span>
                 </li>
+                <li>
+                  <Icon name="download" size={18} />
+                  <span>Export your account data as CSV or Excel.</span>
+                </li>
               </ul>
               <fieldset className="membership-plan-picker">
                 <legend>Choose a plan</legend>

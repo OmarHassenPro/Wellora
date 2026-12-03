@@ -2,19 +2,12 @@ import TargetEditor from "../components/TargetEditor";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import {
-  Confirm,
-  Field,
-  Icon,
-  PageHeading,
-  Photo,
-  Pill,
-} from "../components/UI";
+import { Field, Icon, PageHeading, Photo, Pill } from "../components/UI";
 import { ProfileFields } from "../components/ProfileFields";
 import PhotoField from "../components/PhotoField";
 import Membership from "../components/Membership";
+import AccountData from "../components/AccountData";
 import ThemeControl from "../components/ThemeControl";
-import { downloadJSON } from "../lib/exports";
 import { removePhoto, savePhoto } from "../lib/photos";
 import { minimumDailyCalories, validateTargets } from "../lib/core";
 
@@ -28,11 +21,10 @@ const checklist = [
 
 export default function Settings({ profileFirst = false }) {
   const [targetPending, setTargetPending] = useState(false);
-  const { user, mutate, notify, deleteOwnProfile, logout } = useApp();
+  const { user, mutate, notify, logout } = useApp();
   const [profile, setProfile] = useState(user.profile);
   const [targets, setTargets] = useState(user.targets);
   const [file, setFile] = useState(null);
-  const [deleteOpen, setDeleteOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -251,41 +243,9 @@ export default function Settings({ profileFirst = false }) {
             <p>Use your device appearance or choose a theme.</p>
             <ThemeControl />
           </section>
-          <section className="panel">
-            <h2>Account data</h2>
-            <div className="action-row">
-              <button
-                className="btn-soft"
-                onClick={() => downloadJSON(user, "Wellora-my-data.json")}
-              >
-                <Icon name="download" size={16} /> Export records as JSON
-              </button>
-              {!user.demo && user.role !== "admin" && (
-                <button
-                  className="btn-danger-soft"
-                  onClick={() => setDeleteOpen(true)}
-                >
-                  Delete account
-                </button>
-              )}
-            </div>
-          </section>
+          <AccountData />
         </div>
       </div>
-      <Confirm
-        show={deleteOpen}
-        onHide={() => setDeleteOpen(false)}
-        title="Delete your Wellora account?"
-        text="Your account, sessions, records and private photos will be deleted."
-        button="Delete account"
-        onConfirm={async () => {
-          try {
-            await deleteOwnProfile();
-          } catch (error) {
-            setError(error.message);
-          }
-        }}
-      />
     </>
   );
 }

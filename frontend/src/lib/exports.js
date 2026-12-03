@@ -1,11 +1,5 @@
 import { money } from "./core";
 import { priceBasis, priceSourceLabel } from "./shoppingPrices";
-export function downloadJSON(data, name) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], {
-    type: "application/json",
-  });
-  downloadBlob(blob, name);
-}
 export function downloadBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
