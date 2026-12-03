@@ -187,7 +187,7 @@ export default function Membership() {
               <ul className="membership-benefits">
                 <li>
                   <Icon name="book" size={18} />
-                  <span>Cook all 300 recipes, including 200 Pro recipes.</span>
+                  <span>Cook all 340 recipes, including 230 Pro recipes.</span>
                 </li>
                 <li>
                   <Icon name="spark" size={18} />

@@ -6,6 +6,7 @@ const recipeFiles = [
   "goal-collection",
   "budget-and-premium",
   "kitchen-collection",
+  "tunisia-and-us",
 ];
 const priceFiles = [
   "carrefour-2026-11-19",
