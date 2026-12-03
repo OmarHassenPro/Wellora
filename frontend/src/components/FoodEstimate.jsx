@@ -3,6 +3,9 @@ import { Link } from "react-router-dom";
 import { Dialog, Field, Icon, PandaMessage, WorkingStatus } from "./UI";
 import PhotoField from "./PhotoField";
 import { api } from "../lib/api";
+import { useApp } from "../context/AppContext";
+import { hasAcceptedTerms } from "../lib/terms";
+import TermsNotice from "./TermsNotice";
 
 const maxPhotoSize = 8 * 1024 * 1024;
 
@@ -12,12 +15,13 @@ export default function FoodEstimate({
   onManual,
   initialMode = "",
 }) {
+  const { user } = useApp();
+  const accepted = hasAcceptedTerms(user);
   const [availability, setAvailability] = useState(null);
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);
   const [preset, setPreset] = useState("");
   const [mode, setMode] = useState(initialMode);
-  const [consent, setConsent] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [loadError, setLoadError] = useState("");
   const [estimateError, setEstimateError] = useState("");
@@ -50,7 +54,7 @@ export default function FoodEstimate({
   const ready =
     activeMode === "preset"
       ? Boolean(activePreset)
-      : consent &&
+      : accepted &&
         (activeMode === "photo"
           ? Boolean(file)
           : description.trim().length >= 4);
@@ -69,7 +73,6 @@ export default function FoodEstimate({
     const tooLarge = nextFile?.size > maxPhotoSize;
     setFile(tooLarge ? null : nextFile);
     setPhotoError(tooLarge ? "Choose an image 8 MB or smaller." : "");
-    setConsent(false);
     setEstimateError("");
   }
 
@@ -88,12 +91,11 @@ export default function FoodEstimate({
         path = "/ai/food-photo";
         body = new FormData();
         body.set("photo", file);
-        body.set("consent", String(consent));
       } else {
         body =
           activeMode === "preset"
             ? { preset: activePreset }
-            : { description: description.trim(), consent };
+            : { description: description.trim() };
       }
       const draft = await api(path, {
         method: "POST",
@@ -170,7 +172,6 @@ export default function FoodEstimate({
                   aria-pressed={activeMode === key}
                   onClick={() => {
                     setMode(key);
-                    setConsent(false);
                     setEstimateError("");
                   }}
                 >
@@ -234,28 +235,24 @@ export default function FoodEstimate({
                   required
                   onChange={(event) => {
                     setDescription(event.target.value);
-                    setConsent(false);
                     setEstimateError("");
                   }}
                 />
               </Field>
             )}
-            {activeMode !== "preset" && (
-              <label className="check-label ai-consent">
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(event) => setConsent(event.target.checked)}
-                  required
-                />
-                Share this{" "}
+          </fieldset>
+          {activeMode !== "preset" && (
+            <>
+              {!accepted && <TermsNotice />}
+              <p className="form-hint">
+                Starting the estimate sends your{" "}
                 {activeMode === "photo"
                   ? "cropped food-only photo"
                   : "food description"}{" "}
-                with an eligible AI provider.
-              </label>
-            )}
-          </fieldset>
+                to an AI provider.
+              </p>
+            </>
+          )}
           <p className="form-hint ai-sharing">
             <Icon name="info" size={16} />
             Review the estimate and adjust the portions before adding it to your

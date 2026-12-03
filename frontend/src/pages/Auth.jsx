@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
   Brand,
@@ -14,6 +14,7 @@ import { RecipeDetails } from "../components/RecipeDetails";
 import { featuredCouscous } from "../data/featuredCouscous";
 import { api, post } from "../lib/api";
 import { usernameHint, usernamePattern } from "../lib/username";
+import { termsVersion } from "../lib/terms";
 
 const toolkit = [
   {
@@ -77,6 +78,7 @@ function AccountDialog({ mode, changeMode, close }) {
   const [message, setMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [usernameCheck, setUsernameCheck] = useState(null);
   const [checkAttempt, setCheckAttempt] = useState(0);
   const signingUp = mode === "register";
@@ -133,7 +135,7 @@ function AccountDialog({ mode, changeMode, close }) {
   });
   async function submit(event) {
     event.preventDefault();
-    if (busy || (signingUp && !canRegister)) return;
+    if (busy || (signingUp && (!canRegister || !acceptedTerms))) return;
     setBusy(true);
     setError("");
     try {
@@ -152,6 +154,7 @@ function AccountDialog({ mode, changeMode, close }) {
           password,
           adult,
           remember,
+          termsVersion,
         });
       } else
         await login({
@@ -270,6 +273,28 @@ function AccountDialog({ mode, changeMode, close }) {
                 I confirm that I am at least 18 years old.
               </label>
             )}
+            {signingUp && (
+              <div>
+                <label className="check-label">
+                  <input
+                    type="checkbox"
+                    required
+                    checked={acceptedTerms}
+                    onChange={(event) => setAcceptedTerms(event.target.checked)}
+                  />
+                  I agree to the Terms of Service and acknowledge the Privacy
+                  Notice.
+                </label>
+                <Link
+                  to="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-button"
+                >
+                  Read the Terms of Service and Privacy Notice
+                </Link>
+              </div>
+            )}
             <label className="check-label">
               <input
                 type="checkbox"
@@ -292,9 +317,14 @@ function AccountDialog({ mode, changeMode, close }) {
             {message}
           </p>
         )}
+        {recovery && (
+          <Link className="text-button" to="/reset-password">
+            I already have a recovery code
+          </Link>
+        )}
         <button
           className="landing-primary account-submit"
-          disabled={busy || (signingUp && !canRegister)}
+          disabled={busy || (signingUp && (!canRegister || !acceptedTerms))}
         >
           {busy
             ? "Please wait…"

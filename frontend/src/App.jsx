@@ -6,6 +6,7 @@ import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
 import { Brand, Empty } from "./components/UI";
 import ResetPassword from "./pages/ResetPassword";
+import Terms from "./pages/Terms";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Planner = lazy(() => import("./pages/Planner"));
@@ -53,6 +54,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Auth />} />
         <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/terms" element={<Terms />} />
         <Route path="/onboarding" element={<Onboarding />} />
         <Route element={<Layout />}>
           <Route path="/today" element={<Dashboard />} />

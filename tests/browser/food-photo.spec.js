@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { termsVersion } from "../../frontend/src/lib/terms.js";
 
 test("a Pro member reviews, edits and saves a meal-photo estimate", async ({
   page,
@@ -12,6 +13,7 @@ test("a Pro member reviews, edits and saves a meal-photo estimate", async ({
       email: `photo-${suffix}@example.test`,
       password: randomUUID(),
       adult: true,
+      termsVersion,
     },
   });
   expect(registration.ok()).toBe(true);
@@ -46,8 +48,8 @@ test("a Pro member reviews, edits and saves a meal-photo estimate", async ({
       .getByLabel("Food-only photo", { exact: true })
       .setInputFiles("frontend/public/editorial/couscous.webp");
     const submit = dialog.getByRole("button", { name: "Estimate from photo" });
-    await expect(submit).toBeDisabled();
-    await dialog.getByRole("checkbox").check();
+    await expect(submit).toBeEnabled();
+    await expect(dialog.getByRole("checkbox")).toHaveCount(0);
     const received = page.waitForResponse((r) =>
       r.url().endsWith("/api/ai/food-photo"),
     );

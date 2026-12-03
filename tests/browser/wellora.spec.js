@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
+import { termsVersion } from "../../frontend/src/lib/terms.js";
 import { balanceTargets } from "../../frontend/src/lib/targetBalance.js";
 
 test.beforeEach(async ({ page }) => {
@@ -167,12 +168,60 @@ test("signup checks usernames as they change and can recover after a service out
   lookupFailed = false;
   await dialog.getByRole("button", { name: "Retry username check" }).click();
   await expect(dialog.getByText("Username available.")).toBeVisible();
+  await expect(submit).toBeDisabled();
+  const termsLink = dialog.getByRole("link", {
+    name: "Read the Terms of Service and Privacy Notice",
+  });
+  const termsTabPromise = page.waitForEvent("popup");
+  await termsLink.click();
+  const termsTab = await termsTabPromise;
+  await expect(
+    termsTab.getByRole("heading", {
+      name: "Terms of Service and Privacy Notice",
+    }),
+  ).toBeVisible();
+  await termsTab.close();
+  await expect(field).toHaveValue("test-name");
+  await dialog.getByLabel(/I agree to the Terms of Service/).check();
   await expect(submit).toBeEnabled();
   await field.fill("taken-name");
   await expect(
     dialog.getByText("That username is already taken."),
   ).toBeVisible();
   await expect(submit).toBeDisabled();
+});
+
+test("a member can paste a one-time recovery code and confirm a new password", async ({
+  page,
+}) => {
+  const token = "a".repeat(43);
+  const password = "test-recovery-password";
+  let requestBody;
+  await page.route("**/api/auth/reset-password", async (route) => {
+    requestBody = route.request().postDataJSON();
+    await route.fulfill({ status: 204 });
+  });
+
+  await page.goto("/reset-password");
+  await page.getByLabel("Recovery code").fill(token);
+  await page.getByLabel("New password", { exact: true }).fill(password);
+  const confirmation = page.getByLabel("Confirm new password");
+  await confirmation.fill("different-password");
+  const submit = page.getByRole("button", { name: "Update password" });
+  await submit.click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "The passwords do not match.",
+  );
+  expect(requestBody).toBeUndefined();
+
+  await confirmation.fill(password);
+  await submit.click();
+  await expect(page.getByRole("status")).toHaveText(
+    /Your password has been updated/,
+  );
+  expect(requestBody).toEqual({ token, password });
+  await page.getByRole("link", { name: "Back to sign in" }).click();
+  await expect(page).toHaveURL("/");
 });
 
 test("the sign-in toolkit opens a centered dialog only on activation", async ({
@@ -288,6 +337,7 @@ test("an isolated account can finish setup and use the main features", async ({
   await dialog.getByLabel("Email address").fill(email);
   await dialog.getByLabel("Password", { exact: true }).fill(password);
   await dialog.getByLabel(/at least 18/).check();
+  await dialog.getByLabel(/I agree to the Terms of Service/).check();
   await dialog.getByLabel("Remember me").check();
   await dialog
     .getByRole("button", { name: "Create account", exact: true })
@@ -435,7 +485,9 @@ test("an isolated account can finish setup and use the main features", async ({
       revision: expect.any(Number),
     });
     await expect(page.getByText("Pro · Yearly")).toBeVisible();
-    await page.getByRole("button", { name: "Account menu", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Account menu", exact: true })
+      .click();
     await expect(
       page.locator("#account-options").getByText("Premium", { exact: true }),
     ).toBeVisible();
@@ -790,6 +842,7 @@ test("Profile downloads a data copy, unlocks spreadsheets and deletes the accoun
       email: `${username}@example.com`,
       password: "wellora-export-test-password",
       adult: true,
+      termsVersion,
     },
   });
   expect(registered.ok()).toBe(true);
@@ -853,6 +906,7 @@ test("cook mode scales ingredients and the offline checklist syncs after reconne
       email: `${username}@example.test`,
       password: randomUUID(),
       adult: true,
+      termsVersion,
     },
   });
   expect(registered.ok()).toBe(true);
@@ -984,7 +1038,7 @@ test("the seed is shared and the administration data is role-protected", async (
   }
 });
 
-test("AI coach and food estimates handle retries, consent and editable drafts", async ({
+test("AI coach and food estimates handle retries and editable drafts without per-request consent boxes", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -1004,6 +1058,12 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
     topics: ["meals", "pantry"],
     entries: [],
   };
+  await page.route("**/api/auth/session", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    if (data.user) data.user.termsAcceptedVersion = termsVersion;
+    return route.fulfill({ response, json: data });
+  });
   await page.route("**/api/ai", (route) =>
     route.fulfill({ json: availability }),
   );
@@ -1071,8 +1131,10 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   await message.fill("What can I make with lentils?");
   await expect(
     page.getByRole("button", { name: "Send", exact: true }),
-  ).toBeDisabled();
-  await page.getByRole("checkbox", { name: /Share my message/ }).check();
+  ).toBeEnabled();
+  await expect(
+    page.getByRole("checkbox", { name: /Share my message/ }),
+  ).toHaveCount(0);
   await message.press("Enter");
   try {
     const waiting = reply.getByRole("status");
@@ -1094,7 +1156,7 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   expect(coachRequests).toEqual([
     { topic: "pantry" },
     { topic: "pantry" },
-    { message: "What can I make with lentils?", consent: true },
+    { message: "What can I make with lentils?" },
   ]);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
@@ -1128,11 +1190,8 @@ test("AI coach and food estimates handle retries, consent and editable drafts", 
   const description = dialog.getByLabel("Food and approximate quantity");
   await description.fill("One bowl of lentil soup");
   const analyze = dialog.getByRole("button", { name: "Analyze" });
-  const consent = dialog.getByRole("checkbox");
-  await expect(analyze).toBeDisabled();
-  await consent.check();
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
   await expect(analyze).toBeEnabled();
   await description.fill("Two bowls of lentil soup");
-  await expect(consent).not.toBeChecked();
-  await expect(analyze).toBeDisabled();
+  await expect(analyze).toBeEnabled();
 });

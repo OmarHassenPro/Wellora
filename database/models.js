@@ -95,6 +95,8 @@ export const User = model("User", {
     expiresAt: Date,
   }, { _id: false }),
   adultConfirmedAt: Date,
+  termsAcceptedVersion: String,
+  termsAcceptedAt: Date,
   exportPurchase: new Schema({
     purchasedAt: Date,
     amountCents: Number,

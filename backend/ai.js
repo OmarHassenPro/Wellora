@@ -7,6 +7,7 @@ import { HttpError, parse } from "./http.js";
 import { AiUsage, CoachThread } from "../database/models.js";
 import { squareSize } from "./photos.js";
 import { membership } from "./subscriptions.js";
+import { hasAcceptedTerms } from "../frontend/src/lib/terms.js";
 import { today } from "../frontend/src/lib/core.js";
 import { balanceTargets } from "../frontend/src/lib/targetBalance.js";
 
@@ -329,6 +330,14 @@ const imageUpload = multer({
 });
 export const aiRouter = Router();
 aiRouter.use(requireUser);
+function requireAiTerms(user) {
+  if (!hasAcceptedTerms(user))
+    throw new HttpError(
+      403,
+      "Review and accept the current terms before sending content to AI.",
+      { code: "TERMS_ACCEPTANCE_REQUIRED" },
+    );
+}
 aiRouter.get("/", async (req, res) => {
   const list = providers();
   const pro = membership(req.user).tier === "pro";
@@ -364,7 +373,7 @@ aiRouter.post("/targets", async (req, res) => {
       previous: macroGrams.extend({ calories: z.number().min(1200).max(6000) }),
       field: z.enum(["calories", "protein", "carbs", "fat"]),
       value: z.number(),
-      consent: z.literal(true),
+      consent: z.boolean().optional(),
     }),
     req.body,
   );
@@ -374,6 +383,12 @@ aiRouter.post("/targets", async (req, res) => {
   } catch (err) {
     throw new HttpError(422, err.message);
   }
+  if (!hasAcceptedTerms(req.user))
+    return res.json({
+      targets: local,
+      mode: "local",
+      reason: "Used your previous proportions.",
+    });
   const list = providers().filter((p) => p.privateText);
   try {
     if (!list.length) throw new HttpError(503, "AI is unavailable.");
@@ -423,7 +438,6 @@ aiRouter.post("/coach", async (req, res) => {
       .object({
         topic: z.enum(Object.keys(topics)).optional(),
         message: z.string().trim().min(1).max(500).optional(),
-        consent: z.boolean().default(false),
         contextTopics: z
           .array(z.enum(Object.keys(topics)))
           .max(4)
@@ -438,11 +452,7 @@ aiRouter.post("/coach", async (req, res) => {
       "Choose a free suggestion or upgrade to Pro to send your own message.",
       { code: "COACH_PRO_REQUIRED" },
     );
-  if (input.message && !input.consent)
-    throw new HttpError(
-      400,
-      "Confirm sharing your message and recent chat before sending.",
-    );
+  if (input.message) requireAiTerms(req.user);
   const list = providers().filter(
     (provider) => input.topic || provider.privateText,
   );
@@ -490,11 +500,12 @@ aiRouter.post("/food", async (req, res) => {
       z.strictObject({ preset: z.enum(Object.keys(foodPresets)) }),
       z.strictObject({
         description: z.string().trim().min(4).max(300),
-        consent: z.literal(true),
+        consent: z.boolean().optional(),
       }),
     ]),
     req.body,
   );
+  if (input.description) requireAiTerms(req.user);
   const list = providers().filter(
     (provider) => input.preset || provider.privateText,
   );
@@ -539,10 +550,14 @@ function requirePro(req, _res, next) {
 aiRouter.post(
   "/food-photo",
   requirePro,
+  (req, _res, next) => {
+    requireAiTerms(req.user);
+    next();
+  },
   imageUpload.single("photo"),
   async (req, res) => {
-    if (req.body?.consent !== "true" || !req.file)
-      throw new HttpError(400, "Confirm sharing of a cropped food-only photo.");
+    if (!req.file)
+      throw new HttpError(400, "Choose a cropped food-only photo.");
     const list = providers().filter((provider) => provider.photos);
     if (!list.length)
       throw new HttpError(

@@ -87,7 +87,7 @@ export default function TargetEditor({
         const data = await api("/ai/targets", {
           method: "POST",
           signal: controller.signal,
-          body: { previous, field, value, consent: true },
+          body: { previous, field, value },
         });
         if (controller.signal.aborted) return;
         onChange(data.targets);
@@ -121,19 +121,19 @@ export default function TargetEditor({
   }
   return (
     <div className="target-editor">
-      <label className="check-label">
-        <input
-          type="checkbox"
-          checked={linked}
-          onChange={(e) => {
-            cancel();
-            finish();
-            setStatus(null);
-            setLinked(e.target.checked);
-          }}
-        />
-        Balance targets with AI
-      </label>
+      <button
+        type="button"
+        className="btn-soft"
+        aria-pressed={linked}
+        onClick={() => {
+          cancel();
+          finish();
+          setStatus(null);
+          setLinked((value) => !value);
+        }}
+      >
+        Link nutrition targets
+      </button>
       <p className="form-hint">
         {linked
           ? "Editing one value adjusts the others. Only your calorie and macro numbers are shared with AI."

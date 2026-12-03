@@ -19,6 +19,7 @@ import {
 } from "../database/models.js";
 import { ingredientKey } from "../backend/catalogue.js";
 import { addDays, today, weekStart } from "../frontend/src/lib/core.js";
+import { termsVersion } from "../frontend/src/lib/terms.js";
 
 let server;
 let base;
@@ -28,6 +29,7 @@ const input = {
   email: "member@example.com",
   password: "test-password",
   adult: true,
+  termsVersion,
 };
 const testDb = `wellora_test_${randomBytes(10).toString("hex")}`;
 
@@ -78,7 +80,10 @@ test("auth checks adult consent, case-insensitive identity, session privacy and 
     (await request("/auth/register", { ...input, adult: false })).status,
     400,
   );
+  assert.equal((await request("/auth/register", { ...input, termsVersion: undefined })).status, 400);
   const registration = await request("/auth/register", input);
+  assert.equal(registration.data.user.termsAcceptedVersion, termsVersion);
+  assert.ok(registration.data.user.termsAcceptedAt);
   assert.equal(registration.status, 200, JSON.stringify(registration.data));
   assert.match(registration.cookie, /HttpOnly/);
   assert.doesNotMatch(registration.cookie, /Max-Age/);
@@ -882,7 +887,7 @@ test("one spreadsheet purchase unlocks CSV and Excel, and deleting the account r
   assert.equal(await Journal.exists({ owner: data.user.id }), null);
 });
 
-test("coach allows free suggestions and reserves consented personal conversations for an active Pro plan", async (t) => {
+test("coach allows free suggestions and requires current terms for Pro conversations", async (t) => {
   const env = {
     GROQ_ZERO_COST_CONFIRMED: "true",
     GROQ_ALLOW_PRIVATE_TEXT: "true",
@@ -940,9 +945,16 @@ test("coach allows free suggestions and reserves consented personal conversation
   const pro = await availability();
   assert.equal(pro.coachText, true);
   assert.equal(pro.coachUpgrade, false);
-  assert.equal((await ask({ message })).status, 400);
-  assert.equal((await ask({ message, consent: true })).status, 200);
-  const followUp = await ask({ message: "What about lunch?", consent: true });
+  await User.updateOne({ _id: owner }, { $unset: { termsAcceptedVersion: "", termsAcceptedAt: "" } });
+  const blocked = await ask({ message });
+  assert.equal(blocked.status, 403);
+  assert.equal(blocked.data.details.code, "TERMS_ACCEPTANCE_REQUIRED");
+  const accepted = await request("/auth/terms", { termsVersion }, cookie);
+  assert.equal(accepted.data.user.termsAcceptedVersion, termsVersion);
+  const again = await request("/auth/terms", { termsVersion }, cookie);
+  assert.equal(again.data.user.termsAcceptedAt, accepted.data.user.termsAcceptedAt);
+  assert.equal((await ask({ message })).status, 200);
+  const followUp = await ask({ message: "What about lunch?" });
   assert.equal(followUp.status, 200);
   assert.ok(prompts.at(-1).some((turn) => turn.role === "user" && turn.content === message));
   assert.equal(prompts.at(-1).at(-1).content, "What about lunch?");
@@ -1060,6 +1072,7 @@ test("password recovery sends a one-time link and revokes existing sessions", as
       .replaceAll("=3D", "=")
       .match(/#token=([\w-]{43})/)?.[1];
     assert.ok(token);
+    assert.equal(mail.replace(/=\r?\n/g, "").split(token).length, 3);
     const changed = { token, password: "new-test-password" };
     assert.equal((await request("/auth/reset-password", changed)).status, 204);
     assert.equal((await request("/auth/reset-password", changed)).status, 400);

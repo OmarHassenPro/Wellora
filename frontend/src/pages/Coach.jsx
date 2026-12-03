@@ -10,6 +10,9 @@ import {
   WorkingStatus,
 } from "../components/UI";
 import { api } from "../lib/api";
+import { useApp } from "../context/AppContext";
+import { hasAcceptedTerms } from "../lib/terms";
+import TermsNotice from "../components/TermsNotice";
 
 const suggestions = {
   meals: ["Build a balanced meal", "food"],
@@ -48,9 +51,10 @@ function ChatTurn({ entry, isNew }) {
 }
 
 export default function Coach() {
+  const { user } = useApp();
+  const accepted = hasAcceptedTerms(user);
   const [state, setState] = useState(null);
   const [message, setMessage] = useState("");
-  const [consent, setConsent] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [loadError, setLoadError] = useState("");
   const [sendError, setSendError] = useState("");
@@ -79,7 +83,7 @@ export default function Coach() {
     if (
       !question ||
       request.current ||
-      (!topic && (!state.coachText || !consent))
+      (!topic && (!state.coachText || !accepted))
     )
       return;
     const controller = new AbortController();
@@ -90,7 +94,7 @@ export default function Coach() {
       const { entry } = await api("/ai/coach", {
         method: "POST",
         signal: controller.signal,
-        body: topic ? { topic } : { message: question, consent },
+        body: topic ? { topic } : { message: question },
       });
       if (controller.signal.aborted) return;
       setState((previous) => ({
@@ -103,7 +107,6 @@ export default function Coach() {
       if (controller.signal.aborted) return;
       setSendError(error.message);
       if (error.details?.code === "COACH_PRO_REQUIRED") {
-        setConsent(false);
         setState((previous) => ({
           ...previous,
           coachText: false,
@@ -272,21 +275,15 @@ export default function Coach() {
                   <button
                     type="submit"
                     className="btn-primary"
-                    disabled={Boolean(pending) || !message.trim() || !consent}
+                    disabled={Boolean(pending) || !message.trim() || !accepted}
                   >
                     <Icon name="arrow" size={17} /> Send
                   </button>
                 </div>
-                <label className="check-label ai-consent">
-                  <input
-                    type="checkbox"
-                    checked={consent}
-                    onChange={(event) => setConsent(event.target.checked)}
-                  />
-                  Share my message and recent chat with AI for this visit.
-                </label>
+                {!accepted && <TermsNotice />}
                 <p className="form-hint">
-                  Keep personal details and medical information out of your
+                  Send shares this message and recent chat context with an AI
+                  provider. Keep personal details and medical information out of
                   messages.
                 </p>
               </form>

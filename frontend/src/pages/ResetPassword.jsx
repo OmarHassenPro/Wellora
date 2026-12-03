@@ -5,18 +5,27 @@ import { post } from "../lib/api";
 
 export default function ResetPassword() {
   const { hash, search } = useLocation();
-  const token = new URLSearchParams(hash.slice(1) || search).get("token");
+  const linkToken = new URLSearchParams(hash.slice(1) || search).get("token");
+  const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const [status, setStatus] = useState("");
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function reset(event) {
     event.preventDefault();
+    if (password !== confirmation) {
+      setStatus("The passwords do not match.");
+      return;
+    }
     setBusy(true);
     setStatus("");
     try {
-      await post("/auth/reset-password", { token, password });
+      await post("/auth/reset-password", {
+        token: linkToken || code.trim(),
+        password,
+      });
       setDone(true);
     } catch (error) {
       setStatus(error.message);
@@ -33,8 +42,24 @@ export default function ResetPassword() {
         <p role="status">
           Your password has been updated. Sign in with the new password.
         </p>
-      ) : token ? (
+      ) : (
         <form onSubmit={reset}>
+          {!linkToken && (
+            <>
+              <p>Enter the one-time recovery code from your Wellora email.</p>
+              <Field
+                label="Recovery code"
+                name="reset-code"
+                autoComplete="one-time-code"
+                spellCheck={false}
+                minLength={43}
+                maxLength={43}
+                value={code}
+                onChange={(event) => setCode(event.target.value.trim())}
+                required
+              />
+            </>
+          )}
           <Field
             label="New password"
             name="reset-password"
@@ -46,6 +71,17 @@ export default function ResetPassword() {
             onChange={(event) => setPassword(event.target.value)}
             required
           />
+          <Field
+            label="Confirm new password"
+            name="reset-confirm"
+            type="password"
+            autoComplete="new-password"
+            minLength={8}
+            maxLength={128}
+            value={confirmation}
+            onChange={(event) => setConfirmation(event.target.value)}
+            required
+          />
           {status && (
             <p role="alert" className="form-error">
               {status}
@@ -55,13 +91,10 @@ export default function ResetPassword() {
             Update password
           </button>
         </form>
-      ) : (
-        <p>
-          Open the reset link from your email, or request a new link from the
-          sign-in form.
-        </p>
       )}
-      <Link to="/">Back to sign in</Link>
+      <Link to="/" reloadDocument={done}>
+        Back to sign in
+      </Link>
     </main>
   );
 }

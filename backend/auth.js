@@ -19,6 +19,7 @@ import {
 import { Journal, Session, User } from "../database/models.js";
 import { periodKey, today } from "../frontend/src/lib/core.js";
 import { usernameHint, usernamePattern } from "../frontend/src/lib/username.js";
+import { termsVersion } from "../frontend/src/lib/terms.js";
 
 const scrypt = promisify(derive);
 const cookie = "wellora_session";
@@ -73,6 +74,8 @@ export function publicAccount(user) {
     role: user.role,
     status: user.status,
     demo: user.demo,
+    termsAcceptedVersion: user.termsAcceptedVersion ?? null,
+    termsAcceptedAt: user.termsAcceptedAt ?? null,
     createdAt: user.createdAt?.toISOString().slice(0, 10),
   };
 }
@@ -210,6 +213,9 @@ function resetMailer() {
     host: SMTP_HOST,
     port: Number(SMTP_PORT || 587),
     secure: SMTP_SECURE === "true",
+    requireTLS:
+      SMTP_SECURE !== "true" &&
+      !["localhost", "127.0.0.1", "::1"].includes(SMTP_HOST),
     ...(SMTP_USER ? { auth: { user: SMTP_USER, pass: SMTP_PASSWORD } } : {}),
     connectionTimeout: 5000,
     greetingTimeout: 5000,
@@ -259,6 +265,10 @@ authRouter.post("/register", authLimit, async (req, res) => {
       email,
       password,
       adult: z.literal(true, "Confirm that you are at least 18."),
+      termsVersion: z.literal(
+        termsVersion,
+        "Accept the current Terms of Service and Privacy Notice.",
+      ),
       remember: z.boolean().optional(),
     }),
     req.body,
@@ -274,6 +284,8 @@ authRouter.post("/register", authLimit, async (req, res) => {
     email: input.email,
     passwordHash: await hashPassword(input.password),
     adultConfirmedAt: new Date(),
+    termsAcceptedVersion: termsVersion,
+    termsAcceptedAt: new Date(),
   }).catch((error) => {
     if (error.code === 11000 && error.keyPattern?.username)
       throw new HttpError(409, "That username is already taken.", { field: "username" });
@@ -306,6 +318,18 @@ authRouter.post("/login", authLimit, async (req, res) => {
 authRouter.get("/session", requireUser, async (req, res) =>
   res.json({ user: await memberState(req.user) }),
 );
+authRouter.post("/terms", requireUser, async (req, res) => {
+  parse(z.object({ termsVersion: z.literal(termsVersion) }), req.body);
+  if (req.user.demo)
+    throw new HttpError(403, "Sign in to your own account to accept the terms.");
+  await User.updateOne(
+    { _id: req.user._id, termsAcceptedVersion: { $ne: termsVersion } },
+    { $set: { termsAcceptedVersion: termsVersion, termsAcceptedAt: new Date() } },
+  );
+  const user = await User.findById(req.user._id);
+  if (!user) throw new HttpError(401, "Sign in to continue.");
+  res.json({ user: await memberState(user) });
+});
 authRouter.post("/logout", async (req, res) => {
   if (req.cookies[cookie])
     await Session.deleteOne({ digest: digest(req.cookies[cookie]) });
@@ -347,16 +371,32 @@ authRouter.post("/forgot-password", recoveryLimit, async (req, res) => {
         from: mailer.from,
         to: address,
         subject: "Reset your Wellora password",
-        text: `Open this link within 30 minutes: ${url.href}`,
+        text: [
+          "A password reset was requested for your Wellora account.",
+          "",
+          `Open the reset link: ${url.href}`,
+          "",
+          "Or copy this recovery code into the Reset your password page:",
+          token,
+          "",
+          "The link and code expire in 30 minutes and can only be used once.",
+          "If you did not request a reset, you can ignore this email.",
+        ].join("\n"),
       })
-      .catch(() =>
-        console.error("Wellora password reset email delivery failed."),
-      );
+      .catch(async () => {
+        console.error("Wellora password reset email delivery failed.");
+        await User.updateOne(
+          { _id: user._id, resetDigest: digest(token) },
+          { $unset: { resetDigest: "", resetExpiry: "" } },
+        ).catch(() =>
+          console.error("Could not clear the undelivered reset request."),
+        );
+      });
   }
   return res
     .status(202)
     .json({
-      message: "If that account can receive a reset link, check its inbox.",
+      message: "If an account can receive recovery email at that address, check its inbox and spam folder for a reset link and one-time code.",
     });
 });
 
@@ -381,7 +421,7 @@ authRouter.post("/reset-password", recoveryLimit, async (req, res) => {
   if (!user)
     throw new HttpError(
       400,
-      "This reset link has expired or has already been used.",
+      "This reset link or code is invalid, expired, or already used.",
     );
   await Session.deleteMany({
     owner: user._id,

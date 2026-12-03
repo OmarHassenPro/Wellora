@@ -429,12 +429,15 @@
 .ai-sharing svg {
   flex: 0 0 auto;
 }
-.ai-panel .ai-consent {
-  align-items: flex-start;
-  margin: 0;
+.auth-reset.legal-notice {
+  max-width: 48rem;
 }
-.ai-consent input {
-  margin-top: 3px;
+.legal-notice h2 {
+  margin-top: 1.25rem;
+}
+.target-editor > button[aria-pressed="true"] {
+  color: var(--green-ink);
+  background: var(--green-soft);
 }
 .estimate-form .action-row {
   gap: 10px;
