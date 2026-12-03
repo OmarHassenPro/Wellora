@@ -994,6 +994,37 @@ test("simulated checkout persists access and enforces the Pro photo gate", async
   const photo = await request("/ai/food-photo", {}, cookie);
   assert.equal(photo.status, 400);
   assert.match(photo.data.error, /cropped food-only photo/);
+
+  const mascot = await sharp("frontend/public/brand/coach-panda.webp")
+    .resize(176, 176)
+    .flatten({ background: "#fdfdfd" })
+    .extend({ top: 16, bottom: 10, left: 22, right: 8, background: "#fdfdfd" })
+    .jpeg({ quality: 72 })
+    .toBuffer();
+  const photoHeaders = { cookie: cookie.split(";")[0] };
+  const mascotUpload = new FormData();
+  mascotUpload.set("photo", new Blob([mascot], { type: "image/jpeg" }), "image.jpg");
+  const egg = await fetch(`${base}/ai/food-photo`, {
+    method: "POST",
+    headers: photoHeaders,
+    body: mascotUpload,
+  });
+  assert.equal(egg.status, 200);
+  assert.deepEqual(await egg.json(), {
+    kind: "mascot",
+    message: "hey!! that's me^^..I'm not food...oh and SIX SEEVEN",
+  });
+  assert.equal(await AiUsage.exists({ owner: data.user.id }), null);
+
+  const food = await sharp("frontend/public/editorial/couscous.webp").jpeg().toBuffer();
+  const foodUpload = new FormData();
+  foodUpload.set("photo", new Blob([food], { type: "image/jpeg" }), "image.jpg");
+  const foodResponse = await fetch(`${base}/ai/food-photo`, {
+    method: "POST",
+    headers: photoHeaders,
+    body: foodUpload,
+  });
+  assert.equal(foodResponse.status, 503);
 });
 
 test("password recovery sends a one-time link and revokes existing sessions", async () => {

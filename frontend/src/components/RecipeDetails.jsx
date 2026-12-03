@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Dialog, Field, Icon, Pill } from "./UI";
+import { Dialog, Field, Icon, Pill, PremiumBadge } from "./UI";
 import PhotoField from "./PhotoField";
 import RecipeFlag from "./RecipeFlag";
 import RecipeArtwork from "./RecipeArtwork";
@@ -35,7 +35,7 @@ function RecipeContent({ recipe, onHide, onLog, initialServings }) {
       <Dialog show onHide={onHide} title={recipe.name}>
         <div className="recipe-paywall">
           <RecipeArtwork recipe={recipe} />
-          <Pill>Wellora Pro</Pill>
+          <PremiumBadge>Wellora Pro</PremiumBadge>
           <h3>Cook this recipe with Pro</h3>
           <p>
             Unlock the ingredients, cooking steps and story for this dish, plus

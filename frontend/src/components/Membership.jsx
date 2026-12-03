@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { proPlans } from "../data/plans";
-import { Dialog, Field, Icon, Panda, Pill } from "./UI";
+import { Dialog, Field, Icon, Panda, Pill, PremiumBadge } from "./UI";
 
 const featureLinks = {
   "/recipes": "Back to Recipes",
@@ -10,6 +10,28 @@ const featureLinks = {
   "/planner": "Back to Planner",
   "/food-log": "Back to Food log",
 };
+const benefits = [
+  [
+    "book",
+    "Full recipe collection",
+    "Cook and plan with every Wellora recipe.",
+  ],
+  [
+    "spark",
+    "Coach conversations",
+    "Ask your own questions and follow up, with up to twice the daily AI allowance.",
+  ],
+  [
+    "camera",
+    "Meal photo estimates",
+    "Estimate calories and macros from a photo and review the result.",
+  ],
+  [
+    "download",
+    "Spreadsheet exports",
+    "Download your account data as CSV or Excel.",
+  ],
+];
 
 export default function Membership() {
   const { user, mutate, notify } = useApp();
@@ -64,18 +86,24 @@ export default function Membership() {
 
   return (
     <section
-      className="panel membership-panel"
+      className={`panel membership-panel${isPro ? " membership-panel-active" : ""}`}
       id="membership"
       aria-labelledby="membership-title"
       ref={section}
       tabIndex={-1}
     >
-      <div className="membership-hero">
-        <Panda expression="happy" size={64} />
+      <div className="membership-summary">
+        <div className="membership-summary-panda">
+          <Panda expression="happy" size={55} />
+        </div>
         <div>
           <div className="membership-heading">
             <h2 id="membership-title">Your plan</h2>
-            <Pill>{isPro ? `Pro · ${proPlans[plan].label}` : "Free"}</Pill>
+            {isPro ? (
+              <PremiumBadge>{`Pro · ${proPlans[plan].label}`}</PremiumBadge>
+            ) : (
+              <Pill>Free</Pill>
+            )}
           </div>
           <p>
             {isPro
@@ -87,14 +115,14 @@ export default function Membership() {
         </div>
       </div>
       {isPro && Object.hasOwn(featureLinks, returnTo) && (
-        <Link className="btn-primary" to={returnTo}>
+        <Link className="btn-primary premium-button" to={returnTo}>
           {featureLinks[returnTo]} <Icon name="arrow" size={16} />
         </Link>
       )}
       {!isPro && (
         <button
           type="button"
-          className="btn-primary"
+          className="btn-primary premium-button"
           onClick={() => setOpen(true)}
         >
           <Icon name="spark" size={18} /> Explore Pro
@@ -106,13 +134,17 @@ export default function Membership() {
           onHide={close}
           title={checkout ? "Payment" : "Wellora Pro"}
           wide
+          scrollable
+          className="membership-modal"
         >
           {checkout ? (
             <form className="membership-checkout" onSubmit={confirmPayment}>
               <div className="membership-order">
                 <span>
-                  <b>Wellora Pro</b>
-                  <small>{chosenPlan.label} membership</small>
+                  <PremiumBadge>Wellora Pro</PremiumBadge>
+                  <small>
+                    {chosenPlan.label} membership · {chosenPlan.interval}
+                  </small>
                 </span>
                 <strong>
                   {chosenPlan.price} <small>USD</small>
@@ -166,9 +198,12 @@ export default function Membership() {
                     setError("");
                   }}
                 >
-                  Back
+                  Change plan
                 </button>
-                <button className="btn-primary" disabled={busy || !name.trim()}>
+                <button
+                  className="btn-primary premium-button"
+                  disabled={busy || !name.trim()}
+                >
                   {busy
                     ? "Activating Pro…"
                     : `Confirm payment of ${chosenPlan.price}`}
@@ -178,33 +213,27 @@ export default function Membership() {
           ) : (
             <div className="membership-options">
               <div className="membership-hero">
-                <Panda expression="happy" size={68} />
                 <div>
                   <h3>What Pro adds</h3>
-                  <p>Up to twice your daily AI allowance.</p>
+                  <p>
+                    Meal planning and manual food logging stay available on
+                    Free.
+                  </p>
                 </div>
+                <Panda expression="happy" size={108} />
               </div>
               <ul className="membership-benefits">
-                <li>
-                  <Icon name="book" size={18} />
-                  <span>Cook all 346 recipes, including 233 Pro recipes.</span>
-                </li>
-                <li>
-                  <Icon name="spark" size={18} />
-                  <span>Ask Coach your own questions and follow up.</span>
-                </li>
-                <li>
-                  <Icon name="calendar" size={18} />
-                  <span>Plan with the full collection of Pro recipes.</span>
-                </li>
-                <li>
-                  <Panda expression="thinking" size={25} />
-                  <span>Estimate calories and macros from a meal photo.</span>
-                </li>
-                <li>
-                  <Icon name="download" size={18} />
-                  <span>Export your account data as CSV or Excel.</span>
-                </li>
+                {benefits.map(([icon, label, detail]) => (
+                  <li key={label}>
+                    <span className="membership-benefit-icon">
+                      <Icon name={icon} size={18} />
+                    </span>
+                    <span>
+                      <b>{label}</b>
+                      <small>{detail}</small>
+                    </span>
+                  </li>
+                ))}
               </ul>
               <fieldset className="membership-plan-picker">
                 <legend>Choose a plan</legend>
@@ -219,8 +248,12 @@ export default function Membership() {
                         onChange={() => setSelected(id)}
                       />
                       <b>{option.label}</b>
-                      <strong>{option.price}</strong>
-                      <small>USD · {option.interval}</small>
+                      <span className="membership-price">
+                        <strong>{option.price}</strong> <small>USD</small>
+                      </span>
+                      <small className="membership-period">
+                        {option.interval}
+                      </small>
                     </label>
                   ))}
                 </div>
@@ -238,7 +271,7 @@ export default function Membership() {
                 </button>
                 <button
                   type="button"
-                  className="btn-primary"
+                  className="btn-primary premium-button"
                   disabled={!user.simulatedCheckout}
                   onClick={() => setCheckout(true)}
                 >

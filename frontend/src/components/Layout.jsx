@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, Link, Navigate, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { Brand, Icon, Dialog, Photo, WorkingStatus } from "./UI";
+import { Brand, Icon, Dialog, Photo, PremiumBadge, WorkingStatus } from "./UI";
 import ThemeControl from "./ThemeControl";
 const nav = [
   ["/today", "Today", "home"],
@@ -127,9 +127,7 @@ export default function Layout() {
                       <strong>
                         {user.firstName} {user.lastName}
                       </strong>
-                      {user.membership?.tier === "pro" && (
-                        <span className="account-premium">Premium</span>
-                      )}
+                      {user.membership?.tier === "pro" && <PremiumBadge />}
                     </div>
                     <small>{user.email}</small>
                     {user.role !== "admin" && (

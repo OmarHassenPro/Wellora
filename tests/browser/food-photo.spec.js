@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { termsVersion } from "../../frontend/src/lib/terms.js";
 
-test("a Pro member reviews, edits and saves a meal-photo estimate", async ({
+test("the panda answers its own photo and a normal estimate can still be saved", async ({
   page,
 }) => {
   const suffix = randomUUID().slice(0, 8);
@@ -26,6 +26,28 @@ test("a Pro member reviews, edits and saves a meal-photo estimate", async ({
       await page.route("**/api/ai", (route) =>
         route.fulfill({ json: { photos: true, foodPresets: [] } }),
       );
+    }
+    await page.goto("/food-log");
+    await page.getByRole("button", { name: "Log food" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Estimate from a photo" })
+      .click();
+    const dialog = page.getByRole("dialog");
+    const picker = dialog.getByLabel("Food-only photo", { exact: true });
+    const submit = dialog.getByRole("button", { name: "Estimate from photo" });
+    await picker.setInputFiles("frontend/public/brand/coach-panda.webp");
+    await submit.click();
+    const pandaReply = dialog
+      .getByRole("status")
+      .filter({ hasText: "SIX SEEVEN" });
+    await expect(pandaReply).toHaveText(
+      "hey!! that's me^^..I'm not food...oh and SIX SEEVEN",
+    );
+    await expect(submit).toBeDisabled();
+    await expect(dialog.getByLabel("Meal or drink name")).toHaveCount(0);
+
+    if (process.env.WELLORA_LIVE_VISION !== "1") {
       await page.route("**/api/ai/food-photo", (route) =>
         route.fulfill({
           json: {
@@ -37,17 +59,8 @@ test("a Pro member reviews, edits and saves a meal-photo estimate", async ({
         }),
       );
     }
-    await page.goto("/food-log");
-    await page.getByRole("button", { name: "Log food" }).click();
-    await page
-      .getByRole("dialog")
-      .getByRole("button", { name: "Estimate from a photo" })
-      .click();
-    const dialog = page.getByRole("dialog");
-    await dialog
-      .getByLabel("Food-only photo", { exact: true })
-      .setInputFiles("frontend/public/editorial/couscous.webp");
-    const submit = dialog.getByRole("button", { name: "Estimate from photo" });
+    await picker.setInputFiles("frontend/public/editorial/couscous.webp");
+    await expect(pandaReply).toHaveCount(0);
     await expect(submit).toBeEnabled();
     await expect(dialog.getByRole("checkbox")).toHaveCount(0);
     const received = page.waitForResponse((r) =>

@@ -6,7 +6,13 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { PageHeading, Icon, Empty, WorkingStatus } from "../components/UI";
+import {
+  PageHeading,
+  Icon,
+  Empty,
+  PremiumBadge,
+  WorkingStatus,
+} from "../components/UI";
 import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
 import RecipeFlag from "../components/RecipeFlag";
 import RecipeArtwork from "../components/RecipeArtwork";
@@ -388,9 +394,9 @@ export default function Recipes() {
                 <RecipeArtwork recipe={r} />
                 <RecipeFlag recipe={r} className="recipe-image-flag" />
                 {r.tier === "pro" && (
-                  <span className="recipe-pro-badge">
-                    {r.locked && <Icon name="lock" size={12} />}Pro
-                  </span>
+                  <PremiumBadge className="recipe-pro-badge" locked={r.locked}>
+                    Pro
+                  </PremiumBadge>
                 )}
                 <span className="recipe-time">
                   <Icon name="clock" size={13} />

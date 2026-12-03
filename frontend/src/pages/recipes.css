@@ -204,22 +204,15 @@
   position: absolute;
   right: 0.7rem;
   bottom: 0.7rem;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: #20382b;
-  color: #fff;
-  border-radius: 20px;
-  padding: 4px 10px;
-  font-size: 0.7rem;
-  font-weight: 600;
+  box-shadow: 0 2px 8px #10221840;
 }
 .recipe-paywall {
   display: grid;
   justify-items: start;
   gap: 10px;
 }
-.recipe-paywall .recipe-artwork {
+.recipe-paywall :is(.recipe-artwork, .recipe-art-placeholder) {
+  position: relative;
   width: 100%;
   height: 175px;
   object-fit: cover;

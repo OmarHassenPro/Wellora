@@ -6,6 +6,7 @@ import { requireUser } from "./auth.js";
 import { HttpError, parse } from "./http.js";
 import { AiUsage, CoachThread } from "../database/models.js";
 import { squareSize } from "./photos.js";
+import { matchesMascotPhoto } from "./mascot-photo.js";
 import { membership } from "./subscriptions.js";
 import { hasAcceptedTerms } from "../frontend/src/lib/terms.js";
 import { today } from "../frontend/src/lib/core.js";
@@ -558,12 +559,6 @@ aiRouter.post(
   async (req, res) => {
     if (!req.file)
       throw new HttpError(400, "Choose a cropped food-only photo.");
-    const list = providers().filter((provider) => provider.photos);
-    if (!list.length)
-      throw new HttpError(
-        503,
-        "Meal photos need a vision provider configured on this server. Try Common meals or enter nutrition manually.",
-      );
     let photo;
     try {
       const pipeline = sharp(req.file.buffer, { limitInputPixels: 32_000_000 });
@@ -573,6 +568,12 @@ aiRouter.post(
         (meta.pages || 1) > 1
       )
         throw new Error("Unsupported photo");
+      if (await matchesMascotPhoto(pipeline, meta)) {
+        return res.json({
+          kind: "mascot",
+          message: "hey!! that's me^^..I'm not food...oh and SIX SEEVEN",
+        });
+      }
       const size = squareSize(meta, 960);
       photo = await pipeline
         .autoOrient()
@@ -582,6 +583,12 @@ aiRouter.post(
     } catch {
       throw new HttpError(400, "Use a JPEG, PNG or WebP image.");
     }
+    const list = providers().filter((provider) => provider.photos);
+    if (!list.length)
+      throw new HttpError(
+        503,
+        "Meal photos need a vision provider configured on this server. Try Common meals or enter nutrition manually.",
+      );
     await useQuota(req.user);
     const draft = await fallback(
       list,

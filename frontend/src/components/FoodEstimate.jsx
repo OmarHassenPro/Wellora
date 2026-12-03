@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Dialog, Field, Icon, PandaMessage, WorkingStatus } from "./UI";
+import {
+  Dialog,
+  Field,
+  Icon,
+  PandaMessage,
+  PremiumBadge,
+  WorkingStatus,
+} from "./UI";
 import PhotoField from "./PhotoField";
 import { api } from "../lib/api";
 import { useApp } from "../context/AppContext";
@@ -25,6 +32,7 @@ export default function FoodEstimate({
   const [attempt, setAttempt] = useState(0);
   const [loadError, setLoadError] = useState("");
   const [estimateError, setEstimateError] = useState("");
+  const [mascotReply, setMascotReply] = useState("");
   const [photoError, setPhotoError] = useState("");
   const [busy, setBusy] = useState(false);
   const request = useRef(null);
@@ -43,10 +51,10 @@ export default function FoodEstimate({
 
   const presets = availability?.foodPresets || [];
   const methods = [
-    ["photo", "Meal photo", availability?.photos],
-    ["preset", "Common meals", presets.length > 0],
-    ["text", "Description", availability?.text],
-  ].filter(([, , enabled]) => enabled);
+    ["photo", "Meal photo", "camera", availability?.photos],
+    ["preset", "Common meals", "food", presets.length > 0],
+    ["text", "Description", "text", availability?.text],
+  ].filter(([, , , enabled]) => enabled);
   const activeMode = methods.some(([key]) => key === mode)
     ? mode
     : methods[0]?.[0];
@@ -56,7 +64,7 @@ export default function FoodEstimate({
       ? Boolean(activePreset)
       : accepted &&
         (activeMode === "photo"
-          ? Boolean(file)
+          ? Boolean(file) && !mascotReply
           : description.trim().length >= 4);
 
   function dismiss() {
@@ -74,6 +82,7 @@ export default function FoodEstimate({
     setFile(tooLarge ? null : nextFile);
     setPhotoError(tooLarge ? "Choose an image 8 MB or smaller." : "");
     setEstimateError("");
+    setMascotReply("");
   }
 
   async function analyze(event) {
@@ -102,7 +111,9 @@ export default function FoodEstimate({
         signal: controller.signal,
         body,
       });
-      if (!controller.signal.aborted) onDraft(draft);
+      if (controller.signal.aborted) return;
+      if (draft.kind === "mascot") setMascotReply(draft.message);
+      else onDraft(draft);
     } catch (error) {
       if (!controller.signal.aborted) setEstimateError(error.message);
     } finally {
@@ -112,7 +123,7 @@ export default function FoodEstimate({
   }
 
   return (
-    <Dialog show onHide={dismiss} title="Estimate nutrition">
+    <Dialog show onHide={dismiss} title="Estimate nutrition" scrollable>
       {!availability && (
         <div className="ai-panel">
           {loadError ? (
@@ -164,7 +175,7 @@ export default function FoodEstimate({
               role="group"
               aria-label="Estimate method"
             >
-              {methods.map(([key, label]) => (
+              {methods.map(([key, label, icon]) => (
                 <button
                   key={key}
                   type="button"
@@ -175,7 +186,7 @@ export default function FoodEstimate({
                     setEstimateError("");
                   }}
                 >
-                  {label}
+                  <Icon name={icon} size={16} /> {label}
                 </button>
               ))}
             </div>
@@ -204,7 +215,10 @@ export default function FoodEstimate({
               </Field>
             )}
             {activeMode === "photo" && (
-              <>
+              <div className="estimate-upload">
+                <p className="form-hint">
+                  Use a clear photo and keep the full serving inside the square.
+                </p>
                 <PhotoField
                   name="estimate-photo"
                   file={file}
@@ -214,11 +228,7 @@ export default function FoodEstimate({
                   label="Food-only photo"
                   error={photoError}
                 />
-                <p className="form-hint">
-                  Fit your whole serving inside the square. The estimate covers
-                  the food visible in this preview.
-                </p>
-              </>
+              </div>
             )}
             {activeMode === "text" && (
               <Field
@@ -241,22 +251,16 @@ export default function FoodEstimate({
               </Field>
             )}
           </fieldset>
-          {activeMode !== "preset" && (
-            <>
-              {!accepted && <TermsNotice />}
-              <p className="form-hint">
-                Starting the estimate sends your{" "}
-                {activeMode === "photo"
-                  ? "cropped food-only photo"
-                  : "food description"}{" "}
-                to an AI provider.
-              </p>
-            </>
-          )}
-          <p className="form-hint ai-sharing">
+          {activeMode !== "preset" && !accepted && <TermsNotice />}
+          <p className="form-hint ai-sharing estimate-hint">
             <Icon name="info" size={16} />
-            Review the estimate and adjust the portions before adding it to your
-            log.
+            <span>
+              {activeMode === "photo" &&
+                "The cropped photo may be sent to an AI provider. "}
+              {activeMode === "text" &&
+                "Your description is sent to an AI provider. "}
+              You can edit the estimate before adding it to your log.
+            </span>
           </p>
           {busy && (
             <WorkingStatus mascot>
@@ -273,6 +277,15 @@ export default function FoodEstimate({
               className="form-error"
             >
               {estimateError}
+            </PandaMessage>
+          )}
+          {activeMode === "photo" && mascotReply && (
+            <PandaMessage
+              expression="happy"
+              size={48}
+              className="estimate-mascot-reply"
+            >
+              {mascotReply}
             </PandaMessage>
           )}
           <div className="action-row">
@@ -295,17 +308,17 @@ export default function FoodEstimate({
         </form>
       )}
       {availability?.photoUpgrade && (
-        <p className="form-hint">
-          Photo estimates are included with{" "}
+        <div className="estimate-upgrade">
+          <PremiumBadge>Pro</PremiumBadge>
+          <span>Estimate calories and macros from a meal photo.</span>
           <Link
             to="/settings#membership"
             state={{ returnTo: "/food-log" }}
             onClick={dismiss}
           >
-            Wellora Pro
+            Explore Pro <Icon name="arrow" size={15} />
           </Link>
-          .
-        </p>
+        </div>
       )}
       {availability && !availability.photos && !availability.photoUpgrade && (
         <p className="form-hint">

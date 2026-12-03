@@ -1,5 +1,11 @@
 :root {
   --leaf: #22a652;
+  --pro-ink: #29482c;
+  --pro-tint: #e5f1db;
+  --pro-sheen: #f5f9ed;
+  --pro-line: #b5cca7;
+  --pro-button: #214b34;
+  --pro-button-text: #f7fbf2;
 }
 :root[data-theme="dark"] {
   --background: #151d24;
@@ -9,6 +15,12 @@
   --muted: #b9c4cd;
   --line: #3b4a5a;
   --input: #1a2530;
+  --pro-ink: #d4ecc1;
+  --pro-tint: #2d4938;
+  --pro-sheen: #24362d;
+  --pro-line: #66835d;
+  --pro-button: #c2e19f;
+  --pro-button-text: #182b1e;
 }
 .brand-lockup {
   color: #1f2937;
@@ -396,7 +408,7 @@
 .ai-mode-picker {
   display: flex;
   flex-wrap: wrap;
-  width: fit-content;
+  width: 100%;
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--line);
@@ -404,6 +416,11 @@
   background: var(--paper);
 }
 .ai-mode-picker button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
+  gap: 0.35rem;
   min-height: 36px;
   padding: 6px 10px;
   border-radius: 8px;
@@ -441,6 +458,71 @@
 }
 .estimate-form .action-row {
   gap: 10px;
+}
+.estimate-upload {
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(0.75rem, 3vw, 1rem);
+  border: 1px dashed var(--pro-line);
+  border-radius: 14px;
+  background: var(--green-pale);
+}
+.estimate-upload .photo-field {
+  display: grid;
+  gap: 0.3rem;
+}
+.estimate-upload .photo-preview {
+  width: min(100%, clamp(8rem, 40vw, 12rem));
+  max-height: none;
+  justify-self: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.estimate-upload input::file-selector-button {
+  border: 0;
+  border-radius: 7px;
+  background: var(--pro-tint);
+  color: var(--pro-ink);
+  padding: 0.45rem 0.6rem;
+  margin-inline-end: 0.65rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.estimate-upload .text-button {
+  justify-self: center;
+}
+.estimate-hint {
+  padding-inline: 0.2rem;
+}
+.estimate-hint svg {
+  margin-top: 0.15rem;
+}
+.panda-message.estimate-mascot-reply {
+  padding: 0.8rem;
+  border: 1px solid var(--pro-line);
+  border-radius: 14px;
+  background: var(--pro-tint);
+  color: var(--pro-ink);
+  font-weight: 600;
+}
+.estimate-upgrade {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem;
+  margin-top: 0.8rem;
+  border-radius: 12px;
+  background: var(--pro-sheen);
+  color: var(--text);
+}
+.estimate-upgrade a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--pro-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .working-status,
 .panda-message {
@@ -634,16 +716,37 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 1rem;
   scroll-margin-top: 90px;
 }
-.membership-panel p {
-  margin: 8px 0 0;
+.membership-panel-active {
+  border-color: var(--pro-line);
+  background: linear-gradient(105deg, var(--pro-sheen), var(--surface) 70%);
+}
+.membership-summary {
+  display: flex;
+  flex: 1 1 18rem;
+  align-items: center;
+  gap: clamp(0.65rem, 2vw, 1rem);
+}
+.membership-summary-panda {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 4.25rem;
+  aspect-ratio: 1;
+  border: 1px solid var(--pro-line);
+  border-radius: 18px;
+  background: var(--pro-tint);
+}
+.membership-summary p {
+  margin: 0.3rem 0 0;
 }
 .membership-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 0.35rem 0.6rem;
 }
 .membership-heading h2 {
   margin: 0;
@@ -651,37 +754,61 @@
 .membership-hero {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 15px;
-  margin-bottom: 12px;
-  border-radius: 16px;
-  background: var(--green-soft);
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: clamp(0.85rem, 4vw, 1.65rem);
+  margin-bottom: 1rem;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 82% 54%, #527a41 0%, #274e36 46%, #183c29 100%);
+  color: #f6fbef;
 }
 .membership-hero img {
-  object-fit: contain;
-  flex-shrink: 0;
+  width: clamp(4.25rem, 20vw, 6.75rem);
+  height: auto;
+  filter: drop-shadow(0 3px 9px #0d291a76);
 }
-.membership-hero p,
 .membership-hero h3 {
   margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.9rem, 5vw, 2.65rem);
+  font-weight: 400;
+  line-height: 1;
+}
+.membership-hero p {
+  margin: 0.45rem 0 0;
+  max-width: 30ch;
+  color: #e1eedc;
 }
 .membership-benefits {
   display: grid;
-  gap: 9px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
   padding: 0;
-  margin: 0 0 20px;
+  margin: 0 0 1.15rem;
   list-style: none;
 }
 .membership-benefits li {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
 }
-.membership-benefits svg {
-  align-self: flex-start;
-  margin-top: 3px;
-  color: var(--green-ink);
-  flex-shrink: 0;
+.membership-benefit-icon {
+  display: grid;
+  flex: 0 0 2rem;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: var(--pro-tint);
+  color: var(--pro-ink);
+}
+.membership-benefits small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
 }
 .membership-choices {
   display: grid;
@@ -693,31 +820,42 @@
 }
 .membership-choice {
   display: grid;
-  align-content: start;
-  gap: 6px;
-  padding: clamp(8px, 2vw, 16px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.15rem 0.35rem;
+  padding: clamp(0.65rem, 2vw, 1rem);
   border: 1px solid var(--line);
   border-radius: 12px;
   cursor: pointer;
 }
 .membership-choice:has(input:checked) {
-  border-color: var(--green);
-  background: var(--green-soft);
+  border-color: var(--pro-line);
+  background: var(--pro-sheen);
+  box-shadow: inset 0 0 0 1px var(--pro-line);
 }
 .membership-choice input {
-  justify-self: end;
+  grid-area: 1 / 2;
   margin: 0;
   width: 1.05rem;
   height: 1.05rem;
-  accent-color: var(--green);
+  accent-color: var(--pro-button);
 }
 .membership-choice:has(input:focus-visible) {
-  outline: 2px solid var(--green-ink);
+  outline: 2px solid var(--pro-ink);
   outline-offset: 2px;
 }
+.membership-price,
+.membership-period {
+  grid-column: 1 / -1;
+}
+.membership-price {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  white-space: nowrap;
+}
 .membership-choice strong {
-  font-size: clamp(1rem, 4vw, 1.65rem);
-  color: var(--green-ink);
+  font-size: clamp(1.15rem, 4vw, 1.65rem);
+  color: var(--pro-ink);
 }
 .membership-choice small {
   color: var(--muted);
@@ -740,16 +878,18 @@
 }
 .membership-order {
   justify-content: space-between;
-  border: 0;
-  background: var(--green-soft);
+  flex-wrap: wrap;
+  border-color: var(--pro-line);
+  background: var(--pro-sheen);
   padding: 16px;
 }
 .membership-order span small {
   display: block;
+  margin-top: 0.3rem;
   color: var(--muted);
 }
 .membership-order strong {
-  color: var(--green-ink);
+  color: var(--pro-ink);
   font-size: 1.4rem;
 }
 .membership-order strong small {
@@ -782,6 +922,15 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
+.btn-primary.premium-button {
+  background: var(--pro-button);
+  color: var(--pro-button-text);
+}
+.btn-primary.premium-button:enabled:hover,
+a.btn-primary.premium-button:hover {
+  background: color-mix(in srgb, var(--pro-button) 88%, var(--pro-button-text));
+  color: var(--pro-button-text);
+}
 @media (max-width: 720px) {
   .coach-chat-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -796,34 +945,46 @@
   }
 }
 @media (max-width: 460px) {
+  .membership-modal .modal-body {
+    padding-bottom: 0;
+  }
+  .membership-modal .dialog-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    padding-block: 0.65rem;
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+  }
   .membership-contact input {
     font-size: 1rem;
   }
+  .membership-benefits,
   .membership-choices {
     grid-template-columns: 1fr;
   }
   .membership-choice {
-    grid-template-columns: auto 1fr auto;
-    align-items: center;
-    column-gap: 12px;
-    row-gap: 0;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.7rem;
     padding: 9px 12px;
   }
   .membership-choice input {
-    grid-row: span 2;
+    grid-area: 1 / 1 / span 2;
   }
   .membership-choice b {
-    grid-row: span 2;
+    grid-area: 1 / 2 / span 2;
   }
-  .membership-choice strong,
-  .membership-choice small {
+  .membership-price,
+  .membership-period {
+    grid-column: 3;
     text-align: end;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .coach-turn-new .coach-message-answer,
   .membership-checkout,
-  .ai-controls .photo-preview {
+  .ai-controls .photo-preview,
+  .estimate-mascot-reply {
     animation: wellora-appear 180ms ease-out both;
   }
   .membership-choice {
@@ -837,7 +998,7 @@
   }
   @media (hover: hover) {
     .membership-choice:hover {
-      border-color: var(--green-ink);
+      border-color: var(--pro-ink);
     }
     .coach-pro-prompt a:hover svg,
     .membership-panel a.btn-primary:hover svg {

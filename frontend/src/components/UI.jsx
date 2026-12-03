@@ -9,6 +9,9 @@ export function Icon({ name, size = 20, ...props }) {
     home: "m3 10 9-7 9 7v10H3ZM9 20v-7h6v7",
     calendar: "M5 5h14v16H5ZM8 2v6M16 2v6M5 10h14",
     book: "M12 5c-3-2-7-2-10-1v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-7-1-10 1Zm0 0v15",
+    camera:
+      "M3 7h4l2-3h6l2 3h4v13H3ZM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z",
+    text: "M4 5h16M4 10h16M4 15h12M4 20h8",
     bag: "M5 7h14l2 14H3ZM8 7V5a4 4 0 0 1 8 0v2",
     food: "M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 3c-4 2-4 8 0 9v9M19 3v9",
     activity: "M2 12h5l3-8 4 16 3-8h5",
@@ -61,6 +64,18 @@ export function Icon({ name, size = 20, ...props }) {
     >
       <path d={paths[name] || paths.leaf} />
     </svg>
+  );
+}
+export function PremiumBadge({
+  children = "Premium",
+  className = "",
+  locked = false,
+}) {
+  return (
+    <span className={`premium-badge ${className}`}>
+      <Icon name={locked ? "lock" : "spark"} size={12} />
+      {children}
+    </span>
   );
 }
 export function Brand({ large = false }) {
@@ -184,6 +199,7 @@ export function Dialog({
   title,
   children,
   wide = false,
+  scrollable = false,
   className = "",
   tapToDismiss = false,
   descriptionId,
@@ -199,6 +215,7 @@ export function Dialog({
       show={show}
       onHide={onHide}
       centered
+      scrollable={scrollable}
       size={wide ? "lg" : undefined}
       className={`wellora-modal ${className}`}
       aria-labelledby={titleId}
