@@ -11,6 +11,7 @@ export default function RecipeArtwork({ recipe }) {
         id === "WEL-D-053" ? "/editorial/couscous.webp" : `/recipes/${id}.webp`
       }
       className="recipe-artwork"
+      data-locked={recipe.locked || undefined}
       alt=""
       width="320"
       height="320"

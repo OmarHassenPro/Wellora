@@ -45,6 +45,11 @@ test("French and Arabic ingredient aliases match English recipes and French reta
   assert.ok(matchesFoodSearch("أمريكي", ["United States"]));
   assert.ok(foodSearchTerms("أرز").includes("riz"));
   assert.ok(!matchesFoodSearch("حمص", ["Potato salad"]));
+  assert.ok(matchesFoodSearch("kouskous tunisie", ["Tunisian pumpkin couscous"]));
+  assert.ok(matchesFoodSearch("kouskos", ["Couscous with fish"]));
+  assert.ok(matchesFoodSearch("shakhsuka", ["Shakshuka"]));
+  assert.ok(matchesFoodSearch("chickn pommes de terre", ["Chicken", "potatoes"]));
+  assert.ok(!matchesFoodSearch("kouskous chocolate", ["Pumpkin couscous"]));
 });
 
 test("all 300 dishes have a picture, kitchen requirements, a distinct fact and stable membership", () => {

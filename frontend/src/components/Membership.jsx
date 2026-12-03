@@ -10,29 +10,6 @@ const featureLinks = {
   "/planner": "Back to Planner",
   "/food-log": "Back to Food log",
 };
-const benefits = [
-  [
-    "book",
-    "Full recipe collection",
-    "Cook and plan with every Wellora recipe.",
-  ],
-  [
-    "spark",
-    "Coach conversations",
-    "Ask your own questions and follow up, with up to twice the daily AI allowance.",
-  ],
-  [
-    "camera",
-    "Meal photo estimates",
-    "Estimate calories and macros from a photo and review the result.",
-  ],
-  [
-    "download",
-    "Spreadsheet exports",
-    "Download your account data as CSV or Excel.",
-  ],
-];
-
 export default function Membership() {
   const { user, mutate, notify } = useApp();
   const { hash, state } = useLocation();
@@ -132,7 +109,7 @@ export default function Membership() {
         <Dialog
           show
           onHide={close}
-          title={checkout ? "Payment" : "Wellora Pro"}
+          title={checkout ? "Payment" : "Compare plans"}
           wide
           scrollable
           className="membership-modal"
@@ -212,31 +189,54 @@ export default function Membership() {
             </form>
           ) : (
             <div className="membership-options">
-              <div className="membership-hero">
-                <div>
-                  <h3>What Pro adds</h3>
-                  <p>
-                    Meal planning and manual food logging stay available on
-                    Free.
+              <div className="plan-comparison">
+                <section className="plan-overview">
+                  <header>
+                    <h3>Free</h3>
+                    <span className="current-plan-label">Current plan</span>
+                  </header>
+                  <p className="plan-price">$0</p>
+                  <ul>
+                    <li>
+                      <Icon name="calendar" size={17} /> Weekly meal plans and
+                      shopping lists
+                    </li>
+                    <li>
+                      <Icon name="food" size={17} /> Free recipes and manual
+                      food logging
+                    </li>
+                    <li>
+                      <Icon name="spark" size={17} /> Suggested Coach questions
+                    </li>
+                  </ul>
+                </section>
+                <section className="plan-overview plan-overview-pro">
+                  <header>
+                    <h3>Wellora Pro</h3>
+                    <Panda expression="happy" size={48} />
+                  </header>
+                  <p className="plan-price">
+                    {chosenPlan.price}{" "}
+                    <small>USD · {chosenPlan.interval}</small>
                   </p>
-                </div>
-                <Panda expression="happy" size={108} />
+                  <ul>
+                    <li>
+                      <Icon name="book" size={17} /> Everything in Free and the
+                      full recipe collection
+                    </li>
+                    <li>
+                      <Icon name="spark" size={17} /> Coach conversations and up
+                      to twice the AI allowance
+                    </li>
+                    <li>
+                      <Icon name="camera" size={17} /> Meal photo estimates and
+                      spreadsheet exports
+                    </li>
+                  </ul>
+                </section>
               </div>
-              <ul className="membership-benefits">
-                {benefits.map(([icon, label, detail]) => (
-                  <li key={label}>
-                    <span className="membership-benefit-icon">
-                      <Icon name={icon} size={18} />
-                    </span>
-                    <span>
-                      <b>{label}</b>
-                      <small>{detail}</small>
-                    </span>
-                  </li>
-                ))}
-              </ul>
               <fieldset className="membership-plan-picker">
-                <legend>Choose a plan</legend>
+                <legend>Choose your Pro billing period</legend>
                 <div className="membership-choices">
                   {Object.entries(proPlans).map(([id, option]) => (
                     <label className="membership-choice" key={id}>

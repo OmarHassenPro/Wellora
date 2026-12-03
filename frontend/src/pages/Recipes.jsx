@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   Link,
   useLocation,
@@ -18,7 +18,11 @@ import RecipeFlag from "../components/RecipeFlag";
 import RecipeArtwork from "../components/RecipeArtwork";
 import { recipeNutrition, isSafeRecipe, money, round } from "../lib/core";
 import { kitchenFits } from "../data/kitchen";
-import { matchesFoodSearch } from "../data/foodSearch";
+import {
+  compileFoodQuery,
+  foodMatchScore,
+  indexFoodFields,
+} from "../data/foodSearch";
 import "./recipes.css";
 
 const categories = ["All recipes", "Breakfast", "Lunch", "Dinner", "Snack"];
@@ -56,6 +60,32 @@ export default function Recipes() {
   const searchInput = useRef(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const search = params.get("q") || "";
+  const searchIndex = useMemo(
+    () =>
+      recipes.map((recipe) => ({
+        recipe,
+        entry: indexFoodFields([
+          recipe.name,
+          recipe.origin,
+          ...recipe.tags,
+          ...(recipe.ingredientNames ||
+            recipe.ingredients.map((part) => part.name)),
+        ]),
+      })),
+    [recipes],
+  );
+  const searchResults = useMemo(() => {
+    const query = compileFoodQuery(search);
+    if (!query.length) return recipes;
+    return searchIndex
+      .map(({ recipe, entry }) => ({
+        recipe,
+        score: foodMatchScore(query, entry),
+      }))
+      .filter((hit) => Number.isFinite(hit.score))
+      .sort((a, b) => a.score - b.score)
+      .map((hit) => hit.recipe);
+  }, [recipes, search, searchIndex]);
   const meal = params.get("meal");
   const category = categories.includes(meal) ? meal : categories[0];
   const favorites = params.get("favourites") === "1";
@@ -133,14 +163,8 @@ export default function Recipes() {
       setParams(next, { replace: true, preventScrollReset: true });
     }
   }
-  const rows = recipes.filter(
+  const rows = searchResults.filter(
     (r) =>
-      matchesFoodSearch(search, [
-        r.name,
-        r.origin,
-        ...r.tags,
-        ...(r.ingredientNames || r.ingredients.map((part) => part.name)),
-      ]) &&
       (!country || r.origin === country) &&
       (!tier || r.tier === tier) &&
       (!goal || goalMatches(r, goal)) &&
@@ -403,6 +427,9 @@ export default function Recipes() {
                 className={`recipe-image emoji-${r.category.toLowerCase()}`}
                 onClick={() => setSelected(r)}
                 aria-label={`View ${r.name}`}
+                aria-description={
+                  r.locked ? "Pro recipe. Open for a preview." : undefined
+                }
               >
                 <RecipeArtwork recipe={r} />
                 <RecipeFlag recipe={r} className="recipe-image-flag" />
