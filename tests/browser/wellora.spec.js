@@ -435,7 +435,7 @@ test("an isolated account can finish setup and use the main features", async ({
       revision: expect.any(Number),
     });
     await expect(page.getByText("Pro · Yearly")).toBeVisible();
-    await page.getByRole("button", { name: "Account menu" }).click();
+    await page.getByRole("button", { name: "Account menu", exact: true }).click();
     await expect(
       page.locator("#account-options").getByText("Premium", { exact: true }),
     ).toBeVisible();
@@ -957,14 +957,15 @@ test("the seed is shared and the administration data is role-protected", async (
   expect(user.plan.length).toBeGreaterThan(0);
   expect((await page.request.get("/api/admin")).status()).toBe(403);
   await page.goto("/today");
-  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("button", { name: "Account menu", exact: true }).click();
   await expect(
     page.locator("#account-options").getByText("John Smith", { exact: true }),
   ).toBeVisible();
   await expect(
     page.locator("#account-options").getByText("Premium", { exact: true }),
   ).toHaveCount(0);
-  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#account-options")).toHaveCount(0);
   await expect(
     page.getByText("Shared classroom account", { exact: false }).first(),
   ).toBeVisible();
