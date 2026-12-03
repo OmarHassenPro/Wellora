@@ -525,6 +525,23 @@ em {
 .account-dropdown small {
   display: block;
 }
+.account-dropdown-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.55rem;
+}
+.account-premium {
+  border: 1px solid color-mix(in srgb, var(--green-ink) 28%, var(--line));
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--green-pale), var(--green-soft));
+  color: var(--green-ink);
+  padding: 0.12rem 0.49rem;
+  font-size: 0.66rem;
+  line-height: 1.45;
+  font-weight: 600;
+  white-space: nowrap;
+}
 .account-dropdown small {
   color: var(--muted);
   margin-bottom: 12px;

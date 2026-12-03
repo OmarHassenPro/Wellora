@@ -345,7 +345,7 @@ function AccountDialog({ mode, changeMode, close }) {
         )}
         {import.meta.env.DEV && !signingUp && !recovery && (
           <details className="admin-hint">
-            <summary>Classroom sign-in</summary>
+            <summary>Classroom sign-in · John Smith</summary>
             <p>
               amine@wellora.com
               <br />

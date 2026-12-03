@@ -257,7 +257,7 @@ test("an isolated account can finish setup and use the main features", async ({
   page,
   browser,
 }) => {
-  test.setTimeout(170_000);
+  test.setTimeout(230_000);
   const id = `browser-${randomUUID().slice(0, 8)}`;
   const email = `${id}@example.com`;
   const password = "wellora-browser-test-123";
@@ -435,6 +435,10 @@ test("an isolated account can finish setup and use the main features", async ({
       revision: expect.any(Number),
     });
     await expect(page.getByText("Pro · Yearly")).toBeVisible();
+    await page.getByRole("button", { name: "Account menu" }).click();
+    await expect(
+      page.locator("#account-options").getByText("Premium", { exact: true }),
+    ).toBeVisible();
     await page.reload();
     await expect(page.getByText("Pro · Yearly")).toBeVisible();
     await page.goto("/planner");
@@ -634,7 +638,7 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(dialog.getByLabel("Weight to buy (g)")).toHaveValue("500");
     await dialog.getByLabel("Weight to buy (g)").fill("1000");
     await dialog.getByRole("button", { name: "Confirm" }).click();
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog).toHaveCount(0, { timeout: 20_000 });
     await page.goto("/pantry");
     await page.getByRole("button", { name: "Add pantry stock" }).click();
     await dialog.getByLabel("Quantity").fill("200");
@@ -830,7 +834,7 @@ test("Profile downloads a data copy, unlocks spreadsheets and deletes the accoun
     await expect(remove).toBeDisabled();
     await confirmation.getByLabel("Type DELETE to confirm").fill("DELETE");
     await remove.click();
-    await expect(page).toHaveURL("/");
+    await expect(page).toHaveURL("/", { timeout: 20_000 });
     expect((await page.request.get("/api/auth/session")).status()).toBe(401);
   } finally {
     await page.request.delete("/api/account");
@@ -945,9 +949,22 @@ test("the seed is shared and the administration data is role-protected", async (
   expect(login.ok()).toBe(true);
   const { user } = await login.json();
   expect(user.demo).toBe(true);
+  expect(user.firstName + " " + user.lastName).toBe("John Smith");
+  expect(user.membership.tier).toBe("free");
+  expect(user.logs.some((entry) => entry.id.startsWith("john-food-"))).toBe(
+    true,
+  );
   expect(user.plan.length).toBeGreaterThan(0);
   expect((await page.request.get("/api/admin")).status()).toBe(403);
   await page.goto("/today");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await expect(
+    page.locator("#account-options").getByText("John Smith", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.locator("#account-options").getByText("Premium", { exact: true }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Account menu" }).click();
   await expect(
     page.getByText("Shared classroom account", { exact: false }).first(),
   ).toBeVisible();

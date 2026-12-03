@@ -1,6 +1,7 @@
 import { proPlans } from "../frontend/src/data/plans.js";
 
 export function membership(user, now = new Date()) {
+  if (user.demo) return { tier: "free" };
   const plan = user.subscription;
   if (
     plan &&

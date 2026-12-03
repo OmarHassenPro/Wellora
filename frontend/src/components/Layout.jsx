@@ -123,9 +123,14 @@ export default function Layout() {
                     onClick={() => setMenu(false)}
                   />
                   <div className="account-dropdown" id="account-options">
-                    <strong>
-                      {user.firstName} {user.lastName}
-                    </strong>
+                    <div className="account-dropdown-name">
+                      <strong>
+                        {user.firstName} {user.lastName}
+                      </strong>
+                      {user.membership?.tier === "pro" && (
+                        <span className="account-premium">Premium</span>
+                      )}
+                    </div>
                     <small>{user.email}</small>
                     {user.role !== "admin" && (
                       <Link to="/profile" onClick={() => setMenu(false)}>
@@ -196,8 +201,8 @@ export default function Layout() {
             <span className="live-dot" /> SHARED CLASSROOM ACCOUNT
           </span>
           <p>
-            Amine is fictional. Changes are visible to everyone who signs in to
-            this account.
+            John Smith is fictional. Changes are visible to everyone who signs
+            in to this account.
           </p>
         </div>
       )}

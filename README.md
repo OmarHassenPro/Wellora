@@ -108,14 +108,14 @@ Recipe ingredients link to matching grocery listings. Selected recipes use groce
 
 | Sign-in                        | Classroom password | Scope                                                       |
 | ------------------------------ | ------------------ | ----------------------------------------------------------- |
-| `amine@wellora.com` or `amine` | `12345678`         | Shared, fictional member. Edits persist for other sessions. |
+| `amine@wellora.com` or `amine` | `12345678`         | John Smith, a shared fictional Free member. Edits persist for other sessions. |
 | `admin@wellora.com` or `admin` | `12345678`         | Development-only administrator default.                     |
 
 1. Open the welcome screen and let the three-second logo reveal finish, or select **Skip intro**. A restored session opens directly into the app. Reduced-motion mode bypasses the reveal.
-2. Sign in as Amine, then visit Today, Recipes, and Planner. Open **Tunisian Ojja with Eggs** to see the cultural story, source, original recipe portions and nutrition estimate.
+2. Sign in as John Smith, then visit Today, Recipes, and Planner. Open **Tunisian Ojja with Eggs** to see the cultural story, source, original recipe portions and nutrition estimate.
 3. Preview a future week from Planner. Enter that week’s budget and the number of diners. Review the full checkout total and the appliances used. If the lower-cost attempt goes over budget, revise the weekly amount.
 4. Open Shopping, My kitchen, and Grocery catalogue. Record a receipt and choose whether to add matching packages to pantry stock. Use the PDF or XLSX export to see known estimates and actual spending. Imported promotional prices, card prices and loyalty credits are presented separately.
-5. Log a meal and choose whether to deduct matching pantry stock. Log steps or completed exercise, then add a progress check-in. Use your own account to test private photos. Amine’s publicly known classroom credentials are designed for fictional records.
+5. Log a meal and choose whether to deduct matching pantry stock. Log steps or completed exercise, then add a progress check-in. Use your own account to test private photos. The demo account’s publicly known classroom credentials are designed for fictional records.
 6. Register with a first name. Watch the panda think while checking your username, then react to the result. Complete the 18+ checkbox and Finish setup. Select your appliances and change your calorie target to see protein, carbs and fat adjust.
 
 ## How the application works
@@ -178,7 +178,7 @@ In **Profile → Account data**, JSON is a free full copy with private photos en
 
 ## Tests and verification
 
-Run these commands from the repository root. The integration suite creates and drops a uniquely named database using `WELLORA_TEST_MONGODB_URI` if provided, or the configured Atlas cluster. The database user needs rights to create and drop that temporary database. The browser suite creates a temporary member and deletes it afterward. For the browser suite, run the app with the catalogues, current retailer prices, and Amine seed loaded.
+Run these commands from the repository root. The integration suite creates and drops a uniquely named database using `WELLORA_TEST_MONGODB_URI` if provided, or the configured Atlas cluster. The database user needs rights to create and drop that temporary database. The browser suite creates a temporary member and deletes it afterward. For the browser suite, run the app with the catalogues, current retailer prices, and the John Smith demo seed loaded.
 
 ```powershell
 npm.cmd test
