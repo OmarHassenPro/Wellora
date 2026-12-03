@@ -573,6 +573,7 @@ aiRouter.post(
       (provider) =>
         providerCall({ ...provider, privateInput: true }, photoPrompt, photo),
       photoEstimateShape,
+      "The photo estimate service is temporarily unavailable. Retry the photo or enter calories manually.",
     );
     if (draft.foodVisible === false)
       throw new HttpError(

@@ -32,7 +32,7 @@ const slots = ["Breakfast", "Lunch", "Dinner", "Snack"];
 
 function plannerError(error) {
   if (error.details?.shortfall)
-    return `The lowest estimate found was ${money(error.details.knownCost)}. Increase your weekly budget or choose fewer meals.`;
+    return `The lowest estimate found was ${money(error.details.knownCost)}. Increase your weekly budget or try different meals.`;
   const missing = error.details?.missing;
   return Array.isArray(missing) && missing.length
     ? `${error.message} Check the prices for ${missing.join(", ")}.`
@@ -41,7 +41,6 @@ function plannerError(error) {
 
 export default function Planner() {
   const { user, db, mutate, notify } = useApp();
-  const isPro = user.membership?.tier === "pro";
   const { foods } = db;
   const location = useLocation();
   const [view, setView] = useState("day"),
@@ -57,11 +56,7 @@ export default function Planner() {
   const [options, setOptions] = useState({
     week: "",
     budget: "",
-    days: 7,
-    slots,
     people: 1,
-    repeat: false,
-    extra: 0,
   });
   const [extra, setExtra] = useState(0);
   const [plannerTool, setPlannerTool] = useState(null);
@@ -158,9 +153,23 @@ export default function Planner() {
       setPlannerTool(null);
       setPreview({
         ...result,
-        input: { ...input, recipeRanks: result.recipeRanks },
+        input: {
+          ...input,
+          replace: undefined,
+          recipeRanks: result.recipeRanks,
+          picks: result.picks,
+        },
         kind,
       });
+      if (
+        kind === "week" &&
+        input.variant &&
+        !input.picks?.length &&
+        JSON.stringify(result.picks) === JSON.stringify(preview?.picks)
+      )
+        setError(
+          "The same meals still fit best. Try replacing a specific meal.",
+        );
     } catch (error) {
       setError(plannerError(error));
       if (kind === "week" && error.details?.shortfall)
@@ -368,39 +377,28 @@ export default function Planner() {
         description="Choose your recipes, adjust servings and log the meals you eat."
         action={
           <div className="action-row">
-            {isPro ? (
-              <button
-                className="btn-primary"
-                onClick={() => {
-                  setError("");
-                  setRequiredBudget(null);
-                  setOptions({
-                    ...options,
-                    week:
-                      monday > thisWeek && upcomingWeeks.includes(monday)
-                        ? monday
-                        : addDays(thisWeek, 7),
-                    budget: "",
-                    people: 1,
-                  });
-                  setBuilder(true);
-                }}
-              >
-                <Icon name="spark" size={17} />
-                {user.planNeedsReview
-                  ? "Revise remaining meals"
-                  : "Generate week"}
-              </button>
-            ) : (
-              <Link
-                className="btn-soft planner-pro-link"
-                to="/settings#membership"
-                state={{ returnTo: "/planner" }}
-                aria-label="Explore Pro for automatic weekly planning"
-              >
-                <Icon name="spark" size={17} /> Generate week <Pill>Pro</Pill>
-              </Link>
-            )}
+            <button
+              className="btn-primary"
+              onClick={() => {
+                setError("");
+                setRequiredBudget(null);
+                setOptions({
+                  ...options,
+                  week:
+                    monday > thisWeek && upcomingWeeks.includes(monday)
+                      ? monday
+                      : addDays(thisWeek, 7),
+                  budget: "",
+                  people: 1,
+                });
+                setBuilder(true);
+              }}
+            >
+              <Icon name="spark" size={17} />
+              {user.planNeedsReview
+                ? "Revise remaining meals"
+                : "Generate week"}
+            </button>
             <button className="btn-soft" onClick={() => setHistory(true)}>
               <Icon name="clock" size={17} />
               Plan history
@@ -720,30 +718,12 @@ export default function Planner() {
           }}
         >
           <p>
-            We’ll use your dietary preferences and nutrition targets to pick
-            meals, then price the grocery list for everyone you’re cooking for.
+            We’ll plan breakfast, lunch and dinner for the week of{" "}
+            {options.week && niceDate(options.week)}. Review the meals and
+            grocery estimate before saving.
           </p>
           <fieldset disabled={busy} className="weekly-plan-fields">
             <div className="form-grid">
-              <Field label="Week" id="plan-week">
-                <select
-                  id="plan-week"
-                  value={options.week}
-                  onChange={(event) =>
-                    setOptions({
-                      ...options,
-                      week: event.target.value,
-                      budget: "",
-                    })
-                  }
-                >
-                  {upcomingWeeks.map((week) => (
-                    <option value={week} key={week}>
-                      {niceDate(week)} – {niceDate(addDays(week, 6))}
-                    </option>
-                  ))}
-                </select>
-              </Field>
               <Field
                 label="Budget for this week (TND)"
                 name="plan-budget"
@@ -759,18 +739,6 @@ export default function Planner() {
                 }
               />
               <Field
-                label="Days from Monday"
-                name="plan-days"
-                type="number"
-                min="1"
-                max="7"
-                value={options.days}
-                required
-                onChange={(event) =>
-                  setOptions({ ...options, days: Number(event.target.value) })
-                }
-              />
-              <Field
                 label="People"
                 name="plan-people"
                 type="number"
@@ -782,49 +750,7 @@ export default function Planner() {
                   setOptions({ ...options, people: Number(event.target.value) })
                 }
               />
-              <Field
-                label="Extra servings per meal for leftovers"
-                name="plan-leftovers"
-                type="number"
-                min="0"
-                max="6"
-                step=".1"
-                value={options.extra}
-                onChange={(event) =>
-                  setOptions({ ...options, extra: Number(event.target.value) })
-                }
-              />
             </div>
-            {slots.map((slot) => (
-              <label key={slot} className="check-label">
-                <input
-                  type="checkbox"
-                  checked={options.slots.includes(slot)}
-                  onChange={(event) =>
-                    setOptions({
-                      ...options,
-                      slots: event.target.checked
-                        ? slots.filter(
-                            (name) =>
-                              name === slot || options.slots.includes(name),
-                          )
-                        : options.slots.filter((name) => name !== slot),
-                    })
-                  }
-                />{" "}
-                {slot}
-              </label>
-            ))}
-            <label className="check-label">
-              <input
-                type="checkbox"
-                checked={!options.repeat}
-                onChange={(event) =>
-                  setOptions({ ...options, repeat: !event.target.checked })
-                }
-              />{" "}
-              Prefer different dishes
-            </label>
           </fieldset>
           {error && (
             <PandaMessage
@@ -855,10 +781,7 @@ export default function Planner() {
               Choosing meals and checking grocery prices…
             </WorkingStatus>
           )}
-          <button
-            className="btn-primary"
-            disabled={busy || !options.budget || !options.slots.length}
-          >
+          <button className="btn-primary" disabled={busy || !options.budget}>
             Preview plan
           </button>
         </form>
@@ -914,15 +837,58 @@ export default function Planner() {
               </>
             )}
             {preview.entries && (
-              <details open={preview.entries.length <= 8}>
+              <details
+                open={preview.kind === "week" || preview.entries.length <= 8}
+              >
                 <summary>
                   Preview {preview.entries.length} planned meals
                 </summary>
-                <ul>
+                {preview.kind === "week" && (
+                  <button
+                    className="btn-soft"
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      quote("week", {
+                        ...preview.input,
+                        picks: [],
+                        variant: (preview.input.variant || 0) + 1,
+                      })
+                    }
+                  >
+                    Refresh meals
+                  </button>
+                )}
+                <ul className="plan-draft-meals">
                   {preview.entries.map((entry) => (
                     <li key={entry.id}>
                       {niceDate(entry.date)} · {entry.slot} ·{" "}
                       {entry.snapshot.name} · {entry.servings} servings
+                      {preview.kind === "week" &&
+                        preview.picks?.some(
+                          (pick) =>
+                            pick.date === entry.date &&
+                            pick.slot === entry.slot,
+                        ) && (
+                          <button
+                            className="text-button"
+                            type="button"
+                            disabled={busy}
+                            aria-label={`Replace ${entry.slot.toLowerCase()} on ${niceDate(entry.date)}`}
+                            onClick={() =>
+                              quote("week", {
+                                ...preview.input,
+                                replace: {
+                                  date: entry.date,
+                                  slot: entry.slot,
+                                  recipeId: entry.recipeId,
+                                },
+                              })
+                            }
+                          >
+                            Replace
+                          </button>
+                        )}
                     </li>
                   ))}
                 </ul>

@@ -316,10 +316,21 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     weeklyBudget: 70_000,
     people: 2,
   };
-  for (const route of ["/planner/preview", "/planner/apply"]) {
-    const denied = await request(route, { ...generate, tier: "pro" }, auth);
-    assert.equal(denied.status, 403);
-    assert.match(denied.data.error, /weekly planning.*Pro/i);
+  const freePlan = await request("/planner/preview", generate, auth);
+  assert.equal(freePlan.status, 200, JSON.stringify(freePlan.data));
+  assert.equal(freePlan.data.picks[0].recipeId, entry.recipeId);
+  await Recipe.create({
+    recipeId: "WEL-B-004", name: "Alternative porridge", mealType: "breakfast",
+    raw: { ...raw, name: "Alternative porridge" }, contentVersion: "alternative",
+  });
+  try {
+    const switched = await request("/planner/preview", {
+      ...generate, picks: freePlan.data.picks, replace: freePlan.data.picks[0],
+    }, auth);
+    assert.equal(switched.status, 200, JSON.stringify(switched.data));
+    assert.equal(switched.data.picks[0].recipeId, "WEL-B-004");
+  } finally {
+    await Recipe.deleteOne({ recipeId: "WEL-B-004" });
   }
   const preview = await request("/planner/entry/preview", entry, auth);
   assert.equal(preview.status, 200, JSON.stringify(preview.data));
@@ -575,7 +586,7 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     { _id: owner },
     { $set: { "subscription.expiresAt": new Date(0) } },
   );
-  assert.equal((await request("/planner/apply", scope, auth)).status, 403);
+  assert.equal((await request("/planner/preview", scope, auth)).status, 200);
   await Journal.updateOne(
     { owner },
     {

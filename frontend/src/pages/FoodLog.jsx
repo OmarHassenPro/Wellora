@@ -22,11 +22,10 @@ import {
   uid,
   emptyNutrition,
 } from "../lib/core";
-import PhotoField from "../components/PhotoField";
 import FoodEstimate from "../components/FoodEstimate";
+import { LogRecipeDialog } from "../components/RecipeDetails";
 import { ingredientIcon } from "../data/ingredientIcons";
 import RecipeArtwork from "../components/RecipeArtwork";
-import { savePhoto, removePhoto } from "../lib/photos";
 function newLog(date) {
   return {
     date,
@@ -49,18 +48,22 @@ export default function FoodLog() {
     [search, setSearch] = useState(""),
     [saveMeal, setSaveMeal] = useState(false),
     [error, setError] = useState("");
-  const [file, setFile] = useState(null);
-  const [crop, setCrop] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [estimating, setEstimating] = useState(false);
+  const [estimating, setEstimating] = useState(null);
+  const [planLog, setPlanLog] = useState(null);
+  const canEstimatePhoto = user.membership?.tier === "pro";
   const logs = user.logs.filter((l) => l.date === date),
     totals = sumNutrition(logs.map((l) => l.nutrition));
+  const plannedMeals = user.plan.filter(
+    (entry) =>
+      entry.date === (form?.date || date) &&
+      entry.snapshot &&
+      !user.logs.some((log) => log.planId === entry.id),
+  );
   function open(log) {
     setError("");
     setSearch("");
     setSaveMeal(false);
-    setFile(null);
-    setCrop(false);
     if (log) {
       setMode("custom");
       setForm({
@@ -78,9 +81,7 @@ export default function FoodLog() {
     e.preventDefault();
     setBusy(true);
     setError("");
-    let photo;
     try {
-      if (file) photo = await savePhoto(file, "meal", crop);
       await mutate("/records/food", {
         id: form.id || uid(),
         edit: Boolean(form.id),
@@ -100,13 +101,12 @@ export default function FoodLog() {
         estimateAssumptions: form.assumptions,
         savedMealId: form.savedMealId,
         saveMeal,
-        photo: photo ?? form.photo ?? null,
+        photo: form.photo ?? null,
       });
       setDate(form.date);
       setForm(null);
       notify(form.id ? "Food log updated." : "Food added to your day.");
     } catch (error) {
-      if (photo) await removePhoto(photo).catch(() => {});
       setError(error.message);
     } finally {
       setBusy(false);
@@ -136,7 +136,7 @@ export default function FoodLog() {
             <button className="btn-primary" onClick={() => open()}>
               <Icon name="plus" size={18} /> Log food
             </button>
-            <button className="btn-soft" onClick={() => setEstimating(true)}>
+            <button className="btn-soft" onClick={() => setEstimating("all")}>
               <Icon name="spark" size={18} />
               AI estimate
             </button>
@@ -297,7 +297,7 @@ export default function FoodLog() {
         ))}
       </div>
       <Dialog
-        show={!!form}
+        show={!!form && !estimating}
         onHide={() => setForm(null)}
         title={form?.id ? "Edit food log" : "Log food"}
         wide
@@ -307,10 +307,11 @@ export default function FoodLog() {
             <div className="tab-row">
               {!form.id &&
                 [
+                  ["planned", "From meal plan"],
+                  ["custom", "Manual entry"],
                   ...(firstFood && !user.profile?.allergies?.length
                     ? [["catalog", "Food catalogue"]]
                     : []),
-                  ["custom", "Custom meal"],
                   ["saved", "Saved meals"],
                 ].map(([v, t]) => (
                   <button
@@ -332,7 +333,47 @@ export default function FoodLog() {
                   </button>
                 ))}
             </div>
-            {mode === "saved" ? (
+            {mode === "planned" ? (
+              plannedMeals.length ? (
+                <ul className="food-plan-choices">
+                  {plannedMeals.map((entry) => (
+                    <li key={entry.id}>
+                      <button
+                        type="button"
+                        className="saved-meal-row"
+                        onClick={() => {
+                          setPlanLog(entry);
+                          setForm(null);
+                        }}
+                      >
+                        <span className="food-log-emoji">
+                          <RecipeArtwork recipe={entry.snapshot} />
+                        </span>
+                        <strong>{entry.snapshot.name}</strong>
+                        <small>
+                          {entry.slot} · {entry.servings} servings
+                        </small>
+                        <Icon name="plus" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty
+                  title="No planned meals left for this day"
+                  text="Switch to Manual entry or choose a different day in your food log."
+                  action={
+                    <Link
+                      className="btn-soft"
+                      to="/planner"
+                      state={{ date: form.date }}
+                    >
+                      Open meal planner
+                    </Link>
+                  }
+                />
+              )
+            ) : mode === "saved" ? (
               <div>
                 {user.savedMeals.length ? (
                   user.savedMeals.map((m) => (
@@ -544,10 +585,20 @@ export default function FoodLog() {
                         }
                       />
                     </div>
-                    <p className="muted small-text">
-                      Enter nutrition per serving. Use the label or information
-                      you trust.
-                    </p>
+                    <div className="action-row">
+                      <p className="muted small-text">
+                        Enter calories per serving. Macros are optional.
+                      </p>
+                      {!form.id && canEstimatePhoto && (
+                        <button
+                          type="button"
+                          className="btn-soft"
+                          onClick={() => setEstimating("photo")}
+                        >
+                          <Icon name="spark" size={16} /> Estimate from a photo
+                        </button>
+                      )}
+                    </div>
                     <div className="form-grid">
                       {[
                         ["calories", "Calories (kcal)"],
@@ -563,8 +614,12 @@ export default function FoodLog() {
                           min="0"
                           max={key === "calories" ? 10000 : 1000}
                           step="0.1"
-                          required
-                          value={form.nutrition[key]}
+                          required={key === "calories"}
+                          value={
+                            key === "calories"
+                              ? form.nutrition[key]
+                              : form.nutrition[key] || ""
+                          }
                           onChange={(e) =>
                             setForm({
                               ...form,
@@ -588,19 +643,14 @@ export default function FoodLog() {
                     {form.assumptions}
                   </div>
                 )}
-                {!user.demo && (
-                  <PhotoField
-                    name="manual-meal-photo"
-                    file={file}
-                    onChange={setFile}
-                    crop={crop}
-                    onCrop={setCrop}
-                    existing={form.photo}
-                    onRemove={() => {
-                      setFile(null);
-                      setForm({ ...form, photo: null });
-                    }}
-                  />
+                {form.photo && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => setForm({ ...form, photo: null })}
+                  >
+                    Remove attached meal photo
+                  </button>
                 )}
                 <label className="check-label">
                   <input
@@ -632,24 +682,36 @@ export default function FoodLog() {
           </>
         )}
       </Dialog>
+      {planLog && (
+        <LogRecipeDialog
+          recipe={planLog.snapshot}
+          entry={planLog}
+          onHide={() => {
+            setDate(planLog.date);
+            setPlanLog(null);
+          }}
+        />
+      )}
       {estimating && (
         <FoodEstimate
-          onHide={() => setEstimating(false)}
+          initialMode={estimating === "photo" ? "photo" : ""}
+          onHide={() => setEstimating(null)}
           onManual={() => {
-            setEstimating(false);
-            open();
+            setEstimating(null);
+            if (!form) open();
           }}
           onDraft={(draft) => {
             open();
             setMode("custom");
             setForm({
-              ...newLog(date),
+              ...newLog(form?.date || date),
+              slot: form?.slot || "Lunch",
               name: draft.name,
               nutrition: draft.nutrition,
               estimateSource: draft.provider,
               assumptions: draft.assumptions,
             });
-            setEstimating(false);
+            setEstimating(null);
           }}
         />
       )}

@@ -36,7 +36,11 @@ test("a Pro member reviews, edits and saves a meal-photo estimate", async ({
       );
     }
     await page.goto("/food-log");
-    await page.getByRole("button", { name: "AI estimate" }).click();
+    await page.getByRole("button", { name: "Log food" }).click();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Estimate from a photo" })
+      .click();
     const dialog = page.getByRole("dialog");
     await dialog
       .getByLabel("Food-only photo", { exact: true })

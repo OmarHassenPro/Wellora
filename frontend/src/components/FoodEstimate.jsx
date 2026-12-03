@@ -6,12 +6,17 @@ import { api } from "../lib/api";
 
 const maxPhotoSize = 8 * 1024 * 1024;
 
-export default function FoodEstimate({ onHide, onDraft, onManual }) {
+export default function FoodEstimate({
+  onHide,
+  onDraft,
+  onManual,
+  initialMode = "",
+}) {
   const [availability, setAvailability] = useState(null);
   const [description, setDescription] = useState("");
   const [file, setFile] = useState(null);
   const [preset, setPreset] = useState("");
-  const [mode, setMode] = useState("");
+  const [mode, setMode] = useState(initialMode);
   const [consent, setConsent] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [loadError, setLoadError] = useState("");
@@ -38,7 +43,9 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
     ["preset", "Common meals", presets.length > 0],
     ["text", "Description", availability?.text],
   ].filter(([, , enabled]) => enabled);
-  const activeMode = mode || methods[0]?.[0];
+  const activeMode = methods.some(([key]) => key === mode)
+    ? mode
+    : methods[0]?.[0];
   const activePreset = preset || presets[0]?.id;
   const ready =
     activeMode === "preset"

@@ -195,9 +195,7 @@ export default function Membership() {
                 </li>
                 <li>
                   <Icon name="calendar" size={18} />
-                  <span>
-                    Generate a weekly meal plan using your grocery budget.
-                  </span>
+                  <span>Plan with the full collection of Pro recipes.</span>
                 </li>
                 <li>
                   <Panda expression="thinking" size={25} />

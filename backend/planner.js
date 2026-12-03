@@ -21,7 +21,6 @@ import {
   slots,
 } from "./planning-service.js";
 import { recipeCanBePriced } from "./prices.js";
-import { membership } from "./subscriptions.js";
 import { hasRecipeAccess, requireRecipeAccess } from "./recipe-access.js";
 import { rankWeeklyRecipes } from "./planner-ai.js";
 
@@ -36,18 +35,26 @@ const weekField = z.iso
     (date) => date === weekStart(date),
     "Choose a Monday as the start of the week.",
   );
+const draftPick = z.object({
+  date: z.iso.date(),
+  slot: z.enum(slots),
+  recipeId: z.string().min(1).max(50),
+});
 const settings = z.object({
-  week: weekField,
+  week: weekField.default(() => addDays(weekStart(), 7)),
   days: z.number().int().min(1).max(7).default(7),
   slots: z
     .array(z.enum(slots))
     .min(1)
     .max(4)
-    .default(slots)
+    .default(slots.slice(0, 3))
     .transform((rows) => [...new Set(rows)]),
   people: z.number().int().min(1).max(6).default(1),
   weeklyBudget: z.number().int().min(1).max(5_000_000),
   recipeRanks: z.array(z.string().min(1).max(50)).max(48).default([]),
+  picks: z.array(draftPick).max(28).default([]),
+  replace: draftPick.optional(),
+  variant: z.number().int().min(0).max(1000000).default(0),
   repeat: z.boolean().default(false),
   extra: z.number().min(0).max(6).default(0),
   revision: revisionField.optional(),
@@ -530,11 +537,6 @@ plannerRouter.post("/entry/remove", async (req, res) => {
 
 for (const save of [false, true]) {
   plannerRouter.post(save ? "/apply" : "/preview", async (req, res) => {
-    if (membership(req.user).tier !== "pro")
-      throw new HttpError(
-        403,
-        "Automatic weekly planning is included with Wellora Pro. You can plan individual meals on Free.",
-      );
     const input = parse(
       save
         ? settings.extend({
@@ -552,12 +554,22 @@ for (const save of [false, true]) {
       plannerInputs(),
       shoppingForPricing(state, input.week),
     ]);
-    const recipeRanks = save
-      ? input.recipeRanks
-      : await rankWeeklyRecipes(req.user, state, recipes, prices, input);
+    const allowedRecipes = recipes.filter((recipe) =>
+      hasRecipeAccess(req.user, recipe.id),
+    );
+    const recipeRanks =
+      save || input.picks.length || input.variant
+        ? input.recipeRanks
+        : await rankWeeklyRecipes(
+            req.user,
+            state,
+            allowedRecipes,
+            prices,
+            input,
+          );
     const { entries, quote } = generatePlan(
       state,
-      recipes,
+      allowedRecipes,
       prices,
       { ...input, recipeRanks },
       previous,
@@ -565,6 +577,10 @@ for (const save of [false, true]) {
     const weeklyEntries = entries.filter(
       (row) => weekStart(row.date) === input.week,
     );
+    const existingIds = new Set(state.plan.map((entry) => entry.id));
+    const picks = weeklyEntries
+      .filter((entry) => !existingIds.has(entry.id))
+      .map(({ date, slot, recipeId }) => ({ date, slot, recipeId }));
     const remainingIds = new Set(entries.map((row) => row.id));
     if (
       entries.some(
@@ -584,6 +600,7 @@ for (const save of [false, true]) {
         revision: state.revision,
         checkoutVersion: version,
         recipeRanks,
+        picks,
       });
     }
     verifyCheckout(input.checkoutVersion, version);

@@ -1014,3 +1014,22 @@
     gap: 8px;
   }
 }
+.plan-draft-meals,
+.food-plan-choices {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0.75rem 0;
+  padding: 0;
+}
+.plan-draft-meals li {
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--line);
+}
+.plan-draft-meals button {
+  margin-inline-start: 0.6rem;
+}
+.food-plan-choices .saved-meal-row {
+  width: 100%;
+  text-align: start;
+}

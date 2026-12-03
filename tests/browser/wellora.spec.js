@@ -397,9 +397,17 @@ test("an isolated account can finish setup and use the main features", async ({
     await page.getByRole("button", { name: "Plan a meal" }).click();
     await expect(dialog.getByLabel("Meal", { exact: true })).toBeVisible();
     await page.keyboard.press("Escape");
-    await page
-      .getByRole("link", { name: "Explore Pro for automatic weekly planning" })
-      .click();
+    await expect(
+      page.getByRole("button", { name: "Generate week" }),
+    ).toBeVisible();
+    const freeDraftResponse = await page.request.post("/api/planner/preview", {
+      data: { weeklyBudget: 350000, people: 1, variant: 1 },
+      timeout: 50000,
+    });
+    expect(freeDraftResponse.ok(), await freeDraftResponse.text()).toBe(true);
+    const freeDraft = await freeDraftResponse.json();
+    expect(freeDraft.picks).toHaveLength(21);
+    await page.goto("/settings#membership");
     await expect(page).toHaveURL(/\/settings#membership$/);
     await page.getByRole("button", { name: "Explore Pro" }).click();
     const membership = page.getByRole("dialog");
@@ -429,7 +437,7 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(page.getByText("Pro · Yearly")).toBeVisible();
     await page.reload();
     await expect(page.getByText("Pro · Yearly")).toBeVisible();
-    await page.getByRole("link", { name: "Back to Planner" }).click();
+    await page.goto("/planner");
     await expect(
       page.getByRole("button", { name: "Generate week" }),
     ).toBeVisible();
@@ -577,15 +585,19 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(
       dialog.getByRole("button", { name: "Preview plan" }),
     ).toBeDisabled();
-    await weeklyBudget.fill("140");
-    await dialog.getByLabel("Days from Monday").fill("1");
-    for (const slot of ["Lunch", "Dinner", "Snack"])
-      await dialog.getByLabel(slot, { exact: true }).uncheck();
+    await weeklyBudget.fill("350");
+    await expect(dialog.getByLabel("Days from Monday")).toHaveCount(0);
     await dialog.getByRole("button", { name: "Preview plan" }).click();
     await expect(
       dialog.getByRole("heading", { name: "Review your checkout estimate" }),
     ).toBeVisible({ timeout: 50_000 });
     await expect(dialog.getByText(/estimated total/)).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Refresh meals" }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: /Replace breakfast/ }).first(),
+    ).toBeVisible();
     await expect(dialog.getByLabel("Save with incomplete pricing")).toHaveCount(
       0,
     );
@@ -670,6 +682,12 @@ test("an isolated account can finish setup and use the main features", async ({
 
     await page.goto("/food-log");
     await page.getByRole("button", { name: "Log food" }).click();
+    await dialog.getByRole("button", { name: "From meal plan" }).click();
+    await expect(
+      dialog.getByRole("link", { name: "Open meal planner" }),
+    ).toBeVisible();
+    await dialog.getByRole("button", { name: "Manual entry" }).click();
+    await expect(dialog.locator("input[type=file]")).toHaveCount(0);
     await dialog.getByLabel("Meal or drink name").fill("Browser lunch");
     await dialog.getByLabel("Calories (kcal)").fill("340");
     await dialog.getByLabel("Save this meal for next time").check();

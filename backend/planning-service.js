@@ -384,6 +384,12 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
       .map((row) => row.recipeId),
   );
   const generated = [];
+  const pinned = new Map(
+    (options.picks || []).map((pick) => [
+      `${pick.date}/${pick.slot}`,
+      pick.recipeId,
+    ]),
+  );
   const prior = cheaper ? cheapestProducts(previous) : previous;
   const makeQuote = (plan) =>
     quoteBasket({
@@ -410,13 +416,24 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
     for (const slot of mealSlots) {
       if (preserved.some((row) => row.date === date && row.slot === slot))
         continue;
-      const choices = choicesBySlot.get(slot);
+      const fixed = pinned.get(`${date}/${slot}`);
+      const replace =
+        options.replace?.date === date && options.replace.slot === slot
+          ? options.replace.recipeId
+          : null;
+      const choices = choicesBySlot
+        .get(slot)
+        .filter(({ recipe }) =>
+          replace ? recipe.id !== replace : !fixed || recipe.id === fixed,
+        );
       if (!choices.length) {
         throw new HttpError(
           422,
-          preferences.allergies.length
-            ? "The draft catalogue cannot verify allergen or cross-contact safety for your profile. Log a meal you verified yourself."
-            : `No fully priced ${slot.toLowerCase()} recipes match your diet, dislikes and kitchen equipment at your selected stores. Choose another meal type or review your profile.`,
+          replace || fixed
+            ? "No alternative for this slot matches your preferences and current store prices."
+            : preferences.allergies.length
+              ? "The draft catalogue cannot verify allergen or cross-contact safety for your profile. Log a meal you verified yourself."
+              : `No fully priced ${slot.toLowerCase()} recipes match your diet, dislikes and kitchen equipment at your selected stores. Choose another meal type or review your profile.`,
           { slot },
         );
       }
@@ -441,8 +458,15 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
       }
       const score = (item) => {
         const rank = ranks.get(slot)?.indexOf(item.recipe.id) ?? -1;
+        const variation = options.variant
+          ? ((Number(item.recipe.id.split("-").at(-1)) * 7919 +
+              (i + 1) * options.variant * 997) %
+              101) /
+            90
+          : 0;
         return (
           item.nutritionScore +
+          variation +
           (!repeat && seen.has(item.recipe.id) ? 2 : 0) -
           (rank >= 0 ? 0.55 / (1 + rank) : 0)
         );
