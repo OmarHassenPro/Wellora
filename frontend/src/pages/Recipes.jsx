@@ -446,9 +446,11 @@ export default function Recipes() {
             recipes.length ? "No matching recipes" : "No recipes available"
           }
           text={
-            pricedOnly
-              ? "Try another store in your profile or clear the price filter."
-              : "Try another ingredient, country or goal."
+            !recipes.length
+              ? "Load the starter catalogue with npm run setup:catalogue, or connect this app to the team’s populated database."
+              : pricedOnly
+                ? "Try another store in your profile or clear the price filter."
+                : "Try another ingredient, country or goal."
           }
           action={
             filtered ? (

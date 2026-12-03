@@ -64,7 +64,7 @@ const ingredientKey = ({ ingredientId, unit: basisUnit, basis }) =>
 const sourceKey = ({ store, id }) =>
   `retail-${store.toLowerCase()}-${id.toLowerCase()}`;
 
-export async function importPrices(paths, dryRun = false) {
+export async function importPrices(paths, dryRun = false, { seedLinks = false } = {}) {
   const rows = (
     await Promise.all(
       paths.map(async (file) =>
@@ -88,7 +88,7 @@ export async function importPrices(paths, dryRun = false) {
     await IngredientLink.distinct("key", { key: { $in: keys } }),
   );
   const missing = keys.filter((key) => !linkedKeys.has(key));
-  if (missing.length)
+  if (missing.length && !seedLinks)
     throw new Error(
       `Import ingredients first or correct these keys: ${missing.join(", ")}`,
     );
@@ -103,6 +103,24 @@ export async function importPrices(paths, dryRun = false) {
   };
   if (dryRun) return summary;
 
+  if (seedLinks && missing.length) {
+    const additions = new Map(
+      rows.flatMap((row) =>
+        row.ingredients.map((part) => [ingredientKey(part), part]),
+      ),
+    );
+    await IngredientLink.init();
+    await IngredientLink.bulkWrite(missing.map((key) => {
+      const { ingredientId, unit, basis } = additions.get(key);
+      return {
+        updateOne: {
+          filter: { key },
+          update: { $setOnInsert: { ingredientId, unit, basis, status: "unresolved" } },
+          upsert: true,
+        },
+      };
+    }));
+  }
   await Product.init();
   for (const row of rows) {
     const sameObservation = await Product.findOne({

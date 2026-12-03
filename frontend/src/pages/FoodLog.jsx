@@ -239,7 +239,11 @@ export default function FoodLog() {
                     <strong>{l.name}</strong>
                     <small>
                       {l.servings || 1} serving(s) ·{" "}
-                      {l.estimateSource ? "Editable AI estimate" : l.source}
+                      {l.estimateSource === "reference"
+                        ? "Reference estimate"
+                        : l.estimateSource
+                          ? "Editable AI estimate"
+                          : l.source}
                       {l.planId ? " · planned meal" : ""}
                     </small>
                   </div>
@@ -578,7 +582,10 @@ export default function FoodLog() {
                 {form.estimateSource && (
                   <div className="note-box">
                     <Panda expression="happy" size={32} />
-                    Editable AI estimate. {form.assumptions}
+                    {form.estimateSource === "reference"
+                      ? "Editable reference estimate."
+                      : "Editable AI estimate."}{" "}
+                    {form.assumptions}
                   </div>
                 )}
                 {!user.demo && (

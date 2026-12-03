@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
 import sharp from "sharp";
-import { config, connectDatabase } from "../backend/config.js";
+import { config, connectDatabase, localMongoPort } from "../backend/config.js";
 import { createApp } from "../backend/app.js";
 import { hashPassword } from "../backend/auth.js";
 import {
@@ -32,7 +32,8 @@ const input = {
   password: "test-password",
   adult: true,
 };
-const mongoUrl = new URL(config.database);
+const mongoUrl = new URL(process.env.WELLORA_TEST_MONGODB_URI ||
+  `mongodb://127.0.0.1:${process.platform === "win32" ? localMongoPort : 27017}`);
 mongoUrl.pathname = `/wellora_test_${randomUUID().replaceAll("-", "")}`;
 
 before(async () => {
@@ -781,6 +782,11 @@ test("uploads are private, stripped of metadata, linked to a log, and removed wi
   );
   const ai = await request("/ai", undefined, first.cookie);
   assert.equal(ai.data.publicCoach, false);
+  assert.ok(ai.data.foodPresets.some(({ id }) => id === "chickpeas"));
+  const reference = await request("/ai/food", { preset: "chickpeas" }, first.cookie);
+  assert.equal(reference.status, 200);
+  assert.equal(reference.data.provider, "reference");
+  assert.equal(reference.data.nutrition.calories, 164);
   assert.equal(
     (await request("/ai/coach", { topic: "meals" }, first.cookie)).status,
     503,

@@ -8,6 +8,7 @@
     "api:watch": "node --watch backend/index.js",
     "test:api": "node --test tests/api.integration.js",
     "seed": "node database/scripts/seed.js",
+    "setup:catalogue": "node database/scripts/setup-catalogue.js",
     "import:grocery": "node database/scripts/import-catalogue.js grocery",
     "import:recipes": "node database/scripts/import-catalogue.js recipes",
     "import:links": "node database/scripts/import-catalogue.js links",

@@ -348,10 +348,27 @@ export default function Auth() {
   useEffect(() => {
     if (user) return;
     const controller = new AbortController();
-    api("/catalogue/featured", { signal: controller.signal })
-      .then(({ recipe }) => setFeaturedRecipe(recipe))
-      .catch(() => {});
-    return () => controller.abort();
+    let retry;
+    async function loadFeatured(canRetry) {
+      try {
+        const { recipe } = await api("/catalogue/featured", {
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted) setFeaturedRecipe(recipe);
+      } catch (error) {
+        if (
+          canRetry &&
+          !controller.signal.aborted &&
+          (error.status === 0 || error.status >= 500)
+        )
+          retry = setTimeout(() => loadFeatured(false), 750);
+      }
+    }
+    void loadFeatured(true);
+    return () => {
+      clearTimeout(retry);
+      controller.abort();
+    };
   }, [user?.id]);
   if (user)
     return (

@@ -25,26 +25,36 @@ const topics = {
 const foodPresets = {
   lablabi: {
     label: "Lablabi · 1 bowl",
+    name: "Tunisian lablabi",
+    reference: { calories: 365, protein: 15, carbs: 55, fat: 9 },
     description:
       "one 350 g bowl of Tunisian lablabi with chickpeas, broth, bread and a teaspoon of olive oil, without egg or tuna",
   },
   ojja: {
     label: "Egg ojja · 1 plate",
+    name: "Egg ojja",
+    reference: { calories: 245, protein: 14, carbs: 13, fat: 15 },
     description:
       "one serving of Tunisian ojja with two eggs, 150 g tomato and pepper sauce, and one teaspoon of oil, without bread",
   },
   couscous: {
     label: "Vegetable couscous · 1 cup",
+    name: "Vegetable couscous",
+    reference: { calories: 245, protein: 8, carbs: 43, fat: 5 },
     description:
       "one 240 g cup of prepared Tunisian couscous with cooked semolina, carrots, zucchini, chickpeas and a small amount of oil",
   },
   mechouia: {
     label: "Mechouia salad · 1 cup",
+    name: "Mechouia salad",
+    reference: { calories: 95, protein: 2, carbs: 12, fat: 4 },
     description:
       "one 150 g cup of Tunisian mechouia made with grilled pepper and tomato, with one teaspoon of olive oil, without tuna or egg",
   },
   chickpeas: {
     label: "Cooked chickpeas · 100 g",
+    name: "Cooked chickpeas",
+    reference: { calories: 164, protein: 8.9, carbs: 27.4, fat: 2.6 },
     description:
       "100 g of cooked, drained plain chickpeas without added oil or salt",
   },
@@ -331,7 +341,7 @@ aiRouter.get("/", async (req, res) => {
     coachUpgrade: !pro && text,
     photos: pro && list.some((p) => p.photos),
     photoUpgrade: !pro && list.some((p) => p.photos),
-    foodPresets: list.length ? foodPresetChoices : [],
+    foodPresets: foodPresetChoices,
     topics: Object.keys(topics),
     entries: (thread?.entries || [])
       .filter((entry) => pro || Object.hasOwn(topics, entry.topicKey))
@@ -488,17 +498,23 @@ aiRouter.post("/food", async (req, res) => {
   const list = providers().filter(
     (provider) => input.preset || provider.privateText,
   );
+  const preset = foodPresets[input.preset];
+  const reference = () => res.json({
+    name: preset.name,
+    assumptions: `Reference estimate for ${preset.description}. Adjust for your portion and ingredients.`,
+    nutrition: preset.reference,
+    provider: "reference",
+  });
+  if (!list.length && preset) return reference();
   if (!list.length)
     throw new HttpError(
       503,
-      "No eligible provider is configured for food descriptions. Enter nutrition manually.",
+      "Food descriptions need an AI provider configured on this server. Try Common meals or enter nutrition manually.",
     );
-  await useQuota(req.user);
-  const description = input.preset
-    ? foodPresets[input.preset].description
-    : input.description;
-  res.json(
-    await fallback(
+  try {
+    await useQuota(req.user);
+    const description = preset?.description ?? input.description;
+    const estimate = await fallback(
       list,
       (provider) =>
         providerCall(
@@ -506,8 +522,12 @@ aiRouter.post("/food", async (req, res) => {
           `${foodSchemaPrompt} Reference portion: ${description}`,
         ),
       estimateShape,
-    ),
-  );
+    );
+    return res.json(estimate);
+  } catch (error) {
+    if (preset && [429, 503].includes(error.status)) return reference();
+    throw error;
+  }
 });
 
 function requirePro(req, _res, next) {
@@ -527,7 +547,7 @@ aiRouter.post(
     if (!list.length)
       throw new HttpError(
         503,
-        "No eligible food photo provider is configured. Enter nutrition manually.",
+        "Meal photos need a vision provider configured on this server. Try Common meals or enter nutrition manually.",
       );
     let photo;
     try {

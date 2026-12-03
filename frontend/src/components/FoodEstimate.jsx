@@ -103,7 +103,7 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
   }
 
   return (
-    <Dialog show onHide={dismiss} title="Estimate a meal with AI">
+    <Dialog show onHide={dismiss} title="Estimate nutrition">
       {!availability && (
         <div className="ai-panel">
           {loadError ? (
@@ -301,6 +301,12 @@ export default function FoodEstimate({ onHide, onDraft, onManual }) {
             Wellora Pro
           </Link>
           .
+        </p>
+      )}
+      {availability && !availability.photos && !availability.photoUpgrade && (
+        <p className="form-hint">
+          Meal photos need an AI vision provider on this server. You can still
+          estimate a common meal or log one manually.
         </p>
       )}
     </Dialog>

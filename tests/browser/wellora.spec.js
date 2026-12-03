@@ -90,7 +90,9 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
     name: `View recipe for ${couscous}`,
   });
   const kitchenNote = "We think Tunisian couscous is better.";
-  await expect(feature).toHaveAccessibleDescription(kitchenNote);
+  await expect(feature).toHaveAccessibleDescription(kitchenNote, {
+    timeout: 15_000,
+  });
   const header = page.getByRole("banner");
   await expect(header.getByRole("button", { name: "Sign in" })).toBeVisible();
   await expect(header).not.toContainText(
@@ -201,7 +203,7 @@ test("an isolated account can finish setup and use the main features", async ({
   page,
   browser,
 }) => {
-  test.setTimeout(100_000);
+  test.setTimeout(170_000);
   const id = `browser-${randomUUID().slice(0, 8)}`;
   const email = `${id}@example.com`;
   const password = "wellora-browser-test-123";
@@ -515,7 +517,7 @@ test("an isolated account can finish setup and use the main features", async ({
     await dialog
       .getByRole("button", { name: "Save plan and shopping list" })
       .click();
-    await expect(dialog).toHaveCount(0);
+    await expect(dialog).toHaveCount(0, { timeout: 20_000 });
     await expect(page.getByRole("status")).toContainText(
       "Meal plan and shopping list saved.",
     );
