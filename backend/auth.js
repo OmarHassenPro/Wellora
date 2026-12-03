@@ -142,7 +142,7 @@ export async function memberState(user) {
     ...publicAccount(user),
     membership: membership(user),
     spreadsheetExports: canExportSpreadsheets(user),
-    simulatedCheckout: simulationEnabled() && !user.demo && user.role === "user",
+    simulatedCheckout: simulationEnabled() && user.role === "user",
     firstName: records.profile?.firstName || user.firstName,
     lastName: records.profile?.lastName || user.lastName,
     onboarded: user.role === "admin" || records.onboarded,

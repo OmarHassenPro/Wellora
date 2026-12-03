@@ -43,7 +43,7 @@ function RecipeContent({ recipe, onHide, onLog, initialServings }) {
           </p>
           <Link
             className="btn-primary"
-            to="/settings#membership"
+            to="/my-plan"
             state={{ returnTo: "/recipes" }}
           >
             Explore Pro <Icon name="arrow" size={16} />

@@ -458,8 +458,8 @@ test("an isolated account can finish setup and use the main features", async ({
     expect(freeDraftResponse.ok(), await freeDraftResponse.text()).toBe(true);
     const freeDraft = await freeDraftResponse.json();
     expect(freeDraft.picks).toHaveLength(21);
-    await page.goto("/settings#membership");
-    await expect(page).toHaveURL(/\/settings#membership$/);
+    await page.goto("/my-plan");
+    await expect(page).toHaveURL(/\/my-plan$/);
     await page.getByRole("button", { name: "Explore Pro" }).click();
     const membership = page.getByRole("dialog");
     await expect(membership.getByText("$9.99", { exact: true })).toBeVisible();
@@ -829,7 +829,7 @@ test("an isolated account can finish setup and use the main features", async ({
   }
 });
 
-test("Profile downloads a data copy, unlocks spreadsheets and deletes the account", async ({
+test("Settings downloads a data copy, unlocks spreadsheets and deletes the account", async ({
   page,
 }) => {
   const username = `export-${randomUUID().slice(0, 8)}`;
@@ -846,7 +846,7 @@ test("Profile downloads a data copy, unlocks spreadsheets and deletes the accoun
   expect(registered.ok()).toBe(true);
   try {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/profile");
+    await page.goto("/settings");
     const panel = page.getByRole("region", { name: "Account data" });
     const [copy] = await Promise.all([
       page.waitForEvent("download"),
@@ -1010,7 +1010,7 @@ test("the seed is shared and the administration data is role-protected", async (
   const { user } = await login.json();
   expect(user.demo).toBe(true);
   expect(user.firstName + " " + user.lastName).toBe("John Smith");
-  expect(user.membership.tier).toBe("free");
+  expect(user.simulatedCheckout).toBe(true);
   expect(user.logs.some((entry) => entry.id.startsWith("john-food-"))).toBe(
     true,
   );
@@ -1023,7 +1023,7 @@ test("the seed is shared and the administration data is role-protected", async (
   ).toBeVisible();
   await expect(
     page.locator("#account-options").getByText("Premium", { exact: true }),
-  ).toHaveCount(0);
+  ).toHaveCount(user.membership.tier === "pro" ? 1 : 0);
   await page.keyboard.press("Escape");
   await expect(page.locator("#account-options")).toHaveCount(0);
   await expect(
@@ -1142,7 +1142,7 @@ test("AI coach and food estimates handle retries and editable drafts without per
   await expect(message).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Explore Pro" })).toHaveAttribute(
     "href",
-    "/settings#membership",
+    "/my-plan",
   );
   if (!(await suggestion.isVisible())) await more.click();
   await suggestion.click();

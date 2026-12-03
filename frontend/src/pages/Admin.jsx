@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
+import AdminOverview from "../components/AdminOverview";
 import RecipeArtwork from "../components/RecipeArtwork";
 import { Dialog, Empty, Field, PageHeading, Pill } from "../components/UI";
 import { api, post } from "../lib/api";
@@ -134,7 +135,7 @@ export default function Admin() {
         title="Administration"
         description="Manage account access, review recipes and check the grocery catalogue."
       />
-      <div className="tab-row">
+      <div className="tab-row admin-tabs">
         {tabs.map((name) => (
           <button
             key={name}
@@ -155,21 +156,7 @@ export default function Admin() {
         <p role="status">Loading administration records…</p>
       )}
       {data && tab === "Overview" && (
-        <div className="admin-overview">
-          {[
-            ["Member accounts", data.users.length],
-            ["Recipe records", data.counts.recipes],
-            ["Products", data.counts.products],
-            ["Meals logged", data.counts.meals],
-            ["Check-ins", data.counts.checkins],
-            ["Activities", data.counts.activities],
-          ].map(([label, count]) => (
-            <section className="panel" key={label}>
-              <span>{label}</span>
-              <strong>{count.toLocaleString("en-GB")}</strong>
-            </section>
-          ))}
-        </div>
+        <AdminOverview counts={data.counts} statistics={data.statistics} />
       )}
       {!["Overview", "Reports"].includes(tab) && (
         <div className="action-row mb-3">

@@ -477,7 +477,7 @@ export default function Coach() {
                   </p>
                 </div>
                 <Link
-                  to="/settings#membership"
+                  to="/my-plan"
                   state={{ returnTo: "/coach" }}
                   className="btn-soft"
                 >

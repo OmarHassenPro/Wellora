@@ -312,7 +312,7 @@ export default function FoodEstimate({
           <PremiumBadge>Pro</PremiumBadge>
           <span>Estimate calories and macros from a meal photo.</span>
           <Link
-            to="/settings#membership"
+            to="/my-plan"
             state={{ returnTo: "/food-log" }}
             onClick={dismiss}
           >

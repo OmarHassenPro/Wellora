@@ -44,7 +44,7 @@ billingRouter.post("/export/simulate", async (req, res) => {
   res.json({ user: await memberState(user) });
 });
 billingRouter.post("/simulate", async (req, res) => {
-  if (!simulationEnabled() || req.user.demo || req.user.role === "admin")
+  if (!simulationEnabled() || req.user.role !== "user")
     throw new HttpError(403, "Checkout is unavailable for this account.");
   const { plan } = parse(
     z.object({ plan: z.enum(Object.keys(proPlans)) }),
@@ -93,10 +93,10 @@ billingRouter.post("/cancel", async (req, res) => {
     }),
     req.body,
   );
-  if (req.user.demo || req.user.role !== "user")
+  if (req.user.role !== "user")
     throw new HttpError(
       403,
-      "Use a personal member account to manage a subscription.",
+      "Only member accounts can manage a subscription.",
     );
   const now = new Date();
   const current = membership(req.user, now);
@@ -106,7 +106,7 @@ billingRouter.post("/cancel", async (req, res) => {
   if (current.plan !== plan)
     throw new HttpError(
       409,
-      "Your plan changed. Reopen Settings to review it.",
+      "Your plan changed. Reopen My plan to review it.",
     );
   if (stopRenewal && plan === "lifetime")
     throw new HttpError(400, "Lifetime access has no renewal.");
@@ -132,7 +132,7 @@ billingRouter.post("/cancel", async (req, res) => {
   if (!user)
     throw new HttpError(
       409,
-      "Your plan changed. Reopen Settings to review it.",
+      "Your plan changed. Reopen My plan to review it.",
     );
   res.json({ user: await memberState(user) });
 });

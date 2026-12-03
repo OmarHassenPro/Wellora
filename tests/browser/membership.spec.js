@@ -20,6 +20,27 @@ test("members can compare plans, play the farewell or cancel directly", async ({
   try {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/settings#membership");
+    await expect(page).toHaveURL(/\/my-plan$/);
+    const accountNav = page.getByRole("navigation", {
+      name: "Account settings",
+    });
+    await accountNav.getByRole("link", { name: "Profile" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Profile", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Appearance" })).toHaveCount(
+      0,
+    );
+    await accountNav.getByRole("link", { name: "Settings" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Appearance" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Finish setup" }),
+    ).toHaveCount(0);
+    await accountNav.getByRole("link", { name: "Coach" }).click();
+    await expect(page).toHaveURL(/\/coach$/);
+    await page.goto("/my-plan");
     const dialog = page.getByRole("dialog");
     await page.getByRole("button", { name: "Explore Pro" }).click();
     await expect(dialog.getByRole("table")).toBeVisible();
@@ -47,13 +68,26 @@ test("members can compare plans, play the farewell or cancel directly", async ({
     await page
       .getByRole("button", { name: "Cancel automatic renewal" })
       .click();
-    await dialog.getByRole("button", { name: /15-step farewell/ }).click();
+    await dialog
+      .getByRole("button", { name: "Turn off renewal", exact: true })
+      .click();
     for (let index = 1; index <= 15; index++) {
       await expect(
-        dialog.getByText(`Task ${index} of 15`, { exact: true }),
+        dialog.getByRole("button", {
+          name: "Skip farewell and confirm cancellation",
+        }),
       ).toBeVisible();
+      await expect(dialog.getByText(/Task \d+ of/)).toHaveCount(0);
       const choices = dialog.locator(".farewell-choices button");
-      if (index === 2) {
+      if (index === 1) {
+        await expect(
+          dialog.getByRole("heading", { name: "Why are you leaving?" }),
+        ).toBeVisible();
+        await choices.filter({ hasText: "I want to make Bamboo cry" }).click();
+      } else if (index === 3) {
+        for (const ingredient of ["Bread", "Lettuce", "Lid"])
+          await choices.getByText(ingredient, { exact: true }).click();
+      } else if (index === 2) {
         await choices.first().click();
         await expect(dialog.getByRole("alert")).toContainText("circled B");
         await choices.nth(1).click();
@@ -81,8 +115,12 @@ test("members can compare plans, play the farewell or cancel directly", async ({
     await page.reload();
     await expect(page.getByText(/Pro expires on/)).toBeVisible();
     await page.getByRole("button", { name: "Cancel subscription" }).click();
-    await dialog.getByRole("button", { name: /15-step farewell/ }).click();
-    await dialog.getByRole("button", { name: /Skip · End Pro now/ }).click();
+    await dialog
+      .getByRole("button", { name: "End Pro now", exact: true })
+      .click();
+    await dialog
+      .getByRole("button", { name: "Skip farewell and confirm cancellation" })
+      .click();
     await expect(
       dialog.getByRole("heading", { name: "You’re on Free" }),
     ).toBeVisible();

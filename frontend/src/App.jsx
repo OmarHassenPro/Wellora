@@ -15,6 +15,9 @@ const Shopping = lazy(() => import("./pages/Shopping"));
 const FoodLog = lazy(() => import("./pages/FoodLog"));
 const Activity = lazy(() => import("./pages/Activity"));
 const Progress = lazy(() => import("./pages/Progress"));
+const AccountLayout = lazy(() => import("./components/AccountLayout"));
+const Profile = lazy(() => import("./pages/Profile"));
+const MyPlan = lazy(() => import("./pages/MyPlan"));
 const Settings = lazy(() => import("./pages/Settings"));
 const Admin = lazy(() => import("./pages/Admin"));
 const Coach = lazy(() => import("./pages/Coach"));
@@ -69,8 +72,11 @@ export default function App() {
           <Route path="/food-log" element={<FoodLog />} />
           <Route path="/activity" element={<Activity />} />
           <Route path="/progress" element={<Progress />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/profile" element={<Settings profileFirst />} />
+          <Route element={<AccountLayout />}>
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/my-plan" element={<MyPlan />} />
+          </Route>
           <Route path="/coach" element={<Coach />} />
           <Route path="/admin" element={<Admin />} />
           <Route

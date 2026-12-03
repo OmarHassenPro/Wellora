@@ -48,7 +48,7 @@ export default function Layout() {
   if (!user) return <Navigate to="/" replace />;
   if (
     user.role === "admin" &&
-    !["/admin", "/settings", "/profile"].includes(location.pathname)
+    !["/admin", "/settings", "/profile", "/my-plan"].includes(location.pathname)
   )
     return <Navigate to="/admin" replace />;
   const links =
@@ -139,7 +139,7 @@ export default function Layout() {
                       <Icon name="settings" />
                       Settings
                     </Link>
-                    <Link to="/settings#membership" onClick={() => setMenu(false)}>
+                    <Link to="/my-plan" onClick={() => setMenu(false)}>
                       <Icon name="wallet" /> My plan
                     </Link>
                     {user.role === "admin" && (

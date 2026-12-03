@@ -6,9 +6,14 @@ const farewell =
   "I hereby return the ceremonial bamboo spoon to the panda pantry.";
 const tasks = [
   {
-    title: "Are you sure?",
-    note: "Panda would like that on the record.",
-    choices: ["Sure am", "Quite sure"],
+    title: "Why are you leaving?",
+    choices: [
+      "I hate health",
+      "I don't like food",
+      "I want to make Bamboo cry",
+      "I only came for the dumplings",
+      "Something else",
+    ],
   },
   {
     title: "Which of these means yes?",
@@ -16,7 +21,12 @@ const tasks = [
     choices: ["A. Absolutely", "B. Indeed", "C. Certainly", "D. Of course"],
     correct: 1,
   },
-  { title: "Stamp the exit slip", button: "Stamp it" },
+  {
+    title: "Assemble Bamboo’s last sandwich",
+    note: "Start with bread, add lettuce, then put the lid on.",
+    sequence: ["Bread", "Lettuce", "Lid"],
+    choices: ["Lid", "Bread", "Lettuce"],
+  },
   {
     title: "Who gets the last dumpling?",
     choices: ["Panda", "The chef", "Split it"],
@@ -38,8 +48,9 @@ const tasks = [
     answer: "67",
   },
   {
-    title: "Choose a parting snack",
-    choices: ["Dates", "Popcorn", "Bamboo crisps"],
+    title: "Set the drama level",
+    note: "Bamboo needs to know how loudly to sob.",
+    slider: true,
   },
   {
     title: "Are you really, really sure?",
@@ -56,6 +67,8 @@ const tasks = [
     button: "Finish the challenge",
   },
 ];
+
+const popupTitles = ["One more step", "Almost there", "One last thing"];
 
 function FarewellEquation() {
   return (
@@ -159,11 +172,13 @@ function FarewellEquation() {
 export default function CancelMembership({ request, onClose }) {
   const { mutate } = useApp();
   const [step, setStep] = useState(-1);
+  const [nextStep, setNextStep] = useState(null);
+  const [drama, setDrama] = useState(50);
   const [entry, setEntry] = useState("");
   const [taps, setTaps] = useState(0);
   const [hint, setHint] = useState("");
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
+  const done = step === tasks.length;
   const heading = useRef(null);
   const isRenewal = request.action === "stop-renewal";
   const title = isRenewal ? "Cancel automatic renewal" : "Cancel subscription";
@@ -177,8 +192,17 @@ export default function CancelMembership({ request, onClose }) {
     if (step >= 0 || done) heading.current?.focus();
   }, [step, done]);
 
+  function reopen() {
+    if (nextStep === null) return;
+    setHint("");
+    setEntry("");
+    setTaps(0);
+    setStep(nextStep);
+    setNextStep(null);
+  }
+
   async function finish() {
-    if (busy) return;
+    if (busy || nextStep !== null) return;
     setBusy(true);
     setHint("");
     try {
@@ -186,7 +210,7 @@ export default function CancelMembership({ request, onClose }) {
         plan: request.plan,
         action: request.action,
       });
-      setDone(true);
+      setNextStep(tasks.length);
     } catch (error) {
       setHint(error.message);
     } finally {
@@ -195,10 +219,22 @@ export default function CancelMembership({ request, onClose }) {
   }
 
   function advance(choice) {
+    if (busy || nextStep !== null) return;
     const task = tasks[step];
     if (task.correct !== undefined && choice !== task.correct) {
       setHint("An excellent yes. Panda has circled B in red ink.");
       return;
+    }
+    if (task.sequence) {
+      if (task.choices[choice] !== task.sequence[taps]) {
+        setHint("Bamboo asks you to follow the recipe.");
+        return;
+      }
+      if (taps + 1 < task.sequence.length) {
+        setTaps(taps + 1);
+        setHint("");
+        return;
+      }
     }
     if (task.answer && entry.trim() !== task.answer) {
       setHint("Panda’s hint: the integrand is 1 at zero. What’s g′(0)?");
@@ -215,23 +251,35 @@ export default function CancelMembership({ request, onClose }) {
       setTaps(taps + 1);
       return;
     }
-    setHint("");
-    setEntry("");
-    setTaps(0);
     if (step === tasks.length - 1) void finish();
-    else setStep(step + 1);
+    else setNextStep(step + 1);
   }
 
   const task = tasks[step];
   const mood = done ? "crying" : task ? "mischief" : "sad";
   return (
     <Dialog
-      show
+      key={step}
+      show={nextStep === null}
+      onExited={reopen}
       scrollable
       onHide={() => {
         if (!busy) onClose();
       }}
-      title={title}
+      title={task ? popupTitles[step % popupTitles.length] : title}
+      headerAction={
+        task && (
+          <button
+            type="button"
+            className="btn-soft farewell-skip"
+            aria-label="Skip farewell and confirm cancellation"
+            disabled={busy}
+            onClick={finish}
+          >
+            {busy ? "Saving…" : "Skip"}
+          </button>
+        )
+      }
       className="membership-farewell"
     >
       <div className="farewell-scene" data-mood={mood}>
@@ -257,18 +305,29 @@ export default function CancelMembership({ request, onClose }) {
         <>
           {task ? (
             <>
-              <small>
-                Task {step + 1} of {tasks.length}
-              </small>
-              <progress
-                value={step + 1}
-                max={tasks.length}
-                aria-label="Panda challenge progress"
-              />
               <h3 ref={heading} tabIndex={-1}>
                 {task.title}
               </h3>
               {task.note && <p>{task.note}</p>}
+              {task.sequence && (
+                <p role="status">
+                  {taps
+                    ? `Sandwich so far · ${task.sequence.slice(0, taps).join(" + ")}`
+                    : "Your plate is empty."}
+                </p>
+              )}
+              {task.slider && (
+                <label className="farewell-phrase">
+                  Drama level · {drama}%
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={drama}
+                    onChange={(event) => setDrama(event.target.value)}
+                  />
+                </label>
+              )}
               {task.answer && (
                 <>
                   <FarewellEquation />
@@ -318,7 +377,9 @@ export default function CancelMembership({ request, onClose }) {
                   >
                     {task.answer
                       ? "Check answer"
-                      : task.button || "Submit signature"}
+                      : task.slider
+                        ? "Set the drama"
+                        : task.button || "Submit signature"}
                     {task.taps ? ` (${taps}/${task.taps})` : ""}
                   </button>
                 )}
@@ -328,13 +389,6 @@ export default function CancelMembership({ request, onClose }) {
             <>
               <h3>Leaving the panda club?</h3>
               <p>{consequence}</p>
-              <button
-                className="btn-soft"
-                disabled={busy}
-                onClick={() => setStep(0)}
-              >
-                <Icon name="spark" size={16} /> Play Panda’s 15-step farewell
-              </button>
             </>
           )}
           {hint && (
@@ -342,18 +396,16 @@ export default function CancelMembership({ request, onClose }) {
               {hint}
             </p>
           )}
-          <div className="dialog-actions">
-            <button className="btn-soft" disabled={busy} onClick={onClose}>
-              Keep my plan
-            </button>
-            <button
-              className={task ? "btn-soft farewell-skip" : "btn-primary"}
-              disabled={busy}
-              onClick={finish}
-            >
-              {busy ? "Saving…" : task ? `Skip · ${confirm}` : confirm}
-            </button>
-          </div>
+          {!task && (
+            <div className="dialog-actions">
+              <button className="btn-soft" onClick={onClose}>
+                Keep my plan
+              </button>
+              <button className="btn-primary" onClick={() => setNextStep(0)}>
+                {confirm}
+              </button>
+            </div>
+          )}
         </>
       )}
     </Dialog>

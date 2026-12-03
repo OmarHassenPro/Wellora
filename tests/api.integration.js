@@ -1046,6 +1046,17 @@ test("turning off renewal preserves the current term and ending Pro restores Fre
   assert.equal((await purchase("yearly")).autoRenew, true);
 });
 
+test("a shared demo account can buy and end a simulated Pro plan", async () => {
+  const { cookie, data } = await request("/auth/register", { ...input, username: "demo-pro-check", email: "demo-pro-check@example.test" });
+  await User.updateOne({ _id: data.user.id }, { $set: { demo: true } });
+  assert.equal((await request("/auth/session", undefined, cookie)).data.user.simulatedCheckout, true);
+  const purchase = await request("/billing/simulate", { plan: "monthly" }, cookie);
+  assert.equal(purchase.status, 200);
+  assert.equal(purchase.data.user.membership.tier, "pro");
+  const cancel = await request("/billing/cancel", { plan: "monthly", action: "end-now" }, cookie);
+  assert.equal(cancel.data.user.membership.tier, "free");
+});
+
 test("password recovery sends a one-time link and revokes existing sessions", async () => {
   const identity = {
     ...input,
@@ -1180,6 +1191,9 @@ test("administration updates roles, review status and price history without expo
     204,
   );
   const overview = await request("/admin", undefined, operator.cookie);
+  assert.equal(overview.data.statistics.signups.length, 14);
+  assert.equal(overview.data.statistics.signups.at(-1).date, today());
+  assert.equal(overview.data.statistics.stores.reduce((total, row) => total + row.total, 0), overview.data.counts.products);
   assert.equal(overview.status, 200);
   assert.equal(overview.data.reports[0].status, "open");
   assert.ok(

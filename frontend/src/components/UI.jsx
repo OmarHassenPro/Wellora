@@ -204,6 +204,8 @@ export function Dialog({
   className = "",
   tapToDismiss = false,
   descriptionId,
+  headerAction,
+  onExited,
 }) {
   const titleId = useId();
   const dismissContent = tapToDismiss
@@ -215,6 +217,7 @@ export function Dialog({
     <Modal
       show={show}
       onHide={onHide}
+      onExited={onExited}
       centered
       scrollable={scrollable}
       size={wide ? "lg" : undefined}
@@ -222,10 +225,11 @@ export function Dialog({
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
     >
-      <Modal.Header closeButton onClick={dismissContent}>
+      <Modal.Header closeButton={!headerAction} onClick={dismissContent}>
         <Modal.Title as="h2" id={titleId}>
           {title}
         </Modal.Title>
+        {headerAction}
       </Modal.Header>
       <Modal.Body onClick={dismissContent}>{children}</Modal.Body>
     </Modal>

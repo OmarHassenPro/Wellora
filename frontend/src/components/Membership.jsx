@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { proPlans } from "../data/plans";
-import { Dialog, Field, Icon, Panda, Pill, PremiumBadge } from "./UI";
+import { Dialog, Field, Icon, Panda, PremiumBadge } from "./UI";
 
 import CancelMembership from "./CancelMembership";
 
@@ -14,7 +14,7 @@ const featureLinks = {
 };
 export default function Membership() {
   const { user, mutate, notify } = useApp();
-  const { hash, state } = useLocation();
+  const { state } = useLocation();
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState("yearly");
   const [checkout, setCheckout] = useState(false);
@@ -35,21 +35,10 @@ export default function Membership() {
   const renewalNote =
     selected === "lifetime"
       ? "One payment for lifetime access."
-      : "Renews automatically. Cancel anytime in Settings.";
+      : "Renews automatically. Cancel anytime in My plan.";
   const chosenPlan = proPlans[selected];
   const returnTo = state?.returnTo;
   const section = useRef(null);
-  const previousTier = useRef(tier);
-  useEffect(() => {
-    if (hash === "#membership") section.current?.focus();
-  }, [hash]);
-  useEffect(() => {
-    if (previousTier.current === "free" && tier === "pro") {
-      section.current?.focus();
-    }
-    previousTier.current = tier;
-  }, [tier]);
-
   function close() {
     if (busy) return;
     setOpen(false);
@@ -83,52 +72,101 @@ export default function Membership() {
       ref={section}
       tabIndex={-1}
     >
-      <div className="membership-summary">
-        <div className="membership-summary-panda">
-          <Panda expression="happy" size={55} />
-        </div>
+      <div className="plan-detail-header">
         <div>
           <div className="membership-heading">
-            <h2 id="membership-title">Your plan</h2>
-            {isPro ? (
+            <h2 id="membership-title">
+              {isPro ? "Wellora Pro" : "Wellora Free"}
+            </h2>
+            {isPro && (
               <PremiumBadge>{`Pro · ${proPlans[plan].label}`}</PremiumBadge>
-            ) : (
-              <Pill>Free</Pill>
             )}
           </div>
           <p>
             {isPro
-              ? endDate
-                ? autoRenew
-                  ? `Renews on ${endDate} at ${proPlans[plan].price} USD.`
-                  : `Renewal is off. Pro expires on ${endDate}.`
-                : "Lifetime access · No expiry or renewal."
-              : "Free membership · No expiry."}
+              ? "You have the full recipe collection, AI photo estimates and open-ended AI chat."
+              : "Plan meals, track progress and try Coach’s guided questions."}
           </p>
-          {isPro && (
-            <div className="plan-manage-actions">
-              {autoRenew && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setCancellation({ action: "stop-renewal", plan, endDate })
-                  }
-                >
-                  Cancel automatic renewal
-                </button>
-              )}
+        </div>
+        <Panda expression="happy" size={84} />
+      </div>
+      <dl className="plan-detail-facts">
+        <div>
+          <dt>Billing period</dt>
+          <dd>{isPro ? proPlans[plan].label : "Free"}</dd>
+        </div>
+        <div>
+          <dt>{autoRenew ? "Next renewal" : "Access expires"}</dt>
+          <dd>{endDate || "No expiry"}</dd>
+        </div>
+        <div>
+          <dt>{autoRenew ? "Renewal price" : "Automatic renewal"}</dt>
+          <dd>
+            {autoRenew
+              ? `${proPlans[plan].price} USD`
+              : isPro && endDate
+                ? "Off"
+                : "None"}
+          </dd>
+        </div>
+      </dl>
+      {isPro ? (
+        <div className="plan-detail-management">
+          <h3>Manage subscription</h3>
+          <p>
+            {autoRenew
+              ? `Renews on ${endDate} at ${proPlans[plan].price} USD. Cancel renewal anytime and keep Pro through that date.`
+              : endDate
+                ? `Renewal is off. Pro expires on ${endDate}.`
+                : "Lifetime access is active."}
+          </p>
+          <div className="plan-manage-actions">
+            {autoRenew && (
               <button
                 type="button"
                 onClick={() =>
-                  setCancellation({ action: "end-now", plan, endDate })
+                  setCancellation({ action: "stop-renewal", plan, endDate })
                 }
               >
-                Cancel subscription
+                Cancel automatic renewal
               </button>
-            </div>
+            )}
+            <button
+              type="button"
+              onClick={() =>
+                setCancellation({ action: "end-now", plan, endDate })
+              }
+            >
+              Cancel subscription
+            </button>
+          </div>
+          {Object.hasOwn(featureLinks, returnTo) && (
+            <Link className="btn-primary premium-button" to={returnTo}>
+              {featureLinks[returnTo]} <Icon name="arrow" size={16} />
+            </Link>
           )}
         </div>
-      </div>
+      ) : (
+        <div className="plan-detail-management">
+          <h3>Explore what Pro adds</h3>
+          <p>
+            Ask your own questions, estimate a meal from a photo, and discover
+            200+ more recipes.
+          </p>
+          <button
+            type="button"
+            className="btn-primary premium-button"
+            onClick={() => setOpen(true)}
+          >
+            <Icon name="spark" size={18} /> Explore Pro
+          </button>
+        </div>
+      )}
+      {user.demo && (
+        <p className="form-hint plan-shared-note">
+          Subscription changes apply to everyone using this shared demo account.
+        </p>
+      )}
       {cancellation && (
         <CancelMembership
           request={cancellation}
@@ -137,20 +175,6 @@ export default function Membership() {
             section.current?.focus();
           }}
         />
-      )}
-      {isPro && Object.hasOwn(featureLinks, returnTo) && (
-        <Link className="btn-primary premium-button" to={returnTo}>
-          {featureLinks[returnTo]} <Icon name="arrow" size={16} />
-        </Link>
-      )}
-      {!isPro && (
-        <button
-          type="button"
-          className="btn-primary premium-button"
-          onClick={() => setOpen(true)}
-        >
-          <Icon name="spark" size={18} /> Explore Pro
-        </button>
       )}
       {open && !isPro && (
         <Dialog
@@ -328,7 +352,7 @@ export default function Membership() {
                   <p>{renewalNote}</p>
                   {!user.simulatedCheckout && (
                     <p>
-                      {user.demo || user.role === "admin"
+                      {user.role === "admin"
                         ? "Use a personal member account to check out."
                         : "Checkout is currently unavailable."}
                     </p>

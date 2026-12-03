@@ -15,6 +15,7 @@ export default function AccountData() {
   const [error, setError] = useState("");
   const [dialogError, setDialogError] = useState("");
   const canDelete = !user.demo && user.role === "user";
+  const canPurchaseExport = user.simulatedCheckout && !user.demo;
   const locked = format !== "json" && !user.spreadsheetExports;
 
   async function exportFile() {
@@ -140,7 +141,7 @@ export default function AccountData() {
             {spreadsheetPrice}
             USD payment.
           </p>
-          {user.simulatedCheckout ? (
+          {canPurchaseExport ? (
             <p className="form-hint">No charge will be made in this version.</p>
           ) : (
             <p className="form-hint">
@@ -166,7 +167,7 @@ export default function AccountData() {
               className="btn-primary"
               type="button"
               onClick={purchase}
-              disabled={busy || !user.simulatedCheckout}
+              disabled={busy || !canPurchaseExport}
             >
               {busy ? "Unlocking…" : `Confirm payment of ${spreadsheetPrice}`}
             </button>
