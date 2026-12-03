@@ -23,6 +23,7 @@ const collections = {
   budget: "Budget-friendly",
   premium: "Premium",
   countries: "Tunisia & United States",
+  occasions: "Special occasions",
 };
 
 export default function Recipes() {

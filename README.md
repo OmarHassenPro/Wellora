@@ -32,7 +32,7 @@ Run `npm run build` followed by `npm start` to serve the compiled frontend and A
 Wellora is a MERN app. React and Vite are in `frontend/`, Node.js and Express are in `backend/`, and the MongoDB connection, schemas and catalogue tools are in `database/`. Use Atlas for both the VS Code launcher and production startup.
 
 1. The shared cluster address and database are already in `.env.example`. Copy it to the ignored `.env`, replace the username and password placeholders with credentials from your Atlas administrator, and have the administrator add your backend’s IP address in Atlas Network Access.
-2. Run `npm run dev` and sign in to browse the full 340-recipe catalogue on the team cluster. For a separate empty Atlas database, use the starter import below. If your network fails to resolve Atlas SRV records, the Atlas Connect dialog offers a legacy URI. Keep TLS enabled and include the database name in that URI.
+2. Run `npm run dev` and sign in to browse the full 346-recipe catalogue on the team cluster. For a separate empty Atlas database, use the starter import below. If your network fails to resolve Atlas SRV records, the Atlas Connect dialog offers a legacy URI. Keep TLS enabled and include the database name in that URI.
 3. To move a pre-Atlas installation, stop its app writes and export its local database with `mongodump --archive`. Restore into an empty Atlas database using `mongorestore --archive` and verify the records before starting Wellora against Atlas. If the restored database contains photos from the old disk-based implementation, run `npm run migrate:photos -- path/to/old/uploads` once from the original computer. The script copies the WebP contents into Atlas and preserves originals.
 
 [Connect to an Atlas cluster](https://www.mongodb.com/docs/atlas/connect-to-database-deployment/) · [Restore an existing database into Atlas](https://www.mongodb.com/docs/atlas/import/mongorestore/)
@@ -43,7 +43,7 @@ Earlier clones could show an empty recipe list because the original catalogue at
 
 ## Import the catalogues and seed accounts
 
-Run `npm run setup:catalogue` once against a new Atlas database. It loads 149 bundled recipes, recipe photos already in the repo, and reviewed retailer observations. To use all 340 recipes, connect to the populated team database or follow the full import below. Price observations keep their dates and expire independently of recipe browsing.
+Run `npm run setup:catalogue` once against a new Atlas database. It loads 155 bundled recipes, recipe photos already in the repo, and reviewed retailer observations. To use all 346 recipes, connect to the populated team database or follow the full import below. Price observations keep their dates and expire independently of recipe browsing.
 
 Place the original attachments in `private/sources/` using the names below. This folder is ignored by Git. Keep the original attachments, database backups, cross-check output, and credentials outside GitHub.
 
@@ -62,6 +62,8 @@ npm.cmd run import:recipes -- private/sources/Wellora_Recipe_Catalogue_191.json
 npm.cmd run import:recipes -- database/data/recipes/goal-collection.json
 npm.cmd run import:recipes -- database/data/recipes/budget-and-premium.json
 npm.cmd run import:recipes -- database/data/recipes/kitchen-collection.json
+npm.cmd run import:recipes -- database/data/recipes/tunisia-and-us.json
+npm.cmd run import:recipes -- database/data/recipes/special-occasions.json
 npm.cmd run import:links
 npm.cmd run import:retail-prices -- database/data/retail-prices/carrefour-2026-11-19.json database/data/retail-prices/monoprix-2026-11-19.json database/data/retail-prices/carrefour-budget-and-premium.json database/data/retail-prices/carrefour-kitchen.json
 npm.cmd run import:retail-prices -- database/data/retail-prices/monoprix-glovo-2026-11-28.json
@@ -81,7 +83,7 @@ py database/scripts/crosscheck_catalogue.py private/sources/grocery_database.xls
 - The 223-page grocery PDF reconciled all 5,507 rows and each section count. Compared fields differ in 99 Monoprix notes. Workbook-only fields and extracted rows are recorded in the local report.
 - The import included 5,235 Carrefour rows and 272 Monoprix rows, with 279 low-confidence rows and 624 Carrefour rows with unknown sold-by-weight price bases. Monoprix flyer prices are stored as dated promotions. A current checkout estimate needs confirmed promotion start and end dates.
 - The 205-page cookbook and JSON contain the same 191 stable IDs. The source catalogue has 54 breakfasts, 52 lunches, 54 dinners and 31 snacks. It includes 1,230 ingredient entries and 161 distinct ingredient, unit and preparation combinations. The grocery link importer checks these preparations and the ingredients used in curated editions. Retail observations can add reviewed matches independently. Package review does not establish allergen or cross-contact safety.
-- Wellora adds 149 illustrated recipes, for 340 imported recipes. The kitchen collection adds 19 dishes, including microwave, blender, air-fryer and no-cook options. The goal collection includes 20 weight-loss, 20 muscle-building and weight-gain, and 10 vegan maintenance recipes. The price collection includes 30 budget-friendly and 10 premium dishes. Both use reviewed ingredient and package links.
+- Wellora adds 155 illustrated recipes, for 346 imported recipes. The kitchen collection adds 19 dishes, including microwave, blender, air-fryer and no-cook options. The goal collection includes 20 weight-loss, 20 muscle-building and weight-gain, and 10 vegan maintenance recipes. The price collection includes 30 budget-friendly and 10 premium dishes. Both use reviewed ingredient and package links.
 - To add the price collection to an existing database, import `budget-and-premium.json`, rerun `import:links`, and import `carrefour-budget-and-premium.json` using the commands above. The Carrefour refresh checks those added products alongside the existing reviewed listings.
 
 ### Retail checkout prices
@@ -90,7 +92,7 @@ The retail price import records the seller, source URL, date checked, sale quant
 
 The November 19 snapshot contains Carrefour Tunisia's online listings, Monoprix's November 2–29 flyer, and selected Monoprix Tunis delivery listings. Published prices depend on the listing's channel, location and stock. For undated online listings, Wellora uses the observed price for up to seven calendar days including the day checked. Flyer prices use their printed dates. A reference rate without an order quantity remains visible in Groceries and is excluded from checkout. [Carrefour Tunisia tomato listing](https://www.carrefour.tn/tomate-allongee-2800233000000.html) · [Monoprix November flyer](https://fliphtml5.com/hgrm/evoz/Catalogue_Monoprix_OC17_du_02_11_2026_au_29_11_2026/) · [Monoprix Tunis delivery listings](https://glovoapp.com/en/tn/tunis/stores/monoprix-tis)
 
-The Recipes screen lists the complete active collection independently of store pricing. Filter by country, goal, meal, collection, access, kitchen or price availability. Checkout sorting uses the full recipe yield, whole packs and an empty pantry. The planner prices the actual portions and deducts usable stock. Unknown prices sort last. The 110 Free IDs are stable across imports and store changes.
+The Recipes screen lists the complete active collection independently of store pricing. Filter by country, goal, meal, collection, access, kitchen or price availability. Checkout sorting uses the full recipe yield, whole packs and an empty pantry. The planner prices the actual portions and deducts usable stock. Unknown prices sort last. The 113 Free IDs are stable across imports and store changes.
 
 The grocery editions in `database/data/recipes/grocery-editions.json` adapt purchase forms, quantities and cooking instructions while preserving the private source. The reviewed Carrefour kitchen snapshot contains 54 SKU observations. A can or jar is priced by its net pack weight. Drained yields and nutrition are estimates. Store-specific prices retain their own validity dates.
 
@@ -165,6 +167,7 @@ For photo estimates with Groq, configure the confirmed Free account, set `GROQ_V
 - **Recipes and Groceries** recognize common ingredient names in English, French and Arabic. **Cook now** has cooking steps, scaled ingredients, a checklist and a timer. Cooking substitutions change the cooking checklist only. Private notes stay in your journal.
 - **Today** includes pantry ideas and a weekly recap. **Shopping → Open offline checklist** saves a device copy. Checkmarks sync to the same account when connected. Record actual purchases through the main shopping list.
 - **Tunisia & United States** adds 20 dishes from each country, 10 Free and 30 Pro. To add them to an existing catalogue, run `npm run import:recipes -- database/data/recipes/tunisia-and-us.json`.
+- **Special occasions** has six four-serving dishes inspired by Tunisia, Morocco, Senegal and Jordan, with three Free and three Pro. Import this collection with `npm run import:recipes -- database/data/recipes/special-occasions.json`.
 
 GitHub invitations give repository access. Each teammate running a local backend needs a privately shared Atlas database credential and their current public IP on the Atlas access list. Use individual database users scoped to a development database. Copy `.env.example` to `.env`, fill in the Atlas credential and a separate `SESSION_SECRET`, then run `npm ci` and `npm run dev`. When a shared Wellora backend is hosted, classmates can browse through normal app accounts without Atlas access. [Atlas connection guide](https://www.mongodb.com/docs/atlas/driver-connection/)
 

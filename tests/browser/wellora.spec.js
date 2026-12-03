@@ -384,9 +384,20 @@ test("an isolated account can finish setup and use the main features", async ({
     const { recipes, pricedRecipeIds } = await (
       await page.request.get("/api/catalogue/recipes")
     ).json();
-    expect(recipes).toHaveLength(340);
+    expect(recipes).toHaveLength(346);
     expect(pricedRecipeIds).toContain("WEL-B-001");
     const collection = page.getByLabel("Recipe collection", { exact: true });
+    await collection.selectOption("occasions");
+    await expect(page.getByText("6 recipes", { exact: true })).toBeVisible();
+    const brik = page.getByRole("button", {
+      name: "View Tunisian Baked Potato and Egg Brik",
+      exact: true,
+    });
+    await brik.scrollIntoViewIfNeeded();
+    await expect(brik.locator("img.recipe-artwork")).not.toHaveJSProperty(
+      "naturalWidth",
+      0,
+    );
     await collection.selectOption("vegan");
     await expect(page.getByText("10 recipes", { exact: true })).toBeVisible();
     await expect(
@@ -437,11 +448,11 @@ test("an isolated account can finish setup and use the main features", async ({
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("free");
-    await expect(page.getByText("110 recipes", { exact: true })).toBeVisible();
+    await expect(page.getByText("113 recipes", { exact: true })).toBeVisible();
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("pro");
-    await expect(page.getByText("230 recipes", { exact: true })).toBeVisible();
+    await expect(page.getByText("233 recipes", { exact: true })).toBeVisible();
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("");
