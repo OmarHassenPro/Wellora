@@ -21,10 +21,29 @@ export default function Layout() {
   const location = useLocation();
   const mobileTrigger = useRef(null);
   const accountTrigger = useRef(null);
+  const header = useRef(null);
   useEffect(() => {
     setMobile(false);
     setMenu(false);
   }, [location.pathname]);
+  useEffect(() => {
+    if (!mobile) return;
+    const closeOutside = (event) => {
+      if (!header.current?.contains(event.target)) setMobile(false);
+    };
+    const desktop = window.matchMedia("(min-width: 901px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMobile(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, [mobile]);
   useEffect(() => {
     if (!mobile && !menu) return;
     const escape = (event) => {
@@ -63,7 +82,7 @@ export default function Layout() {
       >
         Skip to content
       </a>
-      <header className="site-header">
+      <header className="site-header" ref={header}>
         <div className="nav-inner">
           <Link to="/today" aria-label="Wellora home">
             <Brand />
@@ -188,6 +207,20 @@ export default function Layout() {
           </nav>
         )}
       </header>
+      {user.role !== "admin" && (
+        <nav
+          className="mobile-shortcuts"
+          aria-label="Daily shortcuts"
+          inert={mobile}
+        >
+          {nav.slice(0, 4).map(([to, label, icon]) => (
+            <NavLink key={to} to={to}>
+              <Icon name={icon} size={17} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+      )}
       {user.demo && (
         <div className="demo-strip">
           <span>

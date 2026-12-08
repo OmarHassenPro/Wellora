@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import {
@@ -10,11 +10,16 @@ import {
   PandaMessage,
 } from "../components/UI";
 import ThemeControl from "../components/ThemeControl";
-import { RecipeDetails } from "../components/RecipeDetails";
 import { featuredCouscous } from "../data/featuredCouscous";
 import { api, post } from "../lib/api";
 import { usernameHint, usernamePattern } from "../lib/username";
 import { termsVersion } from "../lib/terms";
+
+const RecipeDetails = lazy(() =>
+  import("../components/RecipeDetails").then((module) => ({
+    default: module.RecipeDetails,
+  })),
+);
 
 const toolkit = [
   {
@@ -521,6 +526,8 @@ export default function Auth() {
           >
             <img
               src="/editorial/couscous.webp"
+              srcSet="/editorial/couscous-480.webp 480w, /editorial/couscous-840.webp 840w, /editorial/couscous.webp 1402w"
+              sizes="(max-width: 640px) calc(100vw - 36px), (max-width: 1350px) 47vw, 650px"
               fetchPriority="high"
               width="1402"
               height="1122"
@@ -622,10 +629,22 @@ export default function Auth() {
         />
       )}
       {recipeOpen && (
-        <RecipeDetails
-          recipe={featuredRecipe}
-          onHide={() => setRecipeOpen(false)}
-        />
+        <Suspense
+          fallback={
+            <Dialog
+              show
+              title="Featured recipe"
+              onHide={() => setRecipeOpen(false)}
+            >
+              <p role="status">Opening recipe…</p>
+            </Dialog>
+          }
+        >
+          <RecipeDetails
+            recipe={featuredRecipe}
+            onHide={() => setRecipeOpen(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

@@ -1,14 +1,14 @@
 import { Routes, Route, Link, useLocation } from "react-router-dom";
-import { lazy, useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { useApp } from "./context/AppContext";
 import Layout from "./components/Layout";
 import Auth from "./pages/Auth";
-import Onboarding from "./pages/Onboarding";
-import { Brand, Empty, Icon } from "./components/UI";
+import { Brand, Empty, Icon, WorkingStatus } from "./components/UI";
 import ResetPassword from "./pages/ResetPassword";
 import Terms from "./pages/Terms";
 
 const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
 const Planner = lazy(() => import("./pages/Planner"));
 const Recipes = lazy(() => import("./pages/Recipes"));
 const Shopping = lazy(() => import("./pages/Shopping"));
@@ -58,7 +58,16 @@ export default function App() {
         <Route path="/" element={<Auth />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/terms" element={<Terms />} />
-        <Route path="/onboarding" element={<Onboarding />} />
+        <Route
+          path="/onboarding"
+          element={
+            <Suspense
+              fallback={<WorkingStatus>Opening profile setup…</WorkingStatus>}
+            >
+              <Onboarding />
+            </Suspense>
+          }
+        />
         <Route element={<Layout />}>
           <Route path="/today" element={<Dashboard />} />
           <Route path="/planner" element={<Planner />} />

@@ -1,12 +1,14 @@
 import { Link, NavLink, Outlet } from "react-router-dom";
+import { useState } from "react";
 import { useApp } from "../context/AppContext";
 import { Icon, Photo, Pill } from "./UI";
 
 export default function AccountLayout() {
   const { user, logout } = useApp();
+  const [detailsOpen, setDetailsOpen] = useState(false);
   return (
     <div className="settings-layout account-layout">
-      <aside className="panel settings-profile">
+      <aside className="panel settings-profile" data-details-open={detailsOpen}>
         <div className="settings-avatar">
           <Photo
             id={user.profile?.avatar}
@@ -18,18 +20,29 @@ export default function AccountLayout() {
         <h2>
           {user.firstName} {user.lastName}
         </h2>
-        <p className="muted">
-          @{user.username}
-          <br />
-          {user.email}
-        </p>
-        <Pill>
-          {user.demo
-            ? "Shared classroom account"
-            : user.role === "admin"
-              ? "Administrator"
-              : "Wellora member"}
-        </Pill>
+        <button
+          type="button"
+          className="account-details-toggle text-button"
+          aria-expanded={detailsOpen}
+          aria-controls="account-summary account-sign-out"
+          onClick={() => setDetailsOpen(!detailsOpen)}
+        >
+          {detailsOpen ? "Hide details" : "Account details"}
+        </button>
+        <div id="account-summary" className="account-summary">
+          <p className="muted">
+            @{user.username}
+            <br />
+            {user.email}
+          </p>
+          <Pill>
+            {user.demo
+              ? "Shared classroom account"
+              : user.role === "admin"
+                ? "Administrator"
+                : "Wellora member"}
+          </Pill>
+        </div>
         <nav className="settings-links" aria-label="Account settings">
           <NavLink to="/profile" end>
             <Icon name="users" size={17} />
@@ -51,7 +64,7 @@ export default function AccountLayout() {
             </Link>
           )}
         </nav>
-        <button className="btn-soft" onClick={logout}>
+        <button id="account-sign-out" className="btn-soft" onClick={logout}>
           <Icon name="logout" size={16} /> Sign out
         </button>
       </aside>

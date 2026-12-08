@@ -1343,3 +1343,101 @@ a.btn-primary.premium-button:hover {
   width: 100%;
   text-align: start;
 }
+
+.mobile-shortcuts, .account-details-toggle { display: none; }
+.account-dropdown { max-height: calc(100dvh - 5rem); overflow-y: auto; }
+html { scroll-padding-top: 5rem; }
+
+@media screen and (max-width: 900px) {
+  .mobile-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    padding: 4px clamp(8px, 3vw, 28px);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+  .mobile-shortcuts a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    border-radius: 10px;
+    color: var(--muted);
+    font-size: .8rem;
+    font-weight: 500;
+  }
+  .mobile-shortcuts a[aria-current] { background: var(--green-soft); color: var(--green-ink); }
+  .site-header .mobile-nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 14px 22px -16px #101a1740;
+  }
+  .site-header .mobile-nav a { min-height: 44px; }
+}
+@media screen and (max-width: 680px) {
+  .site-header .nav-tools :is(.icon-btn, .appearance-trigger, .avatar) {
+    width: 44px;
+    height: 44px;
+  }
+  .site-header .profile-menu { margin-inline-start: 2px; }
+  .demo-strip { row-gap: 2px; }
+  .demo-strip p { flex: 1 1 14rem; font-size: .75rem; }
+  .demo-strip > span { font-size: .62rem; }
+  .demo-strip a { display: inline-flex; min-height: 44px; align-items: center; }
+  .app-main .page-heading p { font-size: .875rem; }
+  :is(.app-main, .wellora-modal, .auth-reset) :is(input:not([type=checkbox],[type=radio],[type=range]), select, textarea) {
+    font-size: max(1rem, 16px);
+  }
+  .account-layout .settings-profile {
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .5rem;
+    padding: .875rem;
+    text-align: start;
+  }
+  .settings-profile .settings-avatar { grid-area: 1 / 1; width: 42px; height: 42px; margin: 0; font-size: 16px; }
+  .settings-profile h2 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
+  .settings-profile .account-details-toggle { display: inline-flex; align-items: center; min-height: 44px; font-size: .75rem; }
+  .settings-profile :is(.account-summary, #account-sign-out) { grid-column: 1 / -1; }
+  .settings-profile[data-details-open=false] :is(.account-summary, #account-sign-out) { display: none; }
+  .settings-profile .settings-links {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(55px, 1fr));
+    gap: 2px;
+    padding-top: .5rem;
+    margin: 0;
+  }
+  .settings-profile .settings-links a { flex-direction: column; justify-content: center; gap: .2rem; padding: .4rem .15rem; font-size: .75rem; }
+  .settings-profile .settings-links small { display: none; }
+  .settings-profile .settings-links a[aria-current] { background: var(--green-soft); color: var(--green-ink); }
+}
+@media screen and (max-width: 480px) {
+  .landing-hero { padding-block: 24px; gap: 20px; }
+  .hero-copy h1 { font-size: clamp(58px, 15vw, 72px); }
+  .hero-actions { display: grid; grid-template-columns: 1.35fr 1fr; }
+  .toolkit-grid { grid-template-columns: 1fr; }
+  .tool-card {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 16px;
+    align-items: start;
+    gap: 3px 12px;
+  }
+  .tool-card .tool-icon { grid-area: 1 / 1 / 3; margin: 0; width: 40px; height: 40px; }
+  .tool-card strong { grid-area: 1 / 2; font-size: .92rem; }
+  .tool-card .tool-description { grid-area: 2 / 2; margin: 0; font-size: .8rem; line-height: 1.5; }
+  .tool-card .tool-indicator { position: static; grid-area: 1 / 3; }
+  .mobile-shortcuts a { flex-direction: column; gap: 2px; font-size: .72rem; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .desktop-nav a, .account-dropdown a, .tool-card { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+  .tool-card:hover { background: var(--paper); border-color: var(--green-ink); }
+}
