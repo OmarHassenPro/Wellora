@@ -657,9 +657,11 @@ test("an isolated account can finish setup and use the main features", async ({
       .getByRole("button", { name: "Save plan and shopping list" })
       .click();
     await expect(dialog).toHaveCount(0, { timeout: 20_000 });
-    await expect(page.getByRole("status")).toContainText(
-      "Meal plan and shopping list saved.",
-    );
+    await expect(
+      page
+        .getByRole("status")
+        .filter({ hasText: "Meal plan and shopping list saved." }),
+    ).toBeVisible();
 
     await page.goto("/groceries");
     await page.getByLabel("Store", { exact: true }).selectOption("Monoprix");

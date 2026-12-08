@@ -190,6 +190,8 @@ In **Profile → Account data**, JSON is a free full copy with private photos en
 
 ## Tests and verification
 
+The [expansion report](docs/expansion-progress.md) records the published catalogue audit, planner checks, release commits and presentation walkthrough.
+
 Run these commands from the repository root. The integration suite creates and drops a uniquely named database using `WELLORA_TEST_MONGODB_URI` if provided, or the configured Atlas cluster. The database user needs rights to create and drop that temporary database. The browser suite creates a temporary member and deletes it afterward. For the browser suite, run the app with the catalogues, current retailer prices, and the John Smith demo seed loaded.
 
 ```powershell

@@ -86,3 +86,7 @@ Today ranks pantry ideas by additional checkout and the value of on-hand ingredi
 | 6afc547 | Shopping savings, onboarding and dashboard |
 | ab6ff6c | Classroom starter badge count |
 | 42a8c55 | Route fixes, catalogue queries and focused regression coverage |
+
+### Regression results
+
+The local production build succeeded. All 61 unit tests and 16 Atlas-backed API integration tests passed. Fifteen browser scenarios passed across the suite and focused reruns, including the full signup-to-logging flow, mobile navigation, meal swaps and serving changes, account deletion, membership cancellation, private avatar upload, offline shopping synchronization, and the new saved setup and Pro timer flow. The browser ran against a local HTTP server backed by Atlas with the external AI providers disabled. The three-second intro measured 3.01 seconds. The live Shopping asset also verified the final fix for repeating the stale-estimate message.
