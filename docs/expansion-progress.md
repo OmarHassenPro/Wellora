@@ -22,6 +22,8 @@ Recipe pricing distinguishes how much the ingredients used are worth, the amount
 
 Shopping shows the weekly budget, remaining estimate, actual spend and full checkout in a two-by-two grid on phones. The usage indicator distinguishes an incomplete estimate, a stale estimate, and within, near or over budget.
 
+Mobile keeps the existing Today, Meal plan, Recipes and Shopping shortcuts visible directly under the header while scrolling. The expanded navigation and dialogs retain their own layers.
+
 On December 8, direct catalogue tests used the same published recipe data and static prices for both versions. The earlier algorithm repeated all 21 recipe IDs between the first and second weeks in a Free balanced profile, an unrestricted balanced profile and a Monoprix-only vegetarian profile with pantry stock. The revised algorithm selected 21 different recipe IDs in week two and on immediate refresh for all three profiles. Each week had 21 unique recipes. The two balanced profiles were also run for four consecutive weeks, with 21 different IDs between each adjacent pair. The explicit allergy guard rejected generation with a 422 response. These checks used local scoring without provider calls.
 
 The classroom pantry migration added 28 batches to John Smith's three existing batches. The second run added zero. Run `npm run seed:classroom-pantry -- --dry-run` to inspect the planned additions and `npm run seed:classroom-pantry` to seed missing batches. Existing quantities are preserved.

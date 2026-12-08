@@ -1357,6 +1357,7 @@ a.btn-primary.premium-button:hover {
 html { scroll-padding-top: 5rem; }
 
 @media screen and (max-width: 900px) {
+  html { scroll-padding-top: 8rem; }
   .mobile-shortcuts {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1364,6 +1365,9 @@ html { scroll-padding-top: 5rem; }
     padding: 4px clamp(8px, 3vw, 28px);
     border-bottom: 1px solid var(--line);
     background: var(--surface);
+    position: sticky;
+    top: 73px;
+    z-index: 90;
   }
   .mobile-shortcuts a {
     display: flex;
@@ -1388,6 +1392,9 @@ html { scroll-padding-top: 5rem; }
     box-shadow: 0 14px 22px -16px #101a1740;
   }
   .site-header .mobile-nav a { min-height: 44px; }
+}
+@media screen and (max-width: 640px) {
+  .mobile-shortcuts { top: 61px; }
 }
 @media screen and (max-width: 680px) {
   .site-header .nav-tools :is(.icon-btn, .appearance-trigger, .avatar) {

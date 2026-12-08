@@ -13,6 +13,10 @@ test("daily shortcuts, account details and desktop navigation fit across screen 
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/today");
     const shortcuts = page.getByRole("navigation", { name: "Daily shortcuts" });
+    await page.locator("main h1").waitFor();
+    await page.evaluate(() => window.scrollTo(0, 380));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await expect(shortcuts).toBeInViewport();
     await shortcuts.getByRole("link", { name: "Recipes" }).click();
     await expect(shortcuts.locator('[aria-current="page"]')).toHaveText(
       "Recipes",
