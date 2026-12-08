@@ -132,13 +132,23 @@ export function productView(product, date) {
   };
 }
 
-export async function loadCatalogue() {
-  const records = await Recipe.find({ active: true })
-    .sort({ recipeId: 1 })
-    .lean();
-  const references = editionIngredientReferences(records);
-  const recipes = records.map((record) => recipeView(record, references));
-  return { recipes, foods: catalogueFoods(recipes) };
+let ongoingCatalogue;
+export function loadCatalogue() {
+  if (!ongoingCatalogue) {
+    ongoingCatalogue = Recipe.find({ active: true })
+      .select("recipeId raw contentVersion reviewStatus adaptations")
+      .sort({ recipeId: 1 })
+      .lean()
+      .then((records) => {
+        const references = editionIngredientReferences(records);
+        const recipes = records.map((record) => recipeView(record, references));
+        return { recipes, foods: catalogueFoods(recipes) };
+      })
+      .finally(() => {
+        ongoingCatalogue = null;
+      });
+  }
+  return ongoingCatalogue;
 }
 
 export async function findRecipe(recipeId) {

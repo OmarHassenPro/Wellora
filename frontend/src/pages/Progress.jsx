@@ -92,6 +92,7 @@ export default function Progress() {
     return (
       <>
         <PageHeading title="Progress" />
+        <ProgressCollection progression={user.progression} />
         <Empty
           title="Finish setup to record check-ins"
           text="Add your starting weight, goal and check-in frequency."

@@ -98,7 +98,10 @@ export function createApp({ isInitialized = () => true } = {}) {
   );
   const dist = fileURLToPath(new URL("../frontend/dist/", import.meta.url));
   if (existsSync(dist)) {
-    app.use(express.static(dist));
+    app.use(express.static(dist, { redirect: false, index: false }));
+    app.get(/\.(?:avif|webp|png|jpe?g|svg|css|js|woff2?)$/i, (_req, res) =>
+      res.sendStatus(404),
+    );
     app.get("/{*path}", (_req, res) =>
       res.sendFile(resolve(dist, "index.html")),
     );

@@ -74,7 +74,11 @@ export async function availablePrices(date = today()) {
   const products = await Product.find({
     sourceId: { $in: ids },
     active: true,
-  }).lean();
+  })
+    .select(
+      "sourceId name store displayOverride.name priceOverride observedPrice referencePrice price raw.confidence raw.sold_by_weight",
+    )
+    .lean();
   const byId = new Map(products.map((product) => [product.sourceId, product]));
   return new Map(
     links.map((link, index) => [
@@ -97,7 +101,11 @@ export async function repriceSavedProducts(list, allergies = []) {
   const date = today();
   const products = allergies.length
     ? []
-    : await Product.find({ sourceId: { $in: ids }, active: true }).lean();
+    : await Product.find({ sourceId: { $in: ids }, active: true })
+        .select(
+          "sourceId name store displayOverride.name priceOverride observedPrice referencePrice price raw.confidence raw.sold_by_weight",
+        )
+        .lean();
   const options = new Map(
     products.flatMap((product) => {
       const price = usableProductPrice(product, date);
