@@ -28,6 +28,12 @@ On December 8, direct catalogue tests used the same published recipe data and st
 
 The classroom pantry migration added 28 batches to John Smith's three existing batches. The second run added zero. Run `npm run seed:classroom-pantry -- --dry-run` to inspect the planned additions and `npm run seed:classroom-pantry` to seed missing batches. Existing quantities are preserved.
 
+## International recipe release
+
+The international collection adds 154 individually authored recipes with measured ingredients, methods, nutrition estimates, country context, and dedicated illustrative food photography. Each recipe uses ingredient and package measurements already present in the Atlas grocery catalogue. The Free selection adds 37 stable IDs, and the other 117 are Premium.
+
+Run `node database/scripts/prepare-international-recipes.js --write --target` against the populated team catalogue to regenerate the import from `international-expansion.psv`. The compiler checks for name collisions, valid nutrition references, a complete package quote, artwork, and the collection size. It does not write to MongoDB. Install the released site assets before importing with `npm run import:recipes -- database/data/recipes/international-expansion.json`, then run `npm run audit:catalogue -- --target`. New flags use the same [Flagpedia public-domain source](https://flagpedia.net/download) as the existing collection.
+
 ## Remaining expansion phases
 
-The recipe expansion to 500 with corresponding artwork, deeper shopping workflow improvements and cheaper ingredient substitutions, Premium customization and immersive cooking, onboarding and dashboard refinements, achievements, the Wellora Tree and final full-production regression checks are pending.
+Deeper shopping workflow improvements and cheaper ingredient substitutions, Premium customization and immersive cooking, onboarding and dashboard refinements, achievements, the Wellora Tree and final full-production regression checks are pending.
