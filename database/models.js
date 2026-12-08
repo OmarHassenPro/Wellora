@@ -111,6 +111,7 @@ export const User = model("User", {
     currency: String,
   }, { _id: false }),
   credentialVersion: { type: Number, default: 0 },
+  passwordVersion: { type: Number, default: 0 },
   resetDigest: { type: String, select: false },
   resetExpiry: { type: Date, select: false },
 });
@@ -147,6 +148,8 @@ export const Session = model("Session", {
   digest: { type: String, unique: true, required: true },
   credentialVersion: { type: Number, required: true },
   expires: { type: Date, expires: 0, required: true },
+  device: String,
+  location: String,
 });
 
 export const Store = model("Store", {

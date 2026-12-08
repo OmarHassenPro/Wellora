@@ -242,11 +242,20 @@ export function AppProvider({ children }) {
         mutate,
         logout,
         changePassword: (credentials) =>
+          enqueue(() => post("/auth/change-password", credentials)),
+        revokeSession: (request) =>
           enqueue(async () => {
-            await post("/auth/change-password", credentials);
-            generation.current++;
-            adopt(null);
-            notify("Password changed. Sign in with your new password.");
+            const result = await post("/auth/sessions/revoke", request);
+            if (!result) {
+              generation.current++;
+              adopt(null);
+              notify(
+                request.sessionId
+                  ? "Signed out of this session."
+                  : "Signed out of all sessions.",
+              );
+            }
+            return result;
           }),
         register: (values) => authenticate("/auth/register", values),
         login: (values) => authenticate("/auth/login", values),

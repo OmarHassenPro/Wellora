@@ -21,6 +21,7 @@ import { periodKey, today } from "../frontend/src/lib/core.js";
 import { usernameHint, usernamePattern } from "../frontend/src/lib/username.js";
 import { termsVersion } from "../frontend/src/lib/terms.js";
 import { usernameChangePriceCents } from "../frontend/src/data/plans.js";
+import { signInDetails } from "./session-device.js";
 
 const scrypt = promisify(derive);
 const cookie = "wellora_session";
@@ -36,6 +37,46 @@ const day = 86_400_000;
 const newToken = () => randomBytes(32).toString("base64url");
 const digest = (token) =>
   createHmac("sha256", config.secret).update(token).digest("hex");
+const sessionGrantLifetime = 5 * 60_000;
+const passwordVersionFilter = (version) => version || { $in: [0, null] };
+function sessionGrantSignature(req, scope, expiry, version) {
+  return createHmac("sha256", config.secret)
+    .update(
+      JSON.stringify([
+        "session-management",
+        req.sessionId,
+        req.user.credentialVersion,
+        version,
+        scope,
+        expiry,
+      ]),
+    )
+    .digest("base64url");
+}
+
+function issueSessionGrant(req, scope, version = req.user.passwordVersion) {
+  const expiry = String(Date.now() + sessionGrantLifetime);
+  return `${scope}.${expiry}.${sessionGrantSignature(req, scope, expiry, version)}`;
+}
+
+function checkSessionGrant(req, grant, signOutAll) {
+  const [scope, expiry, signature] = grant.split(".");
+  if (
+    +expiry <= Date.now() ||
+    (scope !== "manage" && !signOutAll) ||
+    !timingSafeEqual(
+      Buffer.from(
+        sessionGrantSignature(req, scope, expiry, req.user.passwordVersion),
+      ),
+      Buffer.from(signature),
+    )
+  )
+    throw new HttpError(
+      403,
+      "Confirm your password again to manage sessions.",
+      { code: "SESSION_PASSWORD_REQUIRED" },
+    );
+}
 const email = z.string().trim().toLowerCase().pipe(z.email().max(254));
 const username = z
   .string()
@@ -193,14 +234,26 @@ export function requireAdmin(req, _res, next) {
 async function signIn(req, res, user, remember) {
   const token = newToken();
   const maxAge = remember ? 30 * day : day;
-  const previous = req.cookies[cookie];
-  if (previous) await Session.deleteOne({ digest: digest(previous) });
-  await Session.create({
+  const session = await Session.create({
     owner: user._id,
     digest: digest(token),
     expires: new Date(Date.now() + maxAge),
     credentialVersion: user.credentialVersion,
+    ...(user.demo ? {} : await signInDetails(req)),
   });
+  if (
+    !(await User.exists({
+      _id: user._id,
+      status: "active",
+      credentialVersion: user.credentialVersion,
+      passwordVersion: passwordVersionFilter(user.passwordVersion),
+    }))
+  ) {
+    await Session.deleteOne({ _id: session._id });
+    throw new HttpError(401, "Your account changed. Sign in again.");
+  }
+  const previous = req.cookies[cookie];
+  if (previous) await Session.deleteOne({ digest: digest(previous) });
   res.cookie(cookie, token, {
     ...cookieOptions(),
     ...(remember ? { maxAge } : {}),
@@ -342,6 +395,109 @@ const credentialLimit = rateLimit({
   message: { error: "Too many account changes. Try again later." },
 });
 
+function requirePersonalSession(req, _res, next) {
+  if (req.user.demo)
+    throw new HttpError(
+      403,
+      "Session management is available on personal accounts.",
+    );
+  next();
+}
+
+function activeSessions(user) {
+  return {
+    owner: user._id,
+    credentialVersion: user.credentialVersion,
+    expires: { $gt: new Date() },
+  };
+}
+
+async function listSessions(req) {
+  const sessions = await Session.find(activeSessions(req.user))
+    .select("createdAt device location")
+    .sort({ _id: -1 })
+    .lean();
+  return sessions.map((session) => ({
+    id: session._id.toString(),
+    signedInAt: session.createdAt ?? session._id.getTimestamp(),
+    current: req.sessionId.equals(session._id),
+    device: session.device ?? null,
+    location: session.location ?? null,
+  }));
+}
+
+authRouter.post(
+  "/sessions",
+  requireUser,
+  requirePersonalSession,
+  credentialLimit,
+  async (req, res) => {
+    const { password: value } = parse(
+      z.object({ password: z.string().min(1).max(128) }),
+      req.body,
+    );
+    const user = await User.findOne({
+      _id: req.user._id,
+      credentialVersion: req.user.credentialVersion,
+      passwordVersion: passwordVersionFilter(req.user.passwordVersion),
+      status: "active",
+    }).select("+passwordHash");
+    if (!user || !(await passwordMatches(value, user.passwordHash)))
+      throw new HttpError(400, "Your password could not be verified.");
+    res.json({
+      sessions: await listSessions(req),
+      grant: issueSessionGrant(req, "manage"),
+    });
+  },
+);
+
+authRouter.post(
+  "/sessions/revoke",
+  requireUser,
+  requirePersonalSession,
+  async (req, res) => {
+    const { grant, sessionId } = parse(
+      z.object({
+        grant: z.string().regex(/^(manage|sign-out-all)\.\d{13}\.[\w-]{43}$/),
+        sessionId: z
+          .string()
+          .regex(/^[a-f0-9]{24}$/i)
+          .optional(),
+      }),
+      req.body,
+    );
+    checkSessionGrant(req, grant, !sessionId);
+    const user = req.user;
+    if (sessionId) {
+      await Session.deleteOne({ ...activeSessions(user), _id: sessionId });
+      if (req.sessionId.equals(sessionId))
+        return clearSessionCookie(res).sendStatus(204);
+      return res.json({ sessions: await listSessions(req) });
+    }
+
+    const updated = await User.updateOne(
+      {
+        _id: user._id,
+        status: "active",
+        credentialVersion: user.credentialVersion,
+        passwordVersion: passwordVersionFilter(user.passwordVersion),
+      },
+      { $inc: { credentialVersion: 1 } },
+    );
+    if (!updated.modifiedCount)
+      throw new HttpError(
+        403,
+        "Confirm your password again to manage sessions.",
+        { code: "SESSION_PASSWORD_REQUIRED" },
+      );
+    await Session.deleteMany({
+      owner: user._id,
+      credentialVersion: { $lte: user.credentialVersion },
+    }).catch(() => console.error("Could not remove revoked sessions."));
+    return clearSessionCookie(res).sendStatus(204);
+  },
+);
+
 authRouter.post("/change-username", requireUser, credentialLimit, async (req, res) => {
   const input = parse(
     z.object({ username, confirmPurchase: z.boolean().optional() }),
@@ -398,37 +554,51 @@ authRouter.post("/change-username", requireUser, credentialLimit, async (req, re
   res.json({ user: await memberState(updated) });
 });
 
-authRouter.post("/change-password", requireUser, credentialLimit, async (req, res) => {
-  if (req.user.demo)
-    throw new HttpError(403, "The shared demo sign-in details are fixed.");
-  const input = parse(
-    z.object({ currentPassword: z.string().min(1).max(128), newPassword: password }),
-    req.body,
-  );
-  const identity = {
-    _id: req.user._id,
-    status: "active",
-    credentialVersion: req.user.credentialVersion,
-  };
-  const user = await User.findOne(identity).select("+passwordHash");
-  if (!user) throw new HttpError(401, "Sign in again to change your password.");
-  if (!(await passwordMatches(input.currentPassword, user.passwordHash)))
-    throw new HttpError(400, "Your current password is incorrect.");
-  if (input.currentPassword === input.newPassword)
-    throw new HttpError(400, "Choose a new password you haven’t just used.");
-  const updated = await User.updateOne(identity, {
-    $set: { passwordHash: await hashPassword(input.newPassword) },
-    $unset: { resetDigest: "", resetExpiry: "" },
-    $inc: { credentialVersion: 1 },
-  });
-  if (!updated.modifiedCount)
-    throw new HttpError(401, "Sign in again to change your password.");
-  await Session.deleteMany({
-    owner: user._id,
-    credentialVersion: { $lte: user.credentialVersion },
-  }).catch(() => console.error("Could not remove expired credential sessions."));
-  return clearSessionCookie(res).sendStatus(204);
-});
+authRouter.post(
+  "/change-password",
+  requireUser,
+  credentialLimit,
+  async (req, res) => {
+    if (req.user.demo)
+      throw new HttpError(403, "The shared demo sign-in details are fixed.");
+    const input = parse(
+      z.object({
+        currentPassword: z.string().min(1).max(128),
+        newPassword: password,
+      }),
+      req.body,
+    );
+    const identity = {
+      _id: req.user._id,
+      status: "active",
+      credentialVersion: req.user.credentialVersion,
+    };
+    const user = await User.findOne(identity).select("+passwordHash");
+    if (!user)
+      throw new HttpError(401, "Sign in again to change your password.");
+    if (!(await passwordMatches(input.currentPassword, user.passwordHash)))
+      throw new HttpError(400, "Your current password is incorrect.");
+    if (input.currentPassword === input.newPassword)
+      throw new HttpError(400, "Choose a new password you haven’t just used.");
+    const updated = await User.updateOne(
+      { ...identity, passwordHash: user.passwordHash },
+      {
+        $set: { passwordHash: await hashPassword(input.newPassword) },
+        $unset: { resetDigest: "", resetExpiry: "" },
+        $inc: { passwordVersion: 1 },
+      },
+    );
+    if (!updated.modifiedCount)
+      throw new HttpError(401, "Sign in again to change your password.");
+    return res.json({
+      signOutGrant: issueSessionGrant(
+        req,
+        "sign-out-all",
+        user.passwordVersion + 1,
+      ),
+    });
+  },
+);
 
 authRouter.post("/terms", requireUser, async (req, res) => {
   parse(z.object({ termsVersion: z.literal(termsVersion) }), req.body);

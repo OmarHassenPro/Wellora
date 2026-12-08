@@ -121,8 +121,10 @@ test("personal members can rename once for free, use checkout or Pro, and change
     assert.equal((await updatePassword("wrong-password", "new-test-password")).status, 400);
     assert.equal((await updatePassword(input.password, input.password)).status, 400);
     const updated = await updatePassword(input.password, "new-test-password");
-    assert.equal(updated.status, 204);
-    assert.match(updated.cookie, /wellora_session=;/);
+    assert.equal(updated.status, 200);
+    const revoked = await request("/auth/sessions/revoke", { grant: updated.data.signOutGrant }, cookie);
+    assert.equal(revoked.status, 204);
+    assert.match(revoked.cookie, /wellora_session=;/);
     for (const session of sessions)
       assert.equal((await request("/auth/session", undefined, session)).status, 401);
     assert.equal(await Session.countDocuments({ owner: user._id }), 0);
@@ -130,6 +132,62 @@ test("personal members can rename once for free, use checkout or Pro, and change
     if (previousBillingMode === undefined) delete process.env.BILLING_ALLOW_SIMULATION;
     else process.env.BILLING_ALLOW_SIMULATION = previousBillingMode;
   }
+});
+
+test("sign-in sessions require a fresh password and support targeted and all-device sign-out", async () => {
+  const account = { ...input, username: "session-review", email: "review@example.com" };
+  const registration = await request("/auth/register", account, undefined, {
+    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 Edg/132.0.0.0",
+  });
+  assert.equal(registration.status, 200);
+  const { cookie } = registration;
+  const second = await request("/auth/login", { identifier: account.username, password: account.password }, undefined, {
+    "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+  });
+  assert.equal(second.status, 200);
+
+  const review = (password, session = cookie) =>
+    request("/auth/sessions", { password }, session);
+  const revoke = (grant, sessionId, session = cookie) =>
+    request("/auth/sessions/revoke", { grant, sessionId }, session);
+  assert.equal((await review(account.password, "")).status, 401);
+  assert.equal((await review(undefined)).status, 400);
+  assert.equal((await review("incorrect")).status, 400);
+  const before = (await review(account.password)).data;
+  assert.equal(before.sessions.length, 2);
+  assert.equal(before.sessions.filter((entry) => entry.current).length, 1);
+  const current = before.sessions.find((entry) => entry.current);
+  const other = before.sessions.find((entry) => !entry.current);
+  assert.match(current.device, /Edge.*Windows/i);
+  assert.match(other.device, /Safari.*iOS/i);
+  assert.equal(current.location, "Local network");
+  assert.ok(Date.parse(current.signedInAt));
+  assert.deepEqual(Object.keys(current).sort(), ["current", "device", "id", "location", "signedInAt"]);
+  assert.equal((await revoke(before.grant, current.id, second.cookie)).status, 403);
+
+  const nextPassword = "different-session-password";
+  const changed = await request("/auth/change-password", {
+    currentPassword: account.password,
+    newPassword: nextPassword,
+  }, cookie);
+  assert.equal(changed.status, 200);
+  assert.equal(changed.cookie, null);
+  assert.equal((await request("/auth/session", undefined, second.cookie)).status, 200);
+  assert.equal((await review(account.password)).status, 400);
+  assert.equal((await revoke(before.grant, other.id)).status, 403);
+  assert.equal((await revoke(changed.data.signOutGrant, other.id)).status, 403);
+  const after = (await review(nextPassword)).data;
+  const revoked = await revoke(after.grant, other.id);
+  assert.equal(revoked.status, 200);
+  assert.deepEqual(revoked.data.sessions, [current]);
+  assert.equal((await request("/auth/session", undefined, second.cookie)).status, 401);
+  assert.equal((await request("/auth/session", undefined, cookie)).status, 200);
+
+  const newest = await request("/auth/login", { identifier: account.email, password: nextPassword });
+  assert.equal(newest.status, 200);
+  assert.equal((await revoke(changed.data.signOutGrant)).status, 204);
+  for (const session of [cookie, newest.cookie])
+    assert.equal((await request("/auth/session", undefined, session)).status, 401);
 });
 
 test("auth checks adult consent, case-insensitive identity, session privacy and expiration flags", async () => {

@@ -2374,6 +2374,42 @@ em {
 .settings-content form > .btn-primary {
   margin-top: 20px;
 }
+.session-open {
+  margin-top: 18px;
+}
+.session-actions,
+.session-list {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0 0;
+}
+.session-list {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 12px;
+}
+.session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px;
+}
+.session-row p {
+  margin: 4px 0 0;
+}
+.session-row time {
+  color: var(--muted);
+  font-size: 0.85em;
+}
+.session-current {
+  color: var(--green);
+  margin-inline-start: 9px;
+  font-size: 0.8em;
+}
 .theme-options {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

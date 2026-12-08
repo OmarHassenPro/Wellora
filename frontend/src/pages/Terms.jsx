@@ -35,6 +35,13 @@ export default function Terms() {
         records. A configured email service receives your address and recovery
         message when you request password recovery.
       </p>
+      <p>
+        For personal accounts, we record the browser and operating system,
+        sign-in time and approximate location for each active session. We look
+        up the location from the network address on our server and save the
+        resulting city or country with the session. The sign-in list requires
+        your password. Its entries expire with the sessions they describe.
+      </p>
 
       <h2>AI features</h2>
       <p>

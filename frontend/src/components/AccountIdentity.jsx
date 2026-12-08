@@ -3,6 +3,7 @@ import { useApp } from "../context/AppContext";
 import { usernameChangePriceCents } from "../data/plans";
 import { usernameHint, usernamePattern } from "../lib/username";
 import { Dialog, Field } from "./UI";
+import SignInSessions from "./SignInSessions";
 
 const renamePrice = `$${(usernameChangePriceCents / 100).toFixed(2)} USD`;
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
@@ -16,6 +17,7 @@ export default function AccountIdentity() {
   const [username, setUsername] = useState("");
   const [usernameError, setUsernameError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [passwordGrant, setPasswordGrant] = useState(null);
   const [busy, setBusy] = useState("");
   const [confirmPurchase, setConfirmPurchase] = useState(false);
   const { priceCents, nextFreeAt } = user.usernameChange ?? {};
@@ -60,7 +62,8 @@ export default function AccountIdentity() {
     event.preventDefault();
     if (busy) return;
     setPasswordError("");
-    const values = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const values = new FormData(form);
     const newPassword = values.get("newPassword");
     if (newPassword !== values.get("confirmPassword")) {
       setPasswordError("The new passwords don’t match.");
@@ -68,10 +71,12 @@ export default function AccountIdentity() {
     }
     setBusy("password");
     try {
-      await changePassword({
+      const { signOutGrant } = await changePassword({
         currentPassword: values.get("currentPassword"),
         newPassword,
       });
+      form.reset();
+      setPasswordGrant(signOutGrant);
     } catch (error) {
       setPasswordError(error.message);
     } finally {
@@ -144,7 +149,8 @@ export default function AccountIdentity() {
             <summary>Change password</summary>
             <form onSubmit={savePassword}>
               <p className="form-hint">
-                Changing your password signs you out on every device.
+                After updating your password, you can choose which sessions to
+                end.
               </p>
               <Field
                 id="current-password"
@@ -187,6 +193,10 @@ export default function AccountIdentity() {
               </button>
             </form>
           </details>
+          <SignInSessions
+            passwordGrant={passwordGrant}
+            dismissPasswordChange={() => setPasswordGrant(null)}
+          />
           <Dialog
             show={openPurchase}
             title="Confirm username change"
