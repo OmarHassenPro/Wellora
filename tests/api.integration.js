@@ -1239,6 +1239,7 @@ test("password recovery sends a one-time link and revokes existing sessions", as
   await new Promise((resolve) => smtp.listen(0, "127.0.0.1", resolve));
   const env = {
     SMTP_HOST: "127.0.0.1",
+    BREVO_API_KEY: "",
     SMTP_PORT: String(smtp.address().port),
     RESET_FROM: "test@example.com",
     SMTP_SECURE: "false",

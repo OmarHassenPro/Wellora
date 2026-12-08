@@ -7,7 +7,7 @@ import {
 import { promisify } from "node:util";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
-import nodemailer from "nodemailer";
+import { resetMailer } from "./reset-mail.js";
 import { z } from "zod";
 import { config } from "./config.js";
 import { HttpError, parse } from "./http.js";
@@ -259,36 +259,6 @@ async function signIn(req, res, user, remember) {
     ...(remember ? { maxAge } : {}),
   });
   return res.json({ user: await memberState(user) });
-}
-
-function resetMailer() {
-  const {
-    SMTP_HOST,
-    SMTP_PORT,
-    SMTP_SECURE,
-    SMTP_USER,
-    SMTP_PASSWORD,
-    RESET_FROM,
-  } = process.env;
-  if (
-    !SMTP_HOST ||
-    !RESET_FROM ||
-    Boolean(SMTP_USER) !== Boolean(SMTP_PASSWORD)
-  )
-    return null;
-  const transport = nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: Number(SMTP_PORT || 587),
-    secure: SMTP_SECURE === "true",
-    requireTLS:
-      SMTP_SECURE !== "true" &&
-      !["localhost", "127.0.0.1", "::1"].includes(SMTP_HOST),
-    ...(SMTP_USER ? { auth: { user: SMTP_USER, pass: SMTP_PASSWORD } } : {}),
-    connectionTimeout: 5000,
-    greetingTimeout: 5000,
-    socketTimeout: 8000,
-  });
-  return { transport, from: RESET_FROM };
 }
 
 export const authRouter = Router();
@@ -622,11 +592,11 @@ authRouter.post("/logout", async (req, res) => {
 
 authRouter.post("/forgot-password", recoveryLimit, async (req, res) => {
   const { email: address } = parse(z.object({ email }), req.body);
-  const mailer = resetMailer();
-  if (!mailer)
+  const sendReset = resetMailer();
+  if (!sendReset)
     throw new HttpError(
       503,
-      "Password reset email is unavailable in this setup.",
+      "We can’t send recovery email right now. Please try again later.",
     );
   const token = newToken();
   const now = new Date();
@@ -650,38 +620,37 @@ authRouter.post("/forgot-password", recoveryLimit, async (req, res) => {
   if (user) {
     const url = new URL(config.resetUrl);
     url.hash = new URLSearchParams({ token }).toString();
-    void mailer.transport
-      .sendMail({
-        from: mailer.from,
-        to: address,
-        subject: "Reset your Wellora password",
-        text: [
-          "A password reset was requested for your Wellora account.",
-          "",
-          `Open the reset link: ${url.href}`,
-          "",
-          "Or copy this recovery code into the Reset your password page:",
-          token,
-          "",
-          "The link and code expire in 30 minutes and can only be used once.",
-          "If you did not request a reset, you can ignore this email.",
-        ].join("\n"),
-      })
-      .catch(async () => {
-        console.error("Wellora password reset email delivery failed.");
-        await User.updateOne(
-          { _id: user._id, resetDigest: digest(token) },
-          { $unset: { resetDigest: "", resetExpiry: "" } },
-        ).catch(() =>
-          console.error("Could not clear the undelivered reset request."),
-        );
-      });
-  }
-  return res
-    .status(202)
-    .json({
-      message: "If an account can receive recovery email at that address, check its inbox and spam folder for a reset link and one-time code.",
+    void sendReset({
+      to: address,
+      subject: "Reset your Wellora password",
+      text: [
+        "A password reset was requested for your Wellora account.",
+        "",
+        `Open the reset link: ${url.href}`,
+        "",
+        "Or copy this recovery code into the Reset your password page:",
+        token,
+        "",
+        "The link and code expire in 30 minutes and can only be used once.",
+        "If you did not request a reset, you can ignore this email.",
+      ].join("\n"),
+    }).catch(async (error) => {
+      console.error(
+        "Wellora password reset email delivery failed.",
+        error.code || error.name,
+      );
+      await User.updateOne(
+        { _id: user._id, resetDigest: digest(token) },
+        { $unset: { resetDigest: "", resetExpiry: "" } },
+      ).catch(() =>
+        console.error("Could not clear the undelivered reset request."),
+      );
     });
+  }
+  return res.status(202).json({
+    message:
+      "If an account can receive recovery email at that address, check its inbox and spam folder for a reset link and one-time code.",
+  });
 });
 
 authRouter.post("/reset-password", recoveryLimit, async (req, res) => {
