@@ -33,6 +33,24 @@ test("achievement catalogue, tree stages and classroom collection have stable di
   );
   assert.deepEqual(unchanged.current.awards, demo.current.awards);
   assert.equal(unchanged.persisted, null);
+  const preexistingPro = progressionFor(
+    {},
+    { demo: true, subscription: { startedAt: date } },
+    date,
+  );
+  assert.equal(preexistingPro.current.awards.length, 16);
+  assert.ok(
+    preexistingPro.current.awards.some(({ id }) => id === "going-premium"),
+  );
+  const laterUpgrade = progressionFor(
+    { progression: demo.persisted },
+    {
+      demo: true,
+      subscription: { startedAt: "2026-12-10" },
+    },
+    "2026-12-10",
+  );
+  assert.equal(laterUpgrade.current.awards.length, 17);
 });
 
 test("repeat entries, zeros, future records and unverified prices do not inflate progression", () => {

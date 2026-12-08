@@ -26,6 +26,7 @@ const demoAwards = [
   "checkins-1",
   "balanced-1",
 ];
+const optionalDemoAward = "balanced-1";
 
 export function assessProgress(journal, user, date = today()) {
   const logs = dayRows(journal.logs ?? [], date);
@@ -109,22 +110,45 @@ export function progressionFor(journal, user, date = today()) {
     ({ metric, target }) => metrics[metric] >= target,
   );
   const seeded = user.demo && !stored.demoSeeded;
+  const premiumDate = user.subscription?.startedAt
+    ? new Date(user.subscription.startedAt).toISOString().slice(0, 10)
+    : null;
+  const previous = stored.awards ?? [];
+  const latestSeedDate = previous.find(
+    ({ id }) => id === optionalDemoAward,
+  )?.date;
+  const enrolledBeforeSeeding =
+    user.demo &&
+    stored.version === 1 &&
+    latestSeedDate &&
+    previous.length === demoAwards.length + 1 &&
+    previous.every(
+      ({ id }) => demoAwards.includes(id) || id === "going-premium",
+    ) &&
+    previous.some(
+      ({ id, date: earned }) =>
+        id === "going-premium" && earned <= addDays(latestSeedDate, 1),
+    );
+  const usePremiumInSample = (seeded && premiumDate) || enrolledBeforeSeeding;
   const awards = seeded
-    ? demoAwards.map((id, index) => ({
-        id,
-        date: addDays(date, index - demoAwards.length),
-      }))
-    : [...(stored.awards ?? [])];
+    ? demoAwards
+        .filter((id) => !usePremiumInSample || id !== optionalDemoAward)
+        .map((id, index) => ({
+          id,
+          date: addDays(date, index - demoAwards.length),
+        }))
+    : previous.filter(
+        ({ id }) => !enrolledBeforeSeeding || id !== optionalDemoAward,
+      );
   const known = new Set(awards.map(({ id }) => id));
   const demoBaseline = seeded
     ? eligible.filter(({ id }) => id !== "going-premium").map(({ id }) => id)
-    : (stored.demoBaseline ?? []);
+    : [...(stored.demoBaseline ?? [])];
+  if (usePremiumInSample && !demoBaseline.includes(optionalDemoAward))
+    demoBaseline.push(optionalDemoAward);
   for (const entry of eligible) {
     if (!known.has(entry.id) && !demoBaseline.includes(entry.id)) {
-      const earned =
-        entry.metric === "premium"
-          ? new Date(user.subscription.startedAt).toISOString().slice(0, 10)
-          : date;
+      const earned = entry.metric === "premium" ? premiumDate : date;
       awards.push({ id: entry.id, date: earned });
     }
   }
