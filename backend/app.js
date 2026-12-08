@@ -29,6 +29,7 @@ export function createApp({ isInitialized = () => true } = {}) {
   if (!config.secret || config.secret.length < 32)
     throw new Error("Set SESSION_SECRET to at least 32 random characters.");
   const app = express();
+  if (process.env.RENDER === "true") app.set("trust proxy", 1);
   const databaseReady = () =>
     mongoose.connection.readyState === 1 && isInitialized();
   app.disable("x-powered-by");

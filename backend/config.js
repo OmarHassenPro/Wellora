@@ -14,14 +14,19 @@ if (existsSync(".env")) {
   }
 }
 
+const origin =
+  process.env.APP_ORIGIN ||
+  process.env.RENDER_EXTERNAL_URL ||
+  "http://localhost:5173";
+
 export const config = {
   production: process.env.NODE_ENV === "production",
   database: process.env.MONGODB_URI?.trim(),
   host: process.env.HOST || "127.0.0.1",
   port: Number(process.env.PORT || 5000),
-  origin: process.env.APP_ORIGIN || "http://localhost:5173",
+  origin,
   secret: process.env.SESSION_SECRET,
-  resetUrl: process.env.RESET_URL || "http://localhost:5173/reset-password",
+  resetUrl: process.env.RESET_URL || `${origin}/reset-password`,
 };
 
 export function requireAtlasDatabase(uri = config.database) {
