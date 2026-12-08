@@ -1,12 +1,24 @@
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  lazy,
+  Suspense,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { api, post } from "../lib/api.js";
-import { ProgressCelebration } from "../components/ProgressCollection";
 import {
   clearOfflineShopping,
   offlineShoppingKey,
 } from "../lib/offlineShopping.js";
 
 const AppContext = createContext(null);
+const ProgressCelebration = lazy(() =>
+  import("../components/ProgressCollection").then((module) => ({
+    default: module.ProgressCelebration,
+  })),
+);
 const emptyCatalogue = {
   recipes: [],
   foods: [],
@@ -309,10 +321,12 @@ export function AppProvider({ children }) {
     >
       {children}
       {celebration && (
-        <ProgressCelebration
-          {...celebration}
-          onClose={() => setCelebration(null)}
-        />
+        <Suspense fallback={null}>
+          <ProgressCelebration
+            {...celebration}
+            onClose={() => setCelebration(null)}
+          />
+        </Suspense>
       )}
     </AppContext.Provider>
   );

@@ -2,7 +2,7 @@ import TargetEditor from "../components/TargetEditor";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { Brand, Icon } from "../components/UI";
+import { Brand, Icon, Panda } from "../components/UI";
 import { ProfileFields, initialProfile } from "../components/ProfileFields";
 import {
   validateProfile,
@@ -10,26 +10,48 @@ import {
   minimumDailyCalories,
   validateTargets,
 } from "../lib/core";
+import "./onboarding.css";
 const sections = [
   ["firstName", "lastName", "birthDate", "height", "weight", "sex"],
-  ["targetWeight", "targetDate"],
-  ["budget", "stores", "kitchenTools"],
-  ["stepGoal", "monthlyDay"],
+  ["targetWeight", "targetDate", "goal", "activity"],
+  [
+    "budget",
+    "stores",
+    "kitchenTools",
+    "diet",
+    "allergies",
+    "dislikes",
+    "storePolicy",
+  ],
+  [
+    "stepGoal",
+    "monthlyDay",
+    "checkinFrequency",
+    "checkinDay",
+    "professionalGuidance",
+  ],
 ];
+const stepIcons = ["users", "chart", "food", "activity", "check"];
+
 export default function Onboarding() {
   const [targetPending, setTargetPending] = useState(false);
-  const { user, completeOnboarding } = useApp();
-  const [step, setStep] = useState(0),
+  const { user, mutate, completeOnboarding, notify } = useApp();
+  const [step, setStep] = useState(user?.onboardingDraft?.step || 0),
     [profile, setProfile] = useState(() => ({
       ...initialProfile(user || {}),
       ...user?.profile,
+      ...user?.onboardingDraft?.profile,
     })),
-    [targets, setTargets] = useState({
-      calories: 2200,
-      protein: 138,
-      carbs: 248,
-      fat: 73,
-    }),
+    [targets, setTargets] = useState(() =>
+      user?.onboardingDraft?.step === 4
+        ? estimateTargets(user.onboardingDraft.profile)
+        : {
+            calories: 2200,
+            protein: 138,
+            carbs: 248,
+            fat: 73,
+          },
+    ),
     [errors, setErrors] = useState({}),
     [error, setError] = useState(""),
     [saving, setSaving] = useState(false);
@@ -69,9 +91,25 @@ export default function Onboarding() {
         );
       return;
     }
-    if (step === 3) setTargets(estimateTargets(profile));
     if (step < 4) {
-      setStep(step + 1);
+      setSaving(true);
+      try {
+        await mutate("/profile/setup-draft", {
+          step: step + 1,
+          profile: Object.fromEntries(
+            sections
+              .slice(0, step + 1)
+              .flat()
+              .map((key) => [key, profile[key]]),
+          ),
+        });
+        if (step === 3) setTargets(estimateTargets(profile));
+        setStep(step + 1);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setSaving(false);
+      }
       return;
     }
     if (!validateTargets(targets)) {
@@ -83,6 +121,7 @@ export default function Onboarding() {
     setSaving(true);
     try {
       await completeOnboarding(profile, targets);
+      notify("Your kitchen and daily targets are ready.");
     } catch (error) {
       setError(error.message);
     } finally {
@@ -116,7 +155,7 @@ export default function Onboarding() {
                 key={s}
               >
                 <span>
-                  {i < step ? <Icon name="check" size={16} /> : i + 1}
+                  <Icon name={i < step ? "check" : stepIcons[i]} size={16} />
                 </span>
                 {s}
               </li>
@@ -124,7 +163,17 @@ export default function Onboarding() {
           </ol>
         </aside>
         <section className="panel onboarding-form">
-          <div className="eyebrow">STEP {step + 1} OF 5</div>
+          <div className="onboard-step-top">
+            <div>
+              <span className="eyebrow">STEP {step + 1} OF 5</span>
+              <progress
+                max="5"
+                value={step + 1}
+                aria-label="Profile setup progress"
+              />
+            </div>
+            <Panda expression={step === 4 ? "happy" : "thinking"} size={38} />
+          </div>
           <h2 tabIndex={-1} ref={heading}>
             {headings[step]}
           </h2>
@@ -133,7 +182,7 @@ export default function Onboarding() {
               Review the estimates or enter targets from your clinician.
             </p>
           )}
-          <form onSubmit={next}>
+          <form key={step} className="onboard-step-body" onSubmit={next}>
             {step < 4 ? (
               <ProfileFields
                 section={step}
@@ -186,6 +235,7 @@ export default function Onboarding() {
                 <button
                   type="button"
                   className="btn-soft"
+                  disabled={saving}
                   onClick={() => {
                     setStep(step - 1);
                     setErrors({});

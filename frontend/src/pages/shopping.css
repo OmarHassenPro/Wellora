@@ -163,3 +163,25 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+.basket-savings {
+  display: grid;
+  gap: 0.65rem;
+  list-style: none;
+  padding: 0;
+}
+.basket-savings li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+.basket-savings li p {
+  margin: 0.32rem 0;
+}
+.basket-savings li small {
+  color: var(--muted);
+}

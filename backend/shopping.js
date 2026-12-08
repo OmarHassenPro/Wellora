@@ -221,13 +221,11 @@ shoppingRouter.post("/item", async (req, res) => {
     preferredProduct: option.productId,
     requestedCount: input.count,
   };
-  const next = approve(
-    priceUpdate(
-      list,
-      list.items.map((item) => (item.id === original.id ? selected : item)),
-    ),
-    input.approveOverBudget,
+  const revised = priceUpdate(
+    list,
+    list.items.map((item) => (item.id === original.id ? selected : item)),
   );
+  const next = approve(revised, input.approveOverBudget || selected.subtotal < original.subtotal);
   return res.json({
     user: await saveJournal(req.user, state.revision, { shopping: next }),
   });

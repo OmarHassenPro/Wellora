@@ -263,3 +263,12 @@
     font-size: 0.8rem;
   }
 }
+.recipe-load-more {
+  display: grid;
+  justify-items: center;
+  gap: 0.45rem;
+  margin-block: 1.4rem;
+}
+.recipe-load-more small {
+  color: var(--muted);
+}

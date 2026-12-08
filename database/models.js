@@ -122,6 +122,7 @@ export const Journal = model("Journal", {
   owner: { ...owner, unique: true },
   revision: { type: Number, default: 0 },
   onboarded: { type: Boolean, default: false },
+  onboardingDraft: { type: Schema.Types.Mixed, default: undefined },
   profile: { type: profile, default: null },
   targets: { type: targets, default: null },
   planNeedsReview: { type: Boolean, default: false },

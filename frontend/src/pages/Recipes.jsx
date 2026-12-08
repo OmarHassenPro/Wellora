@@ -26,6 +26,7 @@ import {
 import "./recipes.css";
 
 const categories = ["All recipes", "Breakfast", "Lunch", "Dinner", "Snack"];
+const recipePageSize = 24;
 const collections = {
   loss: "Weight loss",
   gain: "Muscle building & weight gain",
@@ -51,6 +52,11 @@ export default function Recipes() {
     a.localeCompare(b),
   );
   const [params, setParams] = useSearchParams();
+  const browsingParams = new URLSearchParams(params);
+  browsingParams.delete("recipe");
+  const browsingKey = browsingParams.toString();
+  const [page, setPage] = useState({ key: "", size: recipePageSize });
+  const visibleCount = page.key === browsingKey ? page.size : recipePageSize;
   const latestParams = useRef(params);
   useLayoutEffect(() => {
     latestParams.current = params;
@@ -468,7 +474,7 @@ export default function Recipes() {
         </div>
       )}
       <div className="recipe-grid">
-        {rows.map((r) => {
+        {rows.slice(0, visibleCount).map((r) => {
           const n = recipeNutrition(r, foods),
             safe = isSafeRecipe(r, foods, user.profile?.allergies || []);
           return (
@@ -601,6 +607,22 @@ export default function Recipes() {
             ) : null
           }
         />
+      )}
+      {rows.length > visibleCount && (
+        <div className="recipe-load-more">
+          <button
+            className="btn-soft"
+            type="button"
+            onClick={() =>
+              setPage({ key: browsingKey, size: visibleCount + recipePageSize })
+            }
+          >
+            Show more recipes
+          </button>
+          <small>
+            {visibleCount} of {rows.length} shown
+          </small>
+        </div>
       )}
       <RecipeDetails
         recipe={selected}

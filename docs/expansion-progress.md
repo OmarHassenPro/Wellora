@@ -42,12 +42,26 @@ The recipe editor checks existing compatible grocery alternatives, ingredient nu
 
 Free cooking retains scaled ingredients, step navigation and one timer. Pro adds an immersive display, an ingredient checklist, six named timers, per-tab session recovery and a screen wake lock where supported.
 
-## Remaining expansion phases
-
-Shopping substitutions, dashboard refinements, achievements, the Wellora Tree and final production checks are in progress.
-
 ## Achievements and the Wellora Tree
 
 Progress displays 100 stable collectible achievements, recent awards, category and status filters, and the ten-stage Wellora Tree. Express calculates unlocks from owner-scoped journal records. Validated days, weeks, recipes, stock types and culture entries are deduplicated. A separate optimistic version prevents duplicate awards while leaving the journal edit revision independent. The tree uses earned habit badges and never loses growth during a break. Membership earns the illustrated Going Premium badge once. It adds no growth points.
 
 The shared classroom account receives a 16-badge sample collection at first use. The demo uses the Young tree stage and keeps its seeded badges separate from ordinary member records. The app announces new badges or growth without adding notifications to the notification center. Unit checks and an isolated Atlas integration check passed.
+
+## Shopping, onboarding and dashboard
+
+Shopping compares priceable alternatives at the selected stores using the remaining quantity after pantry deductions. The comparison shows the original pack total, replacement total, savings and revised weekly budget. Choosing a package sends its catalogue ID and quantity to the existing shopping mutation. Express checks the revision, required quantity and saved price before accepting it. Reducing the basket cost does not require approving the old shortfall. Meal swaps already reprice the full week, and the alternatives now favor lower checkout and comparable estimated macros before final confirmation.
+
+Today ranks pantry ideas by additional checkout and the value of on-hand ingredients. The quick-cook action opens the next unlogged meal for the selected current day. The onboarding wizard saves completed sections in an authenticated MongoDB draft. Final setup applies the existing full profile and age validation before clearing that draft. The recipe grid progressively renders 24 matching recipes at a time. The Pro comparison shows the actual collection sizes, personalized recipe editing and immersive cooking. The checkout activates the project entitlement in MongoDB without collecting payment data.
+
+## Presentation reference
+
+| Area | Where to show it | How it works |
+| --- | --- | --- |
+| Catalogue and ingredients | Recipes, Groceries, then a recipe's price panel | A stable recipe ID identifies the edition and its photo. A canonical ingredient key includes the food ID, unit and preparation basis. Reviewed IngredientLink records connect keys to Product packs. Legacy unpriced, out-of-date or unmatched observations stay outside checkout. |
+| Pricing and shopping | Use what I have, Shopping, Cheaper packages | Staff-reviewed prices use integer millimes. Pantry and recorded purchases offset compatible quantities. Whole packs round up after aggregation, while weighed products use their minimum quantity and increment. The recipe panel distinguishes ingredient value per serving from the additional whole-basket checkout. |
+| Weekly planner | Meal plan, generate, inspect a day, resize or swap a meal, then confirm | Eligible recipes are filtered for entitlement, selected stores, diet, appliances, and the existing conservative allergy rule. Within a week, the score balances pantry coverage, nutrition, checkout, time and diversity. Recent IDs and similar meals carry penalties. A projected inventory spends existing stock and carries estimated extra pack quantities forward. The renderer uses snapshots and a checkout fingerprint. Confirmation uses the database revision and recalculates the quote. |
+| Private AI editing | Pro recipe details, Customize with AI, My recipe variations | Express authorizes the user, builds candidates from compatible measured catalogue ingredients, then invokes the configured provider only for a proposed edit. The JSON response must validate and retain required cooking temperatures. Prices and nutrition are calculated from reviewed input. The expiring preview is signed and bound to the owner and journal revision. Personal recipe snapshots never overwrite the official recipe. |
+| Cooking timers | Open Cook now as Free or Pro | Both modes scale the recipe and show preparation steps. Pro stores the current checklist, step and up to six timers in the current browser tab. Timers count from wall-clock deadlines so they recover after switching tabs. The device may support an optional screen wake lock. |
+| Progress | Progress, Wellora Tree, Browse badges | Member activity is grouped into meaningful days, weeks or unique recipes. Awards are written once and kept after breaks. The dashboard and Progress UI read the member's persisted achievements, including the demo's starter collection. |
+| Access and privacy | Sign in, change sessions, export, view Pro comparison | Express enforces session ownership, admin roles, account status and Pro entitlements. Journals are owned by User IDs. Atlas stores user journals and edited snapshots separately from the shared catalogue. Render keeps configuration private. |

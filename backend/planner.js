@@ -12,7 +12,6 @@ import {
   assertPlannerProfile,
   availablePrices,
   defaultWeekBudget,
-  deductRecipe,
   findRecipe,
   generatePlan,
   plannerInputs,
@@ -20,9 +19,10 @@ import {
   shoppingForPricing,
   slots,
 } from "./planning-service.js";
-import { recipeCanBePriced } from "./prices.js";
+import { recipeCanBePriced, recipePriceBreakdown } from "./prices.js";
 import { findOwnedVariation, hasRecipeAccess, requireRecipeAccess } from "./recipe-access.js";
 import { rankWeeklyRecipes } from "./planner-ai.js";
+import { membership } from "./subscriptions.js";
 
 export const revisionField = z.number().int().min(0);
 const previewField = z
@@ -195,7 +195,7 @@ plannerRouter.use(requireUser);
 plannerRouter.get("/pantry-ideas", async (req, res) => {
   const state = await memberState(req.user);
   if (!state.profile || !state.pantry.length) return res.json({ ideas: [] });
-  const { recipes } = await plannerInputs();
+  const { recipes, prices } = await plannerInputs();
   const ideas = recipes
     .filter(
       (recipe) =>
@@ -203,30 +203,21 @@ plannerRouter.get("/pantry-ideas", async (req, res) => {
         allowRecipe(recipe, state.profile),
     )
     .flatMap((recipe) => {
-      const { uncovered } = deductRecipe(
-        state.pantry,
-        recipe,
-        recipe.servings,
-        today(),
-      );
-      const needed = new Set(uncovered.map((row) => row.key));
-      const have = recipe.ingredients.filter(
-        (part) => !needed.has(part.key),
-      ).length;
-      return have
+      const quote = recipePriceBreakdown(recipe, prices, {
+        stores: state.profile.stores, policy: state.profile.storePolicy,
+        pantry: state.pantry, servings: 1,
+      });
+      const have = quote.lines.filter(({ pantryUsed }) => pantryUsed > 0).length;
+      return have && quote.checkout !== null
         ? [
             {
               id: recipe.id,
               name: recipe.name,
               have,
-              missing: [
-                ...new Set(
-                  recipe.ingredients
-                    .filter((part) => needed.has(part.key))
-                    .map((part) => part.name),
-                ),
-              ],
-              coverage: have / recipe.ingredients.length,
+              missing: quote.lines.filter(({ needed }) => needed > 0).map(({ name }) => name),
+              coverage: quote.lines.reduce((sum, line) => sum + line.pantryUsed / line.required, 0) / quote.lines.length,
+              checkout: quote.checkout,
+              pantrySavings: quote.pantrySavings,
               minutes: recipe.time,
             },
           ]
@@ -234,7 +225,9 @@ plannerRouter.get("/pantry-ideas", async (req, res) => {
     })
     .sort(
       (a, b) =>
-        b.coverage - a.coverage || b.have - a.have || a.minutes - b.minutes,
+        Number(b.checkout === 0) - Number(a.checkout === 0) ||
+        (b.pantrySavings ?? 0) - (a.pantrySavings ?? 0) ||
+        b.coverage - a.coverage || a.checkout - b.checkout || a.minutes - b.minutes,
     )
     .slice(0, 4);
   res.json({ ideas });
@@ -312,7 +305,8 @@ plannerRouter.post("/choices", async (req, res) => {
   safeDate(input.date);
   const state = await memberState(req.user);
   assertPlannerProfile(state);
-  const id = previousEntry(state, input)?.id || uid();
+  const old = previousEntry(state, input);
+  const id = old?.id || uid();
   const [{ recipes, prices }, previous] = await Promise.all([
     plannerInputs(),
     shoppingForPricing(state, weekStart(input.date)),
@@ -342,6 +336,10 @@ plannerRouter.post("/choices", async (req, res) => {
               total: quote.totals.total,
               budget: quote.budget,
               delta: baseline === null ? null : quote.totals.total - baseline,
+              nutritionDistance: old?.snapshot?.nutrition
+                ? Math.abs(recipe.nutrition.calories - old.snapshot.nutrition.calories) / 400
+                  + Math.abs(recipe.nutrition.protein - old.snapshot.nutrition.protein) / 25
+                : null,
             },
           ];
     });
@@ -677,8 +675,12 @@ for (const save of [false, true]) {
         "Remove this leftover from the calendar to plan a fresh meal instead.",
       );
     requireRecipeAccess(req.user, input.recipeId);
+    const sameVariation = input.variantId && old?.snapshot?.variantId === input.variantId &&
+      old.recipeId === input.recipeId && membership(req.user).tier === "pro";
     const [recipe, prices, previous] = await Promise.all([
-      input.variantId ? findOwnedVariation(req.user, state, input.recipeId, input.variantId) : findRecipe(input.recipeId),
+      sameVariation ? old.snapshot : input.variantId
+        ? findOwnedVariation(req.user, state, input.recipeId, input.variantId)
+        : findRecipe(input.recipeId),
       availablePrices(),
       shoppingForPricing(state, weekStart(input.date)),
     ]);

@@ -212,6 +212,15 @@ export default function Dashboard() {
   const logs = user.logs.filter((entry) => entry.date === date);
   const total = sumNutrition(logs.map((entry) => entry.nutrition));
   const planned = user.plan.filter((entry) => entry.date === date);
+  const nextCook =
+    date === current && !user.profile.allergies.length
+      ? planned.find(
+          (entry) =>
+            !entry.leftoverFrom &&
+            entry.snapshot &&
+            !logs.some((log) => log.planId === entry.id),
+        )
+      : null;
   const streak = currentStreak(user.logs, date);
   const progress = [...user.progress].sort((a, b) =>
     a.date.localeCompare(b.date),
@@ -285,6 +294,27 @@ export default function Dashboard() {
               Meal planner <Icon name="arrow" size={15} />
             </Link>
           </header>
+          {nextCook && (
+            <div className="journal-next-cook">
+              <div>
+                <small>Next to cook</small>
+                <strong>{nextCook.snapshot.name}</strong>
+              </div>
+              <button
+                className="btn-soft"
+                type="button"
+                onClick={() =>
+                  setDetail({
+                    recipe: nextCook.snapshot,
+                    entry: nextCook,
+                    cooking: true,
+                  })
+                }
+              >
+                Start cooking <Icon name="arrow" size={16} />
+              </button>
+            </div>
+          )}
           {planned.length ? (
             planned.map((entry) => {
               const recipe =
@@ -426,12 +456,20 @@ export default function Dashboard() {
         <RecipeDetails
           initialServings={detail.entry?.servings}
           recipe={detail.recipe}
+          startCooking={detail.cooking}
+          planEntry={
+            detail.entry?.date >= current &&
+            !detail.entry.leftoverFrom &&
+            !logs.some((item) => item.planId === detail.entry.id)
+              ? detail.entry
+              : null
+          }
           onHide={() => setDetail(null)}
           onLog={
             logs.some((item) => item.planId === detail.entry.id)
               ? undefined
-              : () => {
-                  setLog(detail);
+              : (_recipe, servings) => {
+                  setLog({ ...detail, servings });
                   setDetail(null);
                 }
           }
@@ -441,6 +479,7 @@ export default function Dashboard() {
         <LogRecipeDialog
           recipe={log.recipe}
           entry={log.entry}
+          initialServings={log.servings}
           onHide={() => setLog(null)}
         />
       )}

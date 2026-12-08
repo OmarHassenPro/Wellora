@@ -1,0 +1,39 @@
+.onboard-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+.onboard-step-top > div {
+  display: grid;
+  gap: 0.3rem;
+}
+.onboard-step-top progress {
+  height: 0.5rem;
+  width: 100%;
+  accent-color: var(--green, #35764b);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .onboard-step-body {
+    animation: onboard-enter 0.24s ease-out both;
+  }
+}
+@keyframes onboard-enter {
+  from {
+    opacity: 0.2;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 640px) {
+  .onboard-step-top .panda {
+    max-width: 32px;
+  }
+  .onboard-step-body .onboard-actions > button {
+    min-height: 44px;
+  }
+}

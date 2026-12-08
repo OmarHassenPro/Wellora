@@ -187,7 +187,6 @@ export default function Membership() {
         >
           {checkout ? (
             <form className="membership-checkout" onSubmit={confirmPayment}>
-              <p className="checkout-mode">Demo checkout</p>
               <div className="membership-order">
                 <span>
                   <PremiumBadge>Wellora Pro</PremiumBadge>
@@ -200,6 +199,10 @@ export default function Membership() {
                 </strong>
               </div>
               <p className="membership-fine-print">{renewalNote}</p>
+              <p className="membership-fine-print">
+                This checkout activates Pro for the project. No payment is
+                collected.
+              </p>
               {error && (
                 <p role="alert" className="form-error">
                   {error}
@@ -268,8 +271,20 @@ export default function Membership() {
                       ],
                       [
                         "Recipe collection",
-                        "Limited selection",
+                        "150 recipes",
                         <strong>350 more unique recipes</strong>,
+                      ],
+                      [
+                        "Cook with a recipe",
+                        "Step-by-step cooking",
+                        <strong>Immersive mode with multiple timers</strong>,
+                      ],
+                      [
+                        "Recipe customization",
+                        "Original recipes",
+                        <strong>
+                          AI ingredient swaps and personal variations
+                        </strong>,
                       ],
                       ["Weekly plans & shopping lists", "Included", "Included"],
                       [

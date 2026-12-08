@@ -15,6 +15,7 @@ import { api } from "../lib/api";
 import { money, niceDate, round, toMillimes, today, uid } from "../lib/core";
 import { exportShopping } from "../lib/exports";
 import { openOfflineShopping } from "../lib/offlineShopping";
+import BasketSavings from "../components/BasketSavings";
 import {
   priceBasis,
   priceSourceLabel,
@@ -273,18 +274,11 @@ export default function Shopping({ initialTab = "list" }) {
             >
               Stores
             </button>
-            {list && !past && (
+            {list && !past && !stale && (
               <button
                 className="btn-soft"
                 disabled={busy}
-                onClick={() =>
-                  save(
-                    "/refresh",
-                    { cheapest: true },
-                    "Cheapest reviewed packages selected.",
-                    false,
-                  )
-                }
+                onClick={() => open({ type: "savings" })}
               >
                 Try cheaper packages
               </button>
@@ -835,8 +829,17 @@ export default function Shopping({ initialTab = "list" }) {
           )}
         </>
       )}
+      {dialog?.type === "savings" && list && (
+        <BasketSavings
+          list={list}
+          error={error}
+          busy={busy}
+          onClose={() => setDialog(null)}
+          onSelect={(item) => save("/item", item, "Package updated.", false)}
+        />
+      )}
       <Dialog
-        show={Boolean(dialog)}
+        show={Boolean(dialog && dialog.type !== "savings")}
         onHide={() => setDialog(null)}
         title={
           {

@@ -99,6 +99,10 @@ export default function Planner() {
               ) ||
             Number(b.category === picker.slot) -
               Number(a.category === picker.slot) ||
+            Number((estimates.get(b.id)?.delta ?? 0) < 0) -
+              Number((estimates.get(a.id)?.delta ?? 0) < 0) ||
+            (estimates.get(a.id)?.nutritionDistance ?? 0) -
+              (estimates.get(b.id)?.nutritionDistance ?? 0) ||
             (estimates.get(a.id)?.total ?? 0) -
               (estimates.get(b.id)?.total ?? 0),
         )
@@ -241,6 +245,7 @@ export default function Planner() {
       date: portion.date,
       slot: portion.slot,
       recipeId: portion.recipeId,
+      variantId: portion.snapshot?.variantId,
       servings,
       extra,
     });
@@ -552,8 +557,14 @@ export default function Planner() {
       <RecipeDetails
         initialServings={selected?.servings}
         recipe={selected?.snapshot}
-        planEntry={selected && selected.date >= today() && !selected.leftoverFrom &&
-          !user.logs.some((row) => row.planId === selected.id) ? selected : null}
+        planEntry={
+          selected &&
+          selected.date >= today() &&
+          !selected.leftoverFrom &&
+          !user.logs.some((row) => row.planId === selected.id)
+            ? selected
+            : null
+        }
         onHide={() => setSelected(null)}
         onLog={
           selected &&

@@ -64,7 +64,7 @@ test("members can compare plans, play the farewell or cancel directly", async ({
       dialog.getByRole("heading", { name: "Review your order" }),
     ).toBeVisible();
     await expect(
-      dialog.getByText("Demo checkout", { exact: true }),
+      dialog.getByText(/No payment is collected/),
     ).toHaveCount(1);
     await expect(dialog.getByText("$99.99 USD")).toBeVisible();
     await dialog.getByRole("button", { name: "Activate Pro" }).click();

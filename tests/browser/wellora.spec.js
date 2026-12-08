@@ -470,7 +470,7 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(
       membership.getByRole("heading", { name: "Review your order", exact: true }),
     ).toBeVisible();
-    await expect(membership.getByText("Demo checkout")).toBeVisible();
+    await expect(membership.getByText(/No payment is collected/)).toBeVisible();
     await expect(membership.getByText("$99.99 USD")).toBeVisible();
     const paymentRequest = page.waitForRequest(
       (request) =>

@@ -180,6 +180,19 @@ export function assertProfile(profile, previous) {
 
 export const profileRouter = Router();
 profileRouter.use(requireUser);
+profileRouter.post("/setup-draft", async (req, res) => {
+  const { step, profile, revision } = parse(z.object({
+    step: z.number().int().min(1).max(4),
+    profile: profileSchema.omit({ avatar: true, startingWeight: true }).partial(),
+    revision: z.number().int().min(0),
+  }), req.body);
+  const state = await memberState(req.user);
+  if (state.onboarded || req.user.demo)
+    throw new HttpError(409, "This profile has already completed setup.");
+  res.json({ user: await saveJournal(req.user, revision, {
+    onboardingDraft: { step, profile: { ...state.onboardingDraft?.profile, ...profile } },
+  }) });
+});
 profileRouter.post("/setup", async (req, res) => {
   const profile = parse(profileSchema, req.body.profile);
   assertProfile(profile);
@@ -201,6 +214,7 @@ profileRouter.post("/setup", async (req, res) => {
         targets,
         onboarded: true,
       },
+      $unset: { onboardingDraft: 1 },
       $push: {
         goalHistory: { id: uid(), date: today(), ...profileSnapshot(profile) },
         targetHistory: {

@@ -612,3 +612,22 @@
 .plan-actions {
   flex-wrap: wrap;
 }
+.journal-next-cook {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  margin-bottom: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+}
+.journal-next-cook div {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+.journal-next-cook small {
+  color: var(--muted);
+}

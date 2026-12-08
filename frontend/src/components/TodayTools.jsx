@@ -75,11 +75,15 @@ export default function TodayTools({ user, date }) {
                 </Link>
                 {idea.missing.length === 0 && (
                   <span className="pantry-ready">
-                    <Icon name="check" size={14} /> Ready to cook
+                    <Icon name="check" size={14} /> Ready to cook · No extra
+                    checkout
                   </span>
                 )}
                 {idea.missing.length > 0 && (
-                  <small>Still needed: {idea.missing.join(", ")}</small>
+                  <small>
+                    {money(idea.checkout)} estimated checkout for one serving ·
+                    Still needed {idea.missing.join(", ")}
+                  </small>
                 )}
               </li>
             ))}
@@ -112,6 +116,12 @@ export default function TodayTools({ user, date }) {
             </dd>
           </div>
         </dl>
+        {basket?.totals?.total != null &&
+          basket.totals.total >= 0.85 * basket.budget && (
+            <Link className="journal-link" to="/shopping">
+              Compare lower-cost packages <Icon name="arrow" size={15} />
+            </Link>
+          )}
         <Link className="journal-link" to="/planner">
           Review meal plan <Icon name="arrow" size={15} />
         </Link>
