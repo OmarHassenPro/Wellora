@@ -5,6 +5,7 @@ import { useApp } from "../context/AppContext";
 import { Field, Icon, PageHeading } from "../components/UI";
 import { ProfileFields } from "../components/ProfileFields";
 import PhotoField from "../components/PhotoField";
+import AccountIdentity from "../components/AccountIdentity";
 import { removePhoto, savePhoto } from "../lib/photos";
 import { minimumDailyCalories, validateTargets } from "../lib/core";
 
@@ -72,6 +73,7 @@ export default function Profile() {
         description="Edit your personal details, food preferences and daily targets."
       />
       <div className="settings-content">
+        <AccountIdentity />
         {!user.onboarded && (
           <section className="panel" id="profile-setup">
             <h2>Finish setup</h2>

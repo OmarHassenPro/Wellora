@@ -241,6 +241,13 @@ export function AppProvider({ children }) {
         updateUser,
         mutate,
         logout,
+        changePassword: (credentials) =>
+          enqueue(async () => {
+            await post("/auth/change-password", credentials);
+            generation.current++;
+            adopt(null);
+            notify("Password changed. Sign in with your new password.");
+          }),
         register: (values) => authenticate("/auth/register", values),
         login: (values) => authenticate("/auth/login", values),
         completeOnboarding: (profile, targets) =>

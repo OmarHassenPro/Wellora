@@ -1,4 +1,5 @@
 export const spreadsheetExportPriceCents = 99;
+export const usernameChangePriceCents = 99;
 
 export const proPlans = {
   monthly: {

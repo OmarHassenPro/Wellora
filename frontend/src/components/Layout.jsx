@@ -14,15 +14,7 @@ const nav = [
   ["/coach", "Coach", "spark"],
 ];
 export default function Layout() {
-  const {
-    user,
-    logout,
-    toast,
-    dismissToast,
-    storageError,
-    updateUser,
-    refresh,
-  } = useApp();
+  const { user, logout, storageError, updateUser, refresh } = useApp();
   const [mobile, setMobile] = useState(false),
     [notifications, setNotifications] = useState(false),
     [menu, setMenu] = useState(false);
@@ -245,30 +237,6 @@ export default function Layout() {
           Made for everyday life in Tunisia <span aria-label="Tunisia">🇹🇳</span>
         </span>
       </footer>
-      {toast && (
-        <div className="toast-message" role="status">
-          <Icon name="check" />
-          {toast.message}
-          {toast.undo && (
-            <button
-              className="text-button"
-              onClick={() => {
-                toast.undo();
-                dismissToast();
-              }}
-            >
-              Undo
-            </button>
-          )}
-          <button
-            className="icon-btn"
-            aria-label="Dismiss notification"
-            onClick={dismissToast}
-          >
-            <Icon name="close" size={16} />
-          </button>
-        </div>
-      )}
       <Dialog
         show={notifications}
         onHide={() => setNotifications(false)}

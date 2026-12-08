@@ -69,6 +69,14 @@ export default function Terms() {
           rel="noopener noreferrer"
         >
           Groq
+        </a>
+        ,{" "}
+        <a
+          href="https://developers.cloudflare.com/workers-ai/platform/data-usage/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Cloudflare Workers AI
         </a>{" "}
         and{" "}
         <a

@@ -22,6 +22,79 @@ const localConfig = {
 const providerOrder = ["Gemini", "Groq", "OpenRouter"];
 const shape = z.object({ answer: z.string() });
 
+test("Workers AI follows Groq and uses the scoped account and a separate vision model", async () => {
+  const account = "a".repeat(32);
+  const env = {
+    ...localConfig,
+    CLOUDFLARE_ACCOUNT_ID: account,
+    CLOUDFLARE_API_TOKEN: "test-token",
+    CLOUDFLARE_ZERO_COST_CONFIRMED: "true",
+  };
+  const ordered = providers(env);
+  assert.deepEqual(
+    ordered.map(({ id }) => id),
+    ["Gemini", "Groq", "Cloudflare", "OpenRouter"],
+  );
+  assert.equal(ordered[2].privateText, false);
+  assert.equal(ordered[2].photos, false);
+  assert.equal(
+    providers({ ...env, CLOUDFLARE_ACCOUNT_ID: "invalid" }).length,
+    3,
+  );
+  const visited = [];
+  const answer = await fallback(
+    ordered,
+    async (provider) => {
+      visited.push(provider.id);
+      if (provider.id !== "Cloudflare") throw new Error("Quota reached");
+      return providerCall(
+        provider,
+        "Return a food tip.",
+        undefined,
+        async (url, init) => {
+          assert.equal(
+            url,
+            `https://api.cloudflare.com/client/v4/accounts/${account}/ai/v1/chat/completions`,
+          );
+          assert.equal(init.headers.authorization, "Bearer test-token");
+          const body = JSON.parse(init.body);
+          assert.match(body.model, /llama-3\.3/);
+          assert.deepEqual(body.response_format, { type: "json_object" });
+          return Response.json({
+            choices: [
+              { message: { content: '{"answer":"Slice the tomato."}' } },
+            ],
+          });
+        },
+      );
+    },
+    shape,
+  );
+  assert.deepEqual(visited, ["Gemini", "Groq", "Cloudflare"]);
+  assert.equal(answer.provider, "Cloudflare");
+
+  const [, , vision] = providers({
+    ...env,
+    CLOUDFLARE_ALLOW_FOOD_PHOTOS: "true",
+  });
+  await providerCall(
+    vision,
+    "Identify the food.",
+    Buffer.from("photo"),
+    async (_url, init) => {
+      const body = JSON.parse(init.body);
+      assert.match(body.model, /llama-4-scout/);
+      assert.equal(
+        body.messages.at(-1).content[1].image_url.url,
+        "data:image/jpeg;base64,cGhvdG8=",
+      );
+      return Response.json({
+        choices: [{ message: { content: '{"answer":"Tomato"}' } }],
+      });
+    },
+  );
+});
+
 test("Coach sends previous turns with the provider's own user and assistant roles", async () => {
   const history = [
     { role: "user", content: "I am cooking chickpeas." },

@@ -272,6 +272,11 @@ export default function Membership() {
                         <strong>200+ more unique recipes</strong>,
                       ],
                       ["Weekly plans & shopping lists", "Included", "Included"],
+                      [
+                        "Username changes",
+                        "First free, then $0.99 USD",
+                        <strong>One free every seven days</strong>,
+                      ],
                       ["CSV & Excel exports", "$0.99 unlock", "Included"],
                     ].map(([feature, free, premium]) => (
                       <tr key={feature}>

@@ -4,7 +4,7 @@ import { useApp } from "./context/AppContext";
 import Layout from "./components/Layout";
 import Auth from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
-import { Brand, Empty } from "./components/UI";
+import { Brand, Empty, Icon } from "./components/UI";
 import ResetPassword from "./pages/ResetPassword";
 import Terms from "./pages/Terms";
 
@@ -38,7 +38,7 @@ function RouteEffects() {
   return null;
 }
 export default function App() {
-  const { ready } = useApp();
+  const { ready, toast, dismissToast } = useApp();
   if (!ready)
     return (
       <main className="session-loading">
@@ -95,6 +95,30 @@ export default function App() {
           />
         </Route>
       </Routes>
+      {toast && (
+        <div className="toast-message" role="status">
+          <Icon name="check" />
+          {toast.message}
+          {toast.undo && (
+            <button
+              className="text-button"
+              onClick={() => {
+                toast.undo();
+                dismissToast();
+              }}
+            >
+              Undo
+            </button>
+          )}
+          <button
+            className="icon-btn"
+            aria-label="Dismiss notification"
+            onClick={dismissToast}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      )}
     </>
   );
 }

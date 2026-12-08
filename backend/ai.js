@@ -69,7 +69,11 @@ const estimateShape = z.object({
   }),
 });
 
+const cloudflareModel = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+const cloudflareVisionModel = "@cf/meta/llama-4-scout-17b-16e-instruct";
+
 export function providers(env = process.env) {
+  const cloudflareAccount = env.CLOUDFLARE_ACCOUNT_ID?.trim() || "";
   return [
     {
       id: "Gemini",
@@ -92,6 +96,19 @@ export function providers(env = process.env) {
       photos:
         env.GROQ_ALLOW_FOOD_PHOTOS === "true" &&
         env.GROQ_VISION_MODEL === "qwen/qwen3.8-27b",
+    },
+    {
+      id: "Cloudflare",
+      protocol: "cloudflare",
+      url: `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccount}/ai/v1/chat/completions`,
+      model: cloudflareModel,
+      visionModel: cloudflareVisionModel,
+      key: env.CLOUDFLARE_API_TOKEN,
+      enabled:
+        env.CLOUDFLARE_ZERO_COST_CONFIRMED === "true" &&
+        /^[0-9a-f]{32}$/i.test(cloudflareAccount),
+      privateText: env.CLOUDFLARE_ALLOW_PRIVATE_TEXT === "true",
+      photos: env.CLOUDFLARE_ALLOW_FOOD_PHOTOS === "true",
     },
     {
       id: "OpenRouter",
@@ -147,6 +164,7 @@ export async function providerCall(
 ) {
   const gemini = provider.protocol === "gemini";
   const groq = provider.protocol === "groq";
+  const cloudflare = provider.protocol === "cloudflare";
   const router = provider.protocol === "openrouter";
   const defaultTimeout = router ? 15000 : 12000;
   const timeout = Number(
@@ -211,7 +229,8 @@ export async function providerCall(
               : prompt,
           },
         ],
-        response_format: { type: "json_object" },
+        ...(cloudflare && image ? {} : { response_format: { type: "json_object" } }),
+        ...(cloudflare ? { options: { rejectIfBusy: true } } : {}),
         ...(groq
           ? {
               max_completion_tokens: 1500,
@@ -222,7 +241,7 @@ export async function providerCall(
                 ? { reasoning_effort: "none" }
                 : {}),
             }
-          : { max_tokens: 1500 }),
+          : { max_tokens: cloudflare ? 800 : 1500 }),
         ...(router
           ? {
               provider: {
@@ -274,7 +293,10 @@ export async function providerCall(
   if (
     first?.message?.refusal ||
     first?.finish_reason === "content_filter" ||
-    /content.?policy|safety|content.?filter/i.test(output.error?.code || "")
+    /content.?policy|safety|content.?filter/i.test(output.error?.code || "") ||
+    (cloudflare && Array.isArray(output.errors) && output.errors.some(({ message }) =>
+      /content.?policy|safety|content.?filter/i.test(message || ""),
+    ))
   )
     throw new SafetyRefusal();
   if (!response.ok) throw new Error("The provider is unavailable.");

@@ -81,6 +81,12 @@ export const User = model("User", {
   lastName: { type: String, default: "" },
   email: { type: String, required: true, unique: true },
   username: { type: String, required: true, unique: true },
+  usernameChangedAt: Date,
+  usernameChangePurchase: new Schema({
+    purchasedAt: Date,
+    amountCents: Number,
+    currency: String,
+  }, { _id: false }),
   passwordHash: { type: String, required: true, select: false },
   role: { type: String, enum: ["user", "admin"], default: "user" },
   status: {

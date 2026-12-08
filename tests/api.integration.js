@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { createServer } from "node:net";
 import { after, before, test } from "node:test";
@@ -35,7 +35,7 @@ const testDb = `wellora_test_${randomBytes(10).toString("hex")}`;
 
 before(async () => {
   config.secret = "local-integration-tests-only-session-secret";
-  for (const key of ["GEMINI", "GROQ", "OPENROUTER"])
+  for (const key of ["GEMINI", "GROQ", "CLOUDFLARE", "OPENROUTER"])
     process.env[`${key}_ZERO_COST_CONFIRMED`] = "false";
   await connectDatabase(
     process.env.WELLORA_TEST_MONGODB_URI || config.database,
@@ -73,6 +73,64 @@ async function request(path, body, session, headers = {}) {
     data: response.status === 204 ? null : await response.json(),
   };
 }
+
+test("personal members can rename once for free, use checkout or Pro, and change their password", async () => {
+  const previousBillingMode = process.env.BILLING_ALLOW_SIMULATION;
+  process.env.BILLING_ALLOW_SIMULATION = "true";
+  try {
+    const user = await User.create({
+      firstName: "Identity test",
+      username: "identity-test",
+      email: "identity@example.com",
+      passwordHash: await hashPassword(input.password),
+    });
+    const sessions = await Promise.all([1, 2].map(async () => {
+      const token = randomBytes(32).toString("base64url");
+      await Session.create({
+        owner: user._id,
+        credentialVersion: user.credentialVersion,
+        digest: createHmac("sha256", config.secret).update(token).digest("hex"),
+        expires: new Date(Date.now() + 60_000),
+      });
+      return `wellora_session=${token}`;
+    }));
+    const [cookie] = sessions;
+    const rename = (username, confirmPurchase) =>
+      request("/auth/change-username", { username, confirmPurchase }, cookie);
+    assert.equal((await request("/auth/session", undefined, cookie)).data.user.usernameChange.priceCents, 0);
+    assert.equal((await rename("admin")).status, 409);
+    const renamed = await rename("New-Identity");
+    assert.equal(renamed.status, 200);
+    assert.equal(renamed.data.user.username, "new-identity");
+    assert.equal(renamed.data.user.usernameChange.priceCents, 99);
+    assert.equal((await rename("new-identity")).status, 400);
+    assert.equal((await rename("paid-identity")).status, 402);
+    const paid = await rename("paid-identity", true);
+    assert.equal(paid.status, 200);
+    assert.equal((await User.findById(user._id)).usernameChangePurchase.amountCents, 99);
+    assert.equal((await request("/billing/simulate", { plan: "monthly" }, cookie)).status, 200);
+    assert.ok((await request("/auth/session", undefined, cookie)).data.user.usernameChange.nextFreeAt);
+    assert.equal((await rename("pro-identity")).status, 402);
+    await User.updateOne({ _id: user._id }, { usernameChangedAt: new Date(Date.now() - 7 * 86400000 - 1000) });
+    const pro = await rename("pro-identity");
+    assert.equal(pro.status, 200);
+    assert.ok(pro.data.user.usernameChange.nextFreeAt);
+    assert.equal((await rename("another-identity")).status, 402);
+    const updatePassword = (currentPassword, newPassword) =>
+      request("/auth/change-password", { currentPassword, newPassword }, cookie);
+    assert.equal((await updatePassword("wrong-password", "new-test-password")).status, 400);
+    assert.equal((await updatePassword(input.password, input.password)).status, 400);
+    const updated = await updatePassword(input.password, "new-test-password");
+    assert.equal(updated.status, 204);
+    assert.match(updated.cookie, /wellora_session=;/);
+    for (const session of sessions)
+      assert.equal((await request("/auth/session", undefined, session)).status, 401);
+    assert.equal(await Session.countDocuments({ owner: user._id }), 0);
+  } finally {
+    if (previousBillingMode === undefined) delete process.env.BILLING_ALLOW_SIMULATION;
+    else process.env.BILLING_ALLOW_SIMULATION = previousBillingMode;
+  }
+});
 
 test("auth checks adult consent, case-insensitive identity, session privacy and expiration flags", async () => {
   assert.equal((await request("/auth/session")).status, 401);

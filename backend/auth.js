@@ -20,6 +20,7 @@ import { Journal, Session, User } from "../database/models.js";
 import { periodKey, today } from "../frontend/src/lib/core.js";
 import { usernameHint, usernamePattern } from "../frontend/src/lib/username.js";
 import { termsVersion } from "../frontend/src/lib/terms.js";
+import { usernameChangePriceCents } from "../frontend/src/data/plans.js";
 
 const scrypt = promisify(derive);
 const cookie = "wellora_session";
@@ -47,6 +48,17 @@ const password = z
   .min(8, "Use at least 8 characters for your password.")
   .max(128);
 const firstName = z.string().trim().min(1, "Enter your name.").max(80);
+
+function usernameChangeTerms(user, plan, now = new Date()) {
+  const nextFreeAt = user.usernameChangedAt
+    ? new Date(+user.usernameChangedAt + 7 * day)
+    : null;
+  const isFree = !nextFreeAt || (plan.tier === "pro" && nextFreeAt <= now);
+  return {
+    priceCents: isFree ? 0 : usernameChangePriceCents,
+    nextFreeAt: !isFree && plan.tier === "pro" ? nextFreeAt : null,
+  };
+}
 
 export async function hashPassword(value) {
   const salt = randomBytes(16).toString("hex");
@@ -137,10 +149,12 @@ export async function memberState(user) {
     }
   }
   const { _id, owner, __v, createdAt, updatedAt, ...records } = journal;
+  const plan = membership(user);
   return {
     ...records,
     ...publicAccount(user),
-    membership: membership(user),
+    membership: plan,
+    usernameChange: usernameChangeTerms(user, plan),
     spreadsheetExports: canExportSpreadsheets(user),
     simulatedCheckout: simulationEnabled() && user.role === "user",
     firstName: records.profile?.firstName || user.firstName,
@@ -318,6 +332,104 @@ authRouter.post("/login", authLimit, async (req, res) => {
 authRouter.get("/session", requireUser, async (req, res) =>
   res.json({ user: await memberState(req.user) }),
 );
+
+const credentialLimit = rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 12,
+  keyGenerator: (req) => req.user._id.toString(),
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { error: "Too many account changes. Try again later." },
+});
+
+authRouter.post("/change-username", requireUser, credentialLimit, async (req, res) => {
+  const input = parse(
+    z.object({ username, confirmPurchase: z.boolean().optional() }),
+    req.body,
+  );
+  const user = req.user;
+  if (user.demo)
+    throw new HttpError(403, "The shared demo sign-in details are fixed.");
+  if (input.username === user.username)
+    throw new HttpError(400, "Enter a different username.");
+  if (reservedUsernames.has(input.username))
+    throw new HttpError(409, "That username is already taken.");
+
+  const now = new Date();
+  const plan = membership(user, now);
+  const { priceCents } = usernameChangeTerms(user, plan, now);
+  if (priceCents && (!input.confirmPurchase || !simulationEnabled() || user.role !== "user"))
+    throw new HttpError(402, "This username change requires the $0.99 USD checkout.");
+
+  const updated = await User.findOneAndUpdate(
+    {
+      _id: user._id,
+      status: "active",
+      credentialVersion: user.credentialVersion,
+      username: user.username,
+      usernameChangedAt: user.usernameChangedAt ?? null,
+      ...(user.usernameChangedAt && !priceCents
+        ? {
+            "subscription.id": user.subscription.id,
+            "subscription.startedAt": user.subscription.startedAt ?? null,
+            "subscription.expiresAt": user.subscription.expiresAt ?? null,
+            "subscription.autoRenew": user.subscription.autoRenew ?? null,
+            "subscription.endedAt": null,
+          }
+        : {}),
+    },
+    {
+      $set: {
+        username: input.username,
+        usernameChangedAt: now,
+        ...(priceCents
+          ? { usernameChangePurchase: { purchasedAt: now, amountCents: priceCents, currency: "USD" } }
+          : {}),
+      },
+    },
+    { returnDocument: "after", runValidators: true },
+  ).catch((error) => {
+    if (error.code === 11000 && error.keyPattern?.username)
+      throw new HttpError(409, "That username is already taken.");
+    throw error;
+  });
+  if (!updated)
+    throw new HttpError(409, "Your account changed. Check your plan and try again.");
+  res.json({ user: await memberState(updated) });
+});
+
+authRouter.post("/change-password", requireUser, credentialLimit, async (req, res) => {
+  if (req.user.demo)
+    throw new HttpError(403, "The shared demo sign-in details are fixed.");
+  const input = parse(
+    z.object({ currentPassword: z.string().min(1).max(128), newPassword: password }),
+    req.body,
+  );
+  const identity = {
+    _id: req.user._id,
+    status: "active",
+    credentialVersion: req.user.credentialVersion,
+  };
+  const user = await User.findOne(identity).select("+passwordHash");
+  if (!user) throw new HttpError(401, "Sign in again to change your password.");
+  if (!(await passwordMatches(input.currentPassword, user.passwordHash)))
+    throw new HttpError(400, "Your current password is incorrect.");
+  if (input.currentPassword === input.newPassword)
+    throw new HttpError(400, "Choose a new password you haven’t just used.");
+  const updated = await User.updateOne(identity, {
+    $set: { passwordHash: await hashPassword(input.newPassword) },
+    $unset: { resetDigest: "", resetExpiry: "" },
+    $inc: { credentialVersion: 1 },
+  });
+  if (!updated.modifiedCount)
+    throw new HttpError(401, "Sign in again to change your password.");
+  await Session.deleteMany({
+    owner: user._id,
+    credentialVersion: { $lte: user.credentialVersion },
+  }).catch(() => console.error("Could not remove expired credential sessions."));
+  return clearSessionCookie(res).sendStatus(204);
+});
+
 authRouter.post("/terms", requireUser, async (req, res) => {
   parse(z.object({ termsVersion: z.literal(termsVersion) }), req.body);
   if (req.user.demo)
