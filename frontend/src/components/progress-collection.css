@@ -1,0 +1,375 @@
+.tree-panel {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) minmax(0, 1.7fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 3rem);
+  margin-block: 1.35rem;
+  overflow: hidden;
+}
+.tree-panel h2 {
+  margin: 0.4rem 0;
+}
+.tree-panel p:last-child {
+  margin-bottom: 0;
+}
+.tree-panel progress,
+.progress-celebration progress {
+  width: 100%;
+  height: 0.75rem;
+  accent-color: var(--green, #437b50);
+}
+.tree-art {
+  min-height: 182px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #f2f3dd, #d7e7d0);
+}
+[data-theme="dark"] .tree-art {
+  background: linear-gradient(145deg, #263b35, #243c44);
+}
+.tree-sun {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: #ffe3a1;
+  position: absolute;
+  top: 13%;
+  right: 13%;
+  box-shadow: 0 0 34px #ffd77d70;
+}
+.tree-ground {
+  width: 125%;
+  height: 60px;
+  position: absolute;
+  left: -12%;
+  bottom: -24px;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #a7c08d, #6f9e71);
+}
+.tree-seed {
+  width: 17px;
+  height: 11px;
+  border-radius: 55% 35% 55% 40%;
+  transform: rotate(-25deg);
+  position: absolute;
+  left: calc(50% - 12px);
+  bottom: 34px;
+  background: #8f633e;
+}
+.tree-trunk,
+.tree-branch {
+  position: absolute;
+  bottom: 34px;
+  left: calc(50% - 5px);
+  width: calc(3px + var(--growth) * 0.9px);
+  height: calc(10px + var(--growth) * 10px);
+  background: #8b6246;
+  border-radius: 45% 48% 20% 20%;
+  transform-origin: bottom;
+  animation: growth-appear 0.46s ease-out both;
+}
+.tree-stage-1 .tree-trunk,
+.tree-stage-2 .tree-trunk {
+  background: #5a915c;
+}
+.tree-branch {
+  bottom: calc(32px + var(--growth) * 5px);
+  height: calc(8px + var(--growth) * 4px);
+  animation: none;
+}
+.tree-branch-left {
+  transform: rotate(-45deg);
+}
+.tree-branch-right {
+  transform: rotate(43deg);
+}
+.tree-leaf {
+  position: absolute;
+  height: calc(14px + var(--growth) * 4.5px);
+  width: calc(15px + var(--growth) * 5px);
+  bottom: calc(34px + var(--growth) * 7px + var(--leaf-y, 0px));
+  left: calc(50% + var(--leaf-x, 0px));
+  border-radius: var(--leaf-round, 58% 45% 52% 41%);
+  translate: -50% 0;
+  rotate: var(--leaf-angle, 0deg);
+  background: linear-gradient(145deg, var(--leaf-color, #73a963), #488e61);
+  animation: growth-appear 0.55s ease-out both;
+}
+.tree-leaf-1 {
+  --leaf-x: -15px;
+  --leaf-angle: -27deg;
+  --leaf-color: #9bbb69;
+}
+.tree-leaf-2 {
+  --leaf-x: 14px;
+  --leaf-y: 5px;
+  --leaf-angle: 32deg;
+  --leaf-color: #8bb66a;
+}
+.tree-leaf-3 {
+  --leaf-y: 15px;
+  --leaf-color: #9fc76b;
+}
+.tree-leaf-4 {
+  --leaf-x: -31px;
+  --leaf-y: -4px;
+  --leaf-color: #85b45e;
+}
+.tree-leaf-5 {
+  --leaf-x: 29px;
+  --leaf-y: -2px;
+  --leaf-color: #74ab69;
+}
+.tree-leaf-6 {
+  --leaf-x: -46px;
+  --leaf-y: -10px;
+  --leaf-color: #a3c765;
+}
+.tree-leaf-7 {
+  --leaf-x: 47px;
+  --leaf-y: -7px;
+  --leaf-color: #80ad68;
+}
+.tree-leaf-8 {
+  --leaf-x: -25px;
+  --leaf-y: 12px;
+  --leaf-color: #b9cc77;
+}
+.tree-leaf-9 {
+  --leaf-x: 20px;
+  --leaf-y: 22px;
+  --leaf-color: #b4ce71;
+}
+.tree-stage-9 .tree-leaf {
+  box-shadow: inset 0 1px 0 #f5ffcf66;
+}
+.tree-glint {
+  position: absolute;
+  color: #b77923;
+}
+.tree-glint-left {
+  left: 23%;
+  top: 35%;
+}
+.tree-glint-right {
+  right: 19%;
+  top: 32%;
+}
+[data-theme="dark"] .tree-glint {
+  color: #ffca77;
+}
+.badge-collection {
+  margin-block: 1.35rem;
+}
+.badge-collection .panel-heading p {
+  margin: 0.35rem 0 0;
+}
+.badge-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.badge-filters label {
+  flex: 1 1 140px;
+  display: grid;
+  gap: 0.35rem;
+}
+.progress-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
+  gap: 0.65rem;
+}
+.progress-badge-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-align: left;
+  min-height: 76px;
+  padding: 0.55rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: transparent;
+  transition:
+    border-color 0.18s,
+    transform 0.18s;
+}
+.progress-badge-tile strong,
+.progress-badge-tile small {
+  display: block;
+}
+.progress-badge-tile strong {
+  font-size: 0.88rem;
+  line-height: 1.3;
+}
+.progress-badge-tile small {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+@media (hover: hover) {
+  .progress-badge-tile:hover {
+    border-color: #7da583;
+    transform: translateY(-2px);
+  }
+}
+.badge-art {
+  --badge-shape: 32%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 49px;
+  aspect-ratio: 1;
+  border-radius: var(--badge-shape);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid hsl(var(--badge-hue) 39% 62%);
+  background: linear-gradient(
+    130deg,
+    hsl(var(--badge-hue) 80% 94%),
+    hsl(var(--badge-hue) 56% 71%)
+  );
+}
+.badge-art b {
+  z-index: 1;
+  font-size: 1.4rem;
+  font-weight: normal;
+  line-height: 1;
+}
+.badge-art i {
+  position: absolute;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: #fff9;
+  left: 11%;
+  top: 22%;
+}
+.badge-art i:nth-child(2) {
+  left: 73%;
+  top: 11%;
+  transform: scale(0.8);
+}
+.badge-art i:nth-child(3) {
+  left: 75%;
+  top: 72%;
+  transform: scale(0.58);
+}
+.badge-art img {
+  width: 89%;
+  height: 89%;
+  object-fit: contain;
+  z-index: 1;
+}
+.badge-art .panda {
+  z-index: 1;
+  max-width: 78%;
+}
+.badge-motif-1 {
+  --badge-shape: 50%;
+}
+.badge-motif-2 {
+  --badge-shape: 30% 45% 25% 45%;
+}
+.badge-motif-3 {
+  --badge-shape: 14% 48% 48% 14%;
+}
+.badge-motif-4 {
+  --badge-shape: 49% 49% 22% 22%;
+}
+.badge-motif-5 {
+  --badge-shape: 12% 12% 46% 46%;
+}
+.badge-motif-6 {
+  --badge-shape: 20% 50% 45% 45%;
+}
+.badge-motif-7 {
+  --badge-shape: 50% 22% 50% 22%;
+}
+.badge-motif-8 {
+  --badge-shape: 35% 35% 15% 15%;
+}
+.badge-motif-9 {
+  --badge-shape: 42% 42% 32% 32%;
+}
+.badge-locked {
+  filter: grayscale(1);
+  opacity: 0.64;
+}
+.progress-celebration {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+}
+.progress-celebration .badge-art {
+  width: 110px;
+  animation: growth-appear 0.42s ease-out both;
+}
+.progress-celebration .badge-art b {
+  font-size: 2.9rem;
+}
+.progress-celebration .tree-art {
+  max-width: 340px;
+}
+.growth-announcement {
+  position: fixed;
+  z-index: 1090;
+  top: 5.25rem;
+  right: clamp(0.75rem, 3vw, 2rem);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.9rem;
+  border: 1px solid var(--line);
+  background: var(--surface, Canvas);
+  color: var(--text);
+  box-shadow: 0 12px 28px #0002;
+  animation: growth-appear 0.32s ease-out both;
+}
+.growth-announcement strong,
+.growth-announcement small {
+  display: block;
+}
+@keyframes growth-appear {
+  from {
+    opacity: 0.15;
+    scale: 0.8;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (max-width: 640px) {
+  .tree-panel {
+    grid-template-columns: 1fr;
+  }
+  .tree-art {
+    min-height: 165px;
+  }
+  .progress-badge-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(146px, 100%), 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-trunk,
+  .tree-leaf,
+  .progress-celebration .badge-art,
+  .growth-announcement {
+    animation: none;
+  }
+  .progress-badge-tile {
+    transition: none;
+  }
+  .progress-badge-tile:hover {
+    transform: none;
+  }
+}

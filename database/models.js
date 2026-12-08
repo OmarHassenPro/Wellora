@@ -142,6 +142,7 @@ export const Journal = model("Journal", {
   shoppingChecks: [record],
   savedMeals: [record],
   recipeVariations: [record],
+  progression: { type: Schema.Types.Mixed, default: undefined },
 });
 
 export const Session = model("Session", {

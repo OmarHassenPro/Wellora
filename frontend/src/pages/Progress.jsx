@@ -4,16 +4,16 @@ import { useApp } from "../context/AppContext";
 import {
   PageHeading,
   Icon,
-  Pill,
   Dialog,
   Field,
   WeightChart,
   Photo,
   Empty,
 } from "../components/UI";
-import { today, niceDate, periodKey, uid, round, addDays } from "../lib/core";
+import { today, niceDate, periodKey, uid, round } from "../lib/core";
 import { savePhoto, removePhoto } from "../lib/photos";
 import PhotoField from "../components/PhotoField";
+import ProgressCollection from "../components/ProgressCollection";
 export default function Progress() {
   const { user, mutate, notify } = useApp();
   const [form, setForm] = useState(null),
@@ -29,36 +29,6 @@ export default function Progress() {
     latest = Number(entries.at(-1)?.weight || p?.weight || 0),
     start = Number(p?.startingWeight || latest),
     delta = round(latest - start, 1);
-  const loggedDays = new Set(user.logs.map((log) => log.date));
-  const badges = [
-    {
-      emoji: "🥗",
-      name: "First good bite",
-      text: "Log your first meal",
-      earned: user.logs.length > 0,
-    },
-    {
-      emoji: "👟",
-      name: "Made a move",
-      text: "Log an activity",
-      earned: user.activities.length > 0,
-    },
-    {
-      emoji: "🌱",
-      name: "Showing up",
-      text: "Keep a 3-day food log streak",
-      earned: [...loggedDays].some(
-        (day) =>
-          loggedDays.has(addDays(day, -1)) && loggedDays.has(addDays(day, -2)),
-      ),
-    },
-    {
-      emoji: "📈",
-      name: "Your own rhythm",
-      text: "Complete 4 check-ins",
-      earned: entries.length >= 4,
-    },
-  ];
   async function save(e) {
     e.preventDefault();
     setError("");
@@ -209,25 +179,7 @@ export default function Progress() {
         </div>
         <WeightChart entries={visible} />
       </section>
-      <div className="section-heading">
-        <h2>Achievements</h2>
-        <Pill>
-          {badges.filter((b) => b.earned).length} of {badges.length} unlocked
-        </Pill>
-      </div>
-      <div className="achievement-grid">
-        {badges.map((b) => (
-          <div
-            className={`achievement-card ${b.earned ? "unlocked" : ""}`}
-            key={b.name}
-          >
-            <span>{b.emoji}</span>
-            <h3>{b.name}</h3>
-            <p>{b.text}</p>
-            <small>{b.earned ? "✓ Unlocked" : "Keep growing"}</small>
-          </div>
-        ))}
-      </div>
+      <ProgressCollection progression={user.progression} />
       <section className="panel checkin-history">
         <div className="panel-heading">
           <h2>Your check-in journal</h2>

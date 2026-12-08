@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  assessProgress,
+  growthStage,
+  progressionFor,
+} from "../backend/progression.js";
+import { achievements, treeStages } from "../frontend/src/data/achievements.js";
+
+const date = "2026-12-08";
+
+test("achievement catalogue, tree stages and classroom collection have stable distinct IDs", () => {
+  assert.equal(achievements.length, 100);
+  assert.equal(new Set(achievements.map(({ id }) => id)).size, 100);
+  assert.equal(new Set(achievements.map(({ name }) => name)).size, 100);
+  assert.equal(treeStages.length, 10);
+  const demo = progressionFor(
+    {
+      pantry: Array.from({ length: 35 }, (_, key) => ({
+        key: String(key),
+        quantity: 1,
+      })),
+    },
+    { demo: true },
+    date,
+  );
+  assert.equal(demo.current.awards.length, 16);
+  assert.equal(treeStages[demo.current.stage][0], "Young tree");
+  const unchanged = progressionFor(
+    { progression: demo.persisted },
+    { demo: true },
+    date,
+  );
+  assert.deepEqual(unchanged.current.awards, demo.current.awards);
+  assert.equal(unchanged.persisted, null);
+});
+
+test("repeat entries, zeros, future records and unverified prices do not inflate progression", () => {
+  const entries = {
+    logs: [{ date }, { date }, { date: "2026-12-09" }],
+    stepLogs: [{ date, steps: 0 }],
+    shopping: {
+      week: "2026-12-07",
+      totals: { actual: 1 },
+      budget: 100,
+      items: [{ purchased: true }, { missing: true, needed: 2 }],
+    },
+  };
+  const progress = assessProgress(entries, {}, date);
+  assert.equal(progress.food, 1);
+  assert.equal(progress.movement, 0);
+  assert.equal(progress.shopping, 1);
+  assert.equal(progress.budget, 0);
+  const started = progressionFor(entries, {}, date);
+  const later = progressionFor(
+    { progression: started.persisted },
+    {},
+    "2027-01-01",
+  );
+  assert.deepEqual(later.current.awards, started.current.awards);
+  assert.equal(later.current.stage, started.current.stage);
+});
+
+test("first premium activation earns a badge once and does not buy tree growth", () => {
+  const premium = progressionFor(
+    {},
+    { subscription: { startedAt: date } },
+    date,
+  );
+  assert.deepEqual(premium.current.awards, [{ id: "going-premium", date }]);
+  assert.deepEqual(growthStage(premium.current.awards), {
+    points: 0,
+    stage: 0,
+    next: 1,
+  });
+  const renewed = progressionFor(
+    { progression: premium.persisted },
+    { subscription: { startedAt: "2026-12-09" } },
+    "2026-12-09",
+  );
+  assert.deepEqual(renewed.current.awards, premium.current.awards);
+});

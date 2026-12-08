@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { api, post } from "../lib/api.js";
+import { ProgressCelebration } from "../components/ProgressCollection";
 import {
   clearOfflineShopping,
   offlineShoppingKey,
@@ -21,6 +22,7 @@ export function AppProvider({ children }) {
   const [catalogueError, setCatalogueError] = useState("");
   const [storageError, setStorageError] = useState("");
   const [toast, setToast] = useState(null);
+  const [celebration, setCelebration] = useState(null);
   const [theme, setTheme] = useState(() => {
     try {
       const value = localStorage.getItem("wellora-theme");
@@ -43,6 +45,7 @@ export function AppProvider({ children }) {
       clearOfflineShopping();
     }
     const last = member.current;
+    if (last?.id !== next?.id) setCelebration(null);
     member.current = next;
     setUser(next);
     if (
@@ -159,6 +162,11 @@ export function AppProvider({ children }) {
     const timer = setTimeout(() => setToast(null), 4200);
     return () => clearTimeout(timer);
   }, [toast]);
+  useEffect(() => {
+    if (!celebration) return;
+    const timer = setTimeout(() => setCelebration(null), 8000);
+    return () => clearTimeout(timer);
+  }, [celebration]);
 
   const notify = (message, undo) => setToast({ message, undo });
 
@@ -197,8 +205,24 @@ export function AppProvider({ children }) {
           result?.user &&
           attempt === generation.current &&
           member.current?.revision <= result.user.revision
-        )
+        ) {
+          const before = member.current?.progression;
+          const after = result.user.progression;
+          if (before && after) {
+            const known = new Set(before.awards.map(({ id }) => id));
+            const added = after.awards.filter(({ id }) => !known.has(id));
+            if (added.length || after.stage > before.stage) {
+              setCelebration({
+                achievement:
+                  added.find(({ id }) => id === "going-premium")?.id ??
+                  added.at(-1)?.id,
+                stage: after.stage > before.stage ? after.stage : null,
+                count: added.length,
+              });
+            }
+          }
           adopt(result.user);
+        }
         setStorageError("");
         return result;
       } catch (error) {
@@ -284,6 +308,12 @@ export function AppProvider({ children }) {
       }}
     >
       {children}
+      {celebration && (
+        <ProgressCelebration
+          {...celebration}
+          onClose={() => setCelebration(null)}
+        />
+      )}
     </AppContext.Provider>
   );
 }

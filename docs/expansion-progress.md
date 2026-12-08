@@ -45,3 +45,9 @@ Free cooking retains scaled ingredients, step navigation and one timer. Pro adds
 ## Remaining expansion phases
 
 Shopping substitutions, dashboard refinements, achievements, the Wellora Tree and final production checks are in progress.
+
+## Achievements and the Wellora Tree
+
+Progress displays 100 stable collectible achievements, recent awards, category and status filters, and the ten-stage Wellora Tree. Express calculates unlocks from owner-scoped journal records. Validated days, weeks, recipes, stock types and culture entries are deduplicated. A separate optimistic version prevents duplicate awards while leaving the journal edit revision independent. The tree uses earned habit badges and never loses growth during a break. Membership earns the illustrated Going Premium badge once. It adds no growth points.
+
+The shared classroom account receives a 16-badge sample collection at first use. The demo uses the Young tree stage and keeps its seeded badges separate from ordinary member records. The app announces new badges or growth without adding notifications to the notification center. Unit checks and an isolated Atlas integration check passed.

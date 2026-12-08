@@ -87,6 +87,29 @@ async function fixtureSession(user, metadata = {}) {
   return `wellora_session=${token}`;
 }
 
+test("achievements persist in the owner's journal and the recipe editor requires Pro", async () => {
+  const member = await User.create({
+    firstName: "Progress test",
+    username: "progress-feature-check",
+    email: "progress-feature-check@example.com",
+    passwordHash: await hashPassword(input.password),
+  });
+  const session = await fixtureSession(member);
+  assert.equal((await request("/recipe-variations/WEL-L-001/options")).status, 401);
+  assert.equal((await request("/recipe-variations/WEL-L-001/options", undefined, session)).status, 403);
+  const start = (await request("/auth/session", undefined, session)).data.user;
+  const logged = await request("/records/food", {
+    revision: start.revision, date: today(), slot: "Lunch", mode: "manual", name: "Soup",
+    nutrition: { calories: 325, protein: 17, carbs: 49, fat: 7 },
+  }, session);
+  assert.equal(logged.status, 200);
+  assert.deepEqual(logged.data.user.progression.awards, [{ id: "food-1", date: today() }]);
+  const saved = await Journal.findOne({ owner: member._id }).lean();
+  assert.equal(saved.progression.stage, 1);
+  const resumed = await request("/auth/session", undefined, session);
+  assert.deepEqual(resumed.data.user.progression, logged.data.user.progression);
+});
+
 test("personal members can rename once for free, use checkout or Pro, and change their password", async () => {
   const previousBillingMode = process.env.BILLING_ALLOW_SIMULATION;
   process.env.BILLING_ALLOW_SIMULATION = "true";

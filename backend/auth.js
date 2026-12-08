@@ -22,6 +22,7 @@ import { usernameHint, usernamePattern } from "../frontend/src/lib/username.js";
 import { termsVersion } from "../frontend/src/lib/terms.js";
 import { usernameChangePriceCents } from "../frontend/src/data/plans.js";
 import { signInDetails } from "./session-device.js";
+import { memberProgress } from "./progression.js";
 
 const scrypt = promisify(derive);
 const cookie = "wellora_session";
@@ -189,10 +190,11 @@ export async function memberState(user) {
         ).lean()) || (await Journal.findById(journal._id).lean());
     }
   }
-  const { _id, owner, __v, createdAt, updatedAt, ...records } = journal;
+  const { _id, owner, __v, createdAt, updatedAt, progression: savedProgress, ...records } = journal;
   const plan = membership(user);
   return {
     ...records,
+    progression: await memberProgress(journal, user),
     ...publicAccount(user),
     membership: plan,
     usernameChange: usernameChangeTerms(user, plan),
