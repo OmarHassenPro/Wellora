@@ -54,6 +54,16 @@ export default function Shopping({ initialTab = "list" }) {
   const estimate =
     !past && !stale && totals?.total != null ? totals.total : null;
   const difference = estimate === null ? null : list.budget - estimate;
+  const budgetStatus =
+    difference === null
+      ? stale
+        ? "Refresh needed"
+        : "Estimate incomplete"
+      : difference < 0
+        ? "Over budget"
+        : estimate >= list.budget * 0.85
+          ? "Near budget"
+          : "Within budget";
   const parts = db.ingredientBases;
   const part = parts.find((part) => part.key === dialog?.key);
 
@@ -289,7 +299,7 @@ export default function Shopping({ initialTab = "list" }) {
             />
           ) : (
             <>
-              <section className="panel mb-3">
+              <section className="panel mb-3 shopping-budget-card">
                 <h2>
                   {past ? "Past list · " : ""}Week of {niceDate(list.week)}
                 </h2>
@@ -301,7 +311,7 @@ export default function Shopping({ initialTab = "list" }) {
                 </p>
                 <div className="shopping-summary">
                   <div>
-                    <span>Budget</span>
+                    <span>Weekly budget</span>
                     <strong>{money(list.budget)}</strong>
                   </div>
                   <div>
@@ -333,10 +343,11 @@ export default function Shopping({ initialTab = "list" }) {
                 </div>
                 {difference !== null && list.budget > 0 && (
                   <div
-                    className={`shopping-budget ${difference < 0 ? "shopping-budget-over" : ""}`}
+                    className="shopping-budget"
+                    data-budget-status={budgetStatus}
                   >
                     <div className="shopping-budget-label">
-                      <strong>Estimated budget use</strong>
+                      <strong>{budgetStatus}</strong>
                       <span>
                         {difference < 0
                           ? `${money(-difference)} over budget`
@@ -351,6 +362,11 @@ export default function Shopping({ initialTab = "list" }) {
                       value={Math.min(estimate, list.budget)}
                     />
                   </div>
+                )}
+                {difference === null && (
+                  <p className="shopping-budget-unavailable">
+                    <Icon name="info" size={16} /> {budgetStatus}
+                  </p>
                 )}
                 {!stale && totals.missing.length > 0 && (
                   <div className="note-box">

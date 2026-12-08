@@ -12,6 +12,20 @@ References include [Carrefour Tunisia’s Asian groceries](https://www.carrefour
 
 Applied to Atlas. The migration added 39 Carrefour and 138 Monoprix products, reused 34 active product records, and added 4 canonical measurement bases. The catalogue contains 5,817 active products. All 346 existing recipes now have a priceable basket at each store, with zero gaps across 126 recipe bases. The second import added zero records. Eight catalogue tests passed.
 
+## Planner and recipe pricing
+
+The weekly preview reuses the planner's revision and checkout fingerprint. It shows the seven days, actual recipe images and nutritional estimates, and keeps the save action accessible while scrolling. Each newly drafted meal can be swapped or resized independently. Revising a draft sends the existing picks for validation and re-quotation. Closing the preview leaves the saved week unchanged.
+
+The planner gives immediately preceding weeks the strongest recency penalty and checks up to four weeks of saved plans. Regeneration also penalizes dishes in the current draft. Matching main ingredients, cuisine frequency and nutrition fit influence selection. A projected pantry is depleted as cooks are selected, and surplus from estimated packs can lower the cost of later meals. The final weekly quote still aggregates quantities, applies the actual pantry and prior purchases, and rounds up packages.
+
+Recipe pricing distinguishes how much the ingredients used are worth, the amount per serving, and the extra whole-package checkout after pantry deductions. Each quotation uses a fresh copy of current pantry quantities. Weekly checkout is a separate calculation over the whole plan. An expired pantry batch cannot cover a future meal.
+
+Shopping shows the weekly budget, remaining estimate, actual spend and full checkout in a two-by-two grid on phones. The usage indicator distinguishes an incomplete estimate, a stale estimate, and within, near or over budget.
+
+On December 8, direct catalogue tests used the same published recipe data and static prices for both versions. The earlier algorithm repeated all 21 recipe IDs between the first and second weeks in a Free balanced profile, an unrestricted balanced profile and a Monoprix-only vegetarian profile with pantry stock. The revised algorithm selected 21 different recipe IDs in week two and on immediate refresh for all three profiles. Each week had 21 unique recipes. The two balanced profiles were also run for four consecutive weeks, with 21 different IDs between each adjacent pair. The explicit allergy guard rejected generation with a 422 response. These checks used local scoring without provider calls.
+
+The classroom pantry migration added 28 batches to John Smith's three existing batches. The second run added zero. Run `npm run seed:classroom-pantry -- --dry-run` to inspect the planned additions and `npm run seed:classroom-pantry` to seed missing batches. Existing quantities are preserved.
+
 ## Remaining expansion phases
 
-The recipe expansion to 500 with corresponding artwork, planning and shopping improvements, Premium customization and cooking, the remaining interface refinements, achievements, the Wellora Tree and final production regression checks are pending.
+The recipe expansion to 500 with corresponding artwork, deeper shopping workflow improvements and cheaper ingredient substitutions, Premium customization and immersive cooking, onboarding and dashboard refinements, achievements, the Wellora Tree and final full-production regression checks are pending.

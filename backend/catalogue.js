@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { z } from "zod";
 import { IngredientLink, Product, Recipe } from "../database/models.js";
 import { memberState, requireUser } from "./auth.js";
 import { hasRecipeAccess, recipeTier } from "./recipe-access.js";
@@ -6,7 +7,7 @@ import kitchenNotes from "../database/data/recipes/kitchen-notes.json" with { ty
 import { foodSearchTerms } from "../frontend/src/data/foodSearch.js";
 import {
   availablePrices,
-  recipeCheckout,
+  recipePriceBreakdown,
   recipeCanBePriced,
   retailStores,
   usableProductPrice,
@@ -16,11 +17,11 @@ import {
   editionIngredientIds,
   editionIngredientReferences,
 } from "./recipe-editions.js";
+import { HttpError, parse } from "./http.js";
+import { today } from "../frontend/src/lib/core.js";
 export { priceIsUsable } from "./prices.js";
 
-export const normalUnit = (unit) => ({ kg: "g", l: "ml" })[unit] || unit;
-export const normalQuantity = (value, unit) =>
-  value === null ? null : value * (["kg", "l"].includes(unit) ? 1000 : 1);
+export { normalUnit, normalQuantity } from "./pantry-stock.js";
 export const ingredientKey = (ingredient) =>
   JSON.stringify([
     ingredient.ingredient_id,
@@ -108,7 +109,11 @@ export function catalogueFoods(recipes) {
 export function productView(product, date) {
   const usable = usableProductPrice(product, date);
   const price =
-    usable || product.priceOverride || product.observedPrice || product.referencePrice || product.price;
+    usable ||
+    product.priceOverride ||
+    product.observedPrice ||
+    product.referencePrice ||
+    product.price;
   return {
     id: product.sourceId,
     store: product.store,
@@ -204,12 +209,23 @@ catalogueRouter.get("/recipes", async (req, res) => {
     memberState(req.user),
   ]);
   const { stores, storePolicy } = state.profile || {};
+  const date = today();
   const pricedRecipeIds = [];
   const recipes = catalogue.recipes
     .filter((r) => r.reviewStatus !== "rejected")
     .map((recipe) => {
-      const checkout = recipeCheckout(recipe, prices, stores, storePolicy);
-      if (checkout !== null) pricedRecipeIds.push(recipe.id);
+      const { lines, ...pricing } = recipePriceBreakdown(recipe, prices, {
+        stores,
+        policy: storePolicy,
+        pantry: state.pantry,
+        date,
+      });
+      const { checkout } = pricing;
+      if (recipeCanBePriced(recipe, prices, stores, storePolicy))
+        pricedRecipeIds.push(recipe.id);
+      pricing.pantryCovered = lines.filter(
+        (line) => line.pantryUsed > 0,
+      ).length;
       const tier = recipeTier(recipe.id);
       if (hasRecipeAccess(req.user, recipe.id))
         return {
@@ -217,6 +233,7 @@ catalogueRouter.get("/recipes", async (req, res) => {
           tier,
           locked: false,
           checkout,
+          pricing,
         };
       const {
         id,
@@ -248,25 +265,63 @@ catalogueRouter.get("/recipes", async (req, res) => {
         ingredientNames: recipe.ingredients.map((part) => part.name),
         locked: true,
         checkout,
+        pricing,
         tier,
       };
     });
-  const ingredientBases = [
-    ...new Map(
-      catalogue.recipes.flatMap((r) =>
-        r.ingredients.map(({ key, name, unit, foodId, weight_basis }) => [
-          key,
-          { key, name, unit, foodId, weight_basis },
-        ]),
-      ),
-    ).values(),
-  ].sort((a, b) => a.name.localeCompare(b.name));
+  const displayBases = new Map(
+    catalogue.recipes.flatMap((r) =>
+      r.ingredients.map(({ key, name, unit, foodId, weight_basis }) => [
+        key,
+        { key, name, unit, foodId, weight_basis },
+      ]),
+    ),
+  );
+  for (const [key, options] of prices) {
+    if (!options.length || displayBases.has(key)) continue;
+    const [foodId, unit, weight_basis] = JSON.parse(key);
+    displayBases.set(key, {
+      key,
+      name: foodId.replaceAll("_", " "),
+      unit,
+      foodId,
+      weight_basis,
+    });
+  }
+  const ingredientBases = [...displayBases.values()].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
   res.json({
     foods: catalogue.foods,
     ingredientBases,
     recipes,
     pricedRecipeIds,
   });
+});
+catalogueRouter.get("/recipes/:id/price", async (req, res) => {
+  const { servings } = parse(
+    z.object({
+      servings: z.coerce.number().min(0.1).max(30).optional(),
+    }),
+    req.query,
+  );
+  const recipe = await findRecipe(req.params.id);
+  if (!recipe || recipe.reviewStatus === "rejected")
+    throw new HttpError(404, "This recipe is unavailable.");
+  if (!hasRecipeAccess(req.user, recipe.id))
+    throw new HttpError(403, "This recipe is included with Wellora Pro.");
+  const [prices, state] = await Promise.all([
+    availablePrices(),
+    memberState(req.user),
+  ]);
+  res.json(
+    recipePriceBreakdown(recipe, prices, {
+      servings,
+      pantry: state.pantry,
+      stores: state.profile?.stores,
+      policy: state.profile?.storePolicy,
+    }),
+  );
 });
 catalogueRouter.get("/products", async (req, res) => {
   const where = { active: true };

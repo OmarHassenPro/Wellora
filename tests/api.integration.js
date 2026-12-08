@@ -443,6 +443,14 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     auth,
   );
   assert.equal(batch.status, 200, JSON.stringify(batch.data));
+  const recipePrice = await request(
+    "/catalogue/recipes/WEL-B-003/price?servings=1", undefined, auth,
+  );
+  assert.equal(recipePrice.status, 200, JSON.stringify(recipePrice.data));
+  assert.equal(recipePrice.data.checkout, 6250);
+  assert.equal(recipePrice.data.servingCost, 7500);
+  assert.equal(recipePrice.data.pantrySavings, 6250);
+  assert.equal(recipePrice.data.lines[0].pantryUsed, 200);
   const entry = {
     date: week,
     slot: "Breakfast",

@@ -1,5 +1,6 @@
-import { today } from "../frontend/src/lib/core.js";
+import { round, today } from "../frontend/src/lib/core.js";
 import { IngredientLink, Product } from "../database/models.js";
+import { stockPool, useStock } from "./pantry-stock.js";
 
 export const retailStores = ["Carrefour", "Monoprix"];
 
@@ -192,22 +193,91 @@ export function recipeCheckout(
   stores = retailStores,
   policy = "multiple",
 ) {
+  return recipePriceBreakdown(recipe, prices, { stores, policy }).checkout;
+}
+
+export function recipePriceBreakdown(
+  recipe,
+  prices,
+  {
+    stores = retailStores,
+    policy = "multiple",
+    pantry = [],
+    servings = recipe.servings || 1,
+    date = today(),
+  } = {},
+) {
   const groups = new Map();
   for (const part of recipe.ingredients) {
-    const amount = (groups.get(part.key)?.quantity || 0) + part.quantity;
-    groups.set(part.key, { key: part.key, unit: part.unit, quantity: amount });
+    const group = groups.get(part.key) || { ...part, quantity: 0 };
+    group.quantity += (part.quantity * servings) / (recipe.servings || 1);
+    groups.set(part.key, group);
   }
-  if (!groups.size) return null;
-  const totals = (
-    policy === "single" ? stores.map((store) => [store]) : [stores]
-  ).map((allowed) => {
-    const lines = [...groups.values()].map(
-      (part) => purchaseOptions(part, part.quantity, prices, allowed)[0],
-    );
-    return lines.every(Boolean)
-      ? lines.reduce((total, item) => total + item.subtotal, 0)
-      : Infinity;
+  const pool = stockPool(pantry);
+  const demands = [...groups.values()].map((part) => ({
+    part,
+    needed: useStock(pool, part, part.quantity, date),
+  }));
+  const groupsByStore =
+    policy === "single" ? stores.map((store) => [store]) : [stores];
+  const options = groupsByStore.map((allowed) => {
+    const lines = demands.map(({ part, needed }) => {
+      const basePack = purchaseOptions(part, part.quantity, prices, allowed)[0];
+      const pack =
+        needed > 0 ? purchaseOptions(part, needed, prices, allowed)[0] : null;
+      return {
+        key: part.key,
+        name: part.name,
+        unit: part.unit,
+        required: round(part.quantity, 4),
+        needed: round(needed, 4),
+        pantryUsed: round(part.quantity - needed, 4),
+        checkout: needed === 0 ? 0 : (pack?.subtotal ?? null),
+        fullCheckout: basePack?.subtotal ?? null,
+        ingredientValue: basePack
+          ? (part.quantity * basePack.unitPrice) /
+            (basePack.priceDetails?.sale === "by-weight"
+              ? basePack.priceDetails.quantity
+              : basePack.packageSize)
+          : null,
+      };
+    });
+    function sum(field) {
+      return lines.length && lines.every((line) => line[field] !== null)
+        ? Math.round(lines.reduce((total, line) => total + line[field], 0))
+        : null;
+    }
+    const checkout = sum("checkout");
+    const fullCheckout = sum("fullCheckout");
+    const ingredientValue = sum("ingredientValue");
+    return {
+      servings,
+      checkout,
+      ingredientValue,
+      servingCost:
+        ingredientValue === null
+          ? null
+          : Math.round(ingredientValue / servings),
+      pantrySavings:
+        fullCheckout === null || checkout === null
+          ? null
+          : Math.max(0, fullCheckout - checkout),
+      lines,
+    };
   });
-  const total = Math.min(...totals);
-  return Number.isFinite(total) ? total : null;
+  options.sort(
+    (a, b) =>
+      (a.checkout ?? Infinity) - (b.checkout ?? Infinity) ||
+      (a.ingredientValue ?? Infinity) - (b.ingredientValue ?? Infinity),
+  );
+  return (
+    options[0] ?? {
+      servings,
+      checkout: null,
+      ingredientValue: null,
+      servingCost: null,
+      pantrySavings: null,
+      lines: [],
+    }
+  );
 }

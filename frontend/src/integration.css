@@ -1343,6 +1343,14 @@ a.btn-primary.premium-button:hover {
   width: 100%;
   text-align: start;
 }
+.recipe-price-breakdown { margin-block: 1rem; }
+.recipe-price-breakdown form { align-items: end; margin-block: .65rem; }
+.recipe-price-breakdown form label { width: 9rem; margin: 0; }
+.recipe-price-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .5rem .8rem; margin-block: .85rem; }
+.recipe-price-summary dt { font-size: .8rem; font-weight: 500; }
+.recipe-price-summary dd { color: var(--green-ink); font-weight: 600; margin: .15rem 0 0; }
+.recipe-price-lines { list-style: none; padding: 0; margin-block: .5rem; }
+.recipe-price-lines li { display: flex; align-items: baseline; justify-content: space-between; gap: .3rem .7rem; flex-wrap: wrap; padding-block: .4rem; border-bottom: 1px solid var(--line); }
 
 .mobile-shortcuts, .account-details-toggle { display: none; }
 .account-dropdown { max-height: calc(100dvh - 5rem); overflow-y: auto; }

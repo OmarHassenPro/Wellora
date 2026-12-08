@@ -14,16 +14,25 @@ import { savePhoto, removePhoto } from "../lib/photos";
 import CookMode from "./CookMode";
 import { ingredientAlternative } from "../data/ingredientAlternatives";
 import { priceSourceLabel } from "../lib/shoppingPrices";
+import RecipePrice from "./RecipePrice";
 
 export function RecipeDetails(props) {
   return props.recipe && <RecipeContent key={props.recipe.id} {...props} />;
 }
 
-function RecipeContent({ recipe, onHide, onLog, initialServings }) {
+function RecipeContent({
+  recipe,
+  onHide,
+  onLog,
+  initialServings,
+  startCooking = false,
+}) {
   const { user, notify, db, mutate } = useApp();
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
-  const [cooking, setCooking] = useState(false);
+  const [cooking, setCooking] = useState(
+    () => startCooking && !user?.profile?.allergies?.length,
+  );
   const [note, setNote] = useState(
     () =>
       user?.recipeNotes?.find((row) => row.recipeId === recipe.id)?.text || "",
@@ -118,6 +127,13 @@ function RecipeContent({ recipe, onHide, onLog, initialServings }) {
           )}
         </div>
       </div>
+      {user && (
+        <RecipePrice
+          key={`${recipe.id}/${initialServings ?? recipe.servings}`}
+          recipeId={recipe.id}
+          initialServings={initialServings ?? recipe.servings}
+        />
+      )}
       <section className="recipe-story">
         <h3>The story behind the dish</h3>
         <p>{story?.paragraph}</p>

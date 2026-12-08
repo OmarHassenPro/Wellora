@@ -98,6 +98,8 @@ export default function Recipes() {
   const order = params.get("sort") || "";
   const advancedCount = [country, goal, tier, order].filter(Boolean).length;
   const pricedOnly = params.get("priced") === "1";
+  const pantryOnly = params.get("pantry") === "1";
+  const noPurchase = params.get("no-purchase") === "1";
   const kitchenOnly = params.get("kitchen") === "1";
   const collectionTag = Object.hasOwn(collections, collection)
     ? `${collections[collection]} collection`
@@ -114,6 +116,8 @@ export default function Recipes() {
     goal ||
     tier ||
     pricedOnly ||
+    pantryOnly ||
+    noPurchase ||
     kitchenOnly ||
     order;
 
@@ -139,6 +143,8 @@ export default function Recipes() {
       "tier",
       "sort",
       "priced",
+      "pantry",
+      "no-purchase",
       "kitchen",
     ])
       next.delete(key);
@@ -169,6 +175,8 @@ export default function Recipes() {
       (!tier || r.tier === tier) &&
       (!goal || goalMatches(r, goal)) &&
       (!pricedOnly || r.checkout != null) &&
+      (!pantryOnly || r.pricing?.pantryCovered > 0) &&
+      (!noPurchase || r.checkout === 0) &&
       (!kitchenOnly || kitchenFits(r.equipment, user.profile?.kitchenTools)) &&
       (category === "All recipes" || r.category === category) &&
       (!collectionTag || r.tags.includes(collectionTag)) &&
@@ -358,6 +366,26 @@ export default function Recipes() {
             />
             Priced at my stores
           </label>
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={pantryOnly}
+              onChange={(event) =>
+                changeFilter("pantry", event.target.checked ? "1" : "")
+              }
+            />
+            Uses my pantry
+          </label>
+          <label className="check-label">
+            <input
+              type="checkbox"
+              checked={noPurchase}
+              onChange={(event) =>
+                changeFilter("no-purchase", event.target.checked ? "1" : "")
+              }
+            />
+            No groceries to buy
+          </label>
           {Array.isArray(user.profile?.kitchenTools) && (
             <label className="check-label">
               <input
@@ -471,7 +499,11 @@ export default function Recipes() {
                 <small className="recipe-cost">
                   {r.checkout == null
                     ? "Checkout price unavailable at your stores"
-                    : `${money(r.checkout)} at checkout · ${r.servings} servings`}
+                    : r.checkout === 0
+                      ? "Covered by your pantry"
+                      : `${money(r.checkout)} to buy for ${r.servings} servings`}
+                  {r.pricing?.servingCost != null &&
+                    ` · ${money(r.pricing.servingCost)} in ingredients per serving`}
                 </small>
                 <div className="recipe-card-footer">
                   <span>

@@ -118,12 +118,26 @@ export function AppProvider({ children }) {
   }
   const preferredStores = user?.profile?.stores?.join("|");
   const storePolicy = user?.profile?.storePolicy;
+  const pantryPricingKey = JSON.stringify(
+    user?.pantry?.map(({ key, unit, quantity, expiry }) => [
+      key,
+      unit,
+      quantity,
+      expiry,
+    ]) ?? [],
+  );
   useEffect(() => {
     if (!user?.id) return;
     const controller = new AbortController();
     void refreshCatalogue(controller.signal);
     return () => controller.abort();
-  }, [user?.id, user?.membership?.tier, preferredStores, storePolicy]);
+  }, [
+    user?.id,
+    user?.membership?.tier,
+    preferredStores,
+    storePolicy,
+    pantryPricingKey,
+  ]);
 
   useEffect(() => {
     const media = window.matchMedia("(prefers-color-scheme: dark)");

@@ -6,7 +6,9 @@ import {
   uid,
   weekStart,
 } from "../frontend/src/lib/core.js";
-import { loadCatalogue, normalQuantity, normalUnit } from "./catalogue.js";
+import { loadCatalogue } from "./catalogue.js";
+import { stockPool, useStock } from "./pantry-stock.js";
+export { deductRecipe } from "./pantry-stock.js";
 export { findRecipe } from "./catalogue.js";
 import { HttpError } from "./http.js";
 import {
@@ -62,62 +64,18 @@ const goalKeys = {
 };
 const shares = { Breakfast: 0.25, Lunch: 0.3, Dinner: 0.32, Snack: 0.13 };
 const almostZero = 1e-7;
-
-const stockMatches = (stock, ingredient) =>
-  stock.foodId === ingredient.foodId &&
-  normalUnit(stock.unit) === ingredient.unit &&
-  stock.key === ingredient.key;
-
-function stockPool(pantry) {
-  return pantry
-    .map((stock) => ({
-      ...stock,
-      available: normalQuantity(stock.quantity, stock.unit),
-    }))
-    .sort((a, b) => (a.expiry || "9999").localeCompare(b.expiry || "9999"));
-}
-
-function useStock(pool, ingredient, amount, date) {
-  let remaining = amount;
-  for (const batch of pool) {
-    if (
-      !stockMatches(batch, ingredient) ||
-      (batch.expiry && batch.expiry < date)
-    )
-      continue;
-    const used = Math.min(remaining, batch.available);
-    remaining -= used;
-    batch.available -= used;
-    if (remaining < almostZero) return 0;
-  }
-  return remaining;
-}
-
-export function deductRecipe(pantry, recipe, servings, date) {
-  const pool = stockPool(pantry);
-  const uncovered = recipe.ingredients.flatMap((part) => {
-    const quantity = useStock(
-      pool,
-      part,
-      (part.quantity * servings) / recipe.servings,
-      date,
-    );
-    return quantity > 0
-      ? [{ key: part.key, foodId: part.foodId, unit: part.unit, quantity }]
-      : [];
-  });
-  const stock = new Map(pool.map((entry) => [entry.id, entry.available]));
-  const remaining = pantry
-    .map((entry) => ({
-      ...entry,
-      quantity: round(
-        stock.get(entry.id) / (["kg", "l"].includes(entry.unit) ? 1000 : 1),
-        4,
-      ),
-    }))
-    .filter((entry) => entry.quantity > 0);
-  return { pantry: remaining, uncovered };
-}
+const pantryStaples = new Set([
+  "water",
+  "table_salt",
+  "black_pepper",
+  "olive_oil",
+  "sunflower_oil",
+  "sugar",
+  "garlic",
+  "cumin",
+  "paprika",
+  "cinnamon",
+]);
 
 export function checkoutTotal(items) {
   const missing = items.filter((item) => item.missing && !item.purchased);
@@ -146,6 +104,7 @@ export function quoteBasket({
   previous,
   budget,
   budgetSource = previous?.week === week ? previous.budgetSource : undefined,
+  mealCoverage,
 }) {
   const date = today();
   const prior = previous?.week === week ? previous.items : [];
@@ -174,7 +133,7 @@ export function quoteBasket({
       useStock(available, part, part.quantity, log.date);
     }
   }
-  const stock = [...stockPool(pantry), ...outside];
+  const pantryStock = stockPool(pantry);
   const logged = new Set(logs.map((log) => log.planId).filter(Boolean));
   const needed = new Map();
   for (const entry of [...plan].sort((a, b) => a.date.localeCompare(b.date))) {
@@ -201,7 +160,12 @@ export function quoteBasket({
         (part.quantity * (entry.servings + (entry.extra || 0))) /
         recipe.servings;
       row.required += amount;
-      row.needed += useStock(stock, part, amount, entry.date);
+      const afterPantry = useStock(pantryStock, part, amount, entry.date);
+      if (mealCoverage && amount - afterPantry > almostZero) {
+        const ingredients = (mealCoverage[entry.id] ??= new Set());
+        ingredients.add(part.name);
+      }
+      row.needed += useStock(outside, part, afterPantry, entry.date);
       needed.set(part.key, row);
     }
   }
@@ -350,12 +314,92 @@ function choiceList(recipes, state, options, slot) {
           Math.max(10, targetProtein)) *
           0.35 -
         (recipe.goalTags?.includes(goalKeys[profile.goal]) ? 0.1 : 0);
-      return { recipe, servings, nutritionScore };
+      return {
+        recipe,
+        servings,
+        nutritionScore,
+        mainIngredients: new Set(
+          recipe.ingredients
+            .filter((part) => !pantryStaples.has(part.foodId))
+            .sort(
+              (a, b) =>
+                (b.nutrition_calculation_weight_g ?? b.quantity) -
+                (a.nutrition_calculation_weight_g ?? a.quantity),
+            )
+            .slice(0, 4)
+            .map((part) => part.foodId),
+        ),
+      };
     });
 }
 
+function recentRecipes(state, week, avoidRecipes) {
+  const history = new Map();
+  const recentWeeks = new Map(
+    [1.5, 1.2, 0.55, 0.3, 0.15].map((weight, ago) => [
+      addDays(week, -7 * ago),
+      weight,
+    ]),
+  );
+  for (const entry of [
+    ...state.plan,
+    ...(state.planHistory ?? []).flatMap((group) => group.entries),
+  ]) {
+    const penalty = recentWeeks.get(weekStart(entry.date));
+    if (penalty)
+      history.set(
+        entry.recipeId,
+        Math.max(history.get(entry.recipeId) ?? 0, penalty),
+      );
+  }
+  for (const id of avoidRecipes ?? []) history.set(id, 1.65);
+  return history;
+}
+
+function sharedMainIngredients(first, second) {
+  const common = [...first].filter((id) => second.has(id)).length;
+  return common / Math.max(1, new Set([...first, ...second]).size);
+}
+
+function coveredValue(choice, stock, prices, stores, date, extra) {
+  const pool = stock.map((row) => ({ ...row }));
+  const amounts = new Map();
+  for (const part of choice.recipe.ingredients) {
+    const amount =
+      (part.quantity * (choice.servings + extra)) / choice.recipe.servings;
+    const row = amounts.get(part.key) ?? { part, amount: 0 };
+    row.amount += amount;
+    amounts.set(part.key, row);
+  }
+  let required = 0;
+  let covered = 0;
+  for (const { part, amount } of amounts.values()) {
+    const candidates = (prices.get(part.key) ?? []).filter(
+      (option) => option.unit === part.unit && stores.includes(option.store),
+    );
+    const cost = Math.min(
+      ...candidates.map(
+        (option) =>
+          option.unitPrice /
+          (option.priceDetails?.sale === "by-weight"
+            ? option.priceDetails.quantity
+            : option.packageSize),
+      ),
+    );
+    if (!Number.isFinite(cost)) continue;
+    const weight = pantryStaples.has(part.foodId) ? 0.12 : 1;
+    const uncovered = useStock(pool, part, amount, date);
+    required += amount * cost * weight;
+    covered += (amount - uncovered) * cost * weight;
+  }
+  return (
+    (required ? covered / required : 0) * 0.52 +
+    Math.min(covered / 5000, 1) * 0.18
+  );
+}
+
 function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
-  const { week, days, slots: mealSlots, repeat, extra } = options;
+  const { week, days, slots: mealSlots, repeat, extra = 0 } = options;
   const date = today();
   const lastDay = addDays(week, days - 1);
   const logged = new Set(state.logs.map((row) => row.planId).filter(Boolean));
@@ -383,12 +427,14 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
       .filter((row) => weekStart(row.date) === week)
       .map((row) => row.recipeId),
   );
+  const recent = recentRecipes(state, week, options.avoidRecipes);
   const generated = [];
+  const usedCuisines = new Map();
+  const previousChoices = [];
+  const workingStock = stockPool(state.pantry);
+  let purchasedSurplus = [];
   const pinned = new Map(
-    (options.picks || []).map((pick) => [
-      `${pick.date}/${pick.slot}`,
-      pick.recipeId,
-    ]),
+    (options.picks || []).map((pick) => [`${pick.date}/${pick.slot}`, pick]),
   );
   const prior = cheaper ? cheapestProducts(previous) : previous;
   const makeQuote = (plan) =>
@@ -424,7 +470,9 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
       const choices = choicesBySlot
         .get(slot)
         .filter(({ recipe }) =>
-          replace ? recipe.id !== replace : !fixed || recipe.id === fixed,
+          replace
+            ? recipe.id !== replace
+            : !fixed || recipe.id === fixed.recipeId,
         );
       if (!choices.length) {
         throw new HttpError(
@@ -445,17 +493,21 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
         recipeVersion: recipe.version,
         goalRevisionId: state.goalHistory[0]?.id,
         targetRevisionId: state.targetHistory?.[0]?.id,
-        servings,
+        servings: fixed?.servings ?? servings,
         extra,
         snapshot: recipe,
       });
-      if (cheaper) {
+      if (cheaper || options.preference === "economy") {
         for (const choice of choices) {
           const { totals } = makeQuote([...generated, makeEntry(choice)]);
           choice.missing = totals.missing.length;
           choice.estimated = totals.estimated;
         }
       }
+      const recentChoices = previousChoices.filter(
+        (choice) => choice.date >= addDays(date, -1),
+      );
+      const projectedStock = [...workingStock, ...purchasedSurplus];
       const score = (item) => {
         const rank = ranks.get(slot)?.indexOf(item.recipe.id) ?? -1;
         const variation = options.variant
@@ -464,21 +516,78 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
               101) /
             90
           : 0;
+        const recentSimilar = recentChoices.reduce(
+          (max, choice) =>
+            Math.max(
+              max,
+              sharedMainIngredients(
+                item.mainIngredients,
+                choice.mainIngredients,
+              ),
+            ),
+          0,
+        );
+        const variety =
+          options.preference === "variety" ||
+          options.preference === "international";
+        const cuisineCount = usedCuisines.get(item.recipe.origin) ?? 0;
         return (
           item.nutritionScore +
-          variation +
-          (!repeat && seen.has(item.recipe.id) ? 2 : 0) -
+          variation * 0.38 +
+          (!repeat
+            ? (seen.has(item.recipe.id) ? 5 : 0) +
+              (recent.get(item.recipe.id) ?? 0) * (variety ? 1.55 : 1) +
+              recentSimilar * (variety ? 0.85 : 0.55)
+            : 0) +
+          Math.min(cuisineCount, 5) *
+            (options.preference === "international" ? 0.2 : 0.035) +
+          (options.preference === "quick" ? item.recipe.minutes / 85 : 0) -
+          coveredValue(
+            item,
+            projectedStock,
+            prices,
+            preferences.stores,
+            date,
+            extra,
+          ) *
+            (options.preference === "pantry" ? 1.75 : 1) -
           (rank >= 0 ? 0.55 / (1 + rank) : 0)
         );
       };
+      for (const candidate of choices) candidate.score = score(candidate);
       choices.sort(
         (a, b) =>
-          (cheaper ? a.missing - b.missing || a.estimated - b.estimated : 0) ||
-          score(a) - score(b) ||
+          (cheaper || options.preference === "economy"
+            ? a.missing - b.missing || a.estimated - b.estimated
+            : 0) ||
+          a.score - b.score ||
           a.recipe.id.localeCompare(b.recipe.id),
       );
-      seen.add(choices[0].recipe.id);
-      generated.push(makeEntry(choices[0], makeId()));
+      const choice = choices[0];
+      const selected = makeEntry(choice, makeId());
+      seen.add(choice.recipe.id);
+      if (choice.recipe.origin)
+        usedCuisines.set(
+          choice.recipe.origin,
+          (usedCuisines.get(choice.recipe.origin) ?? 0) + 1,
+        );
+      previousChoices.push({ date, mainIngredients: choice.mainIngredients });
+      for (const part of choice.recipe.ingredients) {
+        useStock(
+          workingStock,
+          part,
+          (part.quantity * (selected.servings + extra)) /
+            choice.recipe.servings,
+          date,
+        );
+      }
+      generated.push(selected);
+      purchasedSurplus = makeQuote(generated).items.flatMap((item) => {
+        const available = (item.purchaseQuantity ?? 0) - (item.needed ?? 0);
+        return !item.purchased && item.key && available > almostZero
+          ? [{ ...item, available }]
+          : [];
+      });
     }
   }
   if (!generated.length)
@@ -486,7 +595,11 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
       422,
       "Choose a week with upcoming meal slots to generate.",
     );
-  return { entries: [...preserved, ...generated], quote: makeQuote(generated) };
+  return {
+    entries: [...preserved, ...generated],
+    quote: makeQuote(generated),
+    pricingPrevious: prior,
+  };
 }
 
 export function generatePlan(

@@ -40,6 +40,9 @@ const draftPick = z.object({
   slot: z.enum(slots),
   recipeId: z.string().min(1).max(50),
 });
+const draftServing = draftPick.extend({
+  servings: z.number().min(0.1).max(30).optional(),
+});
 const settings = z.object({
   week: weekField.default(() => addDays(weekStart(), 7)),
   days: z.number().int().min(1).max(7).default(7),
@@ -52,8 +55,19 @@ const settings = z.object({
   people: z.number().int().min(1).max(6).default(1),
   weeklyBudget: z.number().int().min(1).max(5_000_000),
   recipeRanks: z.array(z.string().min(1).max(50)).max(48).default([]),
-  picks: z.array(draftPick).max(28).default([]),
+  picks: z.array(draftServing).max(28).default([]),
   replace: draftPick.optional(),
+  avoidRecipes: z.array(z.string().min(1).max(50)).max(28).default([]),
+  preference: z
+    .enum([
+      "balanced",
+      "pantry",
+      "variety",
+      "economy",
+      "quick",
+      "international",
+    ])
+    .default("balanced"),
   variant: z.number().int().min(0).max(1000000).default(0),
   repeat: z.boolean().default(false),
   extra: z.number().min(0).max(6).default(0),
@@ -567,7 +581,7 @@ for (const save of [false, true]) {
             prices,
             input,
           );
-    const { entries, quote } = generatePlan(
+    const { entries, quote, pricingPrevious } = generatePlan(
       state,
       allowedRecipes,
       prices,
@@ -580,7 +594,12 @@ for (const save of [false, true]) {
     const existingIds = new Set(state.plan.map((entry) => entry.id));
     const picks = weeklyEntries
       .filter((entry) => !existingIds.has(entry.id))
-      .map(({ date, slot, recipeId }) => ({ date, slot, recipeId }));
+      .map(({ date, slot, recipeId, servings }) => ({
+        date,
+        slot,
+        recipeId,
+        servings,
+      }));
     const remainingIds = new Set(entries.map((row) => row.id));
     if (
       entries.some(
@@ -594,6 +613,29 @@ for (const save of [false, true]) {
     const version = checkoutVersion(quote, weeklyEntries);
     if (!save) {
       assertBudget(quote);
+      const basket = {
+        plan: entries,
+        logs: state.logs,
+        prices,
+        stores: quote.chosenStore ? [quote.chosenStore] : quote.stores,
+        policy: state.profile.storePolicy,
+        week: input.week,
+        previous: pricingPrevious,
+        budget: input.weeklyBudget,
+      };
+      const coverage = Object.create(null);
+      const withPantry = quoteBasket({
+        ...basket,
+        pantry: state.pantry,
+        mealCoverage: coverage,
+      });
+      const withoutPantry = state.pantry.length
+        ? quoteBasket({ ...basket, pantry: [] })
+        : withPantry;
+      const pantrySavings =
+        withoutPantry.totals.total === null || withPantry.totals.total === null
+          ? null
+          : Math.max(0, withoutPantry.totals.total - withPantry.totals.total);
       return res.json({
         entries: weeklyEntries,
         quote,
@@ -601,6 +643,13 @@ for (const save of [false, true]) {
         checkoutVersion: version,
         recipeRanks,
         picks,
+        pantrySavings,
+        pantryByMeal: Object.fromEntries(
+          Object.entries(coverage).map(([id, ingredients]) => [
+            id,
+            [...ingredients],
+          ]),
+        ),
       });
     }
     verifyCheckout(input.checkoutVersion, version);

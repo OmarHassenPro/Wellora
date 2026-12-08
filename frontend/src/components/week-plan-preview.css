@@ -1,0 +1,291 @@
+.week-preview .modal-dialog {
+  max-width: min(64rem, calc(100% - 3rem));
+}
+
+.week-preview .modal-header {
+  padding-inline: clamp(1rem, 3vw, 2.25rem);
+}
+
+.week-preview .modal-body {
+  --preview-gutter: clamp(1rem, 3vw, 2.25rem);
+  padding: 0 var(--preview-gutter);
+  overscroll-behavior: contain;
+}
+
+.week-preview-overview {
+  padding-block: clamp(1.05rem, 2.3vw, 1.9rem) 1.05rem;
+}
+
+.week-preview-intro h3,
+.week-preview-day-heading h3 {
+  font: 400 clamp(2.35rem, 5vw, 4.75rem) / 1 var(--display);
+  letter-spacing: -0.025em;
+  margin: 0.35rem 0 0.65rem;
+  overflow-wrap: anywhere;
+}
+
+.week-preview-intro > p:last-child,
+.week-preview-day-heading time {
+  color: var(--muted);
+}
+
+.week-preview-totals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin: 1.35rem 0 0.9rem;
+}
+
+.week-preview-totals > div {
+  padding: clamp(0.8rem, 2.2vw, 1.4rem);
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--paper);
+}
+
+.week-preview-totals dt,
+.week-preview-totals small {
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
+.week-preview-totals dd {
+  color: var(--green-ink);
+  font-weight: 600;
+  font-size: clamp(1.16rem, 3vw, 1.85rem);
+  margin: 0.28rem 0;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-preview-totals small,
+.week-preview-nutrition {
+  color: var(--muted);
+}
+.week-preview-nutrition,
+.week-preview-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.95rem;
+}
+.week-preview-nutrition strong {
+  color: var(--text);
+}
+
+.week-preview-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: clamp(0.22rem, 1vw, 0.75rem);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  padding: 0.65rem var(--preview-gutter);
+  margin-inline: calc(-1 * var(--preview-gutter));
+  border-block: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.week-preview-days button {
+  min-height: 47px;
+  display: grid;
+  align-content: center;
+  gap: 0.05rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.week-preview-days button strong {
+  color: var(--text);
+}
+.week-preview-days button[aria-pressed="true"] {
+  background: var(--green-soft);
+  border-color: var(--green-ink);
+  color: var(--green-ink);
+}
+
+.week-preview-sections section {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.week-preview-day-heading {
+  display: flex;
+  gap: 0.55rem 1rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  margin-bottom: 0.9rem;
+}
+.week-preview-day-heading h3 {
+  font-size: clamp(2.15rem, 4vw, 3.55rem);
+  margin: 0;
+}
+.week-preview-meals {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.week-preview-meal {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  overflow: clip;
+}
+.week-preview-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  background: var(--green-soft);
+  overflow: hidden;
+}
+.week-preview-image .recipe-artwork,
+.week-preview-image .recipe-art-placeholder {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.week-preview-image:focus-visible {
+  outline-offset: -5px;
+}
+.week-preview-image .recipe-image-flag {
+  left: auto;
+  right: 0.75rem;
+  top: 0.75rem;
+  width: 2.35rem;
+  height: 1.75rem;
+}
+.week-preview-image-slot {
+  position: absolute;
+  inset: 0.75rem auto auto 0.75rem;
+  padding: 0.32rem 0.66rem;
+  border-radius: 0.6rem;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 0.77rem;
+}
+.week-preview-meal-copy {
+  padding: 0.9rem 1rem 0.65rem;
+}
+.week-preview-meal-copy h4 {
+  font-size: 1.05rem;
+  margin: 0.18rem 0 0.25rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.week-preview-meal-copy h4 button {
+  padding: 0;
+  text-align: start;
+  font-weight: 600;
+}
+.week-preview-meal-copy p {
+  margin: 0;
+  color: var(--muted);
+}
+.week-preview-meal-copy .week-preview-origin {
+  font-size: 0.76rem;
+}
+.week-preview-meal-copy .week-preview-pantry {
+  color: var(--green-ink);
+  margin-top: 0.42rem;
+  font-size: 0.8rem;
+}
+.week-preview-pantry svg {
+  margin-inline-end: 0.16rem;
+}
+.week-preview-meal-actions {
+  margin-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+.week-preview-meal-actions summary {
+  padding: 0.52rem 0;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--green-ink);
+}
+.week-preview-meal-actions .action-row {
+  gap: 0.4rem;
+}
+.week-preview-servings {
+  display: flex;
+  gap: 0.55rem;
+  align-items: end;
+  margin-top: 0.65rem;
+}
+.week-preview-servings > label {
+  min-width: 0;
+  max-width: 8rem;
+  margin-bottom: 0;
+}
+.week-preview-footer {
+  position: sticky;
+  z-index: 3;
+  inset-block-end: 0;
+  padding: 0.8rem var(--preview-gutter) max(0.8rem, env(safe-area-inset-bottom));
+  margin-inline: calc(-1 * var(--preview-gutter));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.week-preview-footer-actions {
+  justify-content: end;
+}
+.week-preview-footer > p {
+  margin-block: 0 0.45rem;
+}
+
+@media (max-width: 620px) {
+  .week-preview .modal-dialog {
+    max-width: none;
+    min-height: 100dvh;
+    height: 100dvh;
+    margin: 0;
+  }
+  .week-preview .modal-content {
+    min-height: 100%;
+    border-radius: 0;
+    border-inline: 0;
+  }
+  .week-preview-meals {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .week-preview-footer-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.45rem;
+  }
+  .week-preview-footer-actions button {
+    min-height: 44px;
+    font-size: 0.74rem;
+    padding-inline: 0.6rem;
+  }
+  .week-preview-footer-actions .btn-primary svg {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .week-preview-image .recipe-artwork {
+    transition: transform 200ms ease-out;
+  }
+  .week-preview-image:hover .recipe-artwork {
+    transform: scale(1.035);
+  }
+  .week-preview-days button {
+    transition:
+      background-color 150ms ease,
+      border-color 150ms ease;
+  }
+}
+.weekly-plan-preference {
+  padding-block: 0.4rem 0.75rem;
+}
+.weekly-plan-preference summary {
+  color: var(--green-ink);
+  cursor: pointer;
+}
+.weekly-plan-preference select {
+  width: 100%;
+}

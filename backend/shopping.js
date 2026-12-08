@@ -456,10 +456,14 @@ shoppingRouter.post("/pantry", async (req, res) => {
   );
   const state = await memberState(req.user);
   verifyRevision(state, input.revision);
-  const { recipes } = await loadCatalogue();
-  const part = recipes
+  const [{ recipes }, prices] = await Promise.all([loadCatalogue(), availablePrices()]);
+  const partFromRecipe = recipes
     .flatMap((recipe) => recipe.ingredients)
     .find((ingredient) => ingredient.key === input.key);
+  const option = prices.get(input.key)?.[0];
+  const part = partFromRecipe || (option
+    ? { key: input.key, foodId: JSON.parse(input.key)[0], unit: option.unit }
+    : null);
   if (!part || normalUnit(input.unit) !== part.unit)
     throw new HttpError(
       422,

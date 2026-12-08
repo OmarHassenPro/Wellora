@@ -7,7 +7,7 @@ import {
   productView,
 } from "../backend/catalogue.js";
 import { quoteBasket } from "../backend/planning-service.js";
-import { recipeCanBePriced, usableProductPrice } from "../backend/prices.js";
+import { recipeCanBePriced, recipePriceBreakdown, usableProductPrice } from "../backend/prices.js";
 import { today, weekStart } from "../frontend/src/lib/core.js";
 import {
   shoppingEstimateStale,
@@ -95,6 +95,23 @@ test("a static reference pack remains usable after a dated promotion ends", () =
   const product = { referencePrice, observedPrice };
   assert.equal(usableProductPrice(product, "2026-12-10"), observedPrice);
   assert.equal(usableProductPrice(product, "2027-02-01"), referencePrice);
+});
+
+test("per-serving ingredient value and pantry-adjusted checkout differ", () => {
+  const oats = { key: "oats", foodId: "oats", name: "Oats", unit: "g", quantity: 600 };
+  const recipe = { servings: 2, ingredients: [oats] };
+  const prices = new Map([[oats.key, [{
+    productId: "oats-500", store: "Carrefour", unit: "g", packageSize: 500, unitPrice: 5000,
+  }]]]);
+  const pantry = [{ ...oats, quantity: 0.2, unit: "kg" }];
+  const base = recipePriceBreakdown(recipe, prices, { pantry });
+  assert.equal(base.ingredientValue, 6000);
+  assert.equal(base.servingCost, 3000);
+  assert.equal(base.checkout, 5000);
+  assert.equal(base.pantrySavings, 5000);
+  assert.equal(base.lines[0].needed, 400);
+  assert.equal(recipePriceBreakdown(recipe, prices, { pantry, servings: 0.5 }).checkout, 0);
+  assert.equal(pantry[0].quantity, 0.2);
 });
 
 test("refreshing Carrefour prices verifies the regular price and the reviewed sale basis", () => {

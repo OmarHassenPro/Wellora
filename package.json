@@ -16,6 +16,7 @@
     "import:retail-prices": "node database/scripts/import-retail-prices.js",
     "import:static-prices": "node database/scripts/import-static-prices.js",
     "audit:catalogue": "node database/scripts/audit-catalogue.js",
+    "seed:classroom-pantry": "node database/scripts/seed-classroom-pantry.js",
     "refresh:carrefour": "node database/scripts/refresh-carrefour-prices.js",
     "dev": "node scripts/dev.js",
     "web": "vite frontend",

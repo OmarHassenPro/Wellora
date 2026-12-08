@@ -642,15 +642,14 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(dialog.getByLabel("Days from Monday")).toHaveCount(0);
     await dialog.getByRole("button", { name: "Preview plan" }).click();
     await expect(
-      dialog.getByRole("heading", { name: "Review your checkout estimate" }),
+      dialog.getByRole("heading", { name: "Your weekly menu" }),
     ).toBeVisible({ timeout: 50_000 });
-    await expect(dialog.getByText(/estimated total/)).toBeVisible();
+    await expect(dialog.getByText("Estimated weekly checkout")).toBeVisible();
     await expect(
       dialog.getByRole("button", { name: "Refresh meals" }),
     ).toBeVisible();
-    await expect(
-      dialog.getByRole("button", { name: /Replace breakfast/ }).first(),
-    ).toBeVisible();
+    await expect(dialog.getByRole("heading", { name: "Monday" })).toBeVisible();
+    await expect(dialog.getByText("Meal options").first()).toBeVisible();
     await expect(dialog.getByLabel("Save with incomplete pricing")).toHaveCount(
       0,
     );

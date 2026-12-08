@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import PlannerTools from "../components/PlannerTools";
+import WeekPlanPreview from "../components/WeekPlanPreview";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -57,6 +58,7 @@ export default function Planner() {
     week: "",
     budget: "",
     people: 1,
+    preference: "balanced",
   });
   const [extra, setExtra] = useState(0);
   const [plannerTool, setPlannerTool] = useState(null);
@@ -751,6 +753,27 @@ export default function Planner() {
                 }
               />
             </div>
+            <details className="weekly-plan-preference">
+              <summary>Planning preferences</summary>
+              <Field label="Plan focus" id="week-plan-focus">
+                <select
+                  id="week-plan-focus"
+                  value={options.preference}
+                  onChange={(event) =>
+                    setOptions({ ...options, preference: event.target.value })
+                  }
+                >
+                  <option value="balanced">Balanced</option>
+                  <option value="pantry">Use my pantry first</option>
+                  <option value="variety">More variety</option>
+                  <option value="economy">Lower grocery cost</option>
+                  <option value="quick">Quick and easy</option>
+                  <option value="international">
+                    Explore different cuisines
+                  </option>
+                </select>
+              </Field>
+            </details>
           </fieldset>
           {error && (
             <PandaMessage
@@ -786,33 +809,72 @@ export default function Planner() {
           </button>
         </form>
       </Dialog>
+      {preview?.kind === "week" && (
+        <WeekPlanPreview
+          preview={preview}
+          user={user}
+          foods={foods}
+          recipes={db.recipes}
+          busy={busy}
+          error={error}
+          onClose={() => setPreview(null)}
+          onSave={savePreview}
+          onRefresh={() =>
+            quote(
+              "week",
+              preview.outdated
+                ? preview.input
+                : {
+                    ...preview.input,
+                    picks: [],
+                    avoidRecipes: [
+                      ...new Set(preview.picks.map((pick) => pick.recipeId)),
+                    ],
+                    variant: (preview.input.variant || 0) + 1,
+                  },
+            )
+          }
+          onSwap={(meal) =>
+            quote("week", {
+              ...preview.input,
+              replace: {
+                date: meal.date,
+                slot: meal.slot,
+                recipeId: meal.recipeId,
+              },
+            })
+          }
+          onServings={(meal, amount) =>
+            quote("week", {
+              ...preview.input,
+              picks: preview.picks.map((pick) =>
+                pick.date === meal.date && pick.slot === meal.slot
+                  ? { ...pick, servings: amount }
+                  : pick,
+              ),
+            })
+          }
+        />
+      )}
       <Dialog
-        show={Boolean(preview)}
+        show={Boolean(preview && preview.kind !== "week")}
         onHide={() => setPreview(null)}
         title="Review your checkout estimate"
         wide
       >
-        {preview && (
+        {preview && preview.kind !== "week" && (
           <>
             <p>
               {preview.quote.chosenStore || preview.quote.stores.join(" and ")}{" "}
               · Weekly budget {money(preview.quote.budget)}
             </p>
-            {preview.kind === "week" &&
-            preview.quote.totals.total !== null &&
-            shortfall === 0 ? (
-              <PandaMessage expression="happy" size={32}>
-                <strong>{money(checkoutKnown)} estimated total</strong>
-              </PandaMessage>
-            ) : (
-              <p>
-                <strong>
-                  {preview.quote.totals.total === null
-                    ? `${money(checkoutKnown)} in known costs`
-                    : `${money(checkoutKnown)} estimated total`}
-                </strong>
-              </p>
-            )}
+            <p>
+              <strong>
+                {preview.quote.totals.total === null
+                  ? `${money(checkoutKnown)} in known costs`
+                  : `${money(checkoutKnown)} estimated total`}
+              </strong>
+            </p>
             {shortfall > 0 && (
               <p className="alert-banner" role="alert">
                 Known costs exceed your budget by {money(shortfall)}.{" "}
@@ -837,58 +899,15 @@ export default function Planner() {
               </>
             )}
             {preview.entries && (
-              <details
-                open={preview.kind === "week" || preview.entries.length <= 8}
-              >
+              <details open={preview.entries.length <= 8}>
                 <summary>
                   Preview {preview.entries.length} planned meals
                 </summary>
-                {preview.kind === "week" && (
-                  <button
-                    className="btn-soft"
-                    type="button"
-                    disabled={busy}
-                    onClick={() =>
-                      quote("week", {
-                        ...preview.input,
-                        picks: [],
-                        variant: (preview.input.variant || 0) + 1,
-                      })
-                    }
-                  >
-                    Refresh meals
-                  </button>
-                )}
                 <ul className="plan-draft-meals">
                   {preview.entries.map((entry) => (
                     <li key={entry.id}>
                       {niceDate(entry.date)} · {entry.slot} ·{" "}
                       {entry.snapshot.name} · {entry.servings} servings
-                      {preview.kind === "week" &&
-                        preview.picks?.some(
-                          (pick) =>
-                            pick.date === entry.date &&
-                            pick.slot === entry.slot,
-                        ) && (
-                          <button
-                            className="text-button"
-                            type="button"
-                            disabled={busy}
-                            aria-label={`Replace ${entry.slot.toLowerCase()} on ${niceDate(entry.date)}`}
-                            onClick={() =>
-                              quote("week", {
-                                ...preview.input,
-                                replace: {
-                                  date: entry.date,
-                                  slot: entry.slot,
-                                  recipeId: entry.recipeId,
-                                },
-                              })
-                            }
-                          >
-                            Replace
-                          </button>
-                        )}
                     </li>
                   ))}
                 </ul>
@@ -918,9 +937,7 @@ export default function Planner() {
                   preview.quote.totals.total === null
                 }
               >
-                {preview.kind === "week"
-                  ? "Save plan and shopping list"
-                  : "Confirm and save"}
+                Confirm and save
               </button>
               {error && (
                 <button
