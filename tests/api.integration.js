@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { config, connectDatabase } from "../backend/config.js";
 import { createApp } from "../backend/app.js";
 import { hashPassword } from "../backend/auth.js";
+import { signInDetails } from "../backend/session-device.js";
 import {
   User,
   AiUsage,
@@ -74,6 +75,18 @@ async function request(path, body, session, headers = {}) {
   };
 }
 
+async function fixtureSession(user, metadata = {}) {
+  const token = randomBytes(32).toString("base64url");
+  await Session.create({
+    owner: user._id,
+    credentialVersion: user.credentialVersion,
+    digest: createHmac("sha256", config.secret).update(token).digest("hex"),
+    expires: new Date(Date.now() + 5 * 60_000),
+    ...metadata,
+  });
+  return `wellora_session=${token}`;
+}
+
 test("personal members can rename once for free, use checkout or Pro, and change their password", async () => {
   const previousBillingMode = process.env.BILLING_ALLOW_SIMULATION;
   process.env.BILLING_ALLOW_SIMULATION = "true";
@@ -84,16 +97,7 @@ test("personal members can rename once for free, use checkout or Pro, and change
       email: "identity@example.com",
       passwordHash: await hashPassword(input.password),
     });
-    const sessions = await Promise.all([1, 2].map(async () => {
-      const token = randomBytes(32).toString("base64url");
-      await Session.create({
-        owner: user._id,
-        credentialVersion: user.credentialVersion,
-        digest: createHmac("sha256", config.secret).update(token).digest("hex"),
-        expires: new Date(Date.now() + 60_000),
-      });
-      return `wellora_session=${token}`;
-    }));
+    const sessions = await Promise.all([fixtureSession(user), fixtureSession(user)]);
     const [cookie] = sessions;
     const rename = (username, confirmPurchase) =>
       request("/auth/change-username", { username, confirmPurchase }, cookie);
@@ -135,25 +139,25 @@ test("personal members can rename once for free, use checkout or Pro, and change
 });
 
 test("sign-in sessions require a fresh password and support targeted and all-device sign-out", async () => {
-  const account = { ...input, username: "session-review", email: "review@example.com" };
-  const registration = await request("/auth/register", account, undefined, {
-    "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36 Edg/132.0.0.0",
+  const account = await User.create({
+    firstName: "Session review",
+    username: "session-review",
+    email: "review@example.com",
+    passwordHash: await hashPassword(input.password),
   });
-  assert.equal(registration.status, 200);
-  const { cookie } = registration;
-  const second = await request("/auth/login", { identifier: account.username, password: account.password }, undefined, {
-    "user-agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
-  });
-  assert.equal(second.status, 200);
+  const [cookie, second] = await Promise.all([
+    fixtureSession(account, { device: "Microsoft Edge on Windows", location: "Local network" }),
+    fixtureSession(account, { device: "Safari on iOS", location: "Tunis, Tunisia" }),
+  ]);
 
   const review = (password, session = cookie) =>
     request("/auth/sessions", { password }, session);
   const revoke = (grant, sessionId, session = cookie) =>
     request("/auth/sessions/revoke", { grant, sessionId }, session);
-  assert.equal((await review(account.password, "")).status, 401);
+  assert.equal((await review(input.password, "")).status, 401);
   assert.equal((await review(undefined)).status, 400);
   assert.equal((await review("incorrect")).status, 400);
-  const before = (await review(account.password)).data;
+  const before = (await review(input.password)).data;
   assert.equal(before.sessions.length, 2);
   assert.equal(before.sessions.filter((entry) => entry.current).length, 1);
   const current = before.sessions.find((entry) => entry.current);
@@ -163,31 +167,50 @@ test("sign-in sessions require a fresh password and support targeted and all-dev
   assert.equal(current.location, "Local network");
   assert.ok(Date.parse(current.signedInAt));
   assert.deepEqual(Object.keys(current).sort(), ["current", "device", "id", "location", "signedInAt"]);
-  assert.equal((await revoke(before.grant, current.id, second.cookie)).status, 403);
+  assert.equal((await revoke(before.grant, current.id, second)).status, 403);
 
   const nextPassword = "different-session-password";
   const changed = await request("/auth/change-password", {
-    currentPassword: account.password,
+    currentPassword: input.password,
     newPassword: nextPassword,
   }, cookie);
   assert.equal(changed.status, 200);
   assert.equal(changed.cookie, null);
-  assert.equal((await request("/auth/session", undefined, second.cookie)).status, 200);
-  assert.equal((await review(account.password)).status, 400);
+  assert.equal((await request("/auth/session", undefined, second)).status, 200);
+  assert.equal((await review(input.password)).status, 400);
   assert.equal((await revoke(before.grant, other.id)).status, 403);
   assert.equal((await revoke(changed.data.signOutGrant, other.id)).status, 403);
   const after = (await review(nextPassword)).data;
   const revoked = await revoke(after.grant, other.id);
   assert.equal(revoked.status, 200);
   assert.deepEqual(revoked.data.sessions, [current]);
-  assert.equal((await request("/auth/session", undefined, second.cookie)).status, 401);
+  assert.equal((await request("/auth/session", undefined, second)).status, 401);
   assert.equal((await request("/auth/session", undefined, cookie)).status, 200);
 
-  const newest = await request("/auth/login", { identifier: account.email, password: nextPassword });
-  assert.equal(newest.status, 200);
+  const newest = await fixtureSession(account);
   assert.equal((await revoke(changed.data.signOutGrant)).status, 204);
-  for (const session of [cookie, newest.cookie])
+  for (const session of [cookie, newest])
     assert.equal((await request("/auth/session", undefined, session)).status, 401);
+});
+
+test("sign-in location uses Render's visitor IP and skips its internal proxy", async () => {
+  const oldRender = process.env.RENDER;
+  const headers = {
+    "cf-connecting-ip": "41.226.1.1",
+    "x-forwarded-for": "10.0.0.1, 41.226.1.1, 10.0.0.2",
+  };
+  const req = { ip: "10.0.0.3", get: (name) => headers[name] };
+  process.env.RENDER = "true";
+  try {
+    assert.match((await signInDetails(req)).location, /Tunisia$/);
+    delete headers["cf-connecting-ip"];
+    assert.match((await signInDetails(req)).location, /Tunisia$/);
+    delete headers["x-forwarded-for"];
+    assert.equal((await signInDetails(req)).location, undefined);
+  } finally {
+    if (oldRender === undefined) delete process.env.RENDER;
+    else process.env.RENDER = oldRender;
+  }
 });
 
 test("auth checks adult consent, case-insensitive identity, session privacy and expiration flags", async () => {

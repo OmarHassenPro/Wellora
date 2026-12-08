@@ -422,7 +422,9 @@ async function listSessions(req) {
     signedInAt: session.createdAt ?? session._id.getTimestamp(),
     current: req.sessionId.equals(session._id),
     device: session.device ?? null,
-    location: session.location ?? null,
+    location: process.env.RENDER === "true" && session.location === "Local network"
+      ? null
+      : (session.location ?? null),
   }));
 }
 

@@ -20,9 +20,25 @@ local.addSubnet("fc00::", 7, "ipv6");
 local.addSubnet("fe80::", 10, "ipv6");
 const databases = new Map();
 
+function networkAddress(address) {
+  return address?.trim().replace(/^::ffff:(?=\d+\.)/i, "") ?? "";
+}
+
+function clientAddress(req) {
+  if (process.env.RENDER !== "true") return networkAddress(req.ip);
+  // Use the edge-visible address only for the approximate display label.
+  const forwarded = req.get("x-forwarded-for")?.split(",") ?? [];
+  return [req.get("cf-connecting-ip"), ...forwarded]
+    .map(networkAddress)
+    .find((ip) => {
+      const version = isIP(ip);
+      return version && !local.check(ip, `ipv${version}`);
+    });
+}
+
 async function signInLocation(address) {
-  const ip = address?.replace(/^::ffff:(?=\d+\.)/i, "");
-  const version = isIP(ip ?? "");
+  const ip = address ?? "";
+  const version = isIP(ip);
   if (!version) return;
   if (local.check(ip, `ipv${version}`)) return "Local network";
   try {
@@ -55,5 +71,5 @@ export async function signInDetails(req) {
     browser?.name && system
       ? `${browser.name} on ${system}`
       : browser?.name || system;
-  return { device, location: await signInLocation(req.ip) };
+  return { device, location: await signInLocation(clientAddress(req)) };
 }
