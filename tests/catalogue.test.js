@@ -84,6 +84,19 @@ test("a retailer observation expires and rate-only items cannot price quantities
   );
 });
 
+test("a static reference pack remains usable after a dated promotion ends", () => {
+  const referencePrice = {
+    kind: "catalogue-reference", sale: "pack", unit: "g", quantity: 500, millimes: 3190,
+  };
+  const observedPrice = {
+    ...referencePrice, kind: "dated-promotion", millimes: 2590,
+    validFrom: "2026-12-08", validUntil: "2026-12-14",
+  };
+  const product = { referencePrice, observedPrice };
+  assert.equal(usableProductPrice(product, "2026-12-10"), observedPrice);
+  assert.equal(usableProductPrice(product, "2027-02-01"), referencePrice);
+});
+
 test("refreshing Carrefour prices verifies the regular price and the reviewed sale basis", () => {
   const reviewed = {
     name: "Tomate allongée",

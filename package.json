@@ -14,6 +14,8 @@
     "import:recipes": "node database/scripts/import-catalogue.js recipes",
     "import:links": "node database/scripts/import-catalogue.js links",
     "import:retail-prices": "node database/scripts/import-retail-prices.js",
+    "import:static-prices": "node database/scripts/import-static-prices.js",
+    "audit:catalogue": "node database/scripts/audit-catalogue.js",
     "refresh:carrefour": "node database/scripts/refresh-carrefour-prices.js",
     "dev": "node scripts/dev.js",
     "web": "vite frontend",

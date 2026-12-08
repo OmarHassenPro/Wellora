@@ -29,6 +29,7 @@ export function priceBasis(quantity, unit) {
 }
 
 export function priceSourceLabel(price) {
+  if (price?.kind === "catalogue-reference") return "Catalogue price";
   if (price?.kind === "dated-promotion") {
     const interval =
       price.validFrom && price.validUntil

@@ -16,7 +16,7 @@ export function priceIsUsable(price, date = today()) {
       (price.unit === "g" &&
         Number.isSafeInteger(price.increment) &&
         price.increment > 0)) &&
-    (price.kind === "site" ||
+    (["site", "catalogue-reference"].includes(price.kind) ||
       (["dated-promotion", "dated-manual", "retailer-observation"].includes(
         price.kind,
       ) &&
@@ -33,6 +33,7 @@ export function usableProductPrice(product, date) {
     [
       product.priceOverride,
       product.observedPrice,
+      product.referencePrice,
       product.observedPrice ||
       product.raw?.confidence === "low" ||
       product.raw?.sold_by_weight

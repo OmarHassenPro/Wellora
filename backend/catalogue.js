@@ -108,7 +108,7 @@ export function catalogueFoods(recipes) {
 export function productView(product, date) {
   const usable = usableProductPrice(product, date);
   const price =
-    usable || product.priceOverride || product.observedPrice || product.price;
+    usable || product.priceOverride || product.observedPrice || product.referencePrice || product.price;
   return {
     id: product.sourceId,
     store: product.store,

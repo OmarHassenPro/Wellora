@@ -165,6 +165,7 @@ export const Product = model("Product", {
   source: Schema.Types.Mixed,
   price: Schema.Types.Mixed,
   observedPrice: Schema.Types.Mixed,
+  referencePrice: Schema.Types.Mixed,
   priceOverride: Schema.Types.Mixed,
   displayOverride: Schema.Types.Mixed,
   priceHistory: [Schema.Types.Mixed],
