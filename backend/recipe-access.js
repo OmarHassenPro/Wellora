@@ -30,6 +30,20 @@ const freeIds = new Set(
 export const recipeTier = (id) => (freeIds.has(id) ? "free" : "pro");
 export const hasRecipeAccess = (user, id) =>
   freeIds.has(id) || user.role === "admin" || membership(user).tier === "pro";
+export function findOwnedVariation(user, state, recipeId, variantId) {
+  if (membership(user).tier !== "pro")
+    throw new HttpError(
+      403,
+      "Personal recipe variations are included with Wellora Pro.",
+    );
+  const saved = state.recipeVariations?.find(
+    ({ id, recipe }) => id === variantId && recipe.id === recipeId,
+  );
+  if (!saved)
+    throw new HttpError(404, "This personal recipe variation is unavailable.");
+  return saved.recipe;
+}
+
 export function requireRecipeAccess(user, id) {
   if (!hasRecipeAccess(user, id))
     throw new HttpError(403, "This recipe is included with Wellora Pro.", {

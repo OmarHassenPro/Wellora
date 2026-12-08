@@ -45,7 +45,7 @@ test("members can compare plans, play the farewell or cancel directly", async ({
     await page.getByRole("button", { name: "Explore Pro" }).click();
     await expect(dialog.getByRole("table")).toBeVisible();
     await expect(
-      dialog.getByRole("cell", { name: "200+ more unique recipes" }),
+      dialog.getByRole("cell", { name: "350 more unique recipes" }),
     ).toBeVisible();
     await expect(
       dialog.getByRole("cell", { name: "Open-ended AI chat" }),

@@ -141,6 +141,7 @@ export const Journal = model("Journal", {
   recipeNotes: [record],
   shoppingChecks: [record],
   savedMeals: [record],
+  recipeVariations: [record],
 });
 
 export const Session = model("Session", {

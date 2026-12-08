@@ -21,7 +21,7 @@ import {
   slots,
 } from "./planning-service.js";
 import { recipeCanBePriced } from "./prices.js";
-import { hasRecipeAccess, requireRecipeAccess } from "./recipe-access.js";
+import { findOwnedVariation, hasRecipeAccess, requireRecipeAccess } from "./recipe-access.js";
 import { rankWeeklyRecipes } from "./planner-ai.js";
 
 export const revisionField = z.number().int().min(0);
@@ -82,6 +82,7 @@ const entryChoice = z.object({
   extra: z.number().min(0).max(6).default(0),
 });
 const entrySettings = entryChoice.extend({
+  variantId: z.string().max(100).optional(),
   recipeId: z.string().min(1).max(50),
   revision: revisionField.optional(),
   checkoutVersion: previewField,
@@ -677,7 +678,7 @@ for (const save of [false, true]) {
       );
     requireRecipeAccess(req.user, input.recipeId);
     const [recipe, prices, previous] = await Promise.all([
-      findRecipe(input.recipeId),
+      input.variantId ? findOwnedVariation(req.user, state, input.recipeId, input.variantId) : findRecipe(input.recipeId),
       availablePrices(),
       shoppingForPricing(state, weekStart(input.date)),
     ]);

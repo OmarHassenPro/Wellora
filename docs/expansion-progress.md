@@ -34,6 +34,14 @@ The international collection adds 154 individually authored recipes with measure
 
 Run `node database/scripts/prepare-international-recipes.js --write --target` against the populated team catalogue to regenerate the import from `international-expansion.psv`. The compiler checks for name collisions, valid nutrition references, a complete package quote, artwork, and the collection size. It does not write to MongoDB. Install the released site assets before importing with `npm run import:recipes -- database/data/recipes/international-expansion.json`, then run `npm run audit:catalogue -- --target`. New flags use the same [Flagpedia public-domain source](https://flagpedia.net/download) as the existing collection.
 
+The live Atlas import added 154 records. The target audit verified exactly 500 official recipes (150 Free and 350 Pro), 5,817 active grocery products and a complete checkout quote for all 500 recipes at each store. Render serves the new photographs.
+
+## Premium recipes and cooking
+
+The recipe editor checks existing compatible grocery alternatives, ingredient nutrition and current checkout before requesting a revised method. It issues a short-lived signed draft linked to the current account and journal revision. A member can keep a personal variation, replace an eligible planned meal, or do both. Plans reprice and preserve a previous snapshot. Saved editions can be cooked, logged or planned later. The official collection is untouched. The editor needs an eligible configured AI provider, and no real provider calls were used during verification.
+
+Free cooking retains scaled ingredients, step navigation and one timer. Pro adds an immersive display, an ingredient checklist, six named timers, per-tab session recovery and a screen wake lock where supported.
+
 ## Remaining expansion phases
 
-Deeper shopping workflow improvements and cheaper ingredient substitutions, Premium customization and immersive cooking, onboarding and dashboard refinements, achievements, the Wellora Tree and final full-production regression checks are pending.
+Shopping substitutions, dashboard refinements, achievements, the Wellora Tree and final production checks are in progress.

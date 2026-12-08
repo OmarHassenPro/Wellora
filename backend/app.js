@@ -17,6 +17,7 @@ import { recordsRouter } from "./records.js";
 import { accountRouter, adminRouter } from "./admin.js";
 import { aiRouter } from "./ai.js";
 import { billingRouter } from "./billing.js";
+import { recipeVariationRouter } from "./recipe-variations.js";
 
 const databaseUnavailable = (res) =>
   res.status(503).json({
@@ -91,6 +92,7 @@ export function createApp({ isInitialized = () => true } = {}) {
   app.use("/api/admin", adminRouter);
   app.use("/api/ai", aiRouter);
   app.use("/api/billing", billingRouter);
+  app.use("/api/recipe-variations", recipeVariationRouter);
   app.use("/api", (_req, _res, next) =>
     next(new HttpError(404, "This API route does not exist.")),
   );

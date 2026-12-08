@@ -502,7 +502,7 @@ test("an isolated account can finish setup and use the main features", async ({
     const { recipes, pricedRecipeIds } = await (
       await page.request.get("/api/catalogue/recipes")
     ).json();
-    expect(recipes).toHaveLength(346);
+    expect(recipes).toHaveLength(500);
     expect(pricedRecipeIds).toContain("WEL-B-001");
     const resultCount = page.locator(".recipe-results [aria-live] strong");
     const collection = page.getByLabel("Recipe collection", { exact: true });
@@ -563,11 +563,11 @@ test("an isolated account can finish setup and use the main features", async ({
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("free");
-    await expect(resultCount).toHaveText("113");
+    await expect(resultCount).toHaveText("150");
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("pro");
-    await expect(resultCount).toHaveText("233");
+    await expect(resultCount).toHaveText("350");
     await page
       .getByRole("combobox", { name: "Access", exact: true })
       .selectOption("");

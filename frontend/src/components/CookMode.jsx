@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { round } from "../lib/core";
 import { ingredientAlternative } from "../data/ingredientAlternatives";
 import { Field, Icon, Panda } from "./UI";
+import RecipeArtwork from "./RecipeArtwork";
+import CookingTimers, { readCookState, storeCookState } from "./CookingTimers";
 import "./cook-mode.css";
 
 export default function CookMode({
@@ -10,20 +12,39 @@ export default function CookMode({
   profile,
   initialServings,
   onClose,
+  onLog,
+  proSessionKey,
 }) {
-  const [servings, setServings] = useState(initialServings || recipe.servings);
-  const [step, setStep] = useState(0);
+  const [remembered] = useState(() =>
+    proSessionKey ? readCookState(proSessionKey, {}) : {},
+  );
+  const [servings, setServings] = useState(
+    remembered.servings || initialServings || recipe.servings,
+  );
+  const [step, setStep] = useState(() =>
+    Math.min(recipe.instructions.length - 1, remembered.step ?? 0),
+  );
   const [minutes, setMinutes] = useState(5);
   const [deadline, setDeadline] = useState(null);
   const [now, setNow] = useState(Date.now);
-  const [swaps, setSwaps] = useState({});
-  const [checked, setChecked] = useState({});
-  const [complete, setComplete] = useState(false);
+  const [swaps, setSwaps] = useState(remembered.swaps ?? {});
+  const [checked, setChecked] = useState(remembered.checked ?? {});
+  const [complete, setComplete] = useState(Boolean(remembered.complete));
   const completionHeading = useRef(null);
   const prepared = Object.values(checked).filter(Boolean).length;
   const finished = deadline && now >= deadline;
   const remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
   const instruction = recipe.instructions[step];
+  useEffect(() => {
+    if (proSessionKey)
+      storeCookState(proSessionKey, {
+        servings,
+        step,
+        swaps,
+        checked,
+        complete,
+      });
+  }, [proSessionKey, servings, step, swaps, checked, complete]);
   useEffect(() => {
     if (!deadline || finished) return;
     const tick = setInterval(() => setNow(Date.now()), 250);
@@ -42,16 +63,39 @@ export default function CookMode({
           </h3>
           <p>{recipe.name}</p>
           <div className="action-row">
+            {onLog && (
+              <button className="btn-primary" onClick={() => onLog(servings)}>
+                Log this meal
+              </button>
+            )}
             <button className="btn-primary" onClick={onClose}>
               Back to recipe
             </button>
             <button className="btn-soft" onClick={() => setComplete(false)}>
               Review last step
             </button>
+            {proSessionKey && (
+              <button
+                className="btn-soft"
+                onClick={() => {
+                  setStep(0);
+                  setChecked({});
+                  setSwaps({});
+                  setComplete(false);
+                }}
+              >
+                Start a new cook
+              </button>
+            )}
           </div>
         </section>
       ) : (
         <>
+          {proSessionKey && (
+            <div className="cook-pro-art">
+              <RecipeArtwork recipe={recipe} />
+            </div>
+          )}
           <div className="action-row">
             <button className="btn-soft" onClick={onClose}>
               Back to recipe
@@ -172,45 +216,49 @@ export default function CookMode({
           </details>
         </>
       )}
-      {(!complete || deadline) && (
-        <div className="cook-timer action-row">
-          <Icon name="clock" size={20} />
-          <Field
-            label="Timer minutes"
-            name="cooking-timer"
-            type="number"
-            min="1"
-            max="180"
-            value={minutes}
-            onChange={(e) => setMinutes(e.target.value)}
-            disabled={Boolean(deadline && !finished)}
-          />
-          {deadline ? (
-            <>
-              {finished && <Panda expression="happy" size={34} />}
-              <strong role={finished ? "status" : "timer"}>
-                {finished
-                  ? "Timer finished"
-                  : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`}
-              </strong>
-              <button className="btn-soft" onClick={() => setDeadline(null)}>
-                Clear timer
+      {proSessionKey ? (
+        <CookingTimers storageKey={`${proSessionKey}:timers`} />
+      ) : (
+        (!complete || deadline) && (
+          <div className="cook-timer action-row">
+            <Icon name="clock" size={20} />
+            <Field
+              label="Timer minutes"
+              name="cooking-timer"
+              type="number"
+              min="1"
+              max="180"
+              value={minutes}
+              onChange={(e) => setMinutes(e.target.value)}
+              disabled={Boolean(deadline && !finished)}
+            />
+            {deadline ? (
+              <>
+                {finished && <Panda expression="happy" size={34} />}
+                <strong role={finished ? "status" : "timer"}>
+                  {finished
+                    ? "Timer finished"
+                    : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`}
+                </strong>
+                <button className="btn-soft" onClick={() => setDeadline(null)}>
+                  Clear timer
+                </button>
+              </>
+            ) : (
+              <button
+                className="btn-soft"
+                disabled={Number(minutes) < 1 || Number(minutes) > 180}
+                onClick={() => {
+                  const start = Date.now();
+                  setNow(start);
+                  setDeadline(start + Number(minutes) * 60000);
+                }}
+              >
+                Start timer
               </button>
-            </>
-          ) : (
-            <button
-              className="btn-soft"
-              disabled={Number(minutes) < 1 || Number(minutes) > 180}
-              onClick={() => {
-                const start = Date.now();
-                setNow(start);
-                setDeadline(start + Number(minutes) * 60000);
-              }}
-            >
-              Start timer
-            </button>
-          )}
-        </div>
+            )}
+          </div>
+        )
       )}
     </div>
   );

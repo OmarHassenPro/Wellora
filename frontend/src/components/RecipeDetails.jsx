@@ -15,9 +15,18 @@ import CookMode from "./CookMode";
 import { ingredientAlternative } from "../data/ingredientAlternatives";
 import { priceSourceLabel } from "../lib/shoppingPrices";
 import RecipePrice from "./RecipePrice";
+import RecipeEditor from "./RecipeEditor";
+import PlaceVariation from "./PlaceVariation";
 
 export function RecipeDetails(props) {
-  return props.recipe && <RecipeContent key={props.recipe.id} {...props} />;
+  return (
+    props.recipe && (
+      <RecipeContent
+        key={props.recipe.variantId ?? props.recipe.id}
+        {...props}
+      />
+    )
+  );
 }
 
 function RecipeContent({
@@ -26,6 +35,7 @@ function RecipeContent({
   onLog,
   initialServings,
   startCooking = false,
+  planEntry,
 }) {
   const { user, notify, db, mutate } = useApp();
   const [reason, setReason] = useState("");
@@ -33,6 +43,7 @@ function RecipeContent({
   const [cooking, setCooking] = useState(
     () => startCooking && !user?.profile?.allergies?.length,
   );
+  const [customizing, setCustomizing] = useState(false);
   const [note, setNote] = useState(
     () =>
       user?.recipeNotes?.find((row) => row.recipeId === recipe.id)?.text || "",
@@ -61,6 +72,15 @@ function RecipeContent({
       </Dialog>
     );
   const blocked = Boolean(user?.profile?.allergies?.length);
+  if (customizing && user?.membership?.tier === "pro")
+    return (
+      <RecipeEditor
+        recipe={recipe}
+        initialServings={initialServings}
+        planEntry={planEntry}
+        onClose={() => setCustomizing(false)}
+      />
+    );
   const story = recipe.culture;
   const currentRecipe = db.recipes.find((row) => row.id === recipe.id);
   const productsByIngredient = new Map(
@@ -81,12 +101,25 @@ function RecipeContent({
   }
   if (cooking)
     return (
-      <Dialog show onHide={onHide} title={`Cook now · ${recipe.name}`} wide>
+      <Dialog
+        show
+        onHide={onHide}
+        title={`Cook now · ${recipe.name}`}
+        wide
+        scrollable
+        className={user?.membership?.tier === "pro" ? "cook-immersive" : ""}
+      >
         <CookMode
           recipe={recipe}
           bases={db.ingredientBases}
           profile={user?.profile}
           initialServings={initialServings}
+          proSessionKey={
+            user?.membership?.tier === "pro"
+              ? `wellora:cook:${user.id}:${recipe.id}:${recipe.version ?? "base"}`
+              : undefined
+          }
+          onLog={onLog ? (servings) => onLog(recipe, servings) : undefined}
           onClose={() => setCooking(false)}
         />
       </Dialog>
@@ -120,6 +153,22 @@ function RecipeContent({
           >
             <Icon name="food" size={16} /> Cook now
           </button>
+          {user &&
+            !recipe.variantId &&
+            (user.membership?.tier === "pro" ? (
+              <button
+                className="btn-soft"
+                type="button"
+                disabled={blocked}
+                onClick={() => setCustomizing(true)}
+              >
+                <Icon name="spark" size={16} /> Customize with AI
+              </button>
+            ) : (
+              <Link className="text-button" to="/my-plan">
+                <Icon name="spark" size={16} /> Customize with AI · Pro
+              </Link>
+            ))}
           {recipe.id === featuredCouscous.id && (
             <p className="recipe-kitchen-note">
               {featuredCouscous.kitchenNote}
@@ -127,13 +176,19 @@ function RecipeContent({
           )}
         </div>
       </div>
-      {user && (
+      {user && !recipe.variantId && (
         <RecipePrice
           key={`${recipe.id}/${initialServings ?? recipe.servings}`}
           recipeId={recipe.id}
           initialServings={initialServings ?? recipe.servings}
         />
       )}
+      {recipe.variantId &&
+        !planEntry &&
+        !blocked &&
+        user?.membership?.tier === "pro" && (
+          <PlaceVariation recipe={recipe} onSaved={onHide} />
+        )}
       <section className="recipe-story">
         <h3>The story behind the dish</h3>
         <p>{story?.paragraph}</p>
@@ -370,9 +425,11 @@ function expandedSource(url) {
   return new URL(url).hostname.replace(/^www\./, "");
 }
 
-export function LogRecipeDialog({ recipe, entry, onHide }) {
+export function LogRecipeDialog({ recipe, entry, initialServings, onHide }) {
   const { user, mutate, notify } = useApp();
-  const [servings, setServings] = useState(entry?.servings || 1);
+  const [servings, setServings] = useState(
+    initialServings || entry?.servings || 1,
+  );
   const [date, setDate] = useState(entry?.date || today());
   const [slot, setSlot] = useState(entry?.slot || recipe.category);
   const [deduct, setDeduct] = useState(false);
@@ -398,6 +455,7 @@ export function LogRecipeDialog({ recipe, entry, onHide }) {
         slot,
         servings,
         recipeId: recipe.id,
+        variantId: recipe.variantId,
         planId: entry?.id,
         mode: "recipe",
         photo,

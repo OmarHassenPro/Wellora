@@ -552,6 +552,8 @@ export default function Planner() {
       <RecipeDetails
         initialServings={selected?.servings}
         recipe={selected?.snapshot}
+        planEntry={selected && selected.date >= today() && !selected.leftoverFrom &&
+          !user.logs.some((row) => row.planId === selected.id) ? selected : null}
         onHide={() => setSelected(null)}
         onLog={
           selected &&

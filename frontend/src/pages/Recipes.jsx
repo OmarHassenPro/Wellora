@@ -105,6 +105,8 @@ export default function Recipes() {
     ? `${collections[collection]} collection`
     : "";
   const [logging, setLogging] = useState(null);
+  const [cookServings, setCookServings] = useState(null);
+  const [savedVariation, setSavedVariation] = useState(null);
   const filtered =
     search ||
     category !== categories[0] ||
@@ -201,6 +203,26 @@ export default function Recipes() {
             <Link to="/recipes">View the collection</Link>
           </p>
         )}
+      {user.membership?.tier === "pro" && user.recipeVariations?.length > 0 && (
+        <details className="panel personal-recipe-list">
+          <summary>
+            My recipe variations ({user.recipeVariations.length})
+          </summary>
+          <ul>
+            {user.recipeVariations.map(({ id, recipe }) => (
+              <li key={id}>
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => setSavedVariation(recipe)}
+                >
+                  {recipe.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <section className="recipe-filters" aria-label="Recipe filters">
         <div className="recipe-filter-tools">
           <div className="search-input recipe-search">
@@ -518,7 +540,11 @@ export default function Recipes() {
                         : `Log ${r.name}`
                     }
                     disabled={!r.locked && !safe}
-                    onClick={() => (r.locked ? setSelected(r) : setLogging(r))}
+                    onClick={() => {
+                      setCookServings(null);
+                      if (r.locked) setSelected(r);
+                      else setLogging(r);
+                    }}
                   >
                     <Icon name={r.locked ? "lock" : "plus"} size={18} />
                   </button>
@@ -579,15 +605,28 @@ export default function Recipes() {
       <RecipeDetails
         recipe={selected}
         onHide={() => setSelected(null)}
-        onLog={(r) => {
+        onLog={(r, servings) => {
+          setCookServings(servings);
           setSelected(null);
           setLogging(r);
         }}
       />
+      {user.membership?.tier === "pro" && (
+        <RecipeDetails
+          recipe={savedVariation}
+          onHide={() => setSavedVariation(null)}
+          onLog={(recipe, servings) => {
+            setCookServings(servings);
+            setSavedVariation(null);
+            setLogging(recipe);
+          }}
+        />
+      )}
       {logging && (
         <LogRecipeDialog
           key={logging.id}
           recipe={logging}
+          initialServings={cookServings}
           onHide={() => setLogging(null)}
         />
       )}

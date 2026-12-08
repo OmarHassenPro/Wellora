@@ -147,7 +147,7 @@ export default function Membership() {
           <h3>Explore what Pro adds</h3>
           <p>
             Ask your own questions, estimate a meal from a photo, and discover
-            200+ more recipes.
+            350 more recipes.
           </p>
           <button
             type="button"
@@ -235,7 +235,7 @@ export default function Membership() {
                     </h3>
                     <p>
                       Get ideas for what to cook tonight, estimate a meal from a
-                      photo, and explore 200+ more recipes.
+                      photo, and explore 350 more recipes.
                     </p>
                   </div>
                   <Panda expression="happy" size={76} />
@@ -269,7 +269,7 @@ export default function Membership() {
                       [
                         "Recipe collection",
                         "Limited selection",
-                        <strong>200+ more unique recipes</strong>,
+                        <strong>350 more unique recipes</strong>,
                       ],
                       ["Weekly plans & shopping lists", "Included", "Included"],
                       [

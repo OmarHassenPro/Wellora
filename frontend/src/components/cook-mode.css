@@ -57,3 +57,71 @@
 .cook-mode .ingredient-list label:has(input:checked) {
   color: var(--green-ink);
 }
+.cook-immersive .modal-dialog {
+  margin: 0;
+  max-width: none;
+  height: 100dvh;
+}
+.cook-immersive .modal-content {
+  height: 100%;
+  border: none;
+  border-radius: 0;
+}
+.cook-immersive .modal-header {
+  padding-inline: max(1rem, calc((100% - 62rem) / 2));
+}
+.cook-immersive .modal-body {
+  overscroll-behavior: contain;
+}
+.cook-immersive .cook-mode {
+  width: min(100%, 62rem);
+  margin-inline: auto;
+}
+.cook-pro-art {
+  block-size: clamp(12rem, 32vw, 23rem);
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--paper);
+}
+.cook-pro-art .recipe-artwork {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cook-pro-timers {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.cook-pro-timers h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.8rem;
+}
+.cook-pro-timers form {
+  align-items: end;
+}
+.cook-pro-timers form label {
+  max-width: min(100%, 15rem);
+  margin: 0;
+}
+.cook-pro-timers form label:nth-child(2) {
+  max-width: 7rem;
+}
+.cook-pro-timers ul {
+  padding: 0;
+  list-style: none;
+}
+.cook-pro-timers li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.cook-pro-timers strong {
+  color: var(--green-ink);
+  font-variant-numeric: tabular-nums;
+}

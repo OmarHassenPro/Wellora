@@ -19,7 +19,7 @@ import { PhotoFile, Report, Recipe } from "../database/models.js";
 import { assertPhoto, removePhotoFile } from "./photos.js";
 import { revisionField, verifyRevision } from "./planner.js";
 import { deductRecipe, findRecipe, slots } from "./planning-service.js";
-import { requireRecipeAccess } from "./recipe-access.js";
+import { findOwnedVariation, requireRecipeAccess } from "./recipe-access.js";
 import { profileChanges } from "./profile.js";
 
 const pastDate = z.iso
@@ -48,6 +48,7 @@ const editFood = z.object({
   name: z.string().trim().max(200).default(""),
   recipeId: id.optional(),
   planId: id.optional(),
+  variantId: id.optional(),
   servings: amount.default(1),
   foods: z.array(part).max(20).optional(),
   nutrition: nutrition.optional(),
@@ -192,7 +193,9 @@ recordsRouter.post("/food", async (req, res) => {
       planned?.snapshot ||
       (old?.recipeId === input.recipeId ? old?.snapshot : null);
     if (!savedSnapshot) requireRecipeAccess(req.user, input.recipeId);
-    const recipe = savedSnapshot || (await findRecipe(input.recipeId));
+    const recipe = savedSnapshot || (input.variantId
+      ? findOwnedVariation(req.user, state, input.recipeId, input.variantId)
+      : await findRecipe(input.recipeId));
     if (!recipe) throw new HttpError(404, "This recipe is unavailable.");
     if (state.profile?.allergies?.length)
       throw new HttpError(
@@ -201,7 +204,7 @@ recordsRouter.post("/food", async (req, res) => {
       );
     name = recipe.name;
     emoji = recipe.emoji;
-    source = "Catalogue estimate";
+    source = recipe.variantId ? "Personal recipe estimate" : "Catalogue estimate";
     values = scaleNutrition(recipe.nutrition, input.servings);
     snapshot = recipe;
     ingredients = recipe.ingredients.map((part) => ({
