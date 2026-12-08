@@ -65,3 +65,24 @@ Today ranks pantry ideas by additional checkout and the value of on-hand ingredi
 | Cooking timers | Open Cook now as Free or Pro | Both modes scale the recipe and show preparation steps. Pro stores the current checklist, step and up to six timers in the current browser tab. Timers count from wall-clock deadlines so they recover after switching tabs. The device may support an optional screen wake lock. |
 | Progress | Progress, Wellora Tree, Browse badges | Member activity is grouped into meaningful days, weeks or unique recipes. Awards are written once and kept after breaks. The dashboard and Progress UI read the member's persisted achievements, including the demo's starter collection. |
 | Access and privacy | Sign in, change sessions, export, view Pro comparison | Express enforces session ownership, admin roles, account status and Pro entitlements. Journals are owned by User IDs. Atlas stores user journals and edited snapshots separately from the shared catalogue. Render keeps configuration private. |
+
+## Final catalogue and deployment checks
+
+- **Atlas catalogue** · 5,281 active Carrefour products and 536 active Monoprix products. The expansion added 177 products and four canonical grocery measurement bases to the audited baseline. The final catalogue uses 143 recipe ingredient bases, and 202 bases have reviewed grocery links. All 500 recipes passed complete checkout pricing individually at Carrefour and Monoprix, with zero gaps in the audit.
+- **Planner with the published catalogue** · In an independent test of the same pantry and unrestricted preferences, both Free and Pro produced 21 different meals in week one and another 21 different meals in week two. Neither tier reused a dish between those two weeks. Under a 1.000 TND budget, the Free search still found a priceable 21.265 TND basket and identified the 20.265 TND shortfall. These scenarios used deterministic pricing and selection.
+- **Render** · The hosted API returned ready, authenticated the shared classroom member, returned the 150/350 catalogue split, and served both new recipe artwork and the Going Premium illustration as WebP. The shared account had 16 badges and a Young tree. Its existing Pro term remained active. The production recipe editor loaded eligible options, and Today returned four priced pantry ideas.
+- **Test boundaries** · Unit and integration checks use disabled providers or local fixtures. No live AI quota or email delivery was used for this release verification. The password-reset integration tested a one-time emailed link through a local capture service. Grocery prices are reviewed reference estimates with no live store-stock guarantees. Planner variety depends on the available choices after preferences and budget constraints are applied.
+
+### Published milestones
+
+| Commit | Milestone |
+| --- | --- |
+| a8d371d | Static Carrefour and Monoprix expansion |
+| 5433a77 | Weekly menu, pricing and planning variety |
+| f20ffc0 | Persistent mobile navigation |
+| 3e26e83 | 154 international recipes and artwork |
+| 7909df3 | Private recipe editor and immersive cooking |
+| 0e18044 | Achievement collection and Wellora Tree |
+| 6afc547 | Shopping savings, onboarding and dashboard |
+| ab6ff6c | Classroom starter badge count |
+| 42a8c55 | Route fixes, catalogue queries and focused regression coverage |

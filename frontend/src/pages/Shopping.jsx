@@ -357,7 +357,7 @@ export default function Shopping({ initialTab = "list" }) {
                     />
                   </div>
                 )}
-                {difference === null && (
+                {difference === null && !stale && (
                   <p className="shopping-budget-unavailable">
                     <Icon name="info" size={16} /> {budgetStatus}
                   </p>
