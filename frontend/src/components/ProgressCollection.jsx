@@ -36,28 +36,39 @@ function TreeArt({ stage }) {
   return (
     <div
       className={`tree-art tree-stage-${stage}`}
-      style={{ "--growth": stage }}
+      style={{ "--growth": stage, "--leaf-spread": 0.5 + stage / 18 }}
       aria-hidden="true"
     >
       <span className="tree-sun" />
+      <span className="tree-cloud tree-cloud-near" />
+      <span className="tree-cloud tree-cloud-far" />
+      <span className="tree-hill tree-hill-back" />
+      <span className="tree-hill tree-hill-front" />
       <span className="tree-ground" />
-      {stage < 2 && <span className="tree-seed" />}
-      {stage > 0 && <span className="tree-trunk" />}
-      {stage >= 3 && (
-        <>
-          <span className="tree-branch tree-branch-left" />
-          <span className="tree-branch tree-branch-right" />
-        </>
-      )}
-      {Array.from({ length: leaves }, (_, index) => (
-        <span key={index} className={`tree-leaf tree-leaf-${index + 1}`} />
-      ))}
-      {stage > 6 && (
-        <>
-          <span className="tree-glint tree-glint-left">✦</span>
-          <span className="tree-glint tree-glint-right">✧</span>
-        </>
-      )}
+      <span className="tree-shadow" />
+      <div className="tree-plant">
+        {stage < 2 && <span className="tree-seed" />}
+        {stage > 0 && <span className="tree-trunk" />}
+        {stage >= 3 && (
+          <>
+            <span className="tree-branch tree-branch-left" />
+            <span className="tree-branch tree-branch-right" />
+          </>
+        )}
+        {Array.from({ length: leaves }, (_, index) => (
+          <span
+            key={index}
+            className={`tree-leaf tree-leaf-${index + 1}`}
+            style={{ "--leaf-delay": `${360 + index * 78}ms` }}
+          />
+        ))}
+        {stage >= 6 && <span className="tree-blossom tree-blossom-left" />}
+        {stage >= 7 && <span className="tree-blossom tree-blossom-right" />}
+        {stage >= 8 && <span className="tree-fruit tree-fruit-left" />}
+        {stage === 9 && <span className="tree-fruit tree-fruit-right" />}
+      </div>
+      {stage >= 5 && <span className="tree-glint tree-glint-left">✦</span>}
+      {stage >= 7 && <span className="tree-glint tree-glint-right">✧</span>}
     </div>
   );
 }
@@ -98,6 +109,8 @@ export function ProgressCelebration({ achievement, stage, count, onClose }) {
 }
 
 export default function ProgressCollection({ progression }) {
+  const [replay, setReplay] = useState(0);
+  const [stagePreview, setStagePreview] = useState(null);
   const [browse, setBrowse] = useState(false);
   const [category, setCategory] = useState(categories[0]);
   const [status, setStatus] = useState("all");
@@ -146,7 +159,12 @@ export default function ProgressCollection({ progression }) {
   return (
     <>
       <section className="panel tree-panel">
-        <TreeArt stage={stage} />
+        <div className="tree-frame">
+          <TreeArt key={`${stage}:${replay}`} stage={stage} />
+          <span className="tree-stage-label">
+            Stage {stage + 1} of {treeStages.length}
+          </span>
+        </div>
         <div>
           <p className="eyebrow">
             <Icon name="leaf" size={15} /> YOUR WELLORA TREE
@@ -166,8 +184,62 @@ export default function ProgressCollection({ progression }) {
               ? "Your tree is fully grown."
               : `${next - points} more habit badges to reach ${treeStages[stage + 1][0].toLowerCase()}.`}
           </p>
+          <div className="tree-actions">
+            <button
+              type="button"
+              className="btn-soft"
+              onClick={() => setStagePreview(stage)}
+            >
+              Explore growth stages <Icon name="arrow" size={16} />
+            </button>
+            <button
+              type="button"
+              className="text-button tree-replay"
+              onClick={() => setReplay(replay + 1)}
+            >
+              Replay growth
+            </button>
+          </div>
         </div>
       </section>
+      {stagePreview !== null && (
+        <Dialog
+          show
+          title="Wellora Tree growth stages"
+          onHide={() => setStagePreview(null)}
+        >
+          <div className="tree-preview">
+            <TreeArt key={stagePreview} stage={stagePreview} />
+            <div aria-live="polite" aria-atomic="true">
+              <h3>{treeStages[stagePreview][0]}</h3>
+              <p>
+                Stage {stagePreview + 1} of {treeStages.length} ·{" "}
+                {stagePreview === stage
+                  ? "Your current stage"
+                  : `${treeStages[stagePreview][1]} habit badges`}
+              </p>
+            </div>
+            <div className="tree-preview-navigation">
+              <button
+                type="button"
+                className="btn-soft"
+                disabled={stagePreview === 0}
+                onClick={() => setStagePreview(stagePreview - 1)}
+              >
+                Previous stage
+              </button>
+              <button
+                type="button"
+                className="btn-soft"
+                disabled={stagePreview === treeStages.length - 1}
+                onClick={() => setStagePreview(stagePreview + 1)}
+              >
+                Next stage
+              </button>
+            </div>
+          </div>
+        </Dialog>
+      )}
       <section className="panel badge-collection">
         <div className="panel-heading">
           <div>
