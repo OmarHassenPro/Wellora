@@ -85,6 +85,18 @@ const activityPatch = z.object({
 });
 export const recordsRouter = Router();
 recordsRouter.use(requireUser);
+recordsRouter.post("/displayed-badges", async (req, res) => {
+  const { badges, revision } = parse(z.object({
+    badges: z.array(id).min(1).max(3).nullable(),
+    revision: revisionField,
+  }), req.body);
+  const state = await memberState(req.user);
+  verifyRevision(state, revision);
+  const earned = new Set(state.progression.awards.map(({ id }) => id));
+  if (badges && (new Set(badges).size !== badges.length || badges.some((badge) => !earned.has(badge))))
+    throw new HttpError(422, "Choose up to three different badges you have earned.");
+  res.json({ user: await saveJournal(req.user, revision, { displayedBadges: badges }) });
+});
 recordsRouter.post("/recipe-note", async (req, res) => {
   const { recipeId, text, revision } = parse(z.object({
     recipeId: id, text: z.string().trim().max(500), revision: revisionField,

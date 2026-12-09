@@ -14,7 +14,7 @@ const date = "2026-12-08";
 
 test("all achievement IDs have unique, readable badge artwork", async () => {
   const hashes = await Promise.all(achievements.map(async ({ id }) => {
-    const path = id === "going-premium" ? "brand/panda-going-premium.webp" : `badges/${id}.webp`;
+    const path = `badges/${id}.webp`;
     const file = await readFile(new URL(`../frontend/public/${path}`, import.meta.url));
     const { format, width, height } = await sharp(file).metadata();
     assert.equal(format, "webp", id);

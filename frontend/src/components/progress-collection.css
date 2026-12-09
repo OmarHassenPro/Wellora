@@ -410,6 +410,37 @@
 .badge-collection .panel-heading p {
   margin: 0.35rem 0 0;
 }
+.badge-shelf-actions {
+  justify-content: flex-end;
+}
+.badge-collection .badge-shelf-label {
+  margin-bottom: 0.65rem;
+}
+.badge-display-choices {
+  display: grid;
+  gap: 0.4rem;
+  max-height: min(38vh, 22rem);
+  overflow: auto;
+  padding: 0.25rem;
+}
+.badge-display-choices label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  padding: 0.35rem 0.65rem;
+  cursor: pointer;
+}
+.badge-display-choices input {
+  accent-color: var(--green);
+}
+.badge-display-choices label:has(:checked) {
+  border-color: var(--green);
+}
+.badge-display-choices label:has(:disabled:not(:checked)) {
+  opacity: 0.58;
+}
 .badge-filters {
   display: flex;
   flex-wrap: wrap;
@@ -461,20 +492,36 @@
   }
 }
 .badge-art {
+  --badge-size: 54px;
   display: grid;
   place-items: center;
   flex: none;
-  width: 54px;
+  position: relative;
+  width: var(--badge-size);
   aspect-ratio: 1;
+}
+.badge-cheek {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  color: #e42671;
+  font:
+    800 max(4px, calc(var(--badge-size) * var(--cheek-scale))) / 1 system-ui,
+    sans-serif;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.25px #ffefee;
+  pointer-events: none;
 }
 .badge-art img {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-.badge-locked {
+.badge-locked img {
   filter: saturate(0.2);
   opacity: 0.72;
+}
+.badge-locked .badge-cheek {
+  opacity: 0.76;
 }
 .progress-celebration {
   text-align: center;
@@ -483,7 +530,7 @@
   gap: 0.65rem;
 }
 .progress-celebration .badge-art {
-  width: 110px;
+  --badge-size: 110px;
   animation: growth-appear 0.42s ease-out both;
 }
 .progress-celebration .tree-art {

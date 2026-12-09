@@ -69,3 +69,75 @@ test("tree previews and replay preserve the saved stage and respect reduced moti
   await expect(preview).toBeHidden();
   await expect(garden.getByText("Stage 6 of 10")).toBeVisible();
 });
+
+test("earned badges default to the latest three and members can pin or reset their shelf", async ({
+  page,
+}) => {
+  let user = {
+    id: "badge-shelf-fixture",
+    firstName: "Bamboo",
+    lastName: "Tester",
+    role: "user",
+    revision: 0,
+    progress: [],
+    notifications: [],
+    membership: { tier: "free" },
+    progression: {
+      stage: 0,
+      points: 0,
+      next: 1,
+      awards: ["food-1", "food-3", "food-5", "food-7"].map((id, i) => ({
+        id,
+        date: `2026-12-0${i + 1}`,
+      })),
+    },
+  };
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.route("**/api/auth/session", (route) =>
+    route.fulfill({ json: { user } }),
+  );
+  await page.route("**/api/catalogue/recipes", (route) =>
+    route.fulfill({ json: { recipes: [], foods: [], ingredientBases: [] } }),
+  );
+  await page.route("**/api/records/displayed-badges", (route) => {
+    const { badges, revision } = route.request().postDataJSON();
+    expect(revision).toBe(user.revision);
+    user = { ...user, displayedBadges: badges, revision: revision + 1 };
+    return route.fulfill({ json: { user } });
+  });
+
+  await page.goto("/progress");
+  const shelf = page.locator(".badge-collection");
+  await expect(shelf.locator(".progress-badge-tile strong")).toHaveText([
+    "A Week of Bites",
+    "Kitchen Notes",
+    "Three Good Days",
+  ]);
+  await shelf.getByRole("button", { name: "Customize display" }).click();
+  const dialog = page.getByRole("dialog", { name: "Customize badge display" });
+  await expect(
+    dialog.getByRole("checkbox", { name: "First Good Bite" }),
+  ).toBeDisabled();
+  await dialog.getByRole("checkbox", { name: "Three Good Days" }).uncheck();
+  await dialog.getByRole("checkbox", { name: "First Good Bite" }).check();
+  await dialog.getByRole("button", { name: "Save display" }).click();
+  await expect(shelf.getByText("Your selected badges")).toBeVisible();
+  await page.reload();
+  await expect(
+    shelf.getByRole("button", { name: /First Good Bite/ }),
+  ).toBeVisible();
+  await shelf.getByRole("button", { name: /First Good Bite/ }).click();
+  await expect(
+    page
+      .getByRole("dialog", { name: "First Good Bite" })
+      .locator(".badge-cheek"),
+  ).toHaveText(["6", "7"]);
+  await page.keyboard.press("Escape");
+  await shelf.getByRole("button", { name: "Customize display" }).click();
+  await dialog.getByRole("button", { name: "Show latest earned" }).click();
+  await expect(shelf.locator(".progress-badge-tile strong")).toHaveText([
+    "A Week of Bites",
+    "Kitchen Notes",
+    "Three Good Days",
+  ]);
+});

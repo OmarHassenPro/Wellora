@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { achievements, treeStages } from "../data/achievements";
+import { badgeCheeks } from "../data/badgeCheeks";
+import { useApp } from "../context/AppContext";
 import { niceDate } from "../lib/core";
 import { Dialog, Icon, Panda } from "./UI";
 import "./progress-collection.css";
@@ -11,14 +13,32 @@ const categories = [
 ];
 
 function BadgeArt({ badge, earned = true }) {
+  const cheeks = badgeCheeks[badge.id];
   return (
-    <span className={`badge-art ${earned ? "" : "badge-locked"}`} aria-hidden="true">
+    <span
+      className={`badge-art ${earned ? "" : "badge-locked"}`}
+      aria-hidden="true"
+    >
       <img
-        src={badge.id === "going-premium" ? "/brand/panda-going-premium.webp" : `/badges/${badge.id}.webp`}
+        src={`/badges/${badge.id}.webp`}
         loading="lazy"
         decoding="async"
         alt=""
       />
+      {cheeks &&
+        [0, 2].map((offset, index) => (
+          <span
+            key={offset}
+            className="badge-cheek"
+            style={{
+              left: `${cheeks[offset] / 1.5}%`,
+              top: `${cheeks[offset + 1] / 1.5}%`,
+              "--cheek-scale": cheeks[4] / 150,
+            }}
+          >
+            {index + 6}
+          </span>
+        ))}
     </span>
   );
 }
@@ -101,12 +121,16 @@ export function ProgressCelebration({ achievement, stage, count, onClose }) {
 }
 
 export default function ProgressCollection({ progression }) {
+  const { user, mutate, notify } = useApp();
   const [replay, setReplay] = useState(0);
   const [stagePreview, setStagePreview] = useState(null);
   const [browse, setBrowse] = useState(false);
   const [category, setCategory] = useState(categories[0]);
   const [status, setStatus] = useState("all");
   const [selected, setSelected] = useState(null);
+  const [displayDraft, setDisplayDraft] = useState(null);
+  const [savingDisplay, setSavingDisplay] = useState(false);
+  const [displayError, setDisplayError] = useState("");
   const {
     stage = 0,
     points = 0,
@@ -115,12 +139,17 @@ export default function ProgressCollection({ progression }) {
     metrics = {},
   } = progression ?? {};
   const dates = new Map(awards.map(({ id, date }) => [id, date]));
-  const recent = [...awards]
+  const earned = [...awards]
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date))
     .map(({ id }) => byId.get(id))
-    .filter(Boolean)
-    .slice(0, 3);
+    .filter(Boolean);
+  const pinned = (user.displayedBadges ?? []).filter(
+    (id) => dates.has(id) && byId.has(id),
+  );
+  const displayed = pinned.length
+    ? pinned.map((id) => byId.get(id))
+    : earned.slice(0, 3);
   const visible = achievements.filter(
     (badge) =>
       (category === categories[0] || badge.category === category) &&
@@ -147,6 +176,22 @@ export default function ProgressCollection({ progression }) {
       </span>
     </button>
   );
+
+  async function saveDisplay(badges) {
+    setSavingDisplay(true);
+    setDisplayError("");
+    try {
+      await mutate("/records/displayed-badges", { badges });
+      setDisplayDraft(null);
+      notify(
+        badges ? "Badge display saved." : "Showing your latest earned badges.",
+      );
+    } catch (error) {
+      setDisplayError(error.message);
+    } finally {
+      setSavingDisplay(false);
+    }
+  }
 
   return (
     <>
@@ -240,22 +285,104 @@ export default function ProgressCollection({ progression }) {
               {awards.length} of {achievements.length} collected
             </p>
           </div>
-          <button
-            className="btn-soft"
-            type="button"
-            onClick={() => setBrowse(true)}
-          >
-            Browse badges <Icon name="arrow" size={16} />
-          </button>
+          <div className="action-row badge-shelf-actions">
+            {earned.length > 0 && (
+              <button
+                type="button"
+                className="btn-soft"
+                onClick={() => {
+                  setDisplayError("");
+                  setDisplayDraft(displayed.map(({ id }) => id));
+                }}
+              >
+                Customize display
+              </button>
+            )}
+            <button
+              className="btn-soft"
+              type="button"
+              onClick={() => setBrowse(true)}
+            >
+              Browse badges <Icon name="arrow" size={16} />
+            </button>
+          </div>
         </div>
-        {recent.length ? (
-          <div className="progress-badge-grid">{recent.map(badgeTile)}</div>
+        {displayed.length ? (
+          <>
+            <p className="form-hint badge-shelf-label">
+              {pinned.length ? "Your selected badges" : "Latest earned badges"}
+            </p>
+            <div className="progress-badge-grid">
+              {displayed.map(badgeTile)}
+            </div>
+          </>
         ) : (
           <p className="form-hint">
             Log your first meal or save a meal plan to start your collection.
           </p>
         )}
       </section>
+      {displayDraft && (
+        <Dialog
+          show
+          scrollable
+          title="Customize badge display"
+          onHide={() => !savingDisplay && setDisplayDraft(null)}
+        >
+          <p>Choose up to three earned badges for your Progress page.</p>
+          <p role="status" className="form-hint">
+            {displayDraft.length} of 3 selected
+          </p>
+          <div className="badge-display-choices">
+            {earned.map((badge) => {
+              const checked = displayDraft.includes(badge.id);
+              return (
+                <label key={badge.id}>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={
+                      savingDisplay || (!checked && displayDraft.length >= 3)
+                    }
+                    onChange={() =>
+                      setDisplayDraft(
+                        checked
+                          ? displayDraft.filter((id) => id !== badge.id)
+                          : [...displayDraft, badge.id],
+                      )
+                    }
+                  />
+                  <BadgeArt badge={badge} />
+                  {badge.name}
+                </label>
+              );
+            })}
+          </div>
+          {displayError && (
+            <p role="alert" className="field-error">
+              {displayError}
+            </p>
+          )}
+          <div className="dialog-actions">
+            <button
+              type="button"
+              className="btn-soft"
+              disabled={savingDisplay}
+              onClick={() => saveDisplay(null)}
+            >
+              Show latest earned
+            </button>
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={savingDisplay || !displayDraft.length}
+              onClick={() => saveDisplay(displayDraft)}
+            >
+              Save display
+            </button>
+          </div>
+        </Dialog>
+      )}
       {browse && !selected && (
         <Dialog
           show

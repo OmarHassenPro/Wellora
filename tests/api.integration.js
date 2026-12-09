@@ -108,6 +108,15 @@ test("achievements persist in the owner's journal and the recipe editor requires
   assert.equal(saved.progression.stage, 1);
   const resumed = await request("/auth/session", undefined, session);
   assert.deepEqual(resumed.data.user.progression, logged.data.user.progression);
+  const pick = { badges: ["food-1"], revision: resumed.data.user.revision };
+  assert.equal((await request("/records/displayed-badges", { ...pick, badges: ["food-3"] }, session)).status, 422);
+  assert.equal((await request("/records/displayed-badges", { ...pick, badges: ["food-1", "food-1"] }, session)).status, 422);
+  const displayed = await request("/records/displayed-badges", pick, session);
+  assert.equal(displayed.status, 200);
+  assert.deepEqual((await request("/auth/session", undefined, session)).data.user.displayedBadges, ["food-1"]);
+  const reset = await request("/records/displayed-badges", { badges: null, revision: displayed.data.user.revision }, session);
+  assert.equal(reset.status, 200);
+  assert.equal(reset.data.user.displayedBadges, null);
 });
 
 test("personal members can rename once for free, use checkout or Pro, and change their password", async () => {

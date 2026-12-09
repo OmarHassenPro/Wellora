@@ -144,6 +144,7 @@ export const Journal = model("Journal", {
   shoppingChecks: [record],
   savedMeals: [record],
   recipeVariations: [record],
+  displayedBadges: { type: [String], default: null },
   progression: { type: Schema.Types.Mixed, default: undefined },
 });
 
