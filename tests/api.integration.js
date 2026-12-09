@@ -36,7 +36,7 @@ const testDb = `wellora_test_${randomBytes(10).toString("hex")}`;
 
 before(async () => {
   config.secret = "local-integration-tests-only-session-secret";
-  for (const key of ["GEMINI", "GROQ", "CLOUDFLARE", "OPENROUTER"])
+  for (const key of ["GEMINI", "GROQ", "CLOUDFLARE", "OPENROUTER", "ZAI"])
     process.env[`${key}_ZERO_COST_CONFIRMED`] = "false";
   await connectDatabase(
     process.env.WELLORA_TEST_MONGODB_URI || config.database,

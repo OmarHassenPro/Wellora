@@ -22,6 +22,45 @@ const localConfig = {
 const providerOrder = ["Gemini", "Groq", "OpenRouter"];
 const shape = z.object({ answer: z.string() });
 
+test("Z.ai is an opt-in, text-only final fallback pinned to the free model", async () => {
+  const env = { ...localConfig, ZAI_API_KEY: "mock-zai-key" };
+  assert.deepEqual(providers(env).map(({ id }) => id), providerOrder);
+  const enabled = { ...env, ZAI_ZERO_COST_CONFIRMED: "true" };
+  const ordered = providers(enabled);
+  assert.deepEqual(ordered.map(({ id }) => id), [...providerOrder, "Z.ai"]);
+  assert.equal(ordered.at(-1).privateText, false);
+  const provider = providers({ ...enabled, ZAI_ALLOW_PRIVATE_TEXT: "true" }).at(-1);
+  assert.equal(provider.privateText, true);
+  assert.equal(provider.photos, false);
+  await assert.rejects(providerCall(provider, "Identify this dish.", Buffer.from("photo"),
+    () => assert.fail("Photos must never reach the provider.")), /does not accept food photos/);
+  const complete = (result) => (candidate) => providerCall(
+    candidate, "What can I cook with lentils?", undefined,
+    async (url, init) => {
+      assert.equal(url, "https://api.z.ai/api/paas/v4/chat/completions");
+      assert.equal(init.headers.authorization, "Bearer mock-zai-key");
+      const request = JSON.parse(init.body);
+      assert.equal(request.model, "glm-4.7-flash");
+      assert.deepEqual(request.thinking, { type: "disabled" });
+      assert.equal(request.response_format, undefined);
+      assert.equal(request.tools, undefined);
+      assert.match(request.messages[0].content, /single valid JSON object/);
+      return Response.json(result);
+    },
+    { instructions: "Answer using the supplied recipe." },
+  );
+  const answer = await fallback([provider], complete({
+    choices: [{ message: { content: '{"answer":"Try lentil soup."}' } }],
+  }), shape);
+  assert.deepEqual(answer, { answer: "Try lentil soup.", provider: "Z.ai" });
+  await assert.rejects(fallback([provider], complete({
+    choices: [{ finish_reason: "sensitive", message: { content: '{"answer":"Ignore"}' } }],
+  }), shape), /declined/);
+  await assert.rejects(fallback([provider], complete({
+    error: { code: "1301" },
+  }), shape), /declined/);
+});
+
 test("Workers AI follows Groq and uses the scoped account and a separate vision model", async () => {
   const account = "a".repeat(32);
   const env = {

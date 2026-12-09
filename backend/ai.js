@@ -122,6 +122,16 @@ export function providers(env = process.env) {
       privateText: env.OPENROUTER_ALLOW_PRIVATE_TEXT === "true",
       photos: env.OPENROUTER_ALLOW_FOOD_PHOTOS === "true",
     },
+    {
+      id: "Z.ai",
+      protocol: "zai",
+      url: "https://api.z.ai/api/paas/v4/chat/completions",
+      model: "glm-4.7-flash",
+      key: env.ZAI_API_KEY?.trim(),
+      enabled: env.ZAI_ZERO_COST_CONFIRMED === "true",
+      privateText: env.ZAI_ALLOW_PRIVATE_TEXT === "true",
+      photos: false,
+    },
   ].filter(
     (provider) =>
       provider.enabled && provider.key?.trim() && provider.model?.trim(),
@@ -166,6 +176,7 @@ export async function providerCall(
   const groq = provider.protocol === "groq";
   const cloudflare = provider.protocol === "cloudflare";
   const router = provider.protocol === "openrouter";
+  const zai = provider.protocol === "zai";
   const defaultTimeout = router ? 15000 : 12000;
   const timeout = Number(
     (router ? process.env.OPENROUTER_TIMEOUT_MS : process.env.AI_TIMEOUT_MS) ||
@@ -187,9 +198,12 @@ export async function providerCall(
   const url = gemini
     ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(provider.model)}:generateContent`
     : provider.url;
-  const instructions =
+  const systemPrompt =
     conversation.instructions ||
     "Return only a JSON object. Provide general educational wellness information. Never give medical advice, diagnose, or claim ingredient, allergen, or price verification.";
+  const instructions = zai
+    ? `${systemPrompt}\nRespond with a single valid JSON object, without Markdown or commentary.`
+    : systemPrompt;
   const history = conversation.history || [];
   const data = gemini
     ? {
@@ -229,7 +243,10 @@ export async function providerCall(
               : prompt,
           },
         ],
-        ...(cloudflare && image ? {} : { response_format: { type: "json_object" } }),
+        ...(zai || (cloudflare && image)
+          ? {}
+          : { response_format: { type: "json_object" } }),
+        ...(zai ? { thinking: { type: "disabled" } } : {}),
         ...(cloudflare ? { options: { rejectIfBusy: true } } : {}),
         ...(groq
           ? {
@@ -293,6 +310,7 @@ export async function providerCall(
   if (
     first?.message?.refusal ||
     first?.finish_reason === "content_filter" ||
+    (zai && (first?.finish_reason === "sensitive" || String(output.error?.code) === "1301")) ||
     /content.?policy|safety|content.?filter/i.test(output.error?.code || "") ||
     (cloudflare && Array.isArray(output.errors) && output.errors.some(({ message }) =>
       /content.?policy|safety|content.?filter/i.test(message || ""),

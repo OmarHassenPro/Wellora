@@ -164,6 +164,9 @@ Signup requires acceptance of the versioned Terms of Service and Privacy Notice 
 | 2        | Groq       | `openai/gpt-oss-120b`   |
 | 3        | Cloudflare | `@cf/meta/llama-3.3-70b-instruct-fp8-fast` |
 | 4        | OpenRouter | `openrouter/free`       |
+| 5        | Z.ai       | `glm-4.7-flash`         |
+
+Z.ai is an optional text backup. Create a standard API key and put it in `ZAI_API_KEY` in the ignored server `.env` or the private Render Environment settings. Enable `ZAI_ZERO_COST_CONFIRMED=true` after confirming the pinned `glm-4.7-flash` model is free for your account. Set `ZAI_ALLOW_PRIVATE_TEXT=true` only after reviewing the data terms and deciding to route member text and recipe edits there. Meal photos use the existing vision providers. [Z.ai setup](https://docs.z.ai/guides/overview/quick-start) · [Z.ai pricing](https://docs.z.ai/guides/overview/pricing) · [Z.ai data terms](https://docs.z.ai/legal-agreement/privacy-policy)
 
 For Cloudflare Workers AI, set `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` using a token scoped to Workers AI on the chosen account. Enable `CLOUDFLARE_ZERO_COST_CONFIRMED` only while the account uses Workers Free. The daily Free allowance is 10,000 neurons. Set `CLOUDFLARE_ALLOW_PRIVATE_TEXT=true` for member messages and `CLOUDFLARE_ALLOW_FOOD_PHOTOS=true` for meal photos using Llama 4 Scout. Set the same variables privately in Render for the hosted app. [Workers AI setup](https://developers.cloudflare.com/workers-ai/get-started/rest-api/) · [Cloudflare Free limits](https://developers.cloudflare.com/workers-ai/platform/pricing/)
 
