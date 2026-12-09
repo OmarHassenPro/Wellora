@@ -84,8 +84,8 @@ export default function Terms() {
           rel="noopener noreferrer"
         >
           Cloudflare Workers AI
-        </a>{" "}
-        and{" "}
+        </a>
+        ,{" "}
         <a
           href="https://openrouter.ai/privacy"
           target="_blank"
@@ -93,6 +93,15 @@ export default function Terms() {
         >
           OpenRouter
         </a>
+        , and{" "}
+        <a
+          href="https://docs.z.ai/legal-agreement/privacy-policy"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Z.ai
+        </a>{" "}
+        for eligible text requests when that backup is enabled
         .
       </p>
 
