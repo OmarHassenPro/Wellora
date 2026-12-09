@@ -26,6 +26,7 @@ import FoodEstimate from "../components/FoodEstimate";
 import { LogRecipeDialog } from "../components/RecipeDetails";
 import { ingredientIcon } from "../data/ingredientIcons";
 import RecipeArtwork from "../components/RecipeArtwork";
+import MealReview, { mealRatings } from "../components/MealReview";
 function newLog(date) {
   return {
     date,
@@ -51,6 +52,8 @@ export default function FoodLog() {
   const [busy, setBusy] = useState(false);
   const [estimating, setEstimating] = useState(null);
   const [planLog, setPlanLog] = useState(null);
+  const [reviewing, setReviewing] = useState(null);
+  const mealReviews = new Map((user.mealReviews ?? []).map((review) => [review.id, review]));
   const canEstimatePhoto = user.membership?.tier === "pro";
   const logs = user.logs.filter((l) => l.date === date),
     totals = sumNutrition(logs.map((l) => l.nutrition));
@@ -246,6 +249,14 @@ export default function FoodLog() {
                           : l.source}
                       {l.planId ? " · planned meal" : ""}
                     </small>
+                    {l.snapshot?.id && l.snapshot.ingredients?.length > 0 && (
+                      <button type="button" className="text-button food-review-link"
+                        onClick={() => setReviewing(l)}
+                        aria-label={`${mealReviews.has(l.id) ? "Edit review for" : "Review"} ${l.name}`}>
+                        <Icon name={mealReviews.has(l.id) ? "check" : "heart"} size={14} />
+                        {mealRatings.find(({ id }) => id === mealReviews.get(l.id)?.rating)?.label ?? "Review meal"}
+                      </button>
+                    )}
                   </div>
                   <div className="log-macros">
                     <span>P {round(l.nutrition.protein)} g</span>
@@ -296,6 +307,7 @@ export default function FoodLog() {
           </section>
         ))}
       </div>
+      {reviewing && <MealReview log={reviewing} previous={mealReviews.get(reviewing.id)} onClose={() => setReviewing(null)} />}
       <Dialog
         show={!!form && !estimating}
         onHide={() => setForm(null)}

@@ -16,6 +16,7 @@ import { money, niceDate, round, toMillimes, today, uid } from "../lib/core";
 import { exportShopping } from "../lib/exports";
 import { openOfflineShopping } from "../lib/offlineShopping";
 import BasketSavings from "../components/BasketSavings";
+import PurchaseExplanation from "../components/PurchaseExplanation";
 import {
   priceBasis,
   priceSourceLabel,
@@ -447,6 +448,7 @@ export default function Shopping({ initialTab = "list" }) {
                         {item.missing && !item.purchased && (
                           <p className="field-error">{item.reason}</p>
                         )}
+                        <PurchaseExplanation item={item} stale={stale} past={past} />
                       </div>
                       <div className="shopping-record-actions">
                         {item.purchased ? (

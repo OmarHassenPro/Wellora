@@ -21,6 +21,7 @@ import { revisionField, verifyRevision } from "./planner.js";
 import { deductRecipe, findRecipe, slots } from "./planning-service.js";
 import { findOwnedVariation, requireRecipeAccess } from "./recipe-access.js";
 import { profileChanges } from "./profile.js";
+import { mainIngredients } from "./meal-preferences.js";
 
 const pastDate = z.iso
   .date()
@@ -353,6 +354,7 @@ recordsRouter.post("/food/remove", async (req, res) => {
   const removed = state.logs.find((row) => row.id === input.id);
   const user = await saveJournal(req.user, state.revision, {
     logs: state.logs.filter((row) => row.id !== input.id),
+    mealReviews: (state.mealReviews ?? []).filter((row) => row.id !== input.id),
     ...(state.shopping && removed?.planId
       ? { shopping: { ...state.shopping, needsRefresh: true } }
       : {}),
@@ -360,6 +362,48 @@ recordsRouter.post("/food/remove", async (req, res) => {
   if (!user.logs.some((row) => row.photo === removed?.photo))
     await cleanup(req.user._id, removed?.photo);
   res.json({ user });
+});
+
+recordsRouter.post("/meal-review", async (req, res) => {
+  const input = parse(
+    z.object({
+      id,
+      revision: revisionField,
+      rating: z.enum(["like", "dislike", "effort"]).nullable(),
+      ingredient: id.optional(),
+    }),
+    req.body,
+  );
+  const state = await memberState(req.user);
+  verifyRevision(state, input.revision);
+  const log = state.logs.find((row) => row.id === input.id);
+  const recipe = log?.snapshot;
+  if (!recipe?.id || !recipe.ingredients?.length)
+    throw new HttpError(404, "Log a Wellora recipe before reviewing it.");
+  if (
+    input.ingredient &&
+    (input.rating === "effort" ||
+      !recipe.ingredients.some(({ foodId }) => foodId === input.ingredient))
+  ) {
+    throw new HttpError(422, "Choose an ingredient from the logged recipe.");
+  }
+  const reviews = (state.mealReviews ?? []).filter((row) => row.id !== log.id);
+  if (input.rating) {
+    reviews.unshift({
+      id: log.id,
+      recipeId: recipe.id,
+      date: today(),
+      origin: recipe.origin,
+      rating: input.rating,
+      ingredient: input.ingredient,
+      ingredients: mainIngredients(recipe),
+    });
+  }
+  res.json({
+    user: await saveJournal(req.user, state.revision, {
+      mealReviews: reviews.slice(0, 500),
+    }),
+  });
 });
 
 recordsRouter.post("/progress", async (req, res) => {

@@ -127,6 +127,7 @@ export const Journal = model("Journal", {
   targets: { type: targets, default: null },
   planNeedsReview: { type: Boolean, default: false },
   logs: [record],
+  mealReviews: [record],
   activities: [record],
   stepLogs: [record],
   progress: [record],

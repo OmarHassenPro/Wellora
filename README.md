@@ -179,6 +179,9 @@ For photo estimates with Groq, configure the confirmed Free account, set `GROQ_V
 ### Cooking and shopping workflow
 
 - **Meal planner** previews the full weekly checkout total and cost difference for swaps. **Schedule leftovers** puts extra portions in an open slot and counts groceries once. **Repeat a past week** previews copied dishes for a new headcount and budget, skips linked leftovers and occupied slots, and recalculates the basket.
+- **Save my week** handles skipped meals, eating out, and 15-minute swaps. Review the affected meals and grocery quantities before confirming. The update preserves receipts and pantry stock.
+- **Meal reviews** in the Food log teach the planner which dishes, ingredients, cuisines and cooking times you prefer. They use your own history inside Wellora and never override profile restrictions or the checkout budget.
+- **Which meals use this?** on the Shopping list breaks down quantities by meal, pantry coverage and any likely extra from whole packages. These three features are available on Free.
 - **Recipes and Groceries** recognize common ingredient names in English, French and Arabic. **Cook now** has cooking steps, scaled ingredients, a checklist and a timer. Cooking substitutions change the cooking checklist only. Private notes stay in your journal.
 - **Today** includes pantry ideas and a weekly recap. **Shopping → Open offline checklist** saves a device copy. Checkmarks sync to the same account when connected. Record actual purchases through the main shopping list.
 - **Tunisia & United States** adds 20 dishes from each country, 10 Free and 30 Pro. To add them to an existing catalogue, run `npm run import:recipes -- database/data/recipes/tunisia-and-us.json`.

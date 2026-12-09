@@ -1,0 +1,125 @@
+.planner-week-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.1rem;
+  margin: 0 0 1.1rem;
+}
+.food-review-link {
+  width: fit-content;
+  font-size: 0.8rem;
+  margin-top: 0.15rem;
+  min-height: 1.75rem;
+  text-align: start;
+}
+.meal-feedback-intro {
+  margin-bottom: 0.6rem;
+}
+.meal-review-options {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.meal-review-options legend {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.meal-review-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 0.8rem;
+  min-height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+.meal-review-options label:has(:checked) {
+  border-color: var(--green);
+  background: color-mix(in srgb, var(--green) 10%, transparent);
+}
+.meal-review-options input {
+  accent-color: var(--green);
+}
+.week-repair-fields,
+.week-repair-totals {
+  display: grid;
+  gap: 0.75rem;
+}
+.week-repair-preview {
+  margin-top: 0.9rem;
+}
+.week-repair-totals {
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 0.85rem;
+}
+.week-repair-totals div {
+  display: grid;
+  gap: 0.25rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  padding: 0.8rem;
+}
+.week-repair-totals div:last-child {
+  background: color-mix(in srgb, var(--green) 9%, transparent);
+}
+.week-repair-totals span {
+  font-size: 0.8rem;
+}
+.week-repair-totals strong {
+  font-size: clamp(0.9rem, 2vw + 0.3rem, 1.2rem);
+}
+.week-repair-preview h3 {
+  font-size: 1.05rem;
+}
+.week-repair-list,
+.purchase-explanation ul {
+  display: grid;
+  gap: 0.55rem;
+  list-style: none;
+  margin: 0.55rem 0;
+  padding: 0;
+}
+.week-repair-list li,
+.purchase-explanation li {
+  display: grid;
+  gap: 0.18rem;
+  padding: 0.3rem 0 0.55rem;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.84rem;
+}
+.purchase-explanation {
+  margin-top: 0.5rem;
+}
+.purchase-explanation summary {
+  color: var(--green);
+  font-weight: 600;
+  font-size: 0.84rem;
+  cursor: pointer;
+  padding-block: 0.28rem;
+  width: fit-content;
+}
+.purchase-explanation summary:hover {
+  text-decoration: underline;
+}
+.purchase-explanation small {
+  display: block;
+}
+.purchase-explanation p {
+  margin: 0.4rem 0 0;
+}
+.purchase-leftover {
+  font-size: 0.8rem;
+}
+@media (min-width: 560px) {
+  .week-repair-fields {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+  .week-repair-fields select {
+    width: 100%;
+  }
+  .shopping-record .purchase-explanation li {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+}

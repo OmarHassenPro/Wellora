@@ -23,6 +23,7 @@ import { recipeCanBePriced, recipePriceBreakdown } from "./prices.js";
 import { findOwnedVariation, hasRecipeAccess, requireRecipeAccess } from "./recipe-access.js";
 import { rankWeeklyRecipes } from "./planner-ai.js";
 import { membership } from "./subscriptions.js";
+import { learnMealPreferences } from "./meal-preferences.js";
 
 export const revisionField = z.number().int().min(0);
 const previewField = z
@@ -286,7 +287,7 @@ function entryQuote(state, input, id, recipe, prices, previous) {
   return { entry, entries, quote };
 }
 
-function quotePlanWeek(state, entries, week, prices, previous) {
+function quotePlanWeek(state, entries, week, prices, previous, explainPurchases = true) {
   return quoteBasket({
     plan: entries,
     logs: state.logs,
@@ -297,6 +298,7 @@ function quotePlanWeek(state, entries, week, prices, previous) {
     week,
     previous,
     budget: defaultWeekBudget(state, previous),
+    explainPurchases,
   });
 }
 
@@ -547,6 +549,261 @@ plannerRouter.post("/entry/remove", async (req, res) => {
     ),
   });
 });
+
+const repairChoice = z.object({
+  id: z.string().min(1).max(100),
+  reason: z.enum(["missed", "out", "quick"]),
+});
+
+function repairBasketChanges(before, after) {
+  const oldItems = new Map(
+    before.items
+      .filter((item) => !item.purchased)
+      .map((item) => [item.id, item]),
+  );
+  const newItems = new Map(
+    after.items
+      .filter((item) => !item.purchased)
+      .map((item) => [item.id, item]),
+  );
+  return [...new Set([...oldItems.keys(), ...newItems.keys()])].flatMap(
+    (id) => {
+      const old = oldItems.get(id),
+        next = newItems.get(id);
+      const oldAmount = old?.purchaseQuantity ?? 0,
+        newAmount = next?.purchaseQuantity ?? 0;
+      const oldUnpriced = old?.missing ? (old.needed ?? null) : null;
+      const newUnpriced = next?.missing ? (next.needed ?? null) : null;
+      if (
+        oldAmount === newAmount &&
+        oldUnpriced === newUnpriced &&
+        (!newAmount || old?.productId === next?.productId)
+      )
+        return [];
+      const item = next ?? old;
+      return [
+        {
+          id,
+          name: item.ingredientName || item.name,
+          unit: item.unit,
+          before: oldAmount,
+          after: newAmount,
+          oldUnpriced,
+          newUnpriced,
+          oldProduct: oldAmount ? old?.name : null,
+          newProduct: newAmount ? next?.name : null,
+        },
+      ];
+    },
+  );
+}
+
+for (const save of [false, true]) {
+  plannerRouter.post(save ? "/repair" : "/repair/preview", async (req, res) => {
+    const input = parse(
+      save
+        ? repairChoice.extend({
+            revision: revisionField,
+            checkoutVersion: previewField.unwrap(),
+          })
+        : repairChoice,
+      req.body,
+    );
+    const state = await memberState(req.user);
+    assertPlannerProfile(state);
+    if (save) verifyRevision(state, input.revision);
+    const old = state.plan.find(({ id }) => id === input.id);
+    if (!old) throw new HttpError(404, "This planned meal is unavailable.");
+
+    const date = today(),
+      week = weekStart(old.date);
+    const quick = input.reason === "quick";
+    if (quick) safeDate(old.date);
+    if (week < weekStart(date) || old.date > addDays(date, 70))
+      throw new HttpError(
+        422,
+        "Choose a meal in this week or an upcoming week.",
+      );
+    const logged = new Set(state.logs.map((log) => log.planId));
+    if (logged.has(old.id))
+      throw new HttpError(422, "This meal is already in your food log.");
+    const linked = state.plan.filter((entry) => entry.leftoverFrom === old.id);
+    if (
+      linked.some(
+        (entry) =>
+          weekStart(entry.date) !== week ||
+          entry.date < date ||
+          logged.has(entry.id),
+      )
+    )
+      throw new HttpError(
+        422,
+        "This meal has leftovers in another week or in your meal history. Choose a different meal to adjust.",
+      );
+    const [catalogue, previous] = await Promise.all([
+      quick
+        ? plannerInputs()
+        : availablePrices().then((prices) => ({ prices })),
+      shoppingForPricing(state, week),
+    ]);
+    const { prices } = catalogue;
+    const { stores, storePolicy } = state.profile;
+    const baseline = quotePlanWeek(
+      state,
+      state.plan,
+      week,
+      prices,
+      previous,
+      false,
+    );
+    const build = (recipe) =>
+      state.plan.flatMap((entry) => {
+        const source = entry.id === old.id;
+        if (!source && entry.leftoverFrom !== old.id) return [entry];
+        if (!recipe)
+          return source ? [] : [{ ...entry, leftoverFrom: undefined }];
+        return [
+          {
+            ...entry,
+            ...(source && { leftoverFrom: undefined }),
+            recipeId: recipe.id,
+            recipeVersion: recipe.version,
+            snapshot: recipe,
+            goalRevisionId: state.goalHistory[0]?.id,
+            targetRevisionId: state.targetHistory[0]?.id,
+          },
+        ];
+      });
+    let replacement;
+    if (quick) {
+      const learn = learnMealPreferences(state.mealReviews);
+      const planned = new Set(
+        state.plan
+          .filter((entry) => weekStart(entry.date) === week)
+          .map((entry) => entry.recipeId),
+      );
+      const options = catalogue.recipes
+        .filter(
+          (recipe) =>
+            recipe.id !== old.recipeId &&
+            recipe.category === old.slot &&
+            recipe.time <= 15 &&
+            hasRecipeAccess(req.user, recipe.id) &&
+            allowRecipe(recipe, state.profile) &&
+            recipeCanBePriced(recipe, prices, stores, storePolicy),
+        )
+        .flatMap((recipe) => {
+          const quote = quotePlanWeek(
+            state,
+            build(recipe),
+            week,
+            prices,
+            previous,
+            false,
+          );
+          if (quote.totals.total === null) return [];
+          const nutrition = old.snapshot.nutrition;
+          const similarity =
+            Math.abs(recipe.nutrition.calories - nutrition.calories) / 300 +
+            Math.abs(recipe.nutrition.protein - nutrition.protein) / 20;
+          return [
+            {
+              recipe,
+              quote,
+              score:
+                similarity + learn(recipe) + Number(planned.has(recipe.id)),
+            },
+          ];
+        });
+      options.sort(
+        (a, b) =>
+          a.score - b.score ||
+          a.quote.totals.total - b.quote.totals.total ||
+          a.recipe.id.localeCompare(b.recipe.id),
+      );
+      replacement = options.find(
+        ({ quote }) => quote.totals.total <= quote.budget,
+      )?.recipe;
+      if (!replacement) {
+        const cheapest = options.reduce(
+          (best, option) =>
+            !best || option.quote.totals.total < best.quote.totals.total
+              ? option
+              : best,
+          null,
+        );
+        if (cheapest) assertBudget(cheapest.quote);
+        throw new HttpError(
+          422,
+          "No fully priced 15-minute swap matches this meal, your profile and your stores. Try a regular swap or choose a different meal.",
+        );
+      }
+    } else if (
+      linked.some(
+        (entry) =>
+          !hasRecipeAccess(req.user, entry.recipeId) ||
+          !allowRecipe(entry.snapshot, state.profile),
+      )
+    ) {
+      throw new HttpError(
+        422,
+        "A linked leftover meal no longer fits your profile or recipe access. Adjust that meal first.",
+      );
+    }
+    const entries = build(replacement);
+    const quote = quotePlanWeek(state, entries, week, prices, previous);
+    if (quick || linked.length) {
+      assertCompleteQuote(quote);
+      assertBudget(quote);
+    }
+    const basketChanges = repairBasketChanges(baseline, quote);
+    const version = createHash("sha256")
+      .update(
+        JSON.stringify([
+          input.id,
+          input.reason,
+          checkoutVersion(
+            quote,
+            entries.filter((entry) => weekStart(entry.date) === week),
+          ),
+          baseline.totals.total,
+          basketChanges,
+        ]),
+      )
+      .digest("hex");
+    if (save) {
+      verifyCheckout(input.checkoutVersion, version);
+      return res.json({
+        user: await saveJournal(
+          req.user,
+          state.revision,
+          planUpdate(state, entries, quote, "Before saving the week"),
+        ),
+      });
+    }
+    res.json({
+      revision: state.revision,
+      checkoutVersion: version,
+      basketChanges,
+      before: {
+        total: baseline.totals.total,
+        estimated: baseline.totals.estimated,
+      },
+      after: { total: quote.totals.total, estimated: quote.totals.estimated },
+      paid: quote.totals.actual,
+      changes: [old, ...linked].map((entry) => ({
+        id: entry.id,
+        date: entry.date,
+        slot: entry.slot,
+        before: entry.snapshot.name,
+        after:
+          replacement?.name ??
+          (entry.id === old.id ? null : entry.snapshot.name),
+        fresh: !replacement && entry.id !== old.id,
+      })),
+    });
+  });
+}
 
 for (const save of [false, true]) {
   plannerRouter.post(save ? "/apply" : "/preview", async (req, res) => {

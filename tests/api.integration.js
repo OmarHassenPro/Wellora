@@ -526,6 +526,10 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   );
   assert.equal(saved.status, 200, JSON.stringify(saved.data));
   const item = saved.data.user.shopping.items[0];
+  assert.deepEqual(item.mealUses.map(({ name, required, pantry, toBuy }) => ({ name, required, pantry, toBuy })), [
+    { name: "Fixture porridge", required: 600, pantry: 200, toBuy: 400 },
+  ]);
+  assert.equal(item.purchaseQuantity - item.needed, 100);
   const buy = {
     id: item.id,
     requestId: randomUUID(),
@@ -820,6 +824,47 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     ...repeat, revision: repeated.data.revision, checkoutVersion: repeated.data.checkoutVersion,
   }, auth);
   assert.equal(repeatSaved.status, 200, JSON.stringify(repeatSaved.data));
+
+  const review = { id: eaten.id, rating: "like", ingredient: "fixture-oats", revision: repeatSaved.data.user.revision };
+  assert.equal((await request("/records/meal-review", { ...review, ingredient: "other-food" }, auth)).status, 422);
+  const rated = await request("/records/meal-review", review, auth);
+  assert.equal(rated.status, 200, JSON.stringify(rated.data));
+  assert.equal(rated.data.user.mealReviews[0].recipeId, cook.recipeId);
+  assert.deepEqual((await request("/auth/session", undefined, auth)).data.user.mealReviews, rated.data.user.mealReviews);
+  assert.ok(!(await request("/auth/session", undefined, other.cookie)).data.user.mealReviews?.length);
+
+  const skipped = await request("/planner/repair/preview", { id: cook.id, reason: "missed" }, auth);
+  assert.equal(skipped.status, 200, JSON.stringify(skipped.data));
+  assert.equal(skipped.data.changes[0].after, null);
+  assert.ok(skipped.data.changes.some((row) => row.fresh));
+  assert.equal(skipped.data.paid, 6250);
+  const unchanged = (await request("/auth/session", undefined, auth)).data.user;
+  assert.ok(unchanged.plan.some(({ id }) => id === cook.id));
+  assert.equal((await request("/planner/repair", { id: cook.id, reason: "out", revision: skipped.data.revision, checkoutVersion: skipped.data.checkoutVersion }, auth)).status, 409);
+
+  const quick = { ...raw, name: "Fixture quick oats", prep_time_minutes: 2, cook_time_minutes: 6 };
+  await Recipe.create({ recipeId: "WEL-B-740", name: quick.name, mealType: quick.meal_type, raw: quick, contentVersion: "fixture-quick" });
+  const repairInput = { id: cook.id, reason: "quick" };
+  const tailored = await request("/planner/repair/preview", repairInput, auth);
+  assert.equal(tailored.status, 200, JSON.stringify(tailored.data));
+  assert.ok(tailored.data.changes.every((row) => row.after === quick.name), JSON.stringify(tailored.data.changes));
+  const repaired = await request("/planner/repair", {
+    ...repairInput, revision: tailored.data.revision, checkoutVersion: tailored.data.checkoutVersion,
+  }, auth);
+  assert.equal(repaired.status, 200, JSON.stringify(repaired.data));
+  assert.equal(repaired.data.user.shopping.totals.actual, 6250);
+  assert.deepEqual(repaired.data.user.pantry, unchanged.pantry);
+  assert.ok(repaired.data.user.plan.some((row) => row.leftoverFrom === cook.id && row.snapshot.name === quick.name));
+  assert.equal((await request("/planner/repair/preview", { id: plannedToday.id, reason: "out" }, auth)).status, 422);
+  const missedInput = { id: cook.id, reason: "out" };
+  const reviewSkip = await request("/planner/repair/preview", missedInput, auth);
+  assert.equal(reviewSkip.status, 200, JSON.stringify(reviewSkip.data));
+  const appliedSkip = await request("/planner/repair", {
+    ...missedInput, revision: reviewSkip.data.revision, checkoutVersion: reviewSkip.data.checkoutVersion,
+  }, auth);
+  assert.equal(appliedSkip.status, 200, JSON.stringify(appliedSkip.data));
+  assert.ok(!appliedSkip.data.user.plan.some((row) => row.id === cook.id || row.leftoverFrom === cook.id));
+  assert.ok(appliedSkip.data.user.plan.some((row) => row.date === addDays(week, 2) && row.snapshot.name === quick.name));
 });
 
 test("shopping reprices catalogue items and carries past receipts into history", async () => {
