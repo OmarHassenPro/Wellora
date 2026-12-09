@@ -461,88 +461,20 @@
   }
 }
 .badge-art {
-  --badge-shape: 32%;
   display: grid;
   place-items: center;
   flex: none;
-  width: 49px;
+  width: 54px;
   aspect-ratio: 1;
-  border-radius: var(--badge-shape);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: 1px solid hsl(var(--badge-hue) 39% 62%);
-  background: linear-gradient(
-    130deg,
-    hsl(var(--badge-hue) 80% 94%),
-    hsl(var(--badge-hue) 56% 71%)
-  );
-}
-.badge-art b {
-  z-index: 1;
-  font-size: 1.4rem;
-  font-weight: normal;
-  line-height: 1;
-}
-.badge-art i {
-  position: absolute;
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: #fff9;
-  left: 11%;
-  top: 22%;
-}
-.badge-art i:nth-child(2) {
-  left: 73%;
-  top: 11%;
-  transform: scale(0.8);
-}
-.badge-art i:nth-child(3) {
-  left: 75%;
-  top: 72%;
-  transform: scale(0.58);
 }
 .badge-art img {
-  width: 89%;
-  height: 89%;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  z-index: 1;
-}
-.badge-art .panda {
-  z-index: 1;
-  max-width: 78%;
-}
-.badge-motif-1 {
-  --badge-shape: 50%;
-}
-.badge-motif-2 {
-  --badge-shape: 30% 45% 25% 45%;
-}
-.badge-motif-3 {
-  --badge-shape: 14% 48% 48% 14%;
-}
-.badge-motif-4 {
-  --badge-shape: 49% 49% 22% 22%;
-}
-.badge-motif-5 {
-  --badge-shape: 12% 12% 46% 46%;
-}
-.badge-motif-6 {
-  --badge-shape: 20% 50% 45% 45%;
-}
-.badge-motif-7 {
-  --badge-shape: 50% 22% 50% 22%;
-}
-.badge-motif-8 {
-  --badge-shape: 35% 35% 15% 15%;
-}
-.badge-motif-9 {
-  --badge-shape: 42% 42% 32% 32%;
 }
 .badge-locked {
-  filter: grayscale(1);
-  opacity: 0.64;
+  filter: saturate(0.2);
+  opacity: 0.72;
 }
 .progress-celebration {
   text-align: center;
@@ -553,9 +485,6 @@
 .progress-celebration .badge-art {
   width: 110px;
   animation: growth-appear 0.42s ease-out both;
-}
-.progress-celebration .badge-art b {
-  font-size: 2.9rem;
 }
 .progress-celebration .tree-art {
   max-width: 340px;

@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import sharp from "sharp";
 import {
   assessProgress,
   growthStage,
@@ -8,6 +11,18 @@ import {
 import { achievements, treeStages } from "../frontend/src/data/achievements.js";
 
 const date = "2026-12-08";
+
+test("all achievement IDs have unique, readable badge artwork", async () => {
+  const hashes = await Promise.all(achievements.map(async ({ id }) => {
+    const path = id === "going-premium" ? "brand/panda-going-premium.webp" : `badges/${id}.webp`;
+    const file = await readFile(new URL(`../frontend/public/${path}`, import.meta.url));
+    const { format, width, height } = await sharp(file).metadata();
+    assert.equal(format, "webp", id);
+    assert.ok(width >= 110 && height >= 110, id);
+    return createHash("sha256").update(file).digest("hex");
+  }));
+  assert.equal(new Set(hashes).size, achievements.length);
+});
 
 test("achievement catalogue, tree stages and classroom collection have stable distinct IDs", () => {
   assert.equal(achievements.length, 100);

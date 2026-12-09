@@ -12,21 +12,13 @@ const categories = [
 
 function BadgeArt({ badge, earned = true }) {
   return (
-    <span
-      className={`badge-art badge-motif-${badge.motif} ${earned ? "" : "badge-locked"}`}
-      style={{ "--badge-hue": badge.hue }}
-      aria-hidden="true"
-    >
-      <i />
-      <i />
-      <i />
-      {badge.id === "going-premium" ? (
-        <img src="/brand/panda-going-premium.webp" loading="lazy" alt="" />
-      ) : badge.motif === 9 ? (
-        <Panda expression="happy" size={40} />
-      ) : (
-        <b>{badge.symbol}</b>
-      )}
+    <span className={`badge-art ${earned ? "" : "badge-locked"}`} aria-hidden="true">
+      <img
+        src={badge.id === "going-premium" ? "/brand/panda-going-premium.webp" : `/badges/${badge.id}.webp`}
+        loading="lazy"
+        decoding="async"
+        alt=""
+      />
     </span>
   );
 }
