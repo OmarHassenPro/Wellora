@@ -149,9 +149,10 @@ export function profileChanges(state, profile, targets, reason) {
               title: revisedTargets
                 ? "Your daily targets changed"
                 : "Your meal plan is ready for review",
+              destination: needsReview ? "planner" : "profile",
               text: needsReview
                 ? "Preview and confirm a revision of your upcoming meals in the planner."
-                : "See your latest daily targets in Settings.",
+                : "See your latest daily targets in your profile.",
             },
             ...state.notifications,
           ].slice(0, 150)
@@ -228,6 +229,7 @@ profileRouter.post("/setup", async (req, res) => {
             {
               id: uid(),
               title: "Your profile is ready",
+              destination: "planner",
               text: "You can now create a personalised meal plan.",
               date: today(),
               read: false,

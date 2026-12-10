@@ -473,15 +473,14 @@ em {
 .notification-button {
   position: relative;
 }
-.notification-button i {
-  position: absolute;
-  right: 8px;
-  top: 7px;
-  width: 5px;
-  height: 5px;
-  background: var(--brand);
-  border: 1px solid var(--surface);
-  border-radius: 50%;
+.inbox-count {
+  position: absolute; right: 0; top: 0; min-width: 16px; padding: 1px 3px;
+  border-radius: 999px; background: var(--green); color: var(--surface);
+  box-shadow: 0 0 0 2px var(--surface); font: 700 10px/14px system-ui;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .inbox-count { animation: inbox-count-in 240ms ease-out; }
+  @keyframes inbox-count-in { from { transform: scale(.78); } }
 }
 .avatar {
   width: 35px;
@@ -658,37 +657,21 @@ em {
   text-align: center;
   padding: 14px;
 }
-.notification-list > button {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  text-align: left;
-  padding: 18px 0;
-  width: 100%;
-  border-bottom: 1px solid var(--line);
-}
-.notification-list p {
-  font-size: 12px;
-}
-.notification-list small {
-  color: var(--muted);
-}
-.notification-list i {
-  background: var(--brand);
-  width: 7px;
-  height: 7px;
-  flex-shrink: 0;
-  border-radius: 50%;
-}
-.notification-list .read {
-  opacity: 0.65;
-}
-.notification-mark {
-  background: var(--green-soft);
-  color: var(--green);
-  border-radius: 50%;
-  padding: 8px;
-}
+.inbox-toolbar, .inbox-actions, .inbox-filters { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.inbox-toolbar { justify-content: space-between; margin-bottom: 1rem; }
+.inbox-filters { padding: 3px; border: 1px solid var(--line); border-radius: 999px; gap: 2px; }
+.inbox-filters button { padding: .5rem .85rem; border-radius: inherit; font-size: .85rem; }
+.inbox-filters button[aria-pressed="true"] { background: var(--green-soft); color: var(--green); font-weight: 600; }
+.notification-list { list-style: none; padding: 0; margin: 0; }
+.notification-list li { display: flex; align-items: flex-start; gap: .75rem; border-top: 1px solid var(--line); padding: 1rem .5rem; }
+.notification-list p { font-size: .88rem; margin: .25rem 0; }
+.notification-list small { color: var(--muted); }
+.notification-mark { display: grid; place-items: center; flex: none; border-radius: 50%; padding: 8px; background: var(--green-soft); color: var(--green); }
+.inbox-new .notification-mark { box-shadow: inset 0 0 0 1px var(--green); }
+.inbox-actions { gap: .85rem; }
+.inbox-actions a, .inbox-actions button { display: inline-flex; align-items: center; gap: .25rem; min-height: 40px; color: var(--green); font-size: .85rem; }
+.inbox-toolbar button:disabled { color: var(--muted); cursor: default; }
+.inbox-empty { display: grid; gap: .65rem; padding: 2.25rem .5rem; justify-items: center; }
 /* Today */
 .welcome-banner {
   border-radius: 22px;

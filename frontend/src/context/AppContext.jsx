@@ -34,7 +34,7 @@ export function AppProvider({ children }) {
   const [catalogueError, setCatalogueError] = useState("");
   const [storageError, setStorageError] = useState("");
   const [toast, setToast] = useState(null);
-  const [celebration, setCelebration] = useState(null);
+  const [celebrations, setCelebrations] = useState([]);
   const [theme, setTheme] = useState(() => {
     try {
       const value = localStorage.getItem("wellora-theme");
@@ -57,7 +57,19 @@ export function AppProvider({ children }) {
       clearOfflineShopping();
     }
     const last = member.current;
-    if (last?.id !== next?.id) setCelebration(null);
+    if (last?.id !== next?.id) {
+      setCelebrations([]);
+    } else if (last?.progression && next?.progression) {
+      const known = new Set(last.progression.awards.map(({ id }) => id));
+      const unlocked = next.progression.awards
+        .filter(({ id }) => !known.has(id))
+        .map(({ id }) => ({ achievement: id }));
+      if (next.progression.stage > last.progression.stage) {
+        unlocked.push({ stage: next.progression.stage });
+      }
+      if (unlocked.length)
+        setCelebrations((pending) => [...pending, ...unlocked]);
+    }
     member.current = next;
     setUser(next);
     if (
@@ -174,12 +186,6 @@ export function AppProvider({ children }) {
     const timer = setTimeout(() => setToast(null), 4200);
     return () => clearTimeout(timer);
   }, [toast]);
-  useEffect(() => {
-    if (!celebration) return;
-    const timer = setTimeout(() => setCelebration(null), 8000);
-    return () => clearTimeout(timer);
-  }, [celebration]);
-
   const notify = (message, undo) => setToast({ message, undo });
 
   async function authenticate(path, input) {
@@ -218,21 +224,6 @@ export function AppProvider({ children }) {
           attempt === generation.current &&
           member.current?.revision <= result.user.revision
         ) {
-          const before = member.current?.progression;
-          const after = result.user.progression;
-          if (before && after) {
-            const known = new Set(before.awards.map(({ id }) => id));
-            const added = after.awards.filter(({ id }) => !known.has(id));
-            if (added.length || after.stage > before.stage) {
-              setCelebration({
-                achievement:
-                  added.find(({ id }) => id === "going-premium")?.id ??
-                  added.at(-1)?.id,
-                stage: after.stage > before.stage ? after.stage : null,
-                count: added.length,
-              });
-            }
-          }
           adopt(result.user);
         }
         setStorageError("");
@@ -320,11 +311,13 @@ export function AppProvider({ children }) {
       }}
     >
       {children}
-      {celebration && (
+      {celebrations.length > 0 && (
         <Suspense fallback={null}>
           <ProgressCelebration
-            {...celebration}
-            onClose={() => setCelebration(null)}
+            {...celebrations[0]}
+            remaining={celebrations.length}
+            onNext={() => setCelebrations((pending) => pending.slice(1))}
+            onClose={() => setCelebrations([])}
           />
         </Suspense>
       )}

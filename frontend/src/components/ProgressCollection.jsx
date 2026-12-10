@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { achievements, treeStages } from "../data/achievements";
 import { badgeCheeks } from "../data/badgeCheeks";
 import { useApp } from "../context/AppContext";
 import { niceDate } from "../lib/core";
-import { Dialog, Icon, Panda } from "./UI";
+import { Dialog, Icon } from "./UI";
 import "./progress-collection.css";
 
 const byId = new Map(achievements.map((entry) => [entry.id, entry]));
@@ -85,38 +85,78 @@ function TreeArt({ stage }) {
   );
 }
 
-export function ProgressCelebration({ achievement, stage, count, onClose }) {
+export function ProgressCelebration({
+  achievement,
+  stage,
+  remaining,
+  onNext,
+  onClose,
+}) {
   const badge = byId.get(achievement);
-  if (!badge && stage == null) return null;
+  const [ready, setReady] = useState(false);
+
+  // Let a checkout or save dialog finish before taking keyboard focus.
+  useEffect(() => {
+    const openWhenClear = () => {
+      if (document.querySelector('[role="dialog"]')) return;
+      observer.disconnect();
+      setReady(true);
+    };
+    const observer = new MutationObserver(openWhenClear);
+    observer.observe(document.body, { childList: true, subtree: true });
+    openWhenClear();
+    return () => observer.disconnect();
+  }, []);
+
+  const title = badge ? "Badge unlocked" : "Your Wellora Tree grew";
   return (
-    <aside className="growth-announcement">
-      {badge ? (
-        <BadgeArt badge={badge} />
-      ) : (
-        <Panda expression="happy" size={46} />
-      )}
-      <div role="status">
-        <small>
-          {stage != null ? "Your Wellora Tree grew!" : "Achievement unlocked"}
-        </small>
-        <strong>{stage != null ? treeStages[stage][0] : badge.name}</strong>
-        {stage != null && badge && (
-          <small>
-            {count === 1
-              ? `Also earned ${badge.name}`
-              : `Also earned ${count} badges`}
+    <Dialog
+      show={ready}
+      title={title}
+      onHide={onClose}
+      className="unlock-dialog"
+    >
+      <div
+        key={achievement ?? stage}
+        className="unlock-body"
+        style={{ "--award-hue": badge?.hue ?? 125 }}
+      >
+        <div className="unlock-stage">
+          <div className="unlock-orbit" aria-hidden="true">
+            {Array.from({ length: 16 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  "--angle": i * 22.5 + "deg",
+                  "--delay": (i % 3) * 45 + "ms",
+                }}
+              />
+            ))}
+          </div>
+          {badge ? <BadgeArt badge={badge} /> : <TreeArt stage={stage} />}
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <small className="unlock-category">
+            {badge
+              ? badge.category + " · " + badge.rarity
+              : "Stage " + (stage + 1) + " of 10"}
           </small>
-        )}
+          <h3>{badge?.name ?? treeStages[stage]?.[0]}</h3>
+          <p>
+            {badge?.condition ??
+              "Your progress helped your tree reach a new stage."}
+          </p>
+        </div>
       </div>
       <button
         type="button"
-        aria-label="Dismiss achievement"
-        className="icon-button"
-        onClick={onClose}
+        className="btn-primary unlock-continue"
+        onClick={onNext}
       >
-        <Icon name="close" size={18} />
+        {remaining > 1 ? "Next unlock" : "Done"}{" "}
+        <Icon name={remaining > 1 ? "arrow" : "check"} size={16} />
       </button>
-    </aside>
+    </Dialog>
   );
 }
 
@@ -127,6 +167,7 @@ export default function ProgressCollection({ progression }) {
   const [browse, setBrowse] = useState(false);
   const [category, setCategory] = useState(categories[0]);
   const [status, setStatus] = useState("all");
+  const [replayBadge, setReplayBadge] = useState(null);
   const [selected, setSelected] = useState(null);
   const [displayDraft, setDisplayDraft] = useState(null);
   const [savingDisplay, setSavingDisplay] = useState(false);
@@ -422,6 +463,14 @@ export default function ProgressCollection({ progression }) {
           )}
         </Dialog>
       )}
+      {replayBadge && (
+        <ProgressCelebration
+          achievement={replayBadge}
+          remaining={1}
+          onNext={() => setReplayBadge(null)}
+          onClose={() => setReplayBadge(null)}
+        />
+      )}
       {selected && (
         <Dialog show title={selected.name} onHide={() => setSelected(null)}>
           <div className="progress-celebration">
@@ -431,7 +480,18 @@ export default function ProgressCollection({ progression }) {
             </p>
             <p>{selected.condition}</p>
             {dates.has(selected.id) ? (
-              <strong>Earned {niceDate(dates.get(selected.id))}</strong>
+              <>
+                <strong>Earned {niceDate(dates.get(selected.id))}</strong>
+                <button
+                  className="btn-soft"
+                  onClick={() => {
+                    setReplayBadge(selected.id);
+                    setSelected(null);
+                  }}
+                >
+                  <Icon name="spark" size={16} /> Replay unlock
+                </button>
+              </>
             ) : (
               <>
                 <progress

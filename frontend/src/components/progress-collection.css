@@ -536,26 +536,110 @@
 .progress-celebration .tree-art {
   max-width: 340px;
 }
-.growth-announcement {
-  position: fixed;
-  z-index: 1090;
-  top: 5.25rem;
-  right: clamp(0.75rem, 3vw, 2rem);
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  max-width: calc(100vw - 1.5rem);
-  padding: 0.65rem 0.75rem;
-  border-radius: 0.9rem;
-  border: 1px solid var(--line);
-  background: var(--surface, Canvas);
-  color: var(--text);
-  box-shadow: 0 12px 28px #0002;
-  animation: growth-appear 0.32s ease-out both;
+.unlock-dialog .modal-dialog {
+  max-width: min(34rem, calc(100% - 1.5rem));
+  margin-inline: auto;
 }
-.growth-announcement strong,
-.growth-announcement small {
+.unlock-dialog .modal-header {
+  border-bottom: 0;
+}
+.unlock-dialog .modal-body {
+  padding-top: 0;
+  text-align: center;
+}
+.unlock-body {
+  --tint: hsl(var(--award-hue) 72% 62%);
+}
+.unlock-stage {
+  display: grid;
+  isolation: isolate;
+  place-items: center;
+  position: relative;
+  min-height: clamp(11rem, 31vh, 17rem);
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--tint) 26%, transparent),
+    transparent 72%
+  );
+}
+.unlock-stage .badge-art {
+  --badge-size: clamp(8.5rem, 24vh, 13rem);
+  animation: medal-arrive 640ms cubic-bezier(0.21, 0.85, 0.25, 1.12) both;
+}
+.unlock-stage .tree-art {
+  width: min(20rem, 88%);
+}
+.unlock-orbit {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.unlock-orbit i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--tint);
+  opacity: 0;
+  animation: medal-sparks 950ms ease-out var(--delay) both;
+}
+.unlock-orbit i:nth-child(2n) {
+  background: #e5ab50;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.unlock-category {
   display: block;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-weight: 600;
+}
+.unlock-body h3 {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(2.15rem, 7vw, 3rem);
+  margin: 0.15rem 0;
+}
+.unlock-body p {
+  color: var(--muted);
+  margin: 0 auto 1.4rem;
+}
+.unlock-continue {
+  margin-inline: auto;
+  min-width: 9rem;
+  justify-content: center;
+}
+@keyframes medal-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.66) rotate(-8deg);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.06) rotate(2deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes medal-sparks {
+  from {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(-2.5rem);
+  }
+  24% {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--angle)) translateY(clamp(-9rem, -23vw, -6rem))
+      rotate(55deg);
+  }
 }
 @keyframes growth-appear {
   from {
@@ -580,7 +664,8 @@
   .tree-art *::before,
   .tree-art *::after,
   .progress-celebration .badge-art,
-  .growth-announcement {
+  .unlock-stage .badge-art,
+  .unlock-orbit i {
     animation: none;
   }
   .tree-replay {

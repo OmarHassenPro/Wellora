@@ -1,8 +1,19 @@
 import { Suspense, useEffect, useRef, useState } from "react";
-import { NavLink, Outlet, Link, Navigate, useLocation } from "react-router-dom";
+import {
+  NavLink,
+  Outlet,
+  Link,
+  Navigate,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { Brand, Icon, Dialog, Photo, PremiumBadge, WorkingStatus } from "./UI";
 import ThemeControl from "./ThemeControl";
+const inboxDestinations = {
+  planner: ["/planner", "Open meal plan"],
+  profile: ["/profile", "Open profile"],
+};
 const nav = [
   ["/today", "Today", "home"],
   ["/planner", "Meal plan", "calendar"],
@@ -14,10 +25,14 @@ const nav = [
   ["/coach", "Coach", "spark"],
 ];
 export default function Layout() {
-  const { user, logout, storageError, updateUser, refresh } = useApp();
+  const { user, logout, storageError, mutate, refresh } = useApp();
   const [mobile, setMobile] = useState(false),
     [notifications, setNotifications] = useState(false),
     [menu, setMenu] = useState(false);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [savingRead, setSavingRead] = useState(false);
+  const [inboxError, setInboxError] = useState("");
+  const navigate = useNavigate();
   const location = useLocation();
   const mobileTrigger = useRef(null);
   const accountTrigger = useRef(null);
@@ -70,6 +85,23 @@ export default function Layout() {
         ]
       : nav;
   const unread = user.notifications.filter((n) => !n.read).length;
+  const inbox = unreadOnly
+    ? user.notifications.filter((n) => !n.read)
+    : user.notifications;
+  async function markRead(ids) {
+    if (!ids.length || savingRead) return;
+    setSavingRead(true);
+    setInboxError("");
+    try {
+      await mutate("/records/update", { readNotifications: ids });
+      return true;
+    } catch (error) {
+      setInboxError(error.message);
+    } finally {
+      setSavingRead(false);
+    }
+  }
+
   return (
     <>
       <a
@@ -99,10 +131,21 @@ export default function Layout() {
             <button
               className="icon-btn notification-button"
               aria-label={`Notifications, ${unread} unread`}
-              onClick={() => setNotifications(true)}
+              aria-haspopup="dialog"
+              onClick={() => {
+                setMenu(false);
+                setMobile(false);
+                setUnreadOnly(false);
+                setInboxError("");
+                setNotifications(true);
+              }}
             >
               <Icon name="bell" />
-              {unread > 0 && <i />}
+              {unread > 0 && (
+                <span className="inbox-count" key={unread} aria-hidden="true">
+                  {unread > 99 ? "99+" : unread}
+                </span>
+              )}
             </button>
             <div className="profile-menu">
               <button
@@ -274,48 +317,101 @@ export default function Layout() {
         show={notifications}
         onHide={() => setNotifications(false)}
         title="Your notifications"
+        scrollable
       >
-        <button
-          className="text-button"
-          onClick={() =>
-            updateUser((u) => ({
-              ...u,
-              notifications: u.notifications.map((n) => ({ ...n, read: true })),
-            }))
-          }
-        >
-          Mark all as read
-        </button>
-        <div className="notification-list">
-          {user.notifications.length ? (
-            user.notifications.map((n) => (
-              <button
-                key={n.id}
-                className={n.read ? "read" : ""}
-                onClick={() =>
-                  updateUser((u) => ({
-                    ...u,
-                    notifications: u.notifications.map((x) =>
-                      x.id === n.id ? { ...x, read: true } : x,
-                    ),
-                  }))
-                }
-              >
+        <div className="inbox-toolbar">
+          <div
+            className="inbox-filters"
+            role="group"
+            aria-label="Filter notifications"
+          >
+            <button
+              aria-pressed={!unreadOnly}
+              onClick={() => setUnreadOnly(false)}
+            >
+              All
+            </button>
+            <button
+              aria-pressed={unreadOnly}
+              onClick={() => setUnreadOnly(true)}
+            >
+              Unread ({unread})
+            </button>
+          </div>
+          <button
+            className="text-button"
+            disabled={!unread || savingRead}
+            onClick={() =>
+              markRead(
+                user.notifications.filter((n) => !n.read).map((n) => n.id),
+              )
+            }
+          >
+            Mark all as read
+          </button>
+        </div>
+        {inboxError && <p role="alert">{inboxError}</p>}
+        <ul className="notification-list">
+          {inbox.map((n) => {
+            const checkIn = /^check-in(?:-|$)/.test(n.id);
+            const destination = checkIn
+              ? ["/progress", "Open progress"]
+              : inboxDestinations[n.destination];
+            return (
+              <li key={n.id} className={n.read ? "" : "inbox-new"}>
                 <span className="notification-mark">
-                  <Icon name="leaf" />
+                  <Icon name={checkIn ? "chart" : "leaf"} size={18} />
                 </span>
-                <span>
+                <div>
                   <strong>{n.title}</strong>
                   <p>{n.text}</p>
                   <small>{n.date}</small>
-                </span>
-                {!n.read && <i />}
+                  <div className="inbox-actions">
+                    {destination && (
+                      <button
+                        className="text-button"
+                        disabled={savingRead}
+                        onClick={async () => {
+                          if (!n.read && !(await markRead([n.id]))) return;
+                          setNotifications(false);
+                          navigate(destination[0]);
+                        }}
+                      >
+                        {destination[1]} <Icon name="arrow" size={13} />
+                      </button>
+                    )}
+                    {!n.read && (
+                      <button
+                        className="text-button"
+                        disabled={savingRead}
+                        onClick={() => markRead([n.id])}
+                        aria-label={`Mark ${n.title} as read`}
+                      >
+                        Mark as read
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {!inbox.length && (
+          <div className="inbox-empty" role="status">
+            <Icon name="check" />
+            <strong>
+              {unreadOnly ? "You’re all caught up." : "No notifications yet."}
+            </strong>
+            {unreadOnly && user.notifications.length > 0 && (
+              <button
+                className="text-button"
+                onClick={() => setUnreadOnly(false)}
+              >
+                View all notifications
               </button>
-            ))
-          ) : (
-            <p>You’re all caught up.</p>
-          )}
-        </div>
+            )}
+          </div>
+        )}
       </Dialog>
     </>
   );

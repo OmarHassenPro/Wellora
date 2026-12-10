@@ -32,6 +32,7 @@ const notification = new Schema(
     date: String,
     title: String,
     text: String,
+    destination: { type: String, enum: ["planner", "profile"] },
     read: { type: Boolean, default: false },
   },
   { _id: false },
