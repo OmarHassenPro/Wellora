@@ -631,3 +631,36 @@
 .journal-next-cook small {
   color: var(--muted);
 }
+
+/* Daily journal feedback */
+.journal-nutrition {
+  background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--journal-leaf) 8%, transparent), transparent 60%), var(--surface);
+}
+.journal-bars button[aria-pressed="true"] > span {
+  outline: 1px solid var(--journal-leaf);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journal-nutrition, .journal-movement {
+    animation: journal-settle 360ms cubic-bezier(.2,.75,.3,1) backwards;
+  }
+  .journal-movement { animation-delay: 65ms; }
+  .journal-bars i { transition: height 320ms ease-out, background-color 180ms ease; }
+  .journal-track span { transition: width 320ms ease-out; }
+  .journal-calendar button, .journal-switch button {
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+  }
+  .journal-calendar button:active, .journal-switch button:active { transform: scale(.96); }
+  .journal-link svg { transition: transform 160ms ease; }
+  .journal-link:focus-visible svg { transform: translateX(3px); }
+  @media (hover: hover) {
+    .journal-link:hover svg { transform: translateX(3px); }
+  }
+}
+@keyframes journal-settle {
+  from { opacity: .65; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journal-ring-fill, .journal-track span { transition: none; }
+}
