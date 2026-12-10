@@ -27,7 +27,19 @@ import { requireRecipeAccess } from "./recipe-access.js";
 import { membership } from "./subscriptions.js";
 
 const equivalences = [
-  ["red_onion", "onion"],
+  ["red_onion", "onion", "spring_onion"],
+  ["parsley", "cilantro_bunch", "basil", "mint_bunch"],
+  ["small_pasta_dry", "orzo_dry", "pasta_dry", "wheat_noodles_dry"],
+  ["raisins", "dates", "fig_dried", "dried_apricot"],
+  ["cream_cheese", "fresh_cheese", "ricotta"],
+  ["bream_whole", "mackerel_whole"],
+  ["apple_cider_vinegar", "white_vinegar"],
+  ["cornstarch", "tapioca_starch"],
+  ["panko", "breadcrumbs"],
+  ["lemon", "lime"],
+  ["carrot", "turnip", "radish"],
+  ["spinach", "cabbage_head", "lettuce_head"],
+  ["chicken_breast", "turkey_cutlet"],
   ["bell_pepper", "zucchini", "eggplant"],
   ["pumpkin", "sweet_potato", "potato"],
   ["olive_oil", "sunflower_oil"],
@@ -36,14 +48,6 @@ const equivalences = [
   ["green_lentils_dry", "red_lentils_dry"],
   ["chickpea_tin", "kidney_tin", "white_bean_tin"],
 ];
-const garnishes = new Set([
-  "parsley",
-  "cilantro_bunch",
-  "basil",
-  "spring_onion",
-  "sesame_seeds",
-  "pistachios",
-]);
 const nutrients = {
   calories: "calories_kcal",
   protein: "protein_g",
@@ -52,12 +56,13 @@ const nutrients = {
 };
 const recipeId = z.string().regex(/^WEL-[BLDS]-\d+$/);
 const edit = z.object({
-  index: z.number().int().min(0).max(39),
+  index: z.number().int().min(0).max(499),
   key: z.string().min(1).max(200).nullable(),
+  scale: z.union([z.literal(0.5), z.literal(2)]).optional(),
 });
 const input = z.object({
   recipeId,
-  edits: z.array(edit).min(1).max(8),
+  edits: z.array(edit).min(1).max(500),
   servings: z.number().min(0.1).max(30),
   planId: z.string().max(100).optional(),
 });
@@ -76,20 +81,31 @@ function requirePro(req, _res, next) {
     );
   next();
 }
-function candidatesFor(recipe, references, prices, state, servings) {
+function candidatesFor(
+  recipe,
+  references,
+  plantKeys,
+  prices,
+  state,
+  servings,
+  edits,
+) {
   const { stores, storePolicy: policy } = state.profile;
   const dislikes = (state.profile.dislikes || "")
     .toLowerCase()
     .split(/[,;\n]/)
     .map((word) => word.trim())
     .filter(Boolean);
-  return recipe.ingredients.map((part) => {
+  return recipe.ingredients.map((part, index) => {
+    const edit = edits?.get(index);
+    if (edits && (!edit?.key || edit.scale)) return [];
     const ids = equivalences.find((group) => group.includes(part.foodId)) ?? [];
     return [...references.values()]
       .filter(
         (candidate) =>
           candidate.foodId !== part.foodId &&
-          ids.includes(candidate.foodId) &&
+          (!edits || candidate.key === edit.key) &&
+          (ids.includes(candidate.foodId) || plantKeys.has(candidate.key)) &&
           candidate.unit === part.unit &&
           !dislikes.some((word) => candidate.name.toLowerCase().includes(word)),
       )
@@ -99,10 +115,11 @@ function candidatesFor(recipe, references, prices, state, servings) {
         );
         if (!recipeCanBePriced({ ingredients }, prices, stores, policy))
           return [];
-        const replacement = ingredients[recipe.ingredients.indexOf(part)];
+        const replacement = ingredients[index];
         const variation = { ...recipe, ingredients };
         return [
           {
+            suggested: ids.includes(candidate.foodId),
             part: replacement,
             pricing: recipePriceBreakdown(variation, prices, {
               stores,
@@ -115,13 +132,13 @@ function candidatesFor(recipe, references, prices, state, servings) {
       })
       .sort(
         (a, b) =>
+          Number(b.suggested) - Number(a.suggested) ||
           (b.pricing.lines.find((line) => line.key === b.part.key)
             ?.pantryUsed ?? 0) -
             (a.pricing.lines.find((line) => line.key === a.part.key)
               ?.pantryUsed ?? 0) ||
           (a.pricing.checkout ?? Infinity) - (b.pricing.checkout ?? Infinity),
-      )
-      .slice(0, 5);
+      );
   });
 }
 function copyPortion(reference, quantity) {
@@ -132,17 +149,6 @@ function copyPortion(reference, quantity) {
       (reference.nutrition_calculation_weight_g * quantity) /
       reference.quantity,
   };
-}
-function editableGarnish(recipe, part) {
-  const name = part.foodId.replaceAll("_", " ").replace(" bunch", "");
-  const mentions = recipe.instructions.filter((step) =>
-    step.toLowerCase().includes(name),
-  );
-  return (
-    garnishes.has(part.foodId) &&
-    mentions.length === 1 &&
-    /\b(garnish|scatter|sprinkle|finish with|top with)\b/i.test(mentions[0])
-  );
 }
 function summarize(ingredients, recipe) {
   if (
@@ -224,8 +230,11 @@ async function loadEditable(user, id) {
       "This recipe cannot be edited with your current food or kitchen preferences.",
     );
   const references = new Map();
+  const plantKeys = new Set();
   for (const row of catalogue.recipes) {
+    const vegan = row.tags?.some((tag) => tag.toLowerCase() === "vegan");
     for (const part of row.ingredients) {
+      if (vegan) plantKeys.add(part.key);
       if (
         prices.get(part.key)?.length &&
         part.nutrition_calculation_weight_g &&
@@ -234,20 +243,21 @@ async function loadEditable(user, id) {
         references.set(part.key, part);
     }
   }
-  return { recipe, state, prices, references };
+  return { recipe, state, prices, references, plantKeys };
 }
 
 export const recipeVariationRouter = Router();
 recipeVariationRouter.use(requireUser, requirePro);
 recipeVariationRouter.get("/:id/options", async (req, res) => {
   const id = parse(recipeId, req.params.id);
-  const { recipe, state, prices, references } = await loadEditable(
+  const { recipe, state, prices, references, plantKeys } = await loadEditable(
     req.user,
     id,
   );
   const rows = candidatesFor(
     recipe,
     references,
+    plantKeys,
     prices,
     state,
     recipe.servings,
@@ -255,17 +265,20 @@ recipeVariationRouter.get("/:id/options", async (req, res) => {
   res.json({
     ingredients: recipe.ingredients.map((part, index) => ({
       ...part,
-      removable: editableGarnish(recipe, part),
-      alternatives: rows[index].map(({ part: candidate, pricing }) => ({
-        key: candidate.key,
-        name: candidate.name,
-        quantity: candidate.quantity,
-        unit: candidate.unit,
-        checkout: pricing.checkout,
-        pantry:
-          pricing.lines.find(({ key }) => key === candidate.key)?.pantryUsed ??
-          0,
-      })),
+      removable: recipe.ingredients.length > 1,
+      alternatives: rows[index].map(
+        ({ part: candidate, pricing, suggested }) => ({
+          suggested,
+          key: candidate.key,
+          name: candidate.name,
+          quantity: candidate.quantity,
+          unit: candidate.unit,
+          checkout: pricing.checkout,
+          pantry:
+            pricing.lines.find(({ key }) => key === candidate.key)
+              ?.pantryUsed ?? 0,
+        }),
+      ),
     })),
   });
 });
@@ -277,18 +290,11 @@ recipeVariationRouter.post("/preview", async (req, res) => {
       403,
       "Accept the current terms before using recipe AI.",
     );
-  const { recipe, state, prices, references } = await loadEditable(
+  const { recipe, state, prices, references, plantKeys } = await loadEditable(
     req.user,
     data.recipeId,
   );
-  const candidates = candidatesFor(
-    recipe,
-    references,
-    prices,
-    state,
-    data.servings,
-  );
-  const edits = new Map(data.edits.map((row) => [row.index, row.key]));
+  const edits = new Map(data.edits.map((row) => [row.index, row]));
   if (
     edits.size !== data.edits.length ||
     data.edits.some(({ index }) => !recipe.ingredients[index])
@@ -297,15 +303,34 @@ recipeVariationRouter.post("/preview", async (req, res) => {
       422,
       "Each change must identify a different ingredient in the recipe.",
     );
+  const candidates = candidatesFor(
+    recipe,
+    references,
+    plantKeys,
+    prices,
+    state,
+    data.servings,
+    edits,
+  );
   const changes = [];
   const ingredients = recipe.ingredients.flatMap((part, index) => {
     if (!edits.has(index)) return [part];
-    const key = edits.get(index);
-    if (key === null && !editableGarnish(recipe, part))
-      throw new HttpError(
-        422,
-        `${part.name} is used to make the dish and cannot be removed.`,
-      );
+    const { key, scale } = edits.get(index);
+    if (scale) {
+      if (key !== part.key)
+        throw new HttpError(
+          422,
+          "Adjust the original ingredient or select a substitute.",
+        );
+      const resized = copyPortion(part, part.quantity * scale);
+      changes.push({
+        from: part.name,
+        to: part.name,
+        amount: resized.quantity,
+        unit: part.unit,
+      });
+      return [resized];
+    }
     const substitute =
       key === null
         ? null
@@ -324,6 +349,8 @@ recipeVariationRouter.post("/preview", async (req, res) => {
     });
     return substitute ? [substitute] : [];
   });
+  if (!ingredients.length)
+    throw new HttpError(422, "Keep at least one ingredient in the recipe.");
   const variation = {
     ...recipe,
     ingredients,

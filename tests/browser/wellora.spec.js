@@ -1007,6 +1007,14 @@ test("cook mode scales ingredients and the offline checklist syncs after reconne
     await expect(item).toBeChecked();
     await context.setOffline(false);
     await expect(page.getByRole("status")).toHaveText("Checkmarks synced.");
+    await page.goto("/shopping");
+    await page.getByRole("button",{name:"All bought",exact:true}).click();
+    const confirmation = page.getByRole("dialog",{name:"Record all remaining purchases?"});
+    await expect(confirmation.getByText("Additional spend")).toBeVisible();
+    await confirmation.getByRole("button",{name:"Confirm",exact:true}).click();
+    await expect(confirmation).toBeHidden();
+    await expect(appleRow.getByRole("button",{name:"Uncheck purchase"})).toBeVisible();
+
   } finally {
     await context.setOffline(false);
     await page.request.delete("/api/account");

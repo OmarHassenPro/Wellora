@@ -612,25 +612,6 @@
 .plan-actions {
   flex-wrap: wrap;
 }
-.journal-next-cook {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.75rem;
-  margin-bottom: 0.6rem;
-  border: 1px solid var(--line);
-  border-radius: 0.8rem;
-}
-.journal-next-cook div {
-  display: grid;
-  min-width: 0;
-  gap: 0.15rem;
-}
-.journal-next-cook small {
-  color: var(--muted);
-}
 
 /* Daily journal feedback */
 .journal-nutrition {
@@ -663,4 +644,57 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .journal-ring-fill, .journal-track span { transition: none; }
+}
+
+.journal-upcoming {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  background: linear-gradient(115deg, var(--journal-soft), var(--surface));
+  border: 1px solid var(--line);
+  border-radius: 1.15rem;
+  margin: 1rem 0;
+}
+.journal-upcoming-art {
+  flex: 0 0 clamp(9rem, 25%, 18rem);
+  position: relative;
+}
+.journal-upcoming-art > * {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.journal-upcoming-copy {
+  padding: clamp(1rem, 2.5vw, 2rem);
+}
+.journal-upcoming-art + .journal-upcoming-copy {
+  padding-left: 0;
+}
+.journal-upcoming-copy small {
+  color: var(--journal-accent);
+  font-weight: 600;
+}
+.journal-upcoming-copy h2 {
+  font-family: "Instrument Serif", Georgia, serif;
+  line-height: 1.1;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  margin: 0.35rem 0;
+}
+.journal-upcoming-copy p {
+  color: var(--muted);
+  margin-bottom: 0.85rem;
+}
+@media (max-width: 550px) {
+  .journal-upcoming {
+    display: grid;
+    gap: 0;
+  }
+  .journal-upcoming-art {
+    height: 8rem;
+  }
+  .journal-upcoming-art + .journal-upcoming-copy {
+    padding: 1rem;
+  }
 }

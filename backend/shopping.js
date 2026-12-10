@@ -225,7 +225,10 @@ shoppingRouter.post("/item", async (req, res) => {
     list,
     list.items.map((item) => (item.id === original.id ? selected : item)),
   );
-  const next = approve(revised, input.approveOverBudget || selected.subtotal < original.subtotal);
+  const next = approve(
+    revised,
+    input.approveOverBudget || selected.subtotal < original.subtotal,
+  );
   return res.json({
     user: await saveJournal(req.user, state.revision, { shopping: next }),
   });
@@ -312,6 +315,103 @@ shoppingRouter.post("/custom", async (req, res) => {
   });
 });
 
+function purchaseReceipt(original, input, pantry) {
+  const receiptId = uid();
+  const batchId =
+    input.addPantry && original.key ? `purchase-${receiptId}` : null;
+  if (batchId)
+    pantry.push({
+      id: batchId,
+      foodId: original.foodId,
+      unit: original.unit,
+      quantity: input.count * original.packageSize,
+      key: original.key,
+      expiry: "",
+    });
+  return {
+    ...original,
+    id: receiptId,
+    originalId: original.id,
+    requestId: input.requestId,
+    purchased: true,
+    recordedAt: new Date().toISOString(),
+    actualCost: input.actualCost,
+    actualCount: input.count,
+    purchaseQuantity: input.count * original.packageSize,
+    addedToPantry: Boolean(batchId),
+    pantryBatchId: batchId,
+    options: undefined,
+  };
+}
+
+shoppingRouter.post("/purchase-all", async (req, res) => {
+  const input = parse(
+    buy.pick({
+      requestId: true,
+      revision: true,
+      addPantry: true,
+      approveOverBudget: true,
+    }),
+    req.body,
+  );
+  const state = await memberState(req.user);
+  const list = listFor(state);
+  if (
+    [list, ...state.shoppingHistory].some((basket) =>
+      basket.items.some(
+        (row) => row.purchased && row.requestId === input.requestId,
+      ),
+    )
+  )
+    return res.json({ user: state });
+  verifyRevision(state, input.revision);
+  if (shoppingIsPast(list) || shoppingEstimateStale(list))
+    throw new HttpError(
+      422,
+      "Refresh your current shopping list before confirming these prices.",
+    );
+  const pantry = [...state.pantry];
+  const items = list.items.map((row) => {
+    if (row.purchased || (!row.missing && row.count === 0)) return row;
+    if (
+      row.missing ||
+      !Number.isInteger(row.subtotal) ||
+      row.subtotal < 0 ||
+      !row.count
+    )
+      throw new HttpError(
+        422,
+        "Record missing quantities or prices individually before using All bought.",
+      );
+    if (state.profile?.allergies?.length && row.productId)
+      throw new HttpError(
+        422,
+        "Check the package labels and record these purchases individually.",
+      );
+    const count =
+      row.priceDetails?.sale === "by-weight" ? row.purchaseQuantity : row.count;
+    if (!Number.isFinite(count) || count <= 0)
+      throw new HttpError(422, "Review the purchase quantities first.");
+    return purchaseReceipt(
+      row,
+      { ...input, count, actualCost: row.subtotal },
+      pantry,
+    );
+  });
+  const next = approve(
+    await refreshList({ ...state, pantry }, list.week, {
+      previous: priceUpdate(list, items),
+    }),
+    input.approveOverBudget,
+  );
+  res.json({
+    user: await saveJournal(req.user, state.revision, {
+      shopping: next,
+      pantry,
+    }),
+  });
+});
+
 shoppingRouter.post("/purchase", async (req, res) => {
   const input = parse(buy, req.body);
   const state = await memberState(req.user);
@@ -346,32 +446,7 @@ shoppingRouter.post("/purchase", async (req, res) => {
   if (original.priceDetails?.sale !== "by-weight")
     checkQuantity(original, input.count);
   const pantry = [...state.pantry];
-  const receiptId = uid();
-  const batchId =
-    input.addPantry && original.key ? `purchase-${receiptId}` : null;
-  if (batchId)
-    pantry.push({
-      id: batchId,
-      foodId: original.foodId,
-      unit: original.unit,
-      quantity: input.count * original.packageSize,
-      key: original.key,
-      expiry: "",
-    });
-  const receipt = {
-    ...original,
-    id: receiptId,
-    originalId: original.id,
-    requestId: input.requestId,
-    purchased: true,
-    recordedAt: new Date().toISOString(),
-    actualCost: input.actualCost,
-    actualCount: input.count,
-    purchaseQuantity: input.count * original.packageSize,
-    addedToPantry: Boolean(batchId),
-    pantryBatchId: batchId,
-    options: undefined,
-  };
+  const receipt = purchaseReceipt(original, input, pantry);
   const temporary = priceUpdate(
     list,
     list.items.map((item) => (item.id === original.id ? receipt : item)),
@@ -454,14 +529,19 @@ shoppingRouter.post("/pantry", async (req, res) => {
   );
   const state = await memberState(req.user);
   verifyRevision(state, input.revision);
-  const [{ recipes }, prices] = await Promise.all([loadCatalogue(), availablePrices()]);
+  const [{ recipes }, prices] = await Promise.all([
+    loadCatalogue(),
+    availablePrices(),
+  ]);
   const partFromRecipe = recipes
     .flatMap((recipe) => recipe.ingredients)
     .find((ingredient) => ingredient.key === input.key);
   const option = prices.get(input.key)?.[0];
-  const part = partFromRecipe || (option
-    ? { key: input.key, foodId: JSON.parse(input.key)[0], unit: option.unit }
-    : null);
+  const part =
+    partFromRecipe ||
+    (option
+      ? { key: input.key, foodId: JSON.parse(input.key)[0], unit: option.unit }
+      : null);
   if (!part || normalUnit(input.unit) !== part.unit)
     throw new HttpError(
       422,

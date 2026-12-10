@@ -392,6 +392,7 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
   );
   const part = {
     ingredient_id: "fixture-oats",
+    nutrition_calculation_weight_g: 600,
     name: "Oats",
     unit: "g",
     quantity: 600,
@@ -469,6 +470,26 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
       },
     },
   );
+  const millet = {...part, ingredient_id:"fixture-millet", name:"Millet"};
+  const alternate = await Recipe.create({ recipeId:"WEL-B-004", name:"Millet bowl", mealType:raw.meal_type, raw:{...raw, name:"Millet bowl", ingredients:[millet]}, contentVersion:"fixture" });
+  const alternateLink = await IngredientLink.create({key:ingredientKey(millet), ingredientId:millet.ingredient_id, unit:"g", status:"reviewed_basis", candidates:[{status:"reviewed_basis", productId:"fixture", allergensVerified:false}]});
+  await User.updateOne({ _id: owner }, { $set: {subscription: {id:"lifetime", startedAt:new Date()}} });
+  try {
+    const options = await request("/recipe-variations/WEL-B-003/options", undefined, auth);
+    assert.equal(options.status, 200, JSON.stringify(options.data));
+    const alternative = options.data.ingredients[0].alternatives.find((row) => row.key === ingredientKey(millet));
+    assert.ok(alternative, "A priceable, same-unit replacement outside the suggested groups should be selectable");
+    const swapped = await request("/recipe-variations/preview", {recipeId:"WEL-B-003", servings:1, edits:[{index:0,key:alternative.key}]}, auth);
+    assert.equal(swapped.status, 503, JSON.stringify(swapped.data));
+    const edit = {index:0, key:options.data.ingredients[0].key, scale:0.5};
+    const changed = await request("/recipe-variations/preview", {recipeId:"WEL-B-003", servings:1, edits:[edit]}, auth);
+    // Providers are disabled here. A valid amount change reaches the AI availability check.
+    assert.equal(changed.status, 503, JSON.stringify(changed.data));
+    const empty = await request("/recipe-variations/preview", {recipeId:"WEL-B-003", servings:1, edits:[{index:0,key:null}]}, auth);
+    assert.equal(empty.status, 422);
+  } finally {
+    await Promise.all([alternate.deleteOne(), alternateLink.deleteOne(), User.updateOne({ _id: owner }, { $unset: {subscription:1} })]);
+  }
   const batch = await request(
     "/shopping/pantry",
     { key, unit: "g", quantity: 200, expiry: "", revision: 0 },
@@ -952,6 +973,20 @@ test("shopping reprices catalogue items and carries past receipts into history",
     auth,
   );
   assert.equal(again.data.user.shoppingHistory.length, 1);
+  let bulkUser = again.data.user;
+  for (const name of ["Group purchase A", "Group purchase B"]) {
+    const added = await request("/shopping/custom", { name, count: 2, unitPrice: 1250, revision: bulkUser.revision }, auth);
+    assert.equal(added.status, 200, JSON.stringify(added.data));
+    bulkUser = added.data.user;
+  }
+  const bulk = { requestId: randomUUID(), revision: bulkUser.revision, addPantry: false, approveOverBudget: true };
+  const bought = await request("/shopping/purchase-all", bulk, auth);
+  assert.equal(bought.status, 200, JSON.stringify(bought.data));
+  assert.equal(bought.data.user.shopping.totals.actual, 5000);
+  assert.equal(bought.data.user.shopping.items.filter((row) => row.purchased).length, 2);
+  const retry = await request("/shopping/purchase-all", bulk, auth);
+  assert.equal(retry.data.user.shopping.totals.actual, 5000);
+
 });
 
 test("uploads are private, stripped of metadata, linked to a log, and removed with it", async () => {

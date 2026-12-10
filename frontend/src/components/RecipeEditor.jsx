@@ -15,6 +15,7 @@ export default function RecipeEditor({
 }) {
   const { mutate, notify } = useApp();
   const [ingredients, setIngredients] = useState(null);
+  const [filter, setFilter] = useState("");
   const [edits, setEdits] = useState({});
   const [servings, setServings] = useState(initialServings ?? recipe.servings);
   const [preview, setPreview] = useState(null);
@@ -49,7 +50,16 @@ export default function RecipeEditor({
             .filter(([, value]) => value)
             .map(([index, key]) => ({
               index: Number(index),
-              key: key === "remove" ? null : key,
+              key: ["half", "double"].includes(key)
+                ? ingredients[index].key
+                : key === "remove"
+                  ? null
+                  : key,
+              ...(key === "half"
+                ? { scale: 0.5 }
+                : key === "double"
+                  ? { scale: 2 }
+                  : {}),
             })),
           servings: Number(servings),
           ...(planEntry ? { planId: planEntry.id } : {}),
@@ -132,6 +142,18 @@ export default function RecipeEditor({
                 value={servings}
                 onChange={(event) => setServings(event.target.value)}
               />
+              <p>
+                Adjust any amount, leave an ingredient out, or choose a priced
+                substitute. Bamboo checks the combined changes before you save.
+              </p>
+              <Field
+                label="Find substitutes"
+                type="search"
+                name="substitute-search"
+                placeholder="Search by ingredient name"
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+              />
               {ingredients.map((item, index) => {
                 const selectId = `variation-ingredient-${index}`;
                 return (
@@ -143,33 +165,55 @@ export default function RecipeEditor({
                     <select
                       id={selectId}
                       value={edits[index] ?? ""}
-                      disabled={
-                        busy || (!item.removable && !item.alternatives.length)
-                      }
+                      disabled={busy}
                       onChange={(event) =>
                         setEdits({ ...edits, [index]: event.target.value })
                       }
                     >
                       <option value="">Keep original</option>
+                      <option value="half">
+                        Use half · {item.quantity / 2} {item.unit}
+                      </option>
+                      <option value="double">
+                        Use double · {item.quantity * 2} {item.unit}
+                      </option>
                       {item.removable && (
-                        <option value="remove">Remove garnish</option>
-                      )}
-                      {item.alternatives.map((option) => (
-                        <option key={option.key} value={option.key}>
-                          {ingredientIcon(option)} {option.name} ·{" "}
-                          {option.pantry
-                            ? `${option.pantry} ${option.unit} on hand`
-                            : `${subtotal(option.checkout)} estimated checkout`}
+                        <option value="remove">
+                          Leave this ingredient out
                         </option>
-                      ))}
+                      )}
+                      {item.alternatives
+                        .filter(
+                          (option) =>
+                            option.key === edits[index] ||
+                            option.name
+                              .toLowerCase()
+                              .includes(filter.trim().toLowerCase()),
+                        )
+                        .map((option) => (
+                          <option key={option.key} value={option.key}>
+                            {option.suggested ? "Suggested · " : ""}
+                            {ingredientIcon(option)} {option.name} ·{" "}
+                            {option.pantry
+                              ? `${option.pantry} ${option.unit} on hand`
+                              : `${subtotal(option.checkout)} estimated checkout`}
+                          </option>
+                        ))}
                     </select>
                   </Field>
                 );
               })}
+              {ingredients.every((_, i) => edits[i] === "remove") && (
+                <p role="status">Keep at least one ingredient.</p>
+              )}
               <div className="action-row">
                 <button
                   className="btn-primary"
-                  disabled={busy || !Object.values(edits).some(Boolean)}
+                  disabled={
+                    busy ||
+                    !Object.values(edits).some(Boolean) ||
+                    ingredients.every((_, i) => edits[i] === "remove")
+                  }
                 >
                   Check changes <Icon name="spark" size={16} />
                 </button>

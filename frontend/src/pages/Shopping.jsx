@@ -138,6 +138,8 @@ export default function Shopping({ initialTab = "list" }) {
     const { type, byWeight, increment, minimum, options, canAdd, ...body } =
       dialog;
     if (type === "pantry") return save("/pantry", body, "Pantry stock saved.");
+    if (type === "purchase-all")
+      return save("/purchase-all", body, "All remaining purchases recorded.");
     if (type === "purchase")
       return save(
         "/purchase",
@@ -240,6 +242,26 @@ export default function Shopping({ initialTab = "list" }) {
             </p>
           )}
           <div className="action-row shopping-actions mb-3">
+            {!past &&
+              !stale &&
+              list?.items.some(
+                (item) => !item.purchased && (item.missing || item.count > 0),
+              ) && (
+                <button
+                  className="btn-primary"
+                  disabled={busy}
+                  onClick={() =>
+                    open({
+                      type: "purchase-all",
+                      requestId: uid(),
+                      addPantry: false,
+                      revision: user.revision,
+                    })
+                  }
+                >
+                  <Icon name="check" size={16} /> All bought
+                </button>
+              )}
             {list?.items.length > 0 && (
               <button
                 className="btn-soft"
@@ -910,6 +932,7 @@ export default function Shopping({ initialTab = "list" }) {
           {
             pantry: "Pantry stock",
             purchase: "Record the purchase",
+            "purchase-all": "Record all remaining purchases?",
             custom: "Add shopping item",
             edit: "Edit quantity",
             store: "Choose where to shop",
@@ -920,6 +943,34 @@ export default function Shopping({ initialTab = "list" }) {
       >
         {dialog && (
           <form onSubmit={submit}>
+            {dialog.type === "purchase-all" && (
+              <>
+                <p>
+                  This records every remaining item on the full list at its
+                  listed price, including items hidden by filters.
+                </p>
+                {totals?.missing.length ? (
+                  <p className="form-error">
+                    Record missing prices individually first.
+                  </p>
+                ) : (
+                  <p>
+                    Additional spend{" "}
+                    <strong>{money(totals?.estimated ?? 0)}</strong>
+                  </p>
+                )}
+                <label className="check-label">
+                  <input
+                    type="checkbox"
+                    checked={dialog.addPantry}
+                    onChange={(event) =>
+                      update("addPantry", event.target.checked)
+                    }
+                  />{" "}
+                  Add ingredients to my pantry
+                </label>
+              </>
+            )}
             {dialog.type === "pantry" && (
               <>
                 <Field
@@ -1156,7 +1207,10 @@ export default function Shopping({ initialTab = "list" }) {
             <button
               className="btn-primary"
               disabled={
-                busy || (dialog.type === "store" && !dialog.stores.length)
+                busy ||
+                (dialog.type === "purchase-all" &&
+                  Boolean(totals?.missing.length)) ||
+                (dialog.type === "store" && !dialog.stores.length)
               }
             >
               {busy ? "Saving…" : "Confirm"}
