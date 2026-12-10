@@ -92,12 +92,12 @@ export default function CookMode({
         </section>
       ) : (
         <>
-          {proSessionKey && (
-            <div className="cook-pro-art">
-              <RecipeArtwork recipe={recipe} />
-            </div>
-          )}
-          <div className="action-row">
+          <div className="cook-toolbar">
+            {proSessionKey && (
+              <div className="cook-pro-art">
+                <RecipeArtwork recipe={recipe} />
+              </div>
+            )}
             <button className="btn-soft" onClick={onClose}>
               Back to recipe
             </button>
@@ -125,13 +125,13 @@ export default function CookMode({
             <h3 key={step} className="cook-instruction">
               {instruction}
             </h3>
-            <div className="action-row">
+            <div className="action-row cook-navigation">
               <button
                 className="btn-soft"
                 disabled={step === 0}
                 onClick={() => setStep(step - 1)}
               >
-                Previous
+                <span aria-hidden="true">←</span> Previous
               </button>
               <button
                 className="btn-primary"
@@ -143,7 +143,13 @@ export default function CookMode({
               >
                 {step + 1 === recipe.instructions.length
                   ? "Finish cooking"
-                  : "Next step"}
+                  : "Next step"}{" "}
+                <Icon
+                  name={
+                    step + 1 === recipe.instructions.length ? "check" : "arrow"
+                  }
+                  size={16}
+                />
               </button>
             </div>
           </div>
@@ -172,7 +178,8 @@ export default function CookMode({
                             })
                           }
                         />
-                        <IngredientEmoji item={selected || part} />{selected ? alternative.name : part.name}
+                        <IngredientEmoji item={selected || part} />
+                        {selected ? alternative.name : part.name}
                       </label>
                       {alternative && (
                         <button

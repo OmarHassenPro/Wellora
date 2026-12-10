@@ -57,6 +57,13 @@ test("next meal skips logged dishes and every ingredient can be edited together"
       });
     });
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.route("**/api/planner/entry/skip", (route) => {
+      const { id, skipped } = route.request().postDataJSON();
+      expect(id).toBe(entry.id);
+      entry.skipped = skipped;
+      user.revision++;
+      return route.fulfill({ json: { user } });
+    });
     await page.goto("/today");
     const upcoming = page.getByRole("region", { name: "Next planned meal" });
     await expect(upcoming).toContainText("Today · Lunch");
@@ -66,12 +73,26 @@ test("next meal skips logged dishes and every ingredient can be edited together"
     await expect(
       upcoming.getByRole("button", { name: "Start cooking" }),
     ).toBeInViewport();
+    await upcoming.getByRole("button", { name: "Start cooking" }).click();
+    const cookArt = page.locator(".cook-pro-art img");
+    await expect(cookArt).toBeVisible();
+    expect((await cookArt.boundingBox()).width).toBeLessThan(80);
+    await page.keyboard.press("Escape");
+    await upcoming
+      .getByRole("button", { name: "Skip meal", exact: true })
+      .click();
+    await expect(upcoming).toContainText("What’s on the menu next?");
+    await page.getByRole("button", { name: "Restore meal" }).click();
+    await expect(upcoming).toContainText("Today · Lunch");
     await page.locator(".journal-recipe").first().click();
     await page
       .getByRole("button", { name: "Customize with AI", exact: true })
       .click();
     const editor = page.getByRole("dialog", { name: "Customize with AI" });
     await expect(editor.getByRole("combobox")).toHaveCount(9);
+    const editorArt = editor.locator(".recipe-editor-heading img");
+    await expect(editorArt).toBeVisible();
+    expect((await editorArt.boundingBox()).width).toBeLessThan(90);
     for (const select of await editor.getByRole("combobox").all())
       await select.selectOption("half");
     const submitted = page.waitForResponse((res) =>

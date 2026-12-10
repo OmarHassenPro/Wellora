@@ -4,6 +4,7 @@ import { useApp } from "../context/AppContext";
 import { Empty, Icon, WeightChart } from "../components/UI";
 import { LogRecipeDialog, RecipeDetails } from "../components/RecipeDetails";
 import TodayTools from "../components/TodayTools";
+import MealSkipButton from "../components/MealSkipButton";
 import RecipeArtwork from "../components/RecipeArtwork";
 import {
   addDays,
@@ -225,14 +226,23 @@ export default function Dashboard() {
   const upcoming =
     date === current
       ? user.plan
-          .filter((entry) => entry.date >= current && !loggedIds.has(entry.id))
+          .filter(
+            (entry) =>
+              entry.date >= current &&
+              !entry.skipped &&
+              !loggedIds.has(entry.id),
+          )
           .sort(mealOrder)[0]
       : null;
   const nextRecipe =
     upcoming &&
     (upcoming.snapshot ||
       db.recipes.find((row) => row.id === upcoming.recipeId));
-  const canCookNext = nextRecipe && !nextRecipe.locked && !upcoming.leftoverFrom && !user.profile.allergies.length;
+  const canCookNext =
+    nextRecipe &&
+    !nextRecipe.locked &&
+    !upcoming.leftoverFrom &&
+    !user.profile.allergies.length;
   const streak = currentStreak(user.logs, date);
   const progress = [...user.progress].sort((a, b) =>
     a.date.localeCompare(b.date),
@@ -353,7 +363,8 @@ export default function Dashboard() {
                   <Icon name="arrow" size={15} />
                 </button>
               )}
-              {nextRecipe && !nextRecipe.locked &&
+              {nextRecipe &&
+                !nextRecipe.locked &&
                 upcoming.date === current &&
                 isSafeRecipe(nextRecipe, foods, user.profile.allergies) && (
                   <button
@@ -369,6 +380,7 @@ export default function Dashboard() {
                     <Icon name="plus" size={16} /> Log this meal
                   </button>
                 )}
+              {upcoming && <MealSkipButton entry={upcoming} />}
               <Link
                 className="btn-soft"
                 to="/planner"
@@ -435,7 +447,12 @@ export default function Dashboard() {
                       </span>
                     </span>
                   </button>
-                  {logged ? (
+                  {entry.skipped ? (
+                    <div className="action-row">
+                      <span className="journal-logged">Skipped</span>
+                      <MealSkipButton entry={entry} />
+                    </div>
+                  ) : logged ? (
                     <span className="journal-logged">
                       <Icon name="check" size={14} /> Logged
                     </span>
@@ -543,6 +560,7 @@ export default function Dashboard() {
           startCooking={detail.cooking}
           planEntry={
             detail.entry?.date >= current &&
+            !detail.entry.skipped &&
             !detail.entry.leftoverFrom &&
             !logs.some((item) => item.planId === detail.entry.id)
               ? detail.entry
@@ -550,6 +568,7 @@ export default function Dashboard() {
           }
           onHide={() => setDetail(null)}
           onLog={
+            detail.entry.skipped ||
             detail.entry.date > current ||
             !isSafeRecipe(detail.recipe, foods, user.profile.allergies) ||
             logs.some((item) => item.planId === detail.entry.id)

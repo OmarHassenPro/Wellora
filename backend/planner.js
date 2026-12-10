@@ -363,6 +363,7 @@ plannerRouter.post("/leftovers", async (req, res) => {
   const source = state.plan.find((row) => row.id === input.source);
   if (
     !source ||
+    source.skipped ||
     source.leftoverFrom ||
     !source.extra ||
     input.date <= source.date ||
@@ -548,6 +549,39 @@ plannerRouter.post("/entry/remove", async (req, res) => {
       planUpdate(state, entries, quote, "Previous meal selection"),
     ),
   });
+});
+
+plannerRouter.post("/entry/skip", async (req, res) => {
+  const { id, skipped, revision } = parse(
+    z.object({ id: z.string().min(1).max(100), skipped: z.boolean(), revision: revisionField }),
+    req.body,
+  );
+  const state = await memberState(req.user);
+  assertPlannerProfile(state);
+  const old = state.plan.find((entry) => entry.id === id);
+  if (!old) throw new HttpError(404, "This planned meal is unavailable.");
+  if (Boolean(old.skipped) === skipped) return res.json({ user: state });
+  verifyRevision(state, revision);
+  if (old.date > today()) throw new HttpError(422, "You can skip meals scheduled for today or earlier.");
+  if (state.logs.some((log) => log.planId === id))
+    throw new HttpError(422, "This meal is already in your food log.");
+  if (skipped && state.plan.some((entry) => entry.leftoverFrom === id && !entry.skipped))
+    throw new HttpError(422, "Skip or move the linked leftover meals first.");
+  if (!skipped && state.plan.some((entry) => entry.id === old.leftoverFrom && entry.skipped))
+    throw new HttpError(422, "Restore the original meal before restoring its leftovers.");
+
+  const entries = state.plan.map((entry) => entry.id === id ? { ...entry, skipped } : entry);
+  const week = weekStart(old.date);
+  let changes = { plan: entries };
+  if (old.date === today()) {
+    const [prices, previous] = await Promise.all([
+      availablePrices(),
+      shoppingForPricing(state, week),
+    ]);
+    const quote = quotePlanWeek(state, entries, week, prices, previous);
+    changes = planUpdate(state, entries, quote, skipped ? "Before skipping a meal" : "Before restoring a meal");
+  }
+  res.json({ user: await saveJournal(req.user, revision, changes) });
 });
 
 const repairChoice = z.object({

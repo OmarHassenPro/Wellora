@@ -176,6 +176,7 @@ recordsRouter.post("/food", async (req, res) => {
   if (
     input.planId &&
     (!planned ||
+      planned.skipped ||
       planned.date !== input.date ||
       planned.slot !== input.slot ||
       planned.recipeId !== input.recipeId)

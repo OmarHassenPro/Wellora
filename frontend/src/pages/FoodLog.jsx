@@ -61,6 +61,7 @@ export default function FoodLog() {
     (entry) =>
       entry.date === (form?.date || date) &&
       entry.snapshot &&
+      !entry.skipped &&
       !user.logs.some((log) => log.planId === entry.id),
   );
   function open(log) {

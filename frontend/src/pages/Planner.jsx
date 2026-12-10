@@ -1,3 +1,4 @@
+import MealSkipButton from "../components/MealSkipButton";
 import IngredientEmoji from "../components/IngredientEmoji";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -78,9 +79,14 @@ export default function Planner() {
   );
   const dayPlan = user.plan.filter((entry) => entry.date === date);
   const loggedPlanIds = new Set(user.logs.map((log) => log.planId));
-  const repairMeals = user.plan.filter((entry) => weekStart(entry.date) === monday &&
-    monday >= thisWeek && entry.date <= addDays(today(), 70) &&
-    entry.snapshot && !loggedPlanIds.has(entry.id));
+  const repairMeals = user.plan.filter(
+    (entry) =>
+      weekStart(entry.date) === monday &&
+      monday >= thisWeek &&
+      entry.date <= addDays(today(), 70) &&
+      entry.snapshot &&
+      !loggedPlanIds.has(entry.id),
+  );
   const openSlots = slots.filter(
     (slot) => !dayPlan.some((entry) => entry.slot === slot),
   );
@@ -290,7 +296,11 @@ export default function Planner() {
             {r.time} min
           </p>
           <div className="plan-actions">
-            {p.date >= today() && !done && !p.leftoverFrom && !linked.length ? (
+            {p.date >= today() &&
+            !done &&
+            !p.skipped &&
+            !p.leftoverFrom &&
+            !linked.length ? (
               <button
                 className="text-button"
                 onClick={() => {
@@ -309,7 +319,7 @@ export default function Planner() {
             )}
             {p.extra > 0 && <Pill>+{p.extra} for leftovers</Pill>}
             {p.leftoverFrom && <Pill>Leftovers · already in basket</Pill>}
-            {unassigned > 0 && addDays(p.date, 3) >= today() && (
+            {!p.skipped && unassigned > 0 && addDays(p.date, 3) >= today() && (
               <button
                 className="text-button"
                 onClick={() =>
@@ -319,7 +329,7 @@ export default function Planner() {
                 Schedule leftovers
               </button>
             )}
-            {!done && p.date >= today() && (
+            {!done && !p.skipped && p.date >= today() && (
               <>
                 <button
                   className="text-button"
@@ -339,7 +349,10 @@ export default function Planner() {
                 </button>
               </>
             )}
-            {done ? (
+            {!done && <MealSkipButton entry={p} />}
+            {p.skipped ? (
+              <Pill>Skipped</Pill>
+            ) : done ? (
               <Pill>
                 <Icon name="check" size={13} />
                 Logged
@@ -471,16 +484,24 @@ export default function Planner() {
       {(repairMeals.length > 0 || user.mealReviews?.length > 0) && (
         <div className="planner-week-extras">
           {repairMeals.length > 0 && (
-            <button type="button" className="btn-soft" onClick={() => setRepair(true)}>
+            <button
+              type="button"
+              className="btn-soft"
+              onClick={() => setRepair(true)}
+            >
               <Icon name="spark" size={17} /> Save my week
             </button>
           )}
           {user.mealReviews?.length > 0 && (
-            <Link className="text-button" to="/food-log"><Icon name="heart" size={16} /> Meal reviews guide your picks</Link>
+            <Link className="text-button" to="/food-log">
+              <Icon name="heart" size={16} /> Meal reviews guide your picks
+            </Link>
           )}
         </div>
       )}
-      {repair && repairMeals.length > 0 && <WeekRepair meals={repairMeals} onClose={() => setRepair(false)} />}
+      {repair && repairMeals.length > 0 && (
+        <WeekRepair meals={repairMeals} onClose={() => setRepair(false)} />
+      )}
       {user.planNeedsReview && (
         <p className="note-box planner-notice">
           Your profile or targets changed. Review each upcoming meal by
@@ -580,6 +601,7 @@ export default function Planner() {
         planEntry={
           selected &&
           selected.date >= today() &&
+          !selected.skipped &&
           !selected.leftoverFrom &&
           !user.logs.some((row) => row.planId === selected.id)
             ? selected
@@ -588,6 +610,7 @@ export default function Planner() {
         onHide={() => setSelected(null)}
         onLog={
           selected &&
+          !selected.skipped &&
           selected.date <= today() &&
           !user.logs.some((l) => l.planId === selected.id)
             ? () => {
@@ -924,7 +947,8 @@ export default function Planner() {
                 <ul>
                   {preview.quote.totals.missing.map((item) => (
                     <li key={item.id}>
-                      <IngredientEmoji item={item} />{item.ingredientName || item.name} ·{" "}
+                      <IngredientEmoji item={item} />
+                      {item.ingredientName || item.name} ·{" "}
                       {item.needed || item.count} {item.unit}
                     </li>
                   ))}

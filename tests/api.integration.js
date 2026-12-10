@@ -604,6 +604,15 @@ test("planning, whole packs and purchase retries use private, atomic MongoDB rec
     deduct: true,
     revision: retry.data.user.revision,
   };
+  const skip = { id: plannedToday.id, skipped: true, revision: eaten.revision };
+  const skipResult = await request("/planner/entry/skip", skip, auth);
+  assert.equal(skipResult.status, 200, JSON.stringify(skipResult.data));
+  assert.equal(skipResult.data.user.plan.find(({ id }) => id === plannedToday.id).skipped, true);
+  assert.equal((await request("/records/food", { ...eaten, revision: skipResult.data.user.revision }, auth)).status, 422);
+  const restored = await request("/planner/entry/skip", { ...skip, skipped: false, revision: skipResult.data.user.revision }, auth);
+  assert.equal(restored.status, 200, JSON.stringify(restored.data));
+  assert.equal(restored.data.user.plan.find(({ id }) => id === plannedToday.id).skipped, false);
+  eaten.revision = restored.data.user.revision;
   const firstMeal = await request("/records/food", eaten, auth);
   assert.equal(firstMeal.status, 200, JSON.stringify(firstMeal.data));
   const mealRetry = await request("/records/food", eaten, auth);

@@ -11,10 +11,13 @@
 .cook-step {
   padding: clamp(1rem, 4vw, 2.25rem);
   border-radius: 1.1rem;
-  background: color-mix(in srgb, currentColor 5%, transparent);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--green);
 }
 .cook-step h3 {
-  font-size: clamp(1.15rem, 3.25vw, 1.7rem);
+  font-size: clamp(1.15rem, 2.5vw, 1.55rem);
+  max-width: 54ch;
   line-height: 1.45;
   margin: 0.65rem 0 1.2rem;
 }
@@ -77,16 +80,34 @@
   width: min(100%, 62rem);
   margin-inline: auto;
 }
-.cook-pro-art {
-  block-size: clamp(12rem, 32vw, 23rem);
-  overflow: hidden;
-  border-radius: 1rem;
-  background: var(--paper);
+.cook-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
 }
-.cook-pro-art .recipe-artwork {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.cook-toolbar .field {
+  margin: 0 0 0 auto;
+  width: 6rem;
+}
+.cook-pro-art {
+  position: relative;
+  flex: 0 0 clamp(3rem, 8vw, 4.75rem);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 0.65rem;
+  background: var(--green-soft);
+}
+.cook-navigation {
+  justify-content: space-between;
+}
+.cook-navigation button {
+  min-height: 44px;
+}
+.cook-mode .cook-ingredients {
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
 }
 .cook-pro-timers {
   padding: 1rem;

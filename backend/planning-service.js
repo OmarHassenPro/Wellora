@@ -129,6 +129,7 @@ export function quoteBasket({
   for (const entry of [...plan].sort((a, b) => a.date.localeCompare(b.date))) {
     if (
       weekStart(entry.date) !== week ||
+      entry.skipped ||
       logged.has(entry.id) ||
       entry.leftoverFrom ||
       entry.date < date

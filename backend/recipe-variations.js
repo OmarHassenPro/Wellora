@@ -511,6 +511,7 @@ recipeVariationRouter.post("/save", async (req, res) => {
     if (
       !meal ||
       meal.date < today() ||
+      meal.skipped ||
       meal.leftoverFrom ||
       state.logs.some((log) => log.planId === meal.id) ||
       state.plan.some((row) => row.leftoverFrom === meal.id)

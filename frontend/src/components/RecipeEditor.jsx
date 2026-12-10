@@ -131,29 +131,31 @@ export default function RecipeEditor({
           )}
           {ingredients && (
             <>
-              <Field
-                label="Servings"
-                name="variation-servings"
-                required
-                type="number"
-                min=".1"
-                max="30"
-                step="any"
-                value={servings}
-                onChange={(event) => setServings(event.target.value)}
-              />
               <p>
                 Adjust any amount, leave an ingredient out, or choose a priced
                 substitute. Bamboo checks the combined changes before you save.
               </p>
-              <Field
-                label="Find substitutes"
-                type="search"
-                name="substitute-search"
-                placeholder="Search by ingredient name"
-                value={filter}
-                onChange={(event) => setFilter(event.target.value)}
-              />
+              <div className="recipe-editor-controls">
+                <Field
+                  label="Servings"
+                  name="variation-servings"
+                  required
+                  type="number"
+                  min=".1"
+                  max="30"
+                  step="any"
+                  value={servings}
+                  onChange={(event) => setServings(event.target.value)}
+                />
+                <Field
+                  label="Find substitutes"
+                  type="search"
+                  name="substitute-search"
+                  placeholder="Search by ingredient name"
+                  value={filter}
+                  onChange={(event) => setFilter(event.target.value)}
+                />
+              </div>
               {ingredients.map((item, index) => {
                 const selectId = `variation-ingredient-${index}`;
                 return (
