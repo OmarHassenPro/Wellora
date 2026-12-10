@@ -214,6 +214,21 @@ const series = [
   ],
 ];
 
+const firstMilestones = {
+  food: "Log your first meal",
+  planning: "Save your first day of planned meals",
+  cooking: "Log your first catalogue recipe",
+  pantry: "Add your first ingredient to the pantry",
+  shopping: "Record your first grocery purchase",
+  cuisines: "Log a catalogue meal from your first country",
+  movement: "Log your first steps or activity",
+  checkins: "Record your first weekly check-in",
+  balanced: "Log a meal and some movement in the same week",
+  budget: "Finish a shopping week within your saved budget",
+  leftovers: "Log your first planned leftover",
+  variations: "Save your first recipe variation",
+};
+
 export const achievements = [
   ...series.flatMap(
     ([metric, category, symbol, hue, thresholds, condition, names]) =>
@@ -226,7 +241,7 @@ export const achievements = [
         motif: index,
         target,
         name: names[index],
-        condition: `${target} ${condition}`,
+        condition: target === 1 ? firstMilestones[metric] : `${target} ${condition}`,
         rarity:
           index > 7
             ? "Legendary"
