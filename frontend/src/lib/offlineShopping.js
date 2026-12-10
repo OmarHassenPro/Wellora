@@ -1,3 +1,5 @@
+import { ingredientIcon } from "../data/ingredientIcons.js";
+
 export const offlineShoppingKey = "wellora-offline-shopping";
 
 export function clearOfflineShopping() {
@@ -52,6 +54,8 @@ export async function openOfflineShopping(user, list) {
           id: row.id,
           name: row.name || row.ingredientName,
           store: row.store,
+          ingredientName: row.ingredientName,
+          emoji: ingredientIcon(row),
           quantity: row.count
             ? row.priceDetails?.sale === "by-weight"
               ? row.purchaseQuantity + " " + row.unit

@@ -1,3 +1,4 @@
+import IngredientEmoji from "./IngredientEmoji";
 import { useEffect, useRef, useState } from "react";
 import { round } from "../lib/core";
 import { ingredientAlternative } from "../data/ingredientAlternatives";
@@ -171,7 +172,7 @@ export default function CookMode({
                             })
                           }
                         />
-                        {selected ? alternative.name : part.name}
+                        <IngredientEmoji item={selected || part} />{selected ? alternative.name : part.name}
                       </label>
                       {alternative && (
                         <button

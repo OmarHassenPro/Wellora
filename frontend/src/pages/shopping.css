@@ -185,3 +185,31 @@
 .basket-savings li small {
   color: var(--muted);
 }
+
+.basket-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--line);
+}
+.basket-find input[type="search"] {
+  flex: 1 1 13rem;
+  min-width: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.7rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+}
+.basket-find label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.basket-find small {
+  color: var(--muted);
+}

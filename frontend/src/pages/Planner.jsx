@@ -1,3 +1,4 @@
+import IngredientEmoji from "../components/IngredientEmoji";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import PlannerTools from "../components/PlannerTools";
@@ -923,7 +924,7 @@ export default function Planner() {
                 <ul>
                   {preview.quote.totals.missing.map((item) => (
                     <li key={item.id}>
-                      {item.ingredientName || item.name} ·{" "}
+                      <IngredientEmoji item={item} />{item.ingredientName || item.name} ·{" "}
                       {item.needed || item.count} {item.unit}
                     </li>
                   ))}

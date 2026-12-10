@@ -1,10 +1,10 @@
+import IngredientEmoji from "./IngredientEmoji";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Dialog, Field, Icon, Pill, PremiumBadge } from "./UI";
 import PhotoField from "./PhotoField";
 import RecipeFlag from "./RecipeFlag";
 import RecipeArtwork from "./RecipeArtwork";
-import { ingredientIcon } from "../data/ingredientIcons";
 import { featuredCouscous } from "../data/featuredCouscous";
 import { kitchenDescription } from "../data/kitchen";
 import { useApp } from "../context/AppContext";
@@ -290,14 +290,12 @@ function RecipeContent({
               return (
                 <li key={`${item.key}-${index}`}>
                   <div>
-                    <span className="ingredient-icon" aria-hidden="true">
-                      {ingredientIcon(item)}
-                    </span>
+                    <IngredientEmoji item={item} />
                     {item.name}
                     <small className="d-block muted">{item.weight_basis}</small>
                     {alternative && (
                       <small className="d-block muted">
-                        Alternative: {alternative.name}. {alternative.tip}
+                        Alternative: <IngredientEmoji item={alternative} />{alternative.name}. {alternative.tip}
                       </small>
                     )}
                     {user &&

@@ -1,3 +1,4 @@
+import IngredientEmoji from "./IngredientEmoji";
 import { Link } from "react-router-dom";
 import { money } from "../lib/core";
 import { Dialog, Icon, WorkingStatus } from "./UI";
@@ -59,7 +60,7 @@ export default function BasketSavings({
             return (
               <li key={item.id}>
                 <div>
-                  <strong>{item.ingredientName || item.name}</strong>
+                  <strong><IngredientEmoji item={item} />{item.ingredientName || item.name}</strong>
                   <p>
                     {alternative.name} · {alternative.store} ·{" "}
                     {byWeight

@@ -3,6 +3,50 @@ const status = document.querySelector("#status");
 const items = document.querySelector("#items");
 const syncButton = document.querySelector("#sync");
 const clearButton = document.querySelector("#clear");
+const tools = document.querySelector("#tools");
+const search = document.querySelector("#find");
+const remaining = document.querySelector("#remaining");
+
+function updateView() {
+  if (!tools) return;
+  tools.hidden = !list?.rows.length;
+  const rows = [...items.querySelectorAll("label")];
+  const query = search.value.trim().toLocaleLowerCase();
+  let picked = 0;
+  let visible = 0;
+  for (const row of rows) {
+    const checked = row.querySelector("input").checked;
+    if (checked) picked++;
+    row.hidden =
+      (remaining.checked && checked) || !row.dataset.search.includes(query);
+    if (!row.hidden) visible++;
+  }
+  for (const heading of items.querySelectorAll("h2")) {
+    let next = heading.nextElementSibling;
+    while (next?.matches("label[hidden]")) next = next.nextElementSibling;
+    heading.hidden = !next?.matches("label");
+  }
+  document.querySelector("#picked").textContent =
+    picked + " of " + rows.length + " picked up";
+  const progress = document.querySelector("#trip-progress");
+  progress.max = rows.length || 1;
+  progress.value = picked;
+  const emptyMessage = document.querySelector("#empty-message");
+  if (emptyMessage)
+    emptyMessage.textContent =
+      picked === rows.length && remaining.checked && !query
+        ? "Everything on this list is picked up."
+        : "No matching items.";
+  document.querySelector("#no-match").hidden = !rows.length || visible > 0;
+}
+search?.addEventListener("input", updateView);
+remaining?.addEventListener("change", updateView);
+document.querySelector("#reset")?.addEventListener("click", () => {
+  search.value = "";
+  remaining.checked = false;
+  updateView();
+  search.focus();
+});
 let list;
 let working = false;
 try {
@@ -23,6 +67,7 @@ function render() {
   items.replaceChildren();
   syncButton.hidden = clearButton.hidden = !list;
   if (!list) {
+    updateView();
     status.textContent =
       "Open the offline checklist from Wellora while online to save a copy.";
     return;
@@ -44,6 +89,7 @@ function render() {
       const label = document.createElement("label");
       const box = document.createElement("input");
       box.type = "checkbox";
+      box.value = row.id;
       box.checked = Boolean(checks.get(row.id));
       const name = document.createElement("span");
       name.textContent = [row.name, row.quantity].filter(Boolean).join(" · ");
@@ -54,12 +100,24 @@ function render() {
           { id: row.id, checked: box.checked },
         ];
         write();
+        updateView();
+        if (label.hidden)
+          (
+            items.querySelector("label:not([hidden]) input") || remaining
+          ).focus();
         void sync();
       });
-      label.append(box, name);
+      const icon = document.createElement("span");
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = row.emoji || "🍽️";
+      label.dataset.search = [row.ingredientName, row.name, store]
+        .join(" ")
+        .toLocaleLowerCase();
+      label.append(box, icon, name);
       items.append(label);
     }
   }
+  updateView();
   if (!list.rows.length) items.textContent = "There are no remaining items.";
 }
 
@@ -88,6 +146,14 @@ async function sync() {
     if (list !== copy) return;
     list.checked = checked;
     list.pending = list.pending.filter((change) => !changes.includes(change));
+    const synced = new Set(checked);
+    for (const change of list.pending) {
+      if (change.checked) synced.add(change.id);
+      else synced.delete(change.id);
+    }
+    for (const box of items.querySelectorAll("input"))
+      box.checked = synced.has(box.value);
+    updateView();
     write();
     status.textContent = "Checkmarks synced.";
   } catch (error) {

@@ -1,3 +1,4 @@
+import { ingredientIcon } from "../data/ingredientIcons";
 import { useEffect, useState } from "react";
 import { api, post } from "../lib/api";
 import { money } from "../lib/core";
@@ -136,7 +137,7 @@ export default function RecipeEditor({
                 return (
                   <Field
                     key={selectId}
-                    label={`${item.name} · ${item.quantity} ${item.unit}`}
+                    label={`${ingredientIcon(item)} ${item.name} · ${item.quantity} ${item.unit}`}
                     id={selectId}
                   >
                     <select
@@ -155,7 +156,7 @@ export default function RecipeEditor({
                       )}
                       {item.alternatives.map((option) => (
                         <option key={option.key} value={option.key}>
-                          {option.name} ·{" "}
+                          {ingredientIcon(option)} {option.name} ·{" "}
                           {option.pantry
                             ? `${option.pantry} ${option.unit} on hand`
                             : `${subtotal(option.checkout)} estimated checkout`}

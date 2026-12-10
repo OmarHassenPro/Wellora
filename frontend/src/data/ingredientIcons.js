@@ -1,4 +1,23 @@
 const icons = [
+  ["🥜", /\b(peanut butter|nut butter|pistachio)/i],
+  ["🍠", /\b(sweet potato)/i],
+  ["🥑", /\b(avoca)/i],
+  ["🥖", /\b(baguette)/i],
+  ["🌽", /\b(cornmeal|cornstarch|sweetcorn)/i],
+  ["🍿", /\b(popcorn)/i],
+  ["🫚", /\b(ginger|gingembre)/i],
+  ["🍑", /\b(apricot|abricot|peach)/i],
+  ["🥬", /\b(celery|nori|mloukhiya)/i],
+  ["🫜", /\b(radish|turnip|beetroot)/i],
+  ["🧀", /\b(grana padano|fromage)/i],
+  ["🍝", /\b(orzo)/i],
+  ["🍞", /\b(panko|yeast)/i],
+  ["🥟", /\b(malsouka|pastry)/i],
+  ["🫙", /\b(mayonnaise|miso|mustard|food colou?ring)/i],
+  ["🌾", /\b(baking powder|tapioca)/i],
+  ["🌿", /\b(basil|coriander|mint|oregano|parsley|zaatar)/i],
+  ["🧂", /\b(cardamom|curry|garam masala|allspice)/i],
+  ["🍈", /\b(figs?|pomegranate)/i],
   [
     "🐟",
     /\b(fish|tuna|salmon|cod|sardine|mackerel|anchov|sea bass|trout|seabream)/i,
@@ -48,9 +67,20 @@ const icons = [
 ];
 
 export function ingredientIcon(ingredient) {
-  const text = `${ingredient.name} ${ingredient.key || ""}`.replaceAll(
-    "_",
-    " ",
-  );
-  return icons.find(([, pattern]) => pattern.test(text))?.[0] || "🌿";
+  const names =
+    typeof ingredient === "string"
+      ? [ingredient]
+      : [
+          ingredient?.ingredientName,
+          ingredient?.name,
+          ingredient?.foodId,
+          ingredient?.key,
+        ];
+  for (const name of names) {
+    if (!name) continue;
+    const text = name.replace(/[_-]/g, " ");
+    const match = icons.find(([, pattern]) => pattern.test(text));
+    if (match) return match[0];
+  }
+  return "🍽️";
 }

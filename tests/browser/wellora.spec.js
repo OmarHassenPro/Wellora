@@ -978,20 +978,33 @@ test("cook mode scales ingredients and the offline checklist syncs after reconne
       },
     });
     expect(custom.ok()).toBe(true);
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/shopping");
     await expect(
       page.getByRole("progressbar", { name: "Estimated budget use" }),
     ).toBeVisible();
+    const searchBasket = page.getByRole("searchbox", { name: "Search your shopping list" });
+    await searchBasket.fill("BRING APPLES");
+    const appleRow = page.locator(".shopping-record").filter({ hasText: "Bring apples" });
+    await expect(appleRow.locator(".ingredient-icon")).toHaveText("🍎");
+    await searchBasket.fill("missing-item-xyz");
+    await expect(page.getByText("No items match these filters.", {exact:false})).toBeVisible();
+    await page.getByRole("button", { name: "Clear filters" }).click();
     await page.getByRole("button", { name: "Open offline checklist" }).click();
     await expect(page).toHaveURL(/offline-shop/);
     const item = page.getByRole("checkbox", { name: /Bring apples/ });
     await expect(item).toBeVisible();
     await context.setOffline(true);
     await page.reload({ waitUntil: "domcontentloaded", timeout: 12000 });
+    await page.getByRole("searchbox", {name:"Search checklist"}).fill("APPLES");
+    await page.getByLabel("Hide checked items").check();
     await item.check();
     await expect(page.getByRole("status")).toContainText(
       "saved on this device",
     );
+    await expect(item).toBeHidden();
+    await page.getByLabel("Hide checked items").uncheck();
+    await expect(item).toBeChecked();
     await context.setOffline(false);
     await expect(page.getByRole("status")).toHaveText("Checkmarks synced.");
   } finally {

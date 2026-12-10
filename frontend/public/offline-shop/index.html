@@ -13,6 +13,23 @@
       <a href="/shopping">← Wellora shopping</a>
       <h1>Shopping checklist</h1>
       <p id="status" role="status"></p>
+      <section id="tools" hidden aria-label="Checklist filters">
+        <strong id="picked"></strong>
+        <progress id="trip-progress" aria-label="Items picked up"></progress>
+        <input
+          id="find"
+          type="search"
+          placeholder="Find an item or store"
+          aria-label="Search checklist"
+        />
+        <label class="filter"
+          ><input type="checkbox" id="remaining" /> Hide checked items</label
+        >
+      </section>
+      <p id="no-match" hidden>
+        <span id="empty-message">No matching items.</span>
+        <button id="reset" type="button">Clear filters</button>
+      </p>
       <div id="items"></div>
       <button id="sync" hidden type="button">Sync checkmarks</button>
       <button id="clear" hidden type="button">Clear this device’s copy</button>

@@ -1,3 +1,5 @@
+import { ingredientIcon } from "../data/ingredientIcons";
+import IngredientEmoji from "../components/IngredientEmoji";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
@@ -49,7 +51,18 @@ export default function Shopping({ initialTab = "list" }) {
   const [catalogueAttempt, setCatalogueAttempt] = useState(0);
   const [params] = useSearchParams();
   const productId = initialTab === "catalogue" && params.get("product");
+  const [listQuery, setListQuery] = useState("");
+  const [remainingOnly, setRemainingOnly] = useState(false);
   const list = user.shopping;
+  const query = listQuery.trim().toLocaleLowerCase();
+  const visibleItems = (list?.items || []).filter(
+    (item) =>
+      (!remainingOnly || !item.purchased) &&
+      (!query ||
+        [item.ingredientName, item.name, item.store].some((value) =>
+          value?.toLocaleLowerCase().includes(query),
+        )),
+  );
   const totals = list?.totals;
   const past = shoppingIsPast(list);
   const stale = !past && shoppingEstimateStale(list);
@@ -407,14 +420,57 @@ export default function Shopping({ initialTab = "list" }) {
                 </div>
               </section>
               <section className="panel shopping-table">
-                {list.items.map((item) => {
+                <div className="basket-find">
+                  <input
+                    type="search"
+                    aria-label="Search your shopping list"
+                    placeholder="Find an item or store"
+                    value={listQuery}
+                    onChange={(event) => setListQuery(event.target.value)}
+                  />
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={remainingOnly}
+                      onChange={(event) =>
+                        setRemainingOnly(event.target.checked)
+                      }
+                    />{" "}
+                    Hide purchased
+                  </label>
+                  <small aria-live="polite">
+                    {visibleItems.length} of {list.items.length} items
+                  </small>
+                </div>
+                {!visibleItems.length && (
+                  <p>
+                    {list.items.length
+                      ? "No items match these filters."
+                      : "This list has no items."}{" "}
+                    {(remainingOnly || query) && (
+                      <button
+                        className="text-button"
+                        onClick={() => {
+                          setListQuery("");
+                          setRemainingOnly(false);
+                        }}
+                      >
+                        Clear filters
+                      </button>
+                    )}
+                  </p>
+                )}
+                {visibleItems.map((item) => {
                   const byWeight = item.priceDetails?.sale === "by-weight";
                   const increment = item.priceDetails?.increment || 1;
                   const sourceLabel = priceSourceLabel(item.priceDetails);
                   return (
                     <article key={item.id} className="shopping-record">
                       <div>
-                        <h3>{item.ingredientName || item.name}</h3>
+                        <h3>
+                          <IngredientEmoji item={item} />
+                          {item.ingredientName || item.name}
+                        </h3>
                         {item.required != null && (
                           <p>
                             {item.required} {item.unit} needed ·{" "}
@@ -448,7 +504,11 @@ export default function Shopping({ initialTab = "list" }) {
                         {item.missing && !item.purchased && (
                           <p className="field-error">{item.reason}</p>
                         )}
-                        <PurchaseExplanation item={item} stale={stale} past={past} />
+                        <PurchaseExplanation
+                          item={item}
+                          stale={stale}
+                          past={past}
+                        />
                       </div>
                       <div className="shopping-record-actions">
                         {item.purchased ? (
@@ -604,7 +664,10 @@ export default function Shopping({ initialTab = "list" }) {
                 return (
                   <article className="shopping-record" key={batch.id}>
                     <div>
-                      <h3>{ingredient?.name || batch.foodId}</h3>
+                      <h3>
+                        <IngredientEmoji item={ingredient || batch} />
+                        {ingredient?.name || batch.foodId}
+                      </h3>
                       <p>
                         {round(batch.quantity, 4)} {batch.unit} ·{" "}
                         {ingredient?.weight_basis}
@@ -875,7 +938,8 @@ export default function Shopping({ initialTab = "list" }) {
                   >
                     {parts.map((part) => (
                       <option key={part.key} value={part.key}>
-                        {part.name} · {part.unit} · {part.weight_basis}
+                        {ingredientIcon(part)} {part.name} · {part.unit} ·{" "}
+                        {part.weight_basis}
                       </option>
                     ))}
                   </select>

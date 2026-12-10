@@ -1,4 +1,4 @@
-const name = "wellora-shopping-v1";
+const name = "wellora-shopping-v2";
 const files = [
   "/offline-shop/index.html",
   "/offline-shop/checklist.js",
@@ -13,7 +13,9 @@ self.addEventListener("install", (event) => {
   );
 });
 self.addEventListener("activate", (event) =>
-  event.waitUntil(self.clients.claim()),
+  event.waitUntil(
+    caches.delete("wellora-shopping-v1").then(() => self.clients.claim()),
+  ),
 );
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
