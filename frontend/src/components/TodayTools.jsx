@@ -68,7 +68,7 @@ export default function TodayTools({ user, date }) {
               <li key={idea.id}>
                 <Link
                   className="pantry-idea-link"
-                  to={`/recipes?recipe=${encodeURIComponent(idea.id)}`}
+                  to={`/recipes/${encodeURIComponent(idea.id)}`}
                 >
                   {idea.name}
                   <Icon name="arrow" size={14} />

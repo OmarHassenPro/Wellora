@@ -23,7 +23,7 @@ npm.cmd run dev
 
 On Windows, open the project folder in VS Code and press **F5** with **Wellora in VS Code** selected. This starts or reuses the local app and opens it in an editor tab. You can also [open Wellora in your browser](http://127.0.0.1:5173).
 
-The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin session cookie. The backend, imports and seeds require a TLS connection to a named Atlas database. Accounts, sessions, recipes, grocery records, journals and private photo bytes are stored in Atlas.
+The dev task starts Vite on port 5173 and Express on port 5000. Vite forwards `/api` to Express so the browser uses a same-origin HttpOnly session cookie. New sign-ins receive a signed, expiring JWT. Express verifies it and checks its Atlas session record on each protected request so sign-out takes effect immediately. The backend, imports and seeds require a TLS connection to a named Atlas database. Accounts, sessions, recipes, grocery records, journals and private photo bytes are stored in Atlas.
 
 Run `npm run build` followed by `npm start` to serve the compiled frontend and API together on port 5000. Stop the dev task first if it already holds that port. `npm run api:watch` and `npm run web` are available as separate processes. Set `APP_ORIGIN` and `RESET_URL` to the actual browser origin and reset page URL when changing the local address.
 

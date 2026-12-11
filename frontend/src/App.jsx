@@ -71,7 +71,7 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path="/today" element={<Dashboard />} />
           <Route path="/planner" element={<Planner />} />
-          <Route path="/recipes" element={<Recipes />} />
+          <Route path="/recipes/:recipeId?" element={<Recipes />} />
           <Route path="/shopping" element={<Shopping />} />
           <Route path="/pantry" element={<Shopping initialTab="pantry" />} />
           <Route

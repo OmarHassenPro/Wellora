@@ -597,7 +597,7 @@ test("an isolated account can finish setup and use the main features", async ({
     await page.getByLabel("Search recipes").fill("ojja");
     await ojja.click();
     await expect(page).toHaveURL(
-      (url) => url.searchParams.get("recipe") === "WEL-B-001",
+      (url) => url.pathname === "/recipes/WEL-B-001",
     );
     await expect(
       dialog.getByRole("heading", { name: "The story behind the dish" }),

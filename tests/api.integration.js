@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createServer } from "node:net";
 import { after, before, test } from "node:test";
 import mongoose from "mongoose";
+import jwt from "jsonwebtoken";
 import sharp from "sharp";
 import { config, connectDatabase } from "../backend/config.js";
 import { createApp } from "../backend/app.js";
@@ -256,6 +257,13 @@ test("auth checks adult consent, case-insensitive identity, session privacy and 
   assert.equal(registration.data.user.termsAcceptedVersion, termsVersion);
   assert.ok(registration.data.user.termsAcceptedAt);
   assert.equal(registration.status, 200, JSON.stringify(registration.data));
+  const token = registration.cookie.split(";")[0].slice("wellora_session=".length);
+  const claims = jwt.verify(token, config.secret, {
+    algorithms: ["HS256"], issuer: "wellora", audience: "wellora-web",
+  });
+  assert.equal(claims.exp - claims.iat, 86400);
+  assert.ok(claims.jti && claims.sub);
+  assert.equal((await request("/auth/session", undefined, registration.cookie)).status, 200);
   assert.match(registration.cookie, /HttpOnly/);
   assert.doesNotMatch(registration.cookie, /Max-Age/);
   assert.equal(registration.data.user.onboarded, false);

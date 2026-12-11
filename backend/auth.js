@@ -5,6 +5,7 @@ import {
   timingSafeEqual,
 } from "node:crypto";
 import { promisify } from "node:util";
+import jwt from "jsonwebtoken";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { resetMailer } from "./reset-mail.js";
@@ -208,8 +209,18 @@ export async function memberState(user) {
 
 export async function requireUser(req, _res, next) {
   const token = req.cookies[cookie];
-  if (!token || !/^[\w-]{43}$/.test(token))
+  if (typeof token !== "string" || !token || token.length > 2048)
     throw new HttpError(401, "Sign in to continue.");
+  // Previously issued opaque cookies still require a matching, unexpired Atlas session.
+  if (!/^[\w-]{43}$/.test(token)) {
+    try {
+      jwt.verify(token, config.secret, {
+        algorithms: ["HS256"], issuer: "wellora", audience: "wellora-web",
+      });
+    } catch {
+      throw new HttpError(401, "Your session has ended. Sign in again.");
+    }
+  }
   const session = await Session.findOne({
     digest: digest(token),
     expires: { $gt: new Date() },
@@ -234,8 +245,11 @@ export function requireAdmin(req, _res, next) {
 }
 
 async function signIn(req, res, user, remember) {
-  const token = newToken();
   const maxAge = remember ? 30 * day : day;
+  const token = jwt.sign({}, config.secret, {
+    algorithm: "HS256", issuer: "wellora", audience: "wellora-web",
+    subject: user._id.toString(), jwtid: newToken(), expiresIn: maxAge / 1000,
+  });
   const session = await Session.create({
     owner: user._id,
     digest: digest(token),

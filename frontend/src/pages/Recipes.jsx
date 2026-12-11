@@ -3,6 +3,7 @@ import {
   Link,
   useLocation,
   useNavigate,
+  useParams,
   useSearchParams,
 } from "react-router-dom";
 import { useApp } from "../context/AppContext";
@@ -161,12 +162,14 @@ export default function Recipes() {
     searchInput.current?.focus();
   }
 
-  const selected = recipes.find((recipe) => recipe.id === params.get("recipe"));
+  const { recipeId } = useParams();
+  const selectedId = recipeId || params.get("recipe");
+  const selected = recipes.find((recipe) => recipe.id === selectedId);
   function setSelected(recipe) {
     const next = new URLSearchParams(latestParams.current);
     if (recipe) {
-      next.set("recipe", recipe.id);
-      setParams(next, {
+      next.delete("recipe");
+      navigate({ pathname: `/recipes/${encodeURIComponent(recipe.id)}`, search: next.toString() }, {
         state: { fromRecipeCollection: true },
         preventScrollReset: true,
       });
@@ -174,7 +177,7 @@ export default function Recipes() {
       navigate(-1);
     } else {
       next.delete("recipe");
-      setParams(next, { replace: true, preventScrollReset: true });
+      navigate({ pathname: "/recipes", search: next.toString() }, { replace: true, preventScrollReset: true });
     }
   }
   const rows = searchResults.filter(
@@ -200,7 +203,7 @@ export default function Recipes() {
         title="Recipe collection"
         description="Explore dishes from Tunisia and around the world. Find one that fits your kitchen, appetite and budget."
       />
-      {params.has("recipe") &&
+      {selectedId &&
         !catalogueLoading &&
         db.recipes.length > 0 &&
         !selected && (
