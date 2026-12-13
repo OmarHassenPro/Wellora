@@ -21,7 +21,7 @@ import { Journal, Session, User } from "../database/models.js";
 import { periodKey, today } from "../frontend/src/lib/core.js";
 import { usernameHint, usernamePattern } from "../frontend/src/lib/username.js";
 import { termsVersion } from "../frontend/src/lib/terms.js";
-import { usernameChangePriceCents } from "../frontend/src/data/plans.js";
+import { billingCurrency, billingPrice, usernameChangeMillimes } from "../frontend/src/data/plans.js";
 import { signInDetails } from "./session-device.js";
 import { memberProgress } from "./progression.js";
 
@@ -98,7 +98,8 @@ function usernameChangeTerms(user, plan, now = new Date()) {
     : null;
   const isFree = !nextFreeAt || (plan.tier === "pro" && nextFreeAt <= now);
   return {
-    priceCents: isFree ? 0 : usernameChangePriceCents,
+    priceMillimes: isFree ? 0 : usernameChangeMillimes,
+    currency: billingCurrency,
     nextFreeAt: !isFree && plan.tier === "pro" ? nextFreeAt : null,
   };
 }
@@ -501,9 +502,9 @@ authRouter.post("/change-username", requireUser, credentialLimit, async (req, re
 
   const now = new Date();
   const plan = membership(user, now);
-  const { priceCents } = usernameChangeTerms(user, plan, now);
-  if (priceCents && (!input.confirmPurchase || !simulationEnabled() || user.role !== "user"))
-    throw new HttpError(402, "This username change requires the $0.99 USD checkout.");
+  const { priceMillimes } = usernameChangeTerms(user, plan, now);
+  if (priceMillimes && (!input.confirmPurchase || !simulationEnabled() || user.role !== "user"))
+    throw new HttpError(402, "This username change requires the " + billingPrice(priceMillimes) + " checkout.");
 
   const updated = await User.findOneAndUpdate(
     {
@@ -512,7 +513,7 @@ authRouter.post("/change-username", requireUser, credentialLimit, async (req, re
       credentialVersion: user.credentialVersion,
       username: user.username,
       usernameChangedAt: user.usernameChangedAt ?? null,
-      ...(user.usernameChangedAt && !priceCents
+      ...(user.usernameChangedAt && !priceMillimes
         ? {
             "subscription.id": user.subscription.id,
             "subscription.startedAt": user.subscription.startedAt ?? null,
@@ -526,8 +527,8 @@ authRouter.post("/change-username", requireUser, credentialLimit, async (req, re
       $set: {
         username: input.username,
         usernameChangedAt: now,
-        ...(priceCents
-          ? { usernameChangePurchase: { purchasedAt: now, amountCents: priceCents, currency: "USD" } }
+        ...(priceMillimes
+          ? { usernameChangePurchase: { purchasedAt: now, amountMillimes: priceMillimes, currency: billingCurrency } }
           : {}),
       },
     },

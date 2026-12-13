@@ -2,7 +2,8 @@ import { Router } from "express";
 import { z } from "zod";
 import {
   proPlans,
-  spreadsheetExportPriceCents,
+  billingCurrency,
+  spreadsheetExportMillimes,
 } from "../frontend/src/data/plans.js";
 import { memberState, requireUser } from "./auth.js";
 import { HttpError, parse } from "./http.js";
@@ -32,8 +33,8 @@ billingRouter.post("/export/simulate", async (req, res) => {
         $set: {
           exportPurchase: {
             purchasedAt: new Date(),
-            amountCents: spreadsheetExportPriceCents,
-            currency: "USD",
+            amountMillimes: spreadsheetExportMillimes,
+            currency: billingCurrency,
           },
         },
       },
@@ -72,6 +73,8 @@ billingRouter.post("/simulate", async (req, res) => {
       $set: {
         subscription: {
           id: plan,
+          amountMillimes: proPlans[plan].amountMillimes,
+          currency: billingCurrency,
           startedAt: now,
           autoRenew: plan !== "lifetime",
           expiresAt: subscriptionExpiry(plan, now),

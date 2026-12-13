@@ -2,10 +2,10 @@ import { useState } from "react";
 import { useApp } from "../context/AppContext";
 import { api } from "../lib/api";
 import { downloadBlob } from "../lib/exports";
-import { spreadsheetExportPriceCents } from "../data/plans";
+import { billingPrice, spreadsheetExportMillimes } from "../data/plans";
 import { Dialog, Field, Icon, WorkingStatus } from "./UI";
 
-const spreadsheetPrice = `$${(spreadsheetExportPriceCents / 100).toFixed(2)}`;
+const spreadsheetPrice = billingPrice(spreadsheetExportMillimes);
 export default function AccountData() {
   const { user, mutate, notify, deleteOwnProfile } = useApp();
   const [format, setFormat] = useState("json");
@@ -140,9 +140,7 @@ export default function AccountData() {
             <span>
               CSV and Excel exports <small>One-time unlock</small>
             </span>
-            <strong>
-              {spreadsheetPrice} <small>USD</small>
-            </strong>
+            <strong>{spreadsheetPrice}</strong>
           </div>
           {canPurchaseExport ? (
             <p className="checkout-mode">Demo checkout</p>

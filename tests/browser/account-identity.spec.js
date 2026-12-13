@@ -52,7 +52,7 @@ test("Profile updates sign-in details and manages active sessions", async ({
       name: "Confirm username change",
     });
     await expect(
-      checkout.getByText("$0.99 USD", { exact: true }),
+      checkout.getByText("0.99 TND", { exact: true }),
     ).toBeVisible();
     await checkout.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(
@@ -61,7 +61,7 @@ test("Profile updates sign-in details and manages active sessions", async ({
     await details
       .getByRole("button", { name: "Review username change" })
       .click();
-    await checkout.getByRole("button", { name: "Confirm $0.99 USD" }).click();
+    await checkout.getByRole("button", { name: "Confirm 0.99 TND" }).click();
     await expect(
       details.getByText(`You sign in with @${username}-paid or ${email}.`),
     ).toBeVisible();

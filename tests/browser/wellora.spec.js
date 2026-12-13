@@ -462,8 +462,8 @@ test("an isolated account can finish setup and use the main features", async ({
     await expect(page).toHaveURL(/\/my-plan$/);
     await page.getByRole("button", { name: "Explore Pro" }).click();
     const membership = page.getByRole("dialog");
-    await expect(membership.getByText("$9.99", { exact: true })).toBeVisible();
-    await expect(membership.getByText("$299", { exact: true })).toBeVisible();
+    await expect(membership.getByText("9.99 TND", { exact: true })).toBeVisible();
+    await expect(membership.getByText("299 TND", { exact: true })).toBeVisible();
     await membership
       .getByRole("button", { name: "Continue to checkout" })
       .click();
@@ -471,7 +471,7 @@ test("an isolated account can finish setup and use the main features", async ({
       membership.getByRole("heading", { name: "Review your order", exact: true }),
     ).toBeVisible();
     await expect(membership.getByText(/No payment is collected/)).toBeVisible();
-    await expect(membership.getByText("$99.99 USD")).toBeVisible();
+    await expect(membership.getByText("99.99 TND")).toBeVisible();
     const paymentRequest = page.waitForRequest(
       (request) =>
         request.method() === "POST" &&
@@ -862,6 +862,7 @@ test("Settings downloads a data copy, unlocks spreadsheets and deletes the accou
     await expect(
       checkout.getByText("Demo checkout"),
     ).toBeVisible();
+    await expect(checkout.getByText("0.99 TND", { exact: true })).toBeVisible();
     const [spreadsheet] = await Promise.all([
       page.waitForEvent("download"),
       checkout

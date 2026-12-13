@@ -1,7 +1,13 @@
 import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { proPlans } from "../data/plans";
+import {
+  billingPrice,
+  proPlans,
+  spreadsheetExportMillimes,
+  usernameChangeMillimes,
+  yearlySavings,
+} from "../data/plans";
 import { Dialog, Icon, Panda, PremiumBadge } from "./UI";
 
 import CancelMembership from "./CancelMembership";
@@ -12,6 +18,46 @@ const featureLinks = {
   "/planner": "Back to Planner",
   "/food-log": "Back to Food log",
 };
+
+function BillingOptions({ selected, onSelect }) {
+  return (
+    <fieldset className="membership-plan-picker">
+      <legend>Choose your Pro billing period</legend>
+      <div className="membership-choices">
+        {Object.entries(proPlans).map(([id, option]) => (
+          <label className="membership-choice" key={id}>
+            <input
+              type="radio"
+              name="pro-plan"
+              value={id}
+              checked={selected === id}
+              onChange={() => onSelect(id)}
+            />
+            <b>{option.label}</b>
+            <strong className="membership-price">
+              {billingPrice(option.amountMillimes)}
+            </strong>
+            <small className="membership-period">
+              {id === "yearly" && yearlySavings > 0 ? (
+                <>
+                  <span className="membership-savings">
+                    Save {billingPrice(yearlySavings)}
+                  </span>
+                  <span className="visually-hidden">
+                    {" "}compared with twelve monthly payments
+                  </span>
+                </>
+              ) : (
+                option.interval
+              )}
+            </small>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 export default function Membership() {
   const { user, mutate, notify } = useApp();
   const { state } = useLocation();
@@ -35,6 +81,8 @@ export default function Membership() {
       ? "One payment for lifetime access."
       : "Renews automatically. Cancel anytime in My plan.";
   const chosenPlan = proPlans[selected];
+  const selectedPrice = billingPrice(chosenPlan.amountMillimes);
+  const renewalPrice = autoRenew && billingPrice(proPlans[plan].amountMillimes);
   const returnTo = state?.returnTo;
   const section = useRef(null);
   function close() {
@@ -99,7 +147,7 @@ export default function Membership() {
           <dt>{autoRenew ? "Renewal price" : "Automatic renewal"}</dt>
           <dd>
             {autoRenew
-              ? `${proPlans[plan].price} USD`
+              ? renewalPrice
               : isPro && endDate
                 ? "Off"
                 : "None"}
@@ -111,7 +159,7 @@ export default function Membership() {
           <h3>Manage subscription</h3>
           <p>
             {autoRenew
-              ? `Renews on ${endDate} at ${proPlans[plan].price} USD. Cancel renewal anytime and keep Pro through that date.`
+              ? `Renews on ${endDate} at ${renewalPrice}. Cancel renewal anytime and keep Pro through that date.`
               : endDate
                 ? `Renewal is off. Pro expires on ${endDate}.`
                 : "Lifetime access is active."}
@@ -143,12 +191,14 @@ export default function Membership() {
           )}
         </div>
       ) : (
-        <div className="plan-detail-management">
-          <h3>Explore what Pro adds</h3>
-          <p>
-            Ask your own questions, estimate a meal from a photo, and discover
-            350 more recipes.
-          </p>
+        <div className="plan-detail-management plan-upgrade">
+          <div>
+            <h3>Explore what Pro adds</h3>
+            <p>
+              Get 350 more recipes, ask Coach your own questions and log meals
+              from a photo.
+            </p>
+          </div>
           <button
             type="button"
             className="btn-primary premium-button"
@@ -177,7 +227,7 @@ export default function Membership() {
           show
           onHide={close}
           title={checkout ? "Review your order" : "Compare plans"}
-          wide
+          wide={!checkout}
           scrollable
           className={
             checkout
@@ -190,18 +240,18 @@ export default function Membership() {
               <div className="membership-order">
                 <span>
                   <PremiumBadge>Wellora Pro</PremiumBadge>
-                  <small>
-                    {chosenPlan.label} membership · {chosenPlan.interval}
-                  </small>
+                  <small>{chosenPlan.label} membership</small>
                 </span>
-                <strong>
-                  {chosenPlan.price} <small>USD</small>
-                </strong>
+                <span className="order-total">
+                  <strong>{selectedPrice}</strong>
+                  <small>{chosenPlan.interval}</small>
+                </span>
               </div>
-              <p className="membership-fine-print">{renewalNote}</p>
+              <p className="order-renewal">
+                <Icon name="calendar" size={17} /> {renewalNote}
+              </p>
               <p className="membership-fine-print">
-                This checkout activates Pro for the project. No payment is
-                collected.
+                No payment is collected in this demo checkout.
               </p>
               {error && (
                 <p role="alert" className="form-error">
@@ -210,6 +260,7 @@ export default function Membership() {
               )}
               <div className="dialog-actions">
                 <button
+                  autoFocus
                   type="button"
                   className="btn-soft"
                   disabled={busy}
@@ -237,18 +288,21 @@ export default function Membership() {
                       Ask <em>AI</em>. Cook something new.
                     </h3>
                     <p>
-                      Get ideas for what to cook tonight, estimate a meal from a
-                      photo, and explore 350 more recipes.
+                      Explore 350 more recipes and estimate calories from a photo.
                     </p>
                   </div>
                   <Panda expression="happy" size={76} />
                 </div>
-                <table className="plan-matrix">
+                <BillingOptions selected={selected} onSelect={setSelected} />
+                <table
+                  className="plan-matrix"
+                  aria-label="Compare Free and Pro features"
+                >
                   <thead>
                     <tr>
                       <th scope="col">Included features</th>
                       <th scope="col">
-                        Free <small>· $0</small>
+                        Free <small>· {billingPrice(0)}</small>
                       </th>
                       <th scope="col">
                         <Icon name="spark" size={15} /> Pro
@@ -289,10 +343,14 @@ export default function Membership() {
                       ["Weekly plans & shopping lists", "Included", "Included"],
                       [
                         "Username changes",
-                        "First free, then $0.99 USD",
+                        `First free, then ${billingPrice(usernameChangeMillimes)}`,
                         <strong>One free every seven days</strong>,
                       ],
-                      ["CSV & Excel exports", "$0.99 unlock", "Included"],
+                      [
+                        "CSV & Excel exports",
+                        `${billingPrice(spreadsheetExportMillimes)} unlock`,
+                        "Included",
+                      ],
                     ].map(([feature, free, premium]) => (
                       <tr key={feature}>
                         <th scope="row">{feature}</th>
@@ -302,32 +360,16 @@ export default function Membership() {
                     ))}
                   </tbody>
                 </table>
-                <fieldset className="membership-plan-picker">
-                  <legend>Choose your Pro billing period</legend>
-                  <div className="membership-choices">
-                    {Object.entries(proPlans).map(([id, option]) => (
-                      <label className="membership-choice" key={id}>
-                        <input
-                          type="radio"
-                          name="pro-plan"
-                          value={id}
-                          checked={selected === id}
-                          onChange={() => setSelected(id)}
-                        />
-                        <b>{option.label}</b>
-                        <span className="membership-price">
-                          <strong>{option.price}</strong> <small>USD</small>
-                        </span>
-                        <small className="membership-period">
-                          {option.interval}
-                        </small>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
               </div>
               <div className="dialog-actions compare-actions">
-                <div className="compare-terms">
+                <div
+                  className="compare-terms"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  <strong key={selected}>
+                    {chosenPlan.label} · {selectedPrice}
+                  </strong>
                   <p>{renewalNote}</p>
                   {!user.simulatedCheckout && (
                     <p>

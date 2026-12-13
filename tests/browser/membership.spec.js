@@ -51,6 +51,8 @@ test("members can compare plans, play the farewell or cancel directly", async ({
       dialog.getByRole("cell", { name: "Open-ended AI chat" }),
     ).toBeVisible();
     await expect(dialog.getByText(/Renews automatically/)).toBeVisible();
+    await expect(dialog.getByText("9.99 TND", { exact: true })).toBeInViewport();
+    await expect(dialog.getByText("Save 19.89 TND", { exact: true })).toBeVisible();
     await dialog.getByRole("radio", { name: /Lifetime/ }).check();
     await expect(
       dialog.getByText(/One payment for lifetime access/),
@@ -66,9 +68,10 @@ test("members can compare plans, play the farewell or cancel directly", async ({
     await expect(
       dialog.getByText(/No payment is collected/),
     ).toHaveCount(1);
-    await expect(dialog.getByText("$99.99 USD")).toBeVisible();
+    await expect(dialog.getByText("99.99 TND")).toBeVisible();
     await dialog.getByRole("button", { name: "Activate Pro" }).click();
     await expect(page.getByText(/Renews on/)).toBeVisible();
+    await expect(page.getByText("99.99 TND", { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByText(/Renews on/)).toBeVisible();
     await page
@@ -118,6 +121,7 @@ test("members can compare plans, play the farewell or cancel directly", async ({
       dialog.getByRole("heading", { name: "Renewal is off" }),
     ).toBeVisible();
     await dialog.getByRole("button", { name: "Back to my plan" }).click();
+    await expect(page.getByText("Off", { exact: true })).toBeVisible();
     await page.reload();
     await expect(page.getByText(/Pro expires on/)).toBeVisible();
     await page.getByRole("button", { name: "Cancel subscription" }).click();

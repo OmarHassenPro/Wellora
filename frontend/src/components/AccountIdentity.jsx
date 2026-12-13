@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { useApp } from "../context/AppContext";
-import { usernameChangePriceCents } from "../data/plans";
+import { billingPrice } from "../data/plans";
 import { usernameHint, usernamePattern } from "../lib/username";
 import { Dialog, Field } from "./UI";
 import SignInSessions from "./SignInSessions";
 
-const renamePrice = `$${(usernameChangePriceCents / 100).toFixed(2)} USD`;
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "long",
   timeStyle: "short",
@@ -20,8 +19,9 @@ export default function AccountIdentity() {
   const [passwordGrant, setPasswordGrant] = useState(null);
   const [busy, setBusy] = useState("");
   const [confirmPurchase, setConfirmPurchase] = useState(false);
-  const { priceCents, nextFreeAt } = user.usernameChange ?? {};
-  const paymentRequired = priceCents > 0;
+  const { priceMillimes = 0, nextFreeAt } = user.usernameChange ?? {};
+  const paymentRequired = priceMillimes > 0;
+  const renamePrice = billingPrice(priceMillimes);
   const candidate = username.trim().toLowerCase();
   const canChange = !paymentRequired || user.simulatedCheckout;
   const openPurchase =

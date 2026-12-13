@@ -134,17 +134,20 @@ test("personal members can rename once for free, use checkout or Pro, and change
     const [cookie] = sessions;
     const rename = (username, confirmPurchase) =>
       request("/auth/change-username", { username, confirmPurchase }, cookie);
-    assert.equal((await request("/auth/session", undefined, cookie)).data.user.usernameChange.priceCents, 0);
+    assert.equal((await request("/auth/session", undefined, cookie)).data.user.usernameChange.priceMillimes, 0);
     assert.equal((await rename("admin")).status, 409);
     const renamed = await rename("New-Identity");
     assert.equal(renamed.status, 200);
     assert.equal(renamed.data.user.username, "new-identity");
-    assert.equal(renamed.data.user.usernameChange.priceCents, 99);
+    assert.equal(renamed.data.user.usernameChange.priceMillimes, 990);
+    assert.equal(renamed.data.user.usernameChange.currency, "TND");
     assert.equal((await rename("new-identity")).status, 400);
     assert.equal((await rename("paid-identity")).status, 402);
     const paid = await rename("paid-identity", true);
     assert.equal(paid.status, 200);
-    assert.equal((await User.findById(user._id)).usernameChangePurchase.amountCents, 99);
+    const receipt = (await User.findById(user._id)).usernameChangePurchase;
+    assert.equal(receipt.amountMillimes, 990);
+    assert.equal(receipt.currency, "TND");
     assert.equal((await request("/billing/simulate", { plan: "monthly" }, cookie)).status, 200);
     assert.ok((await request("/auth/session", undefined, cookie)).data.user.usernameChange.nextFreeAt);
     assert.equal((await rename("pro-identity")).status, 402);
@@ -1144,7 +1147,8 @@ test("one spreadsheet purchase unlocks CSV and Excel, and deleting the account r
   assert.equal(again.status, 200);
   const stillSaved = await User.findById(data.user.id).lean();
   assert.deepEqual(saved.exportPurchase, stillSaved.exportPurchase);
-  assert.equal(saved.exportPurchase.amountCents, 99);
+  assert.equal(saved.exportPurchase.amountMillimes, 990);
+  assert.equal(saved.exportPurchase.currency, "TND");
   const csv = await fetch(`${base}/account/export?format=csv`, headers);
   assert.equal(csv.status, 200);
   assert.match(csv.headers.get("content-type"), /text\/csv/);
@@ -1306,7 +1310,13 @@ test("simulated checkout persists access and enforces the Pro photo gate", async
 
 test("turning off renewal preserves the current term and ending Pro restores Free", async () => {
   const { cookie } = await request("/auth/register", { ...input, username: "renew-member", email: "renew@example.test" });
-  const purchase = async (plan) => (await request("/billing/simulate", { plan }, cookie)).data.user.membership;
+  const purchase = async (plan) => {
+    const response = await request("/billing/simulate", { plan, amountMillimes: 1, currency: "USD" }, cookie);
+    const { subscription } = await User.findOne({ username: "renew-member" });
+    assert.equal(subscription.currency, "TND");
+    assert.equal(subscription.amountMillimes, { monthly: 9990, yearly: 99990, lifetime: 299000 }[plan]);
+    return response.data.user.membership;
+  };
   const cancel = (plan, action) => request("/billing/cancel", { plan, action }, cookie);
   const first = await purchase("monthly");
   assert.equal(first.autoRenew, true);

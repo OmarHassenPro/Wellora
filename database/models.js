@@ -85,7 +85,8 @@ export const User = model("User", {
   usernameChangedAt: Date,
   usernameChangePurchase: new Schema({
     purchasedAt: Date,
-    amountCents: Number,
+    amountCents: Number, // Legacy checkout records keep their original units.
+    amountMillimes: Number,
     currency: String,
   }, { _id: false }),
   passwordHash: { type: String, required: true, select: false },
@@ -98,6 +99,8 @@ export const User = model("User", {
   demo: { type: Boolean, default: false },
   subscription: new Schema({
     id: { type: String, enum: ["monthly", "yearly", "lifetime"] },
+    amountMillimes: Number,
+    currency: String,
     startedAt: Date,
     expiresAt: Date,
     autoRenew: Boolean,
@@ -108,7 +111,8 @@ export const User = model("User", {
   termsAcceptedAt: Date,
   exportPurchase: new Schema({
     purchasedAt: Date,
-    amountCents: Number,
+    amountCents: Number, // Legacy checkout records keep their original units.
+    amountMillimes: Number,
     currency: String,
   }, { _id: false }),
   credentialVersion: { type: Number, default: 0 },
