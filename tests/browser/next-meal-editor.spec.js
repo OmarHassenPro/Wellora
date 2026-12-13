@@ -28,6 +28,8 @@ test("next meal skips logged dishes and every ingredient can be edited together"
     const breakfast = { ...entry, id: "already-logged", slot: "Breakfast" };
     user.membership = { tier: "pro" };
     user.plan = [entry, breakfast];
+    user.profile.stepGoal = 8000;
+    user.stepLogs = [{ date, steps: 6240 }];
     user.logs = [
       { id: "logged", date, planId: breakfast.id, nutrition: recipe.nutrition },
     ];
@@ -73,6 +75,7 @@ test("next meal skips logged dishes and every ingredient can be edited together"
     await expect(
       upcoming.getByRole("button", { name: "Start cooking" }),
     ).toBeInViewport();
+    await checkDashboard(page, upcoming);
     await upcoming.getByRole("button", { name: "Start cooking" }).click();
     const cookArt = page.locator(".cook-pro-art img");
     await expect(cookArt).toBeVisible();
@@ -104,3 +107,29 @@ test("next meal skips logged dishes and every ingredient can be edited together"
     await page.request.post("/api/auth/logout", { data: {} });
   }
 });
+
+async function checkDashboard(page, upcoming) {
+  await page.evaluate(() => document.fonts.ready);
+  const original = page.viewportSize();
+  for (const width of [320, 390, 790, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(upcoming.getByRole("link", { name: "Meal planner" })).toBeVisible();
+    const positions = await upcoming.getByRole("button").evaluateAll((buttons) =>
+      buttons.map((button) => Math.round(button.getBoundingClientRect().top)),
+    );
+    expect(positions).toHaveLength(3);
+    expect(new Set(positions).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.setViewportSize(original);
+  const movement = page.locator(".journal-movement");
+  await expect(movement).toContainText("1,760 left");
+  await movement.getByRole("button", { name: "Activity", exact: true }).click();
+  await expect(movement).toContainText("active minutes");
+  await expect(movement).not.toContainText("1,760 left");
+  const days = page.getByRole("group", { name: "Select a journal day" });
+  await days.getByRole("button").first().click();
+  await expect(upcoming).toHaveCount(0);
+  await days.locator('[aria-current="date"]').click();
+  await expect(upcoming).toBeVisible();
+}

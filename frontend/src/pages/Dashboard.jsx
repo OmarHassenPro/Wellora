@@ -128,6 +128,8 @@ function Movement({ user, date, days, selectDate }) {
           .reduce((sum, row) => sum + Number(row.minutes), 0),
   );
   const maximum = Math.max(1, ...values);
+  const selected = values[days.indexOf(date)];
+  const stepsLeft = user.profile.stepGoal - selected;
   const activities = user.activities.filter((row) => row.date === date);
   const calories = activities.reduce(
     (sum, row) => sum + Number(row.calories || 0),
@@ -157,7 +159,7 @@ function Movement({ user, date, days, selectDate }) {
       </div>
       <div className="journal-movement-stats">
         <div>
-          <strong>{number(values[days.indexOf(date)])}</strong>
+          <strong>{number(selected)}</strong>
           <span>{showSteps ? "steps" : "active minutes"}</span>
         </div>
         <div className="journal-bars" aria-label="Last seven days">
@@ -179,9 +181,18 @@ function Movement({ user, date, days, selectDate }) {
       </div>
       <div className="journal-movement-foot">
         <Icon name={showSteps ? "steps" : "activity"} size={16} />
-        {showSteps
-          ? `Daily goal · ${number(user.profile.stepGoal)} steps`
-          : `${number(calories)} kcal estimated from logged activities`}
+        {showSteps ? (
+          <>
+            <span>Goal · {number(user.profile.stepGoal)} steps</span>
+            <strong>
+              {stepsLeft > 0
+                ? `${number(stepsLeft)} ${date === today() ? "left" : "short"}`
+                : "Goal reached"}
+            </strong>
+          </>
+        ) : (
+          `${number(calories)} kcal estimated from logged activities`
+        )}
       </div>
     </section>
   );
@@ -298,6 +309,7 @@ export default function Dashboard() {
             key={day}
             aria-label={niceDate(day, { weekday: "long", year: "numeric" })}
             aria-pressed={day === date}
+            aria-current={day === current ? "date" : undefined}
             onClick={() => setDate(day)}
           >
             <span>{day === current ? "Today" : weekday(day)}</span>
@@ -312,9 +324,10 @@ export default function Dashboard() {
               <RecipeArtwork recipe={nextRecipe} />
             </div>
           )}
-          <div className="journal-upcoming-copy">
+          <div className="journal-upcoming-head">
             <small>
-              Next planned meal
+              <Icon name="food" size={15} />
+              Up next
               {upcoming &&
                 " · " +
                   (upcoming.date === current
@@ -323,6 +336,17 @@ export default function Dashboard() {
                   " · " +
                   upcoming.slot}
             </small>
+            {upcoming && (
+              <Link
+                className="journal-link"
+                to="/planner"
+                state={{ date: upcoming.date }}
+              >
+                Meal planner <Icon name="arrow" size={15} />
+              </Link>
+            )}
+          </div>
+          <div className="journal-upcoming-copy">
             <h2>
               {nextRecipe?.name ||
                 (upcoming
@@ -330,15 +354,23 @@ export default function Dashboard() {
                   : "What’s on the menu next?")}
             </h2>
             {nextRecipe && !nextRecipe.locked ? (
-              <p>
-                {upcoming.leftoverFrom ? "Leftovers" : nextRecipe.time + " min"}{" "}
-                · {upcoming.servings} serving
-                {upcoming.servings === 1 ? "" : "s"} ·{" "}
-                {round(
-                  recipeNutrition(nextRecipe, foods, upcoming.servings)
-                    .calories,
-                )}{" "}
-                kcal
+              <p className="journal-meal-facts">
+                <span>
+                  <Icon name="clock" size={15} />
+                  {upcoming.leftoverFrom ? "Leftovers" : nextRecipe.time + " min"}
+                </span>
+                <span>
+                  <Icon name="users" size={15} />
+                  {upcoming.servings} serving{upcoming.servings === 1 ? "" : "s"}
+                </span>
+                <span>
+                  <Icon name="fire" size={15} />
+                  {round(
+                    recipeNutrition(nextRecipe, foods, upcoming.servings)
+                      .calories,
+                  )}{" "}
+                  kcal
+                </span>
               </p>
             ) : (
               <p>
@@ -347,48 +379,46 @@ export default function Dashboard() {
                   : "Plan a meal and it will appear here when it’s next."}
               </p>
             )}
-            <div className="action-row">
-              {nextRecipe && (
+          </div>
+          <div className="journal-meal-actions">
+            {nextRecipe && (
+              <button
+                className="btn-primary"
+                onClick={() =>
+                  setDetail({
+                    recipe: nextRecipe,
+                    entry: upcoming,
+                    cooking: canCookNext,
+                  })
+                }
+              >
+                {canCookNext ? "Start cooking" : "View recipe"}{" "}
+                <Icon name="arrow" size={15} />
+              </button>
+            )}
+            {nextRecipe &&
+              !nextRecipe.locked &&
+              upcoming.date === current &&
+              isSafeRecipe(nextRecipe, foods, user.profile.allergies) && (
                 <button
-                  className="btn-primary"
+                  className="btn-soft"
                   onClick={() =>
-                    setDetail({
+                    setLog({
                       recipe: nextRecipe,
                       entry: upcoming,
-                      cooking: canCookNext,
+                      servings: upcoming.servings,
                     })
                   }
                 >
-                  {canCookNext ? "Start cooking" : "View recipe"}{" "}
-                  <Icon name="arrow" size={15} />
+                  <Icon name="plus" size={16} /> Log this meal
                 </button>
               )}
-              {nextRecipe &&
-                !nextRecipe.locked &&
-                upcoming.date === current &&
-                isSafeRecipe(nextRecipe, foods, user.profile.allergies) && (
-                  <button
-                    className="btn-soft"
-                    onClick={() =>
-                      setLog({
-                        recipe: nextRecipe,
-                        entry: upcoming,
-                        servings: upcoming.servings,
-                      })
-                    }
-                  >
-                    <Icon name="plus" size={16} /> Log this meal
-                  </button>
-                )}
-              {upcoming && <MealSkipButton entry={upcoming} />}
-              <Link
-                className="btn-soft"
-                to="/planner"
-                state={{ date: upcoming?.date || current }}
-              >
-                Meal planner
+            {upcoming && <MealSkipButton entry={upcoming} />}
+            {!upcoming && (
+              <Link className="btn-primary" to="/planner" state={{ date }}>
+                Meal planner <Icon name="arrow" size={15} />
               </Link>
-            </div>
+            )}
           </div>
         </section>
       )}
