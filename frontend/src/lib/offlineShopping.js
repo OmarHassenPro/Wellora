@@ -17,6 +17,7 @@ export async function openOfflineShopping(user, list) {
     );
   const worker = await navigator.serviceWorker.register("/offline-shop/sw.js");
   const installing = worker.installing || worker.waiting;
+  // Wait for the offline cache on the first visit.
   if (!worker.active && installing)
     await new Promise((resolve, reject) => {
       installing.addEventListener("statechange", () => {
@@ -24,6 +25,7 @@ export async function openOfflineShopping(user, list) {
         if (installing.state === "redundant")
           reject(new Error("Could not cache the offline checklist."));
       });
+      // Activation may have finished before the listener was attached.
       if (installing.state === "activated") resolve();
       if (installing.state === "redundant")
         reject(new Error("Could not cache the offline checklist."));
@@ -38,6 +40,7 @@ export async function openOfflineShopping(user, list) {
   } catch {
     /* Replace invalid data. */
   }
+  // Keep unsynced checks only for the same member and week.
   const retain = previous?.account === user.id && previous?.week === list.week;
   const checked =
     user.shoppingChecks?.find((row) => row.week === list.week)?.checked || [];

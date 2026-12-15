@@ -67,6 +67,7 @@ export default function Recipes() {
   const searchInput = useRef(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const search = params.get("q") || "";
+  // Index recipe fields once per catalogue change to keep typing responsive.
   const searchIndex = useMemo(
     () =>
       recipes.map((recipe) => ({
@@ -131,6 +132,7 @@ export default function Recipes() {
     order;
 
   function changeFilter(key, value) {
+    // Preserve rapid filter changes before the router updates.
     const next = new URLSearchParams(latestParams.current);
     if (value) next.set(key, value);
     else next.delete(key);
@@ -176,6 +178,7 @@ export default function Recipes() {
     } else if (location.state?.fromRecipeCollection) {
       navigate(-1);
     } else {
+      // A direct link has no collection page to go back to.
       next.delete("recipe");
       navigate({ pathname: "/recipes", search: next.toString() }, { replace: true, preventScrollReset: true });
     }
@@ -195,6 +198,7 @@ export default function Recipes() {
       (!favorites || user.favorites.includes(r.id)) &&
       (!safeOnly || isSafeRecipe(r, foods, user.profile?.allergies || [])),
   );
+  // Keep search relevance unless the user chooses another order.
   if (order) rows.sort((a, b) => compareRecipes(a, b, order));
   return (
     <>

@@ -60,6 +60,7 @@ export function AppProvider({ children }) {
     if (last?.id !== next?.id) {
       setCelebrations([]);
     } else if (last?.progression && next?.progression) {
+      // Compare awards only within the same account.
       const known = new Set(last.progression.awards.map(({ id }) => id));
       const unlocked = next.progression.awards
         .filter(({ id }) => !known.has(id))
@@ -110,6 +111,7 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     void refresh();
+    // Skip background polling while the tab is hidden.
     function sync() {
       if (
         (member.current || sessionNeedsRetry.current) &&
@@ -147,6 +149,7 @@ export function AppProvider({ children }) {
   }
   const preferredStores = user?.profile?.stores?.join("|");
   const storePolicy = user?.profile?.storePolicy;
+  // Only pricing-related pantry changes should trigger a catalogue reload.
   const pantryPricingKey = JSON.stringify(
     user?.pantry?.map(({ key, unit, quantity, expiry }) => [
       key,

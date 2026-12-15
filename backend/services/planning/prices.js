@@ -30,6 +30,7 @@ export function priceIsUsable(price, date = today()) {
 
 export function usableProductPrice(product, date) {
   if (!product) return null;
+  // Use the first valid price in priority order.
   return (
     [
       product.priceOverride,
@@ -49,6 +50,7 @@ function purchaseOption(product, price) {
     productId: product.sourceId,
     name: product.displayOverride?.name || product.name,
     store: product.store,
+    // Weighed products count grams even when priced per kilogram.
     packageSize: price.sale === "by-weight" ? 1 : price.quantity,
     unit: price.unit,
     unitPrice: price.millimes,
@@ -63,6 +65,7 @@ export async function availablePrices(date = today()) {
       { "reviewedCandidates.0": { $exists: true } },
     ],
   }).lean();
+  // Only reviewed matches can contribute to checkout totals.
   const candidates = links.map((link) => [
     ...new Set(
       [...link.candidates, ...(link.reviewedCandidates || [])]
@@ -70,6 +73,7 @@ export async function availablePrices(date = today()) {
         .map((part) => part.productId),
     ),
   ]);
+  // Fetch shared products once across all ingredient matches.
   const ids = [...new Set(candidates.flat())];
   const products = await Product.find({
     sourceId: { $in: ids },

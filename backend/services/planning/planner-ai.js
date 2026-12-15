@@ -7,10 +7,12 @@ export async function rankWeeklyRecipes(user, state, recipes, prices, options) {
   const list = providers().filter((provider) => provider.privateText);
   if (!list.length || !hasAcceptedTerms(user)) return [];
   const shortlist = plannerShortlist(state, recipes, prices, options);
+  // Skip ranking when a meal slot has no eligible recipes.
   if (shortlist.some(({ choices }) => choices.length === 0)) return [];
   const ids = new Set(
     shortlist.flatMap(({ choices }) => choices.map(({ id }) => id)),
   );
+  // Reject duplicate IDs and recipes outside the shortlist.
   const shape = z.object({
     recipeIds: z
       .array(z.string())
@@ -35,6 +37,7 @@ export async function rankWeeklyRecipes(user, state, recipes, prices, options) {
     );
     return result.recipeIds;
   } catch (error) {
+    // An empty ranking lets the planner continue with its own scores.
     if (error.status === 422 || error.status === 429 || error.status === 503)
       return [];
     throw error;

@@ -5,6 +5,7 @@ export const normalQuantity = (value, unit) =>
   value === null ? null : value * (["kg", "l"].includes(unit) ? 1000 : 1);
 
 export function stockPool(pantry) {
+  // Use the earliest expiry first and leave undated batches for last.
   return pantry
     .map((stock) => ({
       ...stock,
@@ -25,7 +26,9 @@ export function useStock(pool, ingredient, amount, date) {
       continue;
     const used = Math.min(remaining, batch.available);
     remaining -= used;
+    // Reserve this amount so later meals can't reuse it.
     batch.available -= used;
+    // Ignore tiny rounding errors that would create a shopping item.
     if (remaining < 1e-7) return 0;
   }
   return remaining;
@@ -45,6 +48,7 @@ export function deductRecipe(pantry, recipe, servings, date) {
       : [];
   });
   const stock = new Map(pool.map((entry) => [entry.id, entry.available]));
+  // Convert the remaining stock back to each batch's original unit.
   const remaining = pantry
     .map((entry) => ({
       ...entry,

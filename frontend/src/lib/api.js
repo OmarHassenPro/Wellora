@@ -19,6 +19,7 @@ export async function api(
       method,
       signal,
       credentials: "same-origin",
+      // Let the browser set the multipart boundary for uploads.
       headers:
         body && !(body instanceof FormData)
           ? { "Content-Type": "application/json" }
@@ -31,6 +32,7 @@ export async function api(
             : JSON.stringify(body),
     });
   } catch (error) {
+    // Cancelled requests should stay distinct from connection failures.
     if (error.name === "AbortError") throw error;
     throw new ApiError(0, serviceUnavailableMessage);
   }

@@ -12,6 +12,7 @@ export const stapleIds = new Set([
 ]);
 
 export function mainIngredients(recipe) {
+  // Ignore staples so salt and oil don't make unrelated dishes look similar.
   return [
     ...new Set(
       [...(recipe.ingredients ?? [])]
@@ -37,6 +38,7 @@ export function learnMealPreferences(reviews = []) {
   // Every recent review contributes. Older feedback gradually has less influence.
   reviews.forEach((review, index) => {
     const weight = 1 / (1 + index / 25);
+    // An effort complaint affects prep time without penalizing the cuisine.
     if (review.rating === "effort") {
       effort += weight;
       add(recipes, review.recipeId, -weight * 0.35);
@@ -44,6 +46,7 @@ export function learnMealPreferences(reviews = []) {
     }
     const direction = review.rating === "like" ? weight : -weight;
     add(recipes, review.recipeId, direction);
+    // A named ingredient narrows the feedback to that ingredient.
     const features = review.ingredient
       ? [review.ingredient]
       : review.ingredients;
@@ -51,6 +54,7 @@ export function learnMealPreferences(reviews = []) {
     for (const key of features ?? [])
       add(ingredients, key, direction * (review.ingredient ? 0.85 : 0.27));
   });
+  // Limit how strongly repeated reviews can sway the ranking.
   const bounded = (value, limit) => limit * Math.tanh(value / limit);
   return (recipe, keys = mainIngredients(recipe)) => {
     const signals = [...keys].map((key) => ingredients.get(key) ?? 0);

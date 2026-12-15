@@ -6,6 +6,7 @@ export function downloadBlob(blob, name) {
   a.href = url;
   a.download = name;
   a.click();
+  // Give the browser time to start the download before releasing the URL.
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export async function exportShopping(list, type, historical = false) {
@@ -16,6 +17,7 @@ export async function exportShopping(list, type, historical = false) {
   ]
     .filter(Boolean)
     .join(" | ");
+  // Both formats share the same conversion from millimes to TND.
   const rows = list.items.map((item) => {
     const byWeight = item.priceDetails?.sale === "by-weight";
     const quantity = item.purchased
@@ -53,6 +55,7 @@ export async function exportShopping(list, type, historical = false) {
     "Actual (TND)",
     "Price source or missing data",
   ];
+  // Load each export library only when its format is requested.
   if (type === "excel") {
     const ExcelJS = (await import("exceljs")).default;
     const book = new ExcelJS.Workbook();
