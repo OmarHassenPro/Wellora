@@ -55,6 +55,7 @@ photosRouter.post("/", image.single("photo"), async (req, res) => {
     throw new HttpError(422, "Remove an unused photo before adding another.");
   let output;
   try {
+    // Limit decoded pixels because a small upload can expand in memory.
     const pipeline = sharp(req.file.buffer, {
       limitInputPixels: 32_000_000,
       failOn: "warning",
@@ -65,6 +66,7 @@ photosRouter.post("/", image.single("photo"), async (req, res) => {
     const square = crop || kind === "avatar";
     const limit = kind === "avatar" ? 480 : 1440;
     const size = square ? squareSize(meta, limit) : limit;
+    // Apply camera orientation before resizing or cropping.
     output = await pipeline
       .autoOrient()
       .resize({

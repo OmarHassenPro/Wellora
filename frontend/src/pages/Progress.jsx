@@ -59,6 +59,7 @@ export default function Progress() {
       setForm(null);
       notify("Your check-in is saved.");
     } catch (error) {
+      // Clean up the uploaded photo if the check-in fails.
       if (uploaded) await removePhoto(uploaded).catch(() => {});
       setError(error.message);
     } finally {
@@ -81,6 +82,7 @@ export default function Progress() {
       },
     );
   }
+  // Apply the date range only to the displayed entries.
   const visible =
     range === "all"
       ? entries

@@ -83,6 +83,7 @@ export function catalogueFoods(recipes) {
   const found = new Map();
   for (const recipe of recipes)
     for (const part of recipe.ingredients) {
+      // Keep recipe-specific portions out of the shared ingredient list.
       if (part.recipe_only_portion || found.has(part.foodId)) continue;
       const n = part.reference_nutrients_per_100g;
       found.set(part.foodId, {
@@ -108,6 +109,7 @@ export function catalogueFoods(recipes) {
 
 export function productView(product, date) {
   const usable = usableProductPrice(product, date);
+  // Historical prices can still be displayed with currentEstimate set to false.
   const price =
     usable ||
     product.priceOverride ||

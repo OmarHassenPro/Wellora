@@ -10,6 +10,7 @@ app.listen(config.port, config.host, () =>
   console.log(`Wellora API listening on http://${config.host}:${config.port}`),
 );
 
+// Retry temporary Atlas connection failures while the API reports its status.
 while (true) {
   try {
     await connectDatabase(uri);
@@ -20,5 +21,6 @@ while (true) {
     await delay(10_000);
   }
 }
+// Wait for model initialization before marking the app ready.
 await Promise.all([User.init(), Journal.init(), Session.init()]);
 initialized = true;

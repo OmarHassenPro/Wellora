@@ -38,9 +38,11 @@ export function requireAtlasDatabase(uri = config.database) {
     /^(mongodb(?:\+srv)?):\/\/([^/?#]+)\/([^/?#]+)(?:\?([^#]*))?$/.exec(
       uri ?? "",
     );
+  // Remove credentials before splitting the Atlas host list.
   const hosts =
     match?.[2].slice(match[2].lastIndexOf("@") + 1).split(",") || [];
   const options = new URLSearchParams(match?.[4]?.toLowerCase());
+  // Reject connection options that weaken certificate checks or disable TLS.
   const secure =
     !options.has("tls", "false") &&
     !options.has("ssl", "false") &&

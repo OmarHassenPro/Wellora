@@ -5,6 +5,7 @@ import { post } from "../lib/api";
 
 export default function ResetPassword() {
   const { hash, search } = useLocation();
+  // Prefer the URL fragment so the token stays out of the initial HTTP request.
   const linkToken = new URLSearchParams(hash.slice(1) || search).get("token");
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");

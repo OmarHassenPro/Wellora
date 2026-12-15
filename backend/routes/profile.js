@@ -95,6 +95,7 @@ export function profileChanges(state, profile, targets, reason) {
   const revisedTargets = nutrients.some(
     (key) => targets[key] !== state.targets[key],
   );
+  // Only unlogged meals from today onward can trigger a new plan review.
   const hasUpcoming = state.plan.some(
     (entry) =>
       entry.date >= today() &&

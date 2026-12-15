@@ -27,6 +27,7 @@ const macros = [
 ];
 const slots = ["breakfast", "lunch", "dinner", "snack"];
 function mealOrder(a, b) {
+  // Break same-day ties by meal slot instead of alphabetical order.
   return (
     a.date.localeCompare(b.date) ||
     slots.indexOf(a.slot.toLowerCase()) - slots.indexOf(b.slot.toLowerCase())
@@ -39,6 +40,7 @@ const weekday = (date) =>
   });
 
 function Meter({ value, target, color }) {
+  // Cap the bar at full width even when intake exceeds the target.
   return (
     <div className="journal-track" aria-hidden="true">
       <span

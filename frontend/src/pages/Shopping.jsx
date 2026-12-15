@@ -55,6 +55,7 @@ export default function Shopping({ initialTab = "list" }) {
   const [remainingOnly, setRemainingOnly] = useState(false);
   const list = user.shopping;
   const query = listQuery.trim().toLocaleLowerCase();
+  // Filtering changes the visible rows while totals cover the whole basket.
   const visibleItems = (list?.items || []).filter(
     (item) =>
       (!remainingOnly || !item.purchased) &&
@@ -66,6 +67,7 @@ export default function Shopping({ initialTab = "list" }) {
   const totals = list?.totals;
   const past = shoppingIsPast(list);
   const stale = !past && shoppingEstimateStale(list);
+  // Only compare a current, complete estimate with the budget.
   const estimate =
     !past && !stale && totals?.total != null ? totals.total : null;
   const difference = estimate === null ? null : list.budget - estimate;

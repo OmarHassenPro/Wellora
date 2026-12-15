@@ -57,6 +57,7 @@ export default function Onboarding() {
     [saving, setSaving] = useState(false);
   const heading = useRef(null),
     lastStep = useRef(step);
+  // Move focus between steps without interrupting the initial page load.
   useEffect(() => {
     if (lastStep.current !== step)
       heading.current?.focus({ preventScroll: true });
@@ -78,6 +79,7 @@ export default function Onboarding() {
     if (!Array.isArray(profile.kitchenTools))
       all.kitchenTools =
         "Select your kitchen appliances or choose no cooking appliances.";
+    // Show only this step's errors until the final review.
     const keys = sections[step] || Object.keys(all);
     const errs = Object.fromEntries(
       Object.entries(all).filter(([k]) => keys.includes(k)),

@@ -106,6 +106,7 @@ function AccountDialog({ mode, changeMode, close }) {
       if (!controller.signal.aborted)
         setUsernameCheck({ candidate, status, reason });
     };
+    // Wait briefly for typing to pause before checking availability.
     const timer = setTimeout(async () => {
       try {
         const { available } = await api("/auth/username-availability", {
@@ -123,6 +124,7 @@ function AccountDialog({ mode, changeMode, close }) {
       } catch (err) {
         update("unavailable", err.status === 429 ? err.message : undefined);
       }
+    // Cancel both scheduled and in-flight checks for the old username.
     }, 120);
     return () => {
       clearTimeout(timer);

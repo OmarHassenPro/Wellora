@@ -27,6 +27,7 @@ export default function Activity() {
   const location = useLocation();
   const currentDay = today();
   const [date, setDate] = useState(() => {
+      // Use the dashboard date only if it represents a past day or today.
       const d = location.state?.date;
       return /^\d{4}-\d\d-\d\d$/.test(d) &&
         d <= currentDay &&

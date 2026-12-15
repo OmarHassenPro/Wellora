@@ -11,5 +11,6 @@ export function parse(schema, value) {
   if (!result.success) {
     throw new HttpError(400, result.error.issues[0]?.message || "Check the submitted values.");
   }
+  // Return the schema's parsed values so defaults and transformations apply.
   return result.data;
 }

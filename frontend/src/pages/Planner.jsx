@@ -79,6 +79,7 @@ export default function Planner() {
   );
   const dayPlan = user.plan.filter((entry) => entry.date === date);
   const loggedPlanIds = new Set(user.logs.map((log) => log.planId));
+  // Exclude logged meals so a swap cannot change what was already eaten.
   const repairMeals = user.plan.filter(
     (entry) =>
       weekStart(entry.date) === monday &&

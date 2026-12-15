@@ -149,11 +149,13 @@ export async function fallback(
   for (const provider of providers) {
     try {
       const raw = await runProvider(provider);
+      // Strip Markdown fences before validating the provider's JSON.
       const data = shape.safeParse(
         JSON.parse(raw.trim().replace(/^```(?:json)?\s*|\s*```$/g, "")),
       );
       if (data.success) return { ...data.data, provider: provider.id };
     } catch (error) {
+      // A safety refusal ends the request without trying another provider.
       if (error instanceof SafetyRefusal)
         throw new HttpError(422, "The AI provider declined this request.");
     }
@@ -331,6 +333,7 @@ export async function useQuota(user) {
   const limit =
     membership(user).tier === "pro" ? Math.min(50, freeLimit * 2) : freeLimit;
   try {
+    // Check and increment the daily count in one database write.
     await AiUsage.updateOne(
       { owner, date: today(), count: { $lt: limit } },
       {

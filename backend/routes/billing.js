@@ -53,8 +53,10 @@ billingRouter.post("/simulate", async (req, res) => {
   );
   const now = new Date();
   const current = membership(req.user, now);
+  // Treat a repeated checkout for the same active plan as a retry.
   if (current.plan === plan)
     return res.json({ user: await memberState(req.user) });
+  // Guard the write against another checkout activating a plan first.
   const user = await User.findOneAndUpdate(
     {
       _id: req.user._id,

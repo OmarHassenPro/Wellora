@@ -17,6 +17,7 @@ import { coachSuggestions } from "../data/coachSuggestions";
 import { today, niceDate, money, round } from "../lib/core";
 
 function shuffledTopics() {
+  // Shuffle a copy so the shared suggestions keep their original order.
   const keys = Object.keys(coachSuggestions);
   for (let i = keys.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -29,6 +30,7 @@ function memberContext(user, bases, date) {
   const pantry = (user.pantry || []).filter(
     (batch) => batch.quantity > 0 && (!batch.expiry || batch.expiry >= date),
   );
+  // Prioritize the usable pantry batch closest to expiry.
   const firstDue = pantry
     .filter((batch) => batch.expiry)
     .sort((a, b) => a.expiry.localeCompare(b.expiry))[0];
