@@ -76,6 +76,7 @@ export default function TargetEditor({
       finish();
       return;
     }
+    // Show the local calculation immediately. It also serves as the fallback if the AI request fails.
     lastValid.current = local;
     onChange(local);
     const controller = new AbortController();
@@ -112,6 +113,7 @@ export default function TargetEditor({
               "AI adjustment unavailable. Your other targets follow their previous proportions.",
           });
       } finally {
+        // A newer edit owns the busy indicator once this request is cancelled.
         if (!controller.signal.aborted) {
           pending.current = null;
           finish();

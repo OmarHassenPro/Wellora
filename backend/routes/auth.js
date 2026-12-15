@@ -41,6 +41,8 @@ const digest = (token) =>
   createHmac("sha256", config.secret).update(token).digest("hex");
 const sessionGrantLifetime = 5 * 60_000;
 const passwordVersionFilter = (version) => version || { $in: [0, null] };
+// Bind password confirmation to this session and action. Changing the password
+// invalidates older grants because verification uses the current password version.
 function sessionGrantSignature(req, scope, expiry, version) {
   return createHmac("sha256", config.secret)
     .update(
@@ -222,6 +224,7 @@ export async function requireUser(req, _res, next) {
       throw new HttpError(401, "Your session has ended. Sign in again.");
     }
   }
+  // A signed JWT can outlive a logout. Checking the session lets a member revoke one device immediately.
   const session = await Session.findOne({
     digest: digest(token),
     expires: { $gt: new Date() },

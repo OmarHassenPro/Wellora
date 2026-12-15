@@ -128,6 +128,8 @@ export function AppProvider({ children }) {
   async function refreshCatalogue(signal) {
     const session = generation.current;
     const request = ++catalogueRequests.current;
+    // A store change can start a second request in the same session. Only the latest
+    // request may update the recipes, report an error or clear the loading indicator.
     const current = () =>
       session === generation.current &&
       request === catalogueRequests.current &&
@@ -214,6 +216,7 @@ export function AppProvider({ children }) {
 
   function enqueue(work) {
     const attempt = generation.current;
+    // Read the member inside the queue so each write uses the revision returned by the previous one.
     const task = queue.current.then(async () => {
       if (!member.current || attempt !== generation.current)
         throw new Error("Sign in to continue.");
@@ -234,6 +237,7 @@ export function AppProvider({ children }) {
         throw error;
       }
     });
+    // Let the next write run after a failure. The caller still receives the original rejection.
     queue.current = task.catch(() => {});
     return task;
   }

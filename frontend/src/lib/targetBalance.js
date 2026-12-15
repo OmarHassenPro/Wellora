@@ -42,6 +42,7 @@ export function balanceTargets(previous, field, value, proposal = previous) {
       });
       break;
     }
+    // Fix this macro at its limit and redistribute the remaining calories on the next pass.
     const [key] = open.splice(capped, 1);
     result[key] = 1000;
     remaining -= 1000 * energy[key];

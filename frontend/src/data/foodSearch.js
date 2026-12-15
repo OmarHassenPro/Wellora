@@ -58,6 +58,7 @@ function closeSpelling(a, b) {
     return false;
   let i = 0;
   while (i < a.length && a[i] === b[i]) i++;
+  // After the common prefix, allow one extra letter, one replacement or a swapped pair.
   if (a.length !== b.length) {
     const [shorter, longer] = a.length < b.length ? [a, b] : [b, a];
     return shorter.slice(i) === longer.slice(i + 1);
@@ -84,6 +85,7 @@ export function compileFoodQuery(query) {
   const tokens = normalize(query).split(" ").filter(Boolean);
   const groups = [];
   for (let i = 0; i < tokens.length;) {
+    // Try the longest alias first so "pomme de terre" counts as one search term for potato.
     let size = Math.min(3, tokens.length - i);
     while (size > 1 && !aliases.has(tokens.slice(i, i + size).join(" ")))
       size--;

@@ -100,6 +100,8 @@ export function quoteBasket({
   const prior = previous?.week === week ? previous.items : [];
   const receipts = prior.filter((item) => item.purchased);
   const manual = prior.filter((item) => item.custom && !item.purchased);
+  // Keep purchases outside the pantry in a separate pool to avoid double counting.
+  // When timestamps are available, a meal can only use items bought by then.
   const outside = stockPool(
     receipts
       .filter((item) => !item.addedToPantry && item.key)
@@ -126,6 +128,8 @@ export function quoteBasket({
   const pantryStock = stockPool(pantry);
   const logged = new Set(logs.map((log) => log.planId).filter(Boolean));
   const needed = new Map();
+  // Allocate stock to earlier meals first. The original batch includes extra portions,
+  // so its leftover meals need no additional ingredients.
   for (const entry of [...plan].sort((a, b) => a.date.localeCompare(b.date))) {
     if (
       weekStart(entry.date) !== week ||
@@ -642,6 +646,8 @@ export function generatePlan(
       attempts.push(
         draftPlan(input, eligible, prices, options, previous, false, makeId),
       );
+      // If the basket is incomplete or over budget, drop recipe rankings first.
+      // Only switch to cost-first planning if that still fails.
       const normal = attempts.at(-1).quote;
       if (normal.totals.total === null || normal.totals.total > normal.budget) {
         if (options.recipeRanks?.length)
@@ -671,6 +677,7 @@ export function generatePlan(
     }
   }
   if (!attempts.length) throw unavailable;
+  // Compare missing prices first so an incomplete basket cannot win by looking cheaper.
   attempts.sort(
     (a, b) =>
       a.quote.totals.missing.length - b.quote.totals.missing.length ||

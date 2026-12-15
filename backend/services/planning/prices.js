@@ -181,6 +181,8 @@ export function purchaseOptions(row, needed, prices, stores) {
     .filter((item) => stores.includes(item.store) && item.unit === row.unit)
     .map((item) => {
       const step = item.priceDetails?.increment || 1;
+      // Round up to a sale increment. The small tolerance keeps floating-point noise
+      // from turning an exact package count into an extra purchase.
       const count = Math.max(
         item.priceDetails?.minQuantity || step,
         Math.ceil(needed / item.packageSize / step - 1e-7) * step,
