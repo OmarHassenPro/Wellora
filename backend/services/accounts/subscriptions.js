@@ -7,6 +7,7 @@ export function membership(user, now = new Date()) {
   let expiresAt = plan.expiresAt;
   const recurring = plan.autoRenew === true && plan.id !== "lifetime";
   if (recurring && expiresAt && expiresAt <= now && plan.startedAt) {
+    // Anchor renewals to the original date to avoid month-end drift.
     const anchor = plan.startedAt;
     const interval = proPlans[plan.id].months;
     const months =
@@ -15,6 +16,7 @@ export function membership(user, now = new Date()) {
       anchor.getUTCMonth();
     const periods = Math.max(1, Math.floor(months / interval));
     expiresAt = subscriptionExpiry(plan.id, anchor, periods);
+    // The billing day may already have passed this month.
     if (expiresAt <= now)
       expiresAt = subscriptionExpiry(plan.id, anchor, periods + 1);
   }

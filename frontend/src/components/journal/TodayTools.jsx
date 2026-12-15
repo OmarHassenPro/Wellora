@@ -11,6 +11,7 @@ export default function TodayTools({ user, date }) {
   const week = weekStart(date);
   const plan = user.plan.filter((row) => weekStart(row.date) === week);
   const logs = user.logs.filter((row) => weekStart(row.date) === week);
+  // Use the selected week's basket even after a newer week starts.
   const basket =
     user.shopping?.week === week
       ? user.shopping

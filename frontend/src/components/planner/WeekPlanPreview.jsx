@@ -145,12 +145,14 @@ export default function WeekPlanPreview({
   const sections = useRef(new Map());
   const [nav, setNav] = useState(null);
   const returnToDay = useRef(null);
+  // Exclude empty meal slots from the weekly statistics.
   const activeMeals = preview.entries.filter(({ snapshot }) => snapshot);
   const groups = days.map((date) =>
     activeMeals
       .filter((meal) => meal.date === date)
       .sort((a, b) => mealOrder.indexOf(a.slot) - mealOrder.indexOf(b.slot)),
   );
+  // Repeated servings of one recipe count as a single dish.
   const uniqueRecipes = new Set(activeMeals.map((meal) => meal.recipeId)).size;
   const cuisines = new Set(
     activeMeals.map((meal) => meal.snapshot.origin).filter(Boolean),
@@ -161,6 +163,7 @@ export default function WeekPlanPreview({
       recipeNutrition(meal.snapshot, foods, meal.servings),
     ),
   );
+  // Average nutrition across diners and days with planned meals.
   const dinerDays = Math.max(1, daysPlanned * (preview.input.people || 1));
   const { budget, totals } = preview.quote;
   const canSave =

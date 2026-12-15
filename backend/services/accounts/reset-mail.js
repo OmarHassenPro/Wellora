@@ -4,6 +4,7 @@ import { z } from "zod";
 export function resetMailer(env = process.env, sendRequest = fetch) {
   const from = env.RESET_FROM?.trim();
   if (!from) return null;
+  // Prefer HTTPS on hosts that restrict outgoing SMTP.
   if (env.BREVO_API_KEY?.trim()) {
     const named = /^([^<>]+)\s*<([^<>]+)>$/.exec(from);
     const email = (named?.[2] ?? from).trim();
@@ -41,6 +42,7 @@ export function resetMailer(env = process.env, sendRequest = fetch) {
     host: SMTP_HOST,
     port: Number(SMTP_PORT || 587),
     secure: SMTP_SECURE === "true",
+    // Require STARTTLS for remote SMTP without implicit TLS.
     requireTLS:
       SMTP_SECURE !== "true" &&
       !["localhost", "127.0.0.1", "::1"].includes(SMTP_HOST),

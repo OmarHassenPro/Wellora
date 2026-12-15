@@ -44,6 +44,7 @@ export function assessProgress(journal, user, date = today()) {
   const baskets = [journal.shopping, ...(journal.shoppingHistory ?? [])].filter(
     Boolean,
   );
+  // A completed basket needs a purchase and no outstanding quantities.
   const closed = baskets.filter(
     ({ items }) =>
       items?.some((item) => item.purchased) &&
@@ -59,6 +60,7 @@ export function assessProgress(journal, user, date = today()) {
     planning: count(
       plan.filter(({ snapshot }) => snapshot).map(({ date }) => date),
     ),
+    // Cooking progress counts distinct dishes across repeat logs.
     cooking: count(logs.map(({ snapshot }) => snapshot?.id)),
     pantry: count(
       (journal.pantry ?? [])

@@ -34,6 +34,7 @@ export default function CookMode({
   const completionHeading = useRef(null);
   const prepared = Object.values(checked).filter(Boolean).length;
   const finished = deadline && now >= deadline;
+  // Use the deadline so background tabs catch up when reopened.
   const remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
   const instruction = recipe.instructions[step];
   useEffect(() => {
@@ -51,6 +52,7 @@ export default function CookMode({
     const tick = setInterval(() => setNow(Date.now()), 250);
     return () => clearInterval(tick);
   }, [deadline, finished]);
+  // Move keyboard focus to the result when the step controls disappear.
   useEffect(() => {
     if (complete) completionHeading.current?.focus();
   }, [complete]);

@@ -12,6 +12,7 @@ const reasons = [
 ];
 
 function estimatedTotal({ total, estimated }, paid) {
+  // A partial estimate must leave unpriced items visible.
   return total === null
     ? `${money(estimated + paid)} known + unpriced items`
     : money(total);
@@ -30,6 +31,7 @@ export default function WeekRepair({ meals, onClose }) {
     setId(nextId);
     setPreview(null);
     setError("");
+    // Past meals cannot use the quick replacement option.
     if (
       reason === "quick" &&
       meals.find((meal) => meal.id === nextId)?.date < today()

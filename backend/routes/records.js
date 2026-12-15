@@ -208,6 +208,7 @@ async function saveFood(req, res) {
       "This planned meal could not be matched to your plan.",
     );
   }
+  // Allow edits to this log while blocking duplicate planned meals.
   if (
     planned &&
     state.logs.some((row) => row.planId === planned.id && row.id !== input.id)
@@ -225,6 +226,7 @@ async function saveFood(req, res) {
   let assumptions = input.estimateAssumptions || old?.assumptions;
   let servings = input.servings;
   if (input.mode === "recipe") {
+    // Prefer the saved recipe so catalogue changes leave past meals intact.
     const savedSnapshot =
       planned?.snapshot ||
       (old?.recipeId === input.recipeId ? old?.snapshot : null);

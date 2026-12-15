@@ -73,6 +73,7 @@ export default function FoodEstimate({
   }
 
   function logManually() {
+    // Discard any pending estimate when switching to manual entry.
     request.current?.abort();
     onManual();
   }
@@ -87,6 +88,7 @@ export default function FoodEstimate({
 
   async function analyze(event) {
     event.preventDefault();
+    // Block double submissions before React redraws the button.
     if (!ready || request.current) return;
 
     const controller = new AbortController();

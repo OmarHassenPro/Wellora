@@ -98,6 +98,7 @@ function candidatesFor(
     .filter(Boolean);
   return recipe.ingredients.map((part, index) => {
     const edit = edits?.get(index);
+    // Removal and scaling need no replacement candidates.
     if (edits && (!edit?.key || edit.scale)) return [];
     const ids = equivalences.find((group) => group.includes(part.foodId)) ?? [];
     return [...references.values()]
@@ -113,6 +114,7 @@ function candidatesFor(
         const ingredients = recipe.ingredients.map((item) =>
           item === part ? copyPortion(candidate, part.quantity) : item,
         );
+        // Check the whole recipe against the store policy after each swap.
         if (!recipeCanBePriced({ ingredients }, prices, stores, policy))
           return [];
         const replacement = ingredients[index];

@@ -21,6 +21,7 @@ local.addSubnet("fe80::", 10, "ipv6");
 const databases = new Map();
 
 function networkAddress(address) {
+  // Normalize IPv4 addresses wrapped in IPv6 notation.
   return address?.trim().replace(/^::ffff:(?=\d+\.)/i, "") ?? "";
 }
 
@@ -42,6 +43,7 @@ async function signInLocation(address) {
   if (!version) return;
   if (local.check(ip, `ipv${version}`)) return "Local network";
   try {
+    // Share the database load across simultaneous lookups of the same IP version.
     if (!databases.has(version)) {
       const file = require.resolve(
         `@ip-location-db/dbip-city-mmdb/dbip-city-ipv${version}.mmdb`,

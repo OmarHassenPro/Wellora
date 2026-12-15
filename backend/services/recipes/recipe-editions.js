@@ -203,6 +203,7 @@ function calculateNutrition(previous, ingredients, servings) {
     const values = ingredients.map(
       (part) => part.reference_nutrients_per_100g[nutrient],
     );
+    // Keep missing nutrient values distinct from measured zeros.
     if (
       values.some((value) => value == null) ||
       (nutrient === "sodium_mg" && previous.sodium_mg == null)
@@ -210,6 +211,7 @@ function calculateNutrition(previous, ingredients, servings) {
       nutrition[nutrient] = null;
       continue;
     }
+    // Scale each per-100 g value before dividing the batch into servings.
     const total = values.reduce(
       (sum, value, index) =>
         sum + (value * ingredients[index].nutrition_calculation_weight_g) / 100,

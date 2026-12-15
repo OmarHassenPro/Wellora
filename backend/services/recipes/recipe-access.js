@@ -22,6 +22,7 @@ const selection = {
     101, 201, 301, 303, 418, 422, 506, 628, 636, 652, 684, 692, 696, 732, 744,
   ],
 };
+// Stable recipe IDs keep free access independent of catalogue order.
 const freeIds = new Set(
   Object.entries(selection).flatMap(([meal, numbers]) =>
     numbers.map((number) => `WEL-${meal}-${String(number).padStart(3, "0")}`),
@@ -36,6 +37,7 @@ export function findOwnedVariation(user, state, recipeId, variantId) {
       403,
       "Personal recipe variations are included with Wellora Pro.",
     );
+  // Look up variations only within the member's own saved recipes.
   const saved = state.recipeVariations?.find(
     ({ id, recipe }) => id === variantId && recipe.id === recipeId,
   );

@@ -18,6 +18,7 @@ export default function PhotoField({
     if (!file) return;
     const source = URL.createObjectURL(file);
     setPreview({ file, source });
+    // Release the preview URL when the file changes or the field closes.
     return () => URL.revokeObjectURL(source);
   }, [file]);
   return (
@@ -57,6 +58,7 @@ export default function PhotoField({
           type="button"
           className="text-button"
           onClick={() => {
+            // Reset the input so selecting the same photo fires another change.
             if (input.current) input.current.value = "";
             onRemove();
             input.current?.focus();

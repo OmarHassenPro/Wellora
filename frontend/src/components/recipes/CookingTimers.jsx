@@ -28,6 +28,7 @@ export default function CookingTimers({ storageKey }) {
   useEffect(() => {
     storeCookState(storageKey, timers);
   }, [timers, storageKey]);
+  // One clock refreshes every active timer.
   useEffect(() => {
     if (!running) return;
     const interval = setInterval(() => setNow(Date.now()), 250);
@@ -49,6 +50,7 @@ export default function CookingTimers({ storageKey }) {
     try {
       setWakeError(false);
       const lock = await navigator.wakeLock.request("screen");
+      // A delayed release must leave a newer screen lock intact.
       lock.addEventListener(
         "release",
         () => setWake((current) => (current === lock ? null : current)),

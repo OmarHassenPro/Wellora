@@ -4,6 +4,7 @@ import { niceDate } from "../../lib/core";
 const number = new Intl.NumberFormat("en-GB");
 
 function Breakdown({ title, items }) {
+  // Keep bar widths valid when every count is zero.
   const largest = Math.max(1, ...items.map((item) => item.total));
   return (
     <section className="panel admin-stat-panel">

@@ -21,6 +21,7 @@ export default function ThemeControl({ inline = false }) {
     const escape = (event) => {
       if (event.key === "Escape") {
         setOpen(false);
+        // Return keyboard focus to the button that opened the menu.
         trigger.current?.focus();
       }
     };

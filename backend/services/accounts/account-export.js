@@ -54,6 +54,7 @@ async function snapshot(user) {
 
 async function* withPhotoFiles(records, owner) {
   yield JSON.stringify(records).slice(0, -1) + ',"photoFiles":[';
+  // Stream one photo at a time to limit export memory use.
   const cursor = PhotoFile.find({
     owner,
     id: { $in: records.photos.map(({ id }) => id) },
@@ -90,6 +91,7 @@ function* fields(value, path = "") {
     const entries = Object.entries(value);
     if (!entries.length) yield [path, JSON.stringify(value)];
     for (const [key, child] of entries) {
+      // Escape path separators so nested keys remain unambiguous.
       const escaped = key.replaceAll("~", "~0").replaceAll("/", "~1");
       yield* fields(child, `${path}/${escaped}`);
     }

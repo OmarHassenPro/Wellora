@@ -99,6 +99,7 @@ export function verifyRevision(state, revision) {
 
 export function rememberShopping(state, next) {
   const current = state.shopping;
+  // Remove both affected weeks before archiving the outgoing basket.
   const otherWeeks = state.shoppingHistory.filter(
     (list) => list.week !== next.week && list.week !== current?.week,
   );
@@ -128,6 +129,7 @@ function checkoutVersion(quote, entries) {
     item.subtotal,
     item.actualCost,
   ]);
+  // Tie confirmation to the exact meals and prices shown in the preview.
   return createHash("sha256")
     .update(
       JSON.stringify([

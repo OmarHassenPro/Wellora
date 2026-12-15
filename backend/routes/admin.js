@@ -35,6 +35,7 @@ export async function deleteAccount(user) {
       422,
       "Classroom demo and administrator accounts cannot be deleted here.",
     );
+  // Roll back the deletion if any account records fail to clear.
   await mongoose.connection.transaction(async (session) => {
     const owner = { owner: user._id };
     await User.deleteOne({ _id: user._id }, { session });

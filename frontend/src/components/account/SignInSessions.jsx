@@ -16,6 +16,7 @@ export default function SignInSessions({
   const [review, setReview] = useState(null);
   const [pending, setPending] = useState("");
   const [error, setError] = useState("");
+  // The password-change prompt takes priority over session review.
   const mode = passwordGrant
     ? "changed"
     : reviewOpen
@@ -68,6 +69,7 @@ export default function SignInSessions({
       if (result)
         setReview((previous) => ({ ...previous, sessions: result.sessions }));
     } catch (error) {
+      // Ask for the password again when the review grant expires.
       if (error.details?.code === "SESSION_PASSWORD_REQUIRED") startReview();
       setError(error.message);
     } finally {

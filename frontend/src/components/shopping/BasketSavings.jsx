@@ -13,6 +13,7 @@ export default function BasketSavings({
   const { total } = list.totals;
   const offers = list.items
     .flatMap((item) => {
+      // Skip settled purchases and rows without a usable comparison price.
       if (
         item.purchased ||
         item.missing ||
@@ -20,6 +21,7 @@ export default function BasketSavings({
         item.subtotal == null
       )
         return [];
+      // Compare full package costs for the required quantity.
       const alternative = (item.options ?? [])
         .filter(
           (option) =>
@@ -56,6 +58,7 @@ export default function BasketSavings({
         <ul className="basket-savings">
           {offers.map(({ item, alternative, savings }) => {
             const byWeight = alternative.priceDetails?.sale === "by-weight";
+            // A cheaper item cannot resolve missing prices elsewhere.
             const after = total == null ? null : total - savings;
             return (
               <li key={item.id}>

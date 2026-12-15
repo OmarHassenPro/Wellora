@@ -50,6 +50,7 @@ const buy = z.object({
 });
 
 function checkQuantity(item, count) {
+  // Weighed items use gram increments instead of package counts.
   const weight = item.priceDetails?.sale === "by-weight";
   if (
     weight &&
@@ -74,6 +75,7 @@ async function refreshList(
   { stores, policy, cheapest, previous = shoppingForWeek(state, week) } = {},
 ) {
   const profile = state.profile;
+  // With allergies, skip general offers and recheck saved products.
   const [prices, saved] = await Promise.all([
     profile?.allergies?.length ? new Map() : availablePrices(),
     repriceSavedProducts(previous, profile?.allergies),

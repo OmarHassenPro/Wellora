@@ -11,6 +11,7 @@ const backgrounds = ["#ffffff", "#192128"];
 let references;
 
 function thumbnail(image, background) {
+  // Normalize size and orientation before comparing pixels.
   return image
     .autoOrient()
     .trim({ threshold: 27 })
@@ -24,6 +25,7 @@ function thumbnail(image, background) {
 
 export async function matchesMascotPhoto(image, { width, height }) {
   if (Math.min(width, height) < 24) return false;
+  // Reuse the same mascot samples across uploads.
   references ??= Promise.all(
     expressions.flatMap((expression) => {
       const path = fileURLToPath(

@@ -28,6 +28,7 @@ export default function PlaceVariation({ recipe, onSaved }) {
       variantId: recipe.variantId,
     };
     try {
+      // The first submit previews the basket before saving.
       if (!preview) {
         setPreview(await post("/planner/entry/preview", input));
         return;
@@ -40,6 +41,7 @@ export default function PlaceVariation({ recipe, onSaved }) {
       notify("Meal plan and shopping list updated.");
       onSaved();
     } catch (err) {
+      // A conflicting edit invalidates the previous quote.
       if (err.status === 409) setPreview(null);
       setError(err.message);
     } finally {

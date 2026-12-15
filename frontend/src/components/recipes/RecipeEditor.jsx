@@ -25,6 +25,7 @@ export default function RecipeEditor({
   const [error, setError] = useState("");
 
   useEffect(() => {
+    // Cancel the ingredient request when the editor closes or changes recipes.
     const controller = new AbortController();
     api(`/recipe-variations/${recipe.id}/options`, {
       signal: controller.signal,
@@ -46,6 +47,7 @@ export default function RecipeEditor({
       setPreview(
         await post("/recipe-variations/preview", {
           recipeId: recipe.id,
+          // Portion changes keep the ingredient key and send a scale factor.
           edits: Object.entries(edits)
             .filter(([, value]) => value)
             .map(([index, key]) => ({
