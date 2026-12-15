@@ -158,17 +158,39 @@ recordsRouter.post("/update", async (req, res) => {
   });
 });
 
-recordsRouter.post("/food", async (req, res) => {
-  const input = parse(editFood, req.body);
+// The journal is already scoped to the authenticated member.
+recordsRouter.get("/food", async (req, res) => {
+  const { logs, revision } = await memberState(req.user);
+  res.json({ logs, revision });
+});
+
+recordsRouter.get("/food/:id", async (req, res) => {
+  const { logs, revision } = await memberState(req.user);
+  const log = logs.find((row) => row.id === req.params.id);
+  if (!log) throw new HttpError(404, "This meal is unavailable.");
+  res.json({ log, revision });
+});
+
+// Keep the existing POST forms working for clients with a cached frontend.
+recordsRouter.post("/food", saveFood);
+recordsRouter.put("/food/:id", saveFood);
+recordsRouter.delete("/food/:id", removeFood);
+recordsRouter.post("/food/remove", removeFood);
+
+function foodPayload(req) {
+  if (!req.params.id) return req.body;
+  if (req.body?.id !== undefined && req.body.id !== req.params.id)
+    throw new HttpError(400, "The meal IDs do not match.");
+  return { ...req.body, id: req.params.id };
+}
+
+async function saveFood(req, res) {
+  const input = parse(editFood, foodPayload(req));
   const state = await memberState(req.user);
-  if (
-    input.id &&
-    !state.logs.some((row) => row.id === input.id) &&
-    req.body.edit === true
-  )
-    throw new HttpError(404, "This meal is unavailable.");
+  const editing = req.method === "PUT" || req.body.edit === true;
   const old = state.logs.find((row) => row.id === input.id);
-  if (old && req.body.edit !== true) return res.json({ user: state });
+  if (editing && !old) throw new HttpError(404, "This meal is unavailable.");
+  if (old && !editing) return res.json({ user: state });
   verifyRevision(state, input.revision);
   const planned = input.planId
     ? state.plan.find((row) => row.id === input.planId)
@@ -350,7 +372,7 @@ recordsRouter.post("/food", async (req, res) => {
   if (old?.photo && old.photo !== log.photo)
     await cleanup(req.user._id, old.photo);
   res.json({ user });
-});
+}
 
 async function cleanup(owner, id) {
   const photo = id && (await PhotoFile.findOne({ owner, id }));
@@ -360,11 +382,12 @@ async function cleanup(owner, id) {
     );
 }
 
-recordsRouter.post("/food/remove", async (req, res) => {
-  const input = parse(z.object({ id, revision: revisionField }), req.body);
+async function removeFood(req, res) {
+  const input = parse(z.object({ id, revision: revisionField }), foodPayload(req));
   const state = await memberState(req.user);
   verifyRevision(state, input.revision);
   const removed = state.logs.find((row) => row.id === input.id);
+  if (!removed) throw new HttpError(404, "This meal is unavailable.");
   const user = await saveJournal(req.user, state.revision, {
     logs: state.logs.filter((row) => row.id !== input.id),
     mealReviews: (state.mealReviews ?? []).filter((row) => row.id !== input.id),
@@ -375,7 +398,7 @@ recordsRouter.post("/food/remove", async (req, res) => {
   if (!user.logs.some((row) => row.photo === removed?.photo))
     await cleanup(req.user._id, removed?.photo);
   res.json({ user });
-});
+}
 
 recordsRouter.post("/meal-review", async (req, res) => {
   const input = parse(

@@ -238,11 +238,14 @@ export function AppProvider({ children }) {
     return task;
   }
 
-  function mutate(path, body) {
+  function mutate(path, body, method = "POST") {
     return enqueue((current) =>
-      post(path, {
-        revision: current.revision,
-        ...(typeof body === "function" ? body(current) : body),
+      api(path, {
+        method,
+        body: {
+          revision: current.revision,
+          ...(typeof body === "function" ? body(current) : body),
+        },
       }),
     );
   }

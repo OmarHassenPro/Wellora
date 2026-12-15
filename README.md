@@ -25,6 +25,17 @@ In VS Code, press **Ctrl+P** and type a filename such as `WeekRepair.jsx`, `plan
 | Server and database | [Express entry point](backend/index.js) · [API routes](backend/app.js) · [MongoDB models](database/models.js) · [Import scripts](database/scripts/) |
 | Development and testing | [Commands](package.json) · [VS Code tasks](.vscode/tasks.json) · [Tests](tests/) · [Browser tests](tests/browser/) |
 
+### Following a request through Wellora
+
+| What to inspect | Where to look |
+| --- | --- |
+| Navigation and permissions | [App.jsx](frontend/src/App.jsx) declares `/planner` and `/recipes/:recipeId?`. [Layout.jsx](frontend/src/components/shared/Layout.jsx) redirects signed-out visitors. [Admin.jsx](frontend/src/pages/Admin.jsx) handles member access in React. [admin.js](backend/routes/admin.js) independently enforces `requireUser` and `requireAdmin`. |
+| Authentication and middleware | [auth.js](backend/routes/auth.js) signs and verifies JWTs and checks active sessions. [app.js](backend/app.js) connects the routers to [origin checks, database readiness and error handling](backend/middleware/api.js). |
+| Form feedback and requests | [FoodLog.jsx](frontend/src/pages/FoodLog.jsx) displays the entry form, pending state and success or error messages. [AppContext.jsx](frontend/src/context/AppContext.jsx) queues writes with the latest journal revision. [api.js](frontend/src/lib/api.js) handles JSON and HTTP errors. |
+| Storage and concurrent edits | [records.js](backend/routes/records.js) validates food entries. [journal.js](backend/services/journal.js) checks the revision before updating the member's journal. [models.js](database/models.js) defines the owner references and indexes. |
+
+The food log uses `GET` and `POST` at `/api/records/food` to list and create entries. Append `/:id` to read, replace or delete one entry with `GET`, `PUT` or `DELETE`. Writes include the journal revision. A stale edit returns HTTP 409 so it cannot overwrite a newer change. [API tests](tests/api.integration.js) exercise these operations and check that another account cannot access the entry.
+
 ## Open and run in VS Code
 
 Use Node.js 22.12 or newer, npm, and a MongoDB Atlas database. Python is optional for the catalogue cross-check and project PDF.

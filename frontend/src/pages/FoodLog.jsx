@@ -53,7 +53,9 @@ export default function FoodLog() {
   const [estimating, setEstimating] = useState(null);
   const [planLog, setPlanLog] = useState(null);
   const [reviewing, setReviewing] = useState(null);
-  const mealReviews = new Map((user.mealReviews ?? []).map((review) => [review.id, review]));
+  const mealReviews = new Map(
+    (user.mealReviews ?? []).map((review) => [review.id, review]),
+  );
   const canEstimatePhoto = user.membership?.tier === "pro";
   const logs = user.logs.filter((l) => l.date === date),
     totals = sumNutrition(logs.map((l) => l.nutrition));
@@ -86,27 +88,33 @@ export default function FoodLog() {
     setBusy(true);
     setError("");
     try {
-      await mutate("/records/food", {
-        id: form.id || uid(),
-        edit: Boolean(form.id),
-        date: form.date,
-        slot: form.slot,
-        name: form.name,
-        servings: form.servings,
-        mode:
-          mode === "catalog"
-            ? "catalog"
-            : form.estimateSource
-              ? "estimate"
-              : "manual",
-        foods: mode === "catalog" ? foodRows : undefined,
-        nutrition: form.nutrition,
-        estimateSource: form.estimateSource,
-        estimateAssumptions: form.assumptions,
-        savedMealId: form.savedMealId,
-        saveMeal,
-        photo: form.photo ?? null,
-      });
+      const path = form.id
+        ? "/records/food/" + encodeURIComponent(form.id)
+        : "/records/food";
+      await mutate(
+        path,
+        {
+          id: form.id || uid(),
+          date: form.date,
+          slot: form.slot,
+          name: form.name,
+          servings: form.servings,
+          mode:
+            mode === "catalog"
+              ? "catalog"
+              : form.estimateSource
+                ? "estimate"
+                : "manual",
+          foods: mode === "catalog" ? foodRows : undefined,
+          nutrition: form.nutrition,
+          estimateSource: form.estimateSource,
+          estimateAssumptions: form.assumptions,
+          savedMealId: form.savedMealId,
+          saveMeal,
+          photo: form.photo ?? null,
+        },
+        form.id ? "PUT" : "POST",
+      );
       setDate(form.date);
       setForm(null);
       notify(form.id ? "Food log updated." : "Food added to your day.");
@@ -251,11 +259,19 @@ export default function FoodLog() {
                       {l.planId ? " · planned meal" : ""}
                     </small>
                     {l.snapshot?.id && l.snapshot.ingredients?.length > 0 && (
-                      <button type="button" className="text-button food-review-link"
+                      <button
+                        type="button"
+                        className="text-button food-review-link"
                         onClick={() => setReviewing(l)}
-                        aria-label={`${mealReviews.has(l.id) ? "Edit review for" : "Review"} ${l.name}`}>
-                        <Icon name={mealReviews.has(l.id) ? "check" : "heart"} size={14} />
-                        {mealRatings.find(({ id }) => id === mealReviews.get(l.id)?.rating)?.label ?? "Review meal"}
+                        aria-label={`${mealReviews.has(l.id) ? "Edit review for" : "Review"} ${l.name}`}
+                      >
+                        <Icon
+                          name={mealReviews.has(l.id) ? "check" : "heart"}
+                          size={14}
+                        />
+                        {mealRatings.find(
+                          ({ id }) => id === mealReviews.get(l.id)?.rating,
+                        )?.label ?? "Review meal"}
                       </button>
                     )}
                   </div>
@@ -279,7 +295,11 @@ export default function FoodLog() {
                     aria-label={`Delete ${l.name}`}
                     onClick={async () => {
                       try {
-                        await mutate("/records/food/remove", { id: l.id });
+                        await mutate(
+                          "/records/food/" + encodeURIComponent(l.id),
+                          {},
+                          "DELETE",
+                        );
                         notify("Log removed.");
                       } catch (error) {
                         notify(error.message);
@@ -308,7 +328,13 @@ export default function FoodLog() {
           </section>
         ))}
       </div>
-      {reviewing && <MealReview log={reviewing} previous={mealReviews.get(reviewing.id)} onClose={() => setReviewing(null)} />}
+      {reviewing && (
+        <MealReview
+          log={reviewing}
+          previous={mealReviews.get(reviewing.id)}
+          onClose={() => setReviewing(null)}
+        />
+      )}
       <Dialog
         show={!!form && !estimating}
         onHide={() => setForm(null)}

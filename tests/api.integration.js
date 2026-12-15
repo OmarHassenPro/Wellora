@@ -59,9 +59,9 @@ after(async () => {
   }
 });
 
-async function request(path, body, session, headers = {}) {
+async function request(path, body, session, headers = {}, method) {
   const response = await fetch(base + path, {
-    method: body === undefined ? "GET" : "POST",
+    method: method ?? (body === undefined ? "GET" : "POST"),
     headers: {
       ...(body === undefined ? {} : { "content-type": "application/json" }),
       ...(session ? { cookie: session.split(";")[0] } : {}),
@@ -1570,4 +1570,43 @@ test("administration updates roles, review status and price history without expo
     ).status,
     200,
   );
+});
+
+test("food REST endpoints enforce owner, revision, validation and roles", async () => {
+  async function member(username) {
+    const account = await User.create({
+      firstName: "Test", username, email: username + "@example.com",
+      passwordHash: await hashPassword(input.password),
+    });
+    return fixtureSession(account);
+  }
+  const owner = await member("food-owner");
+  const other = await member("food-other");
+  const path = "/records/food";
+  const meal = {
+    id: randomUUID(), date: today(), slot: "Lunch", mode: "manual",
+    name: "Soup", servings: 1, revision: 0,
+    nutrition: { calories: 250, protein: 10, carbs: 30, fat: 10 },
+  };
+  const entry = path + "/" + meal.id;
+  assert.equal((await request(path)).status, 401);
+  assert.equal((await request("/admin", undefined, owner)).status, 403);
+  assert.equal((await request(path, { ...meal, servings: -1 }, owner)).status, 400);
+  const created = await request(path, meal, owner);
+  assert.equal(created.status, 200);
+  const list = await request(path, undefined, owner);
+  assert.equal(list.data.logs.length, 1);
+  assert.equal((await request(entry, undefined, other)).status, 404);
+  assert.equal((await request(entry, meal, other, {}, "PUT")).status, 404);
+  assert.equal((await request(entry, { revision: 0 }, other, {}, "DELETE")).status, 404);
+  const change = { ...meal, revision: list.data.revision, servings: 2 };
+  assert.equal((await request(entry, { ...change, id: "different" }, owner, {}, "PUT")).status, 400);
+  const edited = await request(entry, change, owner, {}, "PUT");
+  assert.equal(edited.status, 200);
+  const read = await request(entry, undefined, owner);
+  assert.equal(read.data.log.nutrition.calories, 500);
+  assert.equal((await request(entry, { revision: change.revision }, owner, {}, "DELETE")).status, 409);
+  const removed = await request(entry, { revision: read.data.revision }, owner, {}, "DELETE");
+  assert.equal(removed.status, 200);
+  assert.equal((await request(entry, undefined, owner)).status, 404);
 });

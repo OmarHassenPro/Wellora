@@ -1242,3 +1242,19 @@ test("AI coach and food estimates handle retries and editable drafts without per
   await description.fill("Two bowls of lentil soup");
   await expect(analyze).toBeEnabled();
 });
+
+test("signed-out visitors return to sign-in on protected deep links", async ({ page }) => {
+  await page.route("**/api/auth/session", (route) =>
+    route.fulfill({ status: 401, json: { error: "Sign in to continue." } }),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of ["/planner", "/recipes/WEL-B-001", "/admin", "/onboarding"]) {
+      await page.goto(path);
+      await expect(page).toHaveURL(new URL("/", page.url()).href);
+      await expect(page.getByRole("button", { name: "Sign in", exact: true }).first()).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+});

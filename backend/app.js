@@ -19,12 +19,7 @@ import { aiRouter } from "./routes/ai.js";
 import { billingRouter } from "./routes/billing.js";
 import { recipeVariationRouter } from "./routes/recipe-variations.js";
 
-const databaseUnavailable = (res) =>
-  res.status(503).json({
-    error:
-      "Wellora can’t reach its database right now. Please try again shortly.",
-    details: { code: "DATABASE_UNAVAILABLE" },
-  });
+import { checkOrigin, requireDatabase, handleApiError } from "./middleware/api.js";
 
 export function createApp({ isInitialized = () => true } = {}) {
   if (!config.secret || config.secret.length < 32)
@@ -47,27 +42,7 @@ export function createApp({ isInitialized = () => true } = {}) {
   );
   app.use(
     "/api",
-    (req, res, next) => {
-      res.set("Cache-Control", "no-store");
-      if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
-        const localHost =
-          !config.production &&
-          ["127.0.0.1", "localhost", "[::1]"].includes(req.hostname);
-        const sameLocalOrigin =
-          localHost && req.get("origin") === `http://${req.get("host")}`;
-        if (
-          req.get("sec-fetch-site") === "cross-site" ||
-          (req.get("origin") &&
-            req.get("origin") !== config.origin &&
-            !sameLocalOrigin)
-        ) {
-          return next(
-            new HttpError(403, "This request must come from Wellora."),
-          );
-        }
-      }
-      next();
-    },
+    checkOrigin,
     express.json({ limit: "1mb" }),
     cookieParser(),
   );
@@ -77,10 +52,7 @@ export function createApp({ isInitialized = () => true } = {}) {
       .status(ready ? 200 : 503)
       .json({ status: ready ? "ready" : "database unavailable" });
   });
-  app.use("/api", (_req, res, next) => {
-    if (!databaseReady()) return databaseUnavailable(res);
-    next();
-  });
+  app.use("/api", requireDatabase(databaseReady));
   app.use("/api/auth", authRouter);
   app.use("/api/profile", profileRouter);
   app.use("/api/catalogue", catalogueRouter);
@@ -106,37 +78,6 @@ export function createApp({ isInitialized = () => true } = {}) {
       res.sendFile(resolve(dist, "index.html")),
     );
   }
-  app.use((err, _req, res, next) => {
-    if (res.headersSent) return next(err);
-    if (err.code === 11000)
-      return res
-        .status(409)
-        .json({ error: "This username, email or record already exists." });
-    if (err instanceof HttpError)
-      return res
-        .status(err.status)
-        .json({ error: err.message, details: err.details });
-    if (
-      err.name === "ValidationError" ||
-      err.name === "CastError" ||
-      err.type === "entity.parse.failed"
-    ) {
-      return res.status(400).json({ error: "Check the submitted values." });
-    }
-    if (err.status === 413 || err.code === "LIMIT_FILE_SIZE")
-      return res.status(413).json({ error: "Use an image under 8 MB." });
-    if (err.name === "MulterError")
-      return res.status(400).json({ error: "Choose one supported photo." });
-    if (
-      err instanceof mongoose.mongo.MongoServerSelectionError ||
-      err instanceof mongoose.mongo.MongoNetworkError ||
-      !databaseReady()
-    )
-      return databaseUnavailable(res);
-    console.error("Wellora request failed.", err.name, err.code || "");
-    return res
-      .status(500)
-      .json({ error: "Wellora could not save or retrieve this request." });
-  });
+  app.use(handleApiError(databaseReady));
   return app;
 }
