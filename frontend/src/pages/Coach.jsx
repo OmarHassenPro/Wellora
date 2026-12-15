@@ -8,11 +8,11 @@ import {
   Panda,
   PandaMessage,
   WorkingStatus,
-} from "../components/UI";
+} from "../components/shared/UI";
 import { api } from "../lib/api";
 import { useApp } from "../context/AppContext";
 import { hasAcceptedTerms } from "../lib/terms";
-import TermsNotice from "../components/TermsNotice";
+import TermsNotice from "../components/account/TermsNotice";
 import { coachSuggestions } from "../data/coachSuggestions";
 import { today, niceDate, money, round } from "../lib/core";
 

@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { Empty, Icon, WeightChart } from "../components/UI";
-import { LogRecipeDialog, RecipeDetails } from "../components/RecipeDetails";
-import TodayTools from "../components/TodayTools";
-import MealSkipButton from "../components/MealSkipButton";
-import RecipeArtwork from "../components/RecipeArtwork";
+import { Empty, Icon, WeightChart } from "../components/shared/UI";
+import { LogRecipeDialog, RecipeDetails } from "../components/recipes/RecipeDetails";
+import TodayTools from "../components/journal/TodayTools";
+import MealSkipButton from "../components/planner/MealSkipButton";
+import RecipeArtwork from "../components/recipes/RecipeArtwork";
 import {
   addDays,
   currentStreak,
@@ -18,7 +18,7 @@ import {
   today,
 } from "../lib/core";
 import { shoppingEstimateStale, shoppingIsPast } from "../lib/shoppingPrices";
-import "../dashboard.css";
+import "./dashboard.css";
 
 const macros = [
   ["protein", "Protein", "var(--journal-leaf)"],

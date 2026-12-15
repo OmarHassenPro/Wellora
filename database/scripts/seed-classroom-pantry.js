@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import { connectDatabase } from "../../backend/config.js";
-import { availablePrices } from "../../backend/prices.js";
+import { availablePrices } from "../../backend/services/planning/prices.js";
 import { addDays, today } from "../../frontend/src/lib/core.js";
 import { Journal, User } from "../models.js";
 

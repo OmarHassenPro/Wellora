@@ -4,6 +4,27 @@ Wellora connects meal planning, grocery budgets and pantry stock with a food, ac
 
 Copyright © 2026 Omar Hassen, Kmar Sahnoun, Khalil Fakhfakh, and Farah Tababi. All rights reserved. See [LICENSE](LICENSE).
 
+## Project structure
+
+[Run locally](#open-and-run-in-vs-code) · [Atlas setup](#use-mongodb-atlas) · [Catalogue imports](#import-the-catalogues-and-seed-accounts) · [Demo](#classroom-walkthrough) · [Tests](#tests-and-verification)
+
+In VS Code, press **Ctrl+P** and type a filename such as `WeekRepair.jsx`, `planner.js` or `models.js` to open it directly.
+
+| Feature | Source files |
+| --- | --- |
+| Screens and navigation | [React routes](frontend/src/App.jsx) · [Pages](frontend/src/pages/) · [Navigation](frontend/src/components/shared/Layout.jsx) |
+| Reusable controls and styling | [Components](frontend/src/components/) · [Main styles](frontend/src/styles/styles.css) · [Images and logos](frontend/public/) |
+| Data shared across pages | [App context](frontend/src/context/AppContext.jsx) · [API client](frontend/src/lib/api.js) |
+| Accounts and sign-in | [Sign-in screen](frontend/src/pages/Auth.jsx) · [Authentication](backend/routes/auth.js) · [Profile](backend/routes/profile.js) |
+| Recipes and meal plans | [Recipe search](frontend/src/pages/Recipes.jsx) · [Planner](frontend/src/pages/Planner.jsx) · [Planner routes](backend/routes/planner.js) · [Meal selection and pricing](backend/services/planning/planning-service.js) |
+| Shopping and pantry | [Shopping page](frontend/src/pages/Shopping.jsx) · [Shopping routes](backend/routes/shopping.js) · [Pantry stock](backend/services/planning/pantry-stock.js) |
+| Meal swaps | [Preview component](frontend/src/components/planner/WeekRepair.jsx) · [Planner routes](backend/routes/planner.js) · [Journal updates](backend/services/journal.js) |
+| Activity, meals and progress | [Dashboard](frontend/src/pages/Dashboard.jsx) · [Food log](frontend/src/pages/FoodLog.jsx) · [Records](backend/routes/records.js) · [Badges](backend/services/progression.js) |
+| Coach and AI | [Coach](frontend/src/pages/Coach.jsx) · [AI routes](backend/routes/ai.js) · [Recipe edits](backend/routes/recipe-variations.js) |
+| Access control | [Authentication](backend/routes/auth.js) · [Administration](backend/routes/admin.js) · [Membership](backend/services/accounts/subscriptions.js) · [Validation](backend/utils/http.js) |
+| Server and database | [Express entry point](backend/index.js) · [API routes](backend/app.js) · [MongoDB models](database/models.js) · [Import scripts](database/scripts/) |
+| Development and testing | [Commands](package.json) · [VS Code tasks](.vscode/tasks.json) · [Tests](tests/) · [Browser tests](tests/browser/) |
+
 ## Open and run in VS Code
 
 Use Node.js 22.12 or newer, npm, and a MongoDB Atlas database. Python is optional for the catalogue cross-check and project PDF.
@@ -127,7 +148,7 @@ React pages + AppProvider  →  same-origin Express API  →  Mongoose / MongoDB
 
 `frontend/src/components` contains shared UI and profile forms. `frontend/src/pages` contains the feature screens. `frontend/src/context/AppContext.jsx` restores the cookie-based session, fetches the recipe catalogue, serializes record changes, and refreshes shared records on focus. Local storage holds appearance preferences. Each protected route derives the user from the server session.
 
-`backend/app.js` mounts the routers. `backend/planning-service.js` ranks saved recipes against meal slots, nutrition targets and dietary preferences, then tries a lower-cost candidate plan. `backend/journal.js` uses an owner and revision condition for every personal write. The MongoDB journal intentionally embeds the plan, grocery list, pantry and personal records so a purchase and its pantry update use one atomic document write in Atlas. Plan snapshots retain their recipe version and goal reference. Checkout stores the package and price snapshot separately.
+`backend/app.js` mounts the routers. `backend/services/planning/planning-service.js` ranks saved recipes against meal slots, nutrition targets and dietary preferences, then tries a lower-cost candidate plan. `backend/services/journal.js` uses an owner and revision condition for every personal write. The MongoDB journal intentionally embeds the plan, grocery list, pantry and personal records so a purchase and its pantry update use one atomic document write in Atlas. Plan snapshots retain their recipe version and goal reference. Checkout stores the package and price snapshot separately.
 
 Prices use integer millimes. Packaged goods round up to whole packs after pantry stock is deducted. For loose goods, the estimate rounds up to the retailer's advertised order increment and multiplies that weight by the listed rate. With 500 g order increments, a 640 g tomato requirement with an empty pantry needs 1 kg at checkout. Retail weights are as sold, and trims can affect the usable portion. Refresh stale checkout estimates from Shopping. Starting this week's list saves the previous list and receipts in Shopping history.
 
@@ -197,7 +218,7 @@ In **Profile → Account data**, JSON is a free full copy with private photos en
 
 ## Tests and verification
 
-The [expansion report](docs/expansion-progress.md) records the published catalogue audit, planner checks, release commits and presentation walkthrough.
+The [expansion report](Documents/Archive/expansion-progress.md) records the published catalogue audit, planner checks, release commits and presentation walkthrough.
 
 Run these commands from the repository root. The integration suite creates and drops a uniquely named database using `WELLORA_TEST_MONGODB_URI` if provided, or the configured Atlas cluster. The database user needs rights to create and drop that temporary database. The browser suite creates a temporary member and deletes it afterward. For the browser suite, run the app with the catalogues, current retailer prices, and the John Smith demo seed loaded.
 
@@ -212,7 +233,7 @@ npm.cmd audit --omit=dev
 
 To check the configured vision provider, set `$env:WELLORA_LIVE_VISION = "1"` and run `npx.cmd playwright test tests/browser/food-photo.spec.js`. This sends the public couscous photo, checks the editable estimate and verifies the saved calories after a reload. Clear the flag with `Remove-Item Env:WELLORA_LIVE_VISION` to use the offline fixture again.
 
-The browser test task defaults to Edge on Windows. To use Playwright Chromium, run `npx.cmd playwright install chromium` and set `WELLORA_BROWSER_CHANNEL=chromium`. Override `WELLORA_TEST_URL` to run against the built app served by Express. Browser captures for the project guide can be regenerated by setting `WELLORA_CAPTURE=1` and running the browser suite. Install the PDF requirements with `py -m pip install -r docs/requirements.txt`, then run `py docs/build_guide.py` to produce the project guide under `output/pdf/`.
+The browser test task defaults to Edge on Windows. To use Playwright Chromium, run `npx.cmd playwright install chromium` and set `WELLORA_BROWSER_CHANNEL=chromium`. Override `WELLORA_TEST_URL` to run against the built app served by Express. Browser captures for the project guide can be regenerated by setting `WELLORA_CAPTURE=1` and running the browser suite. Install the PDF requirements with `py -m pip install -r scripts/guide/requirements.txt`, then run `py scripts/guide/build_guide.py` to produce the project guide under `output/pdf/`.
 
 ## Copyright
 

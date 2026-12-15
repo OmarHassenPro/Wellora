@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import AdminOverview from "../components/AdminOverview";
-import RecipeArtwork from "../components/RecipeArtwork";
-import { Dialog, Empty, Field, PageHeading, Pill } from "../components/UI";
+import AdminOverview from "../components/admin/AdminOverview";
+import RecipeArtwork from "../components/recipes/RecipeArtwork";
+import { Dialog, Empty, Field, PageHeading, Pill } from "../components/shared/UI";
 import { api, post } from "../lib/api";
 import { money, toMillimes } from "../lib/core";
 

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   learnMealPreferences,
   mainIngredients,
-} from "../backend/meal-preferences.js";
+} from "../backend/services/planning/meal-preferences.js";
 
 const recipe = (id, origin, minutes, ...foods) => ({
   id,

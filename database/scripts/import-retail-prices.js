@@ -6,7 +6,7 @@ import { z } from "zod";
 import { addDays, today } from "../../frontend/src/lib/core.js";
 import { connectDatabase } from "../../backend/config.js";
 import { IngredientLink, Product } from "../models.js";
-import { priceIsUsable } from "../../backend/prices.js";
+import { priceIsUsable } from "../../backend/services/planning/prices.js";
 
 const unit = z.enum(["g", "ml", "piece"]);
 const quantity = z.number().int().min(1).max(100_000);

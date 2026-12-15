@@ -7,8 +7,8 @@ import jwt from "jsonwebtoken";
 import sharp from "sharp";
 import { config, connectDatabase } from "../backend/config.js";
 import { createApp } from "../backend/app.js";
-import { hashPassword } from "../backend/auth.js";
-import { signInDetails } from "../backend/session-device.js";
+import { hashPassword } from "../backend/routes/auth.js";
+import { signInDetails } from "../backend/services/accounts/session-device.js";
 import {
   User,
   AiUsage,
@@ -19,7 +19,7 @@ import {
   Product,
   Recipe,
 } from "../database/models.js";
-import { ingredientKey } from "../backend/catalogue.js";
+import { ingredientKey } from "../backend/routes/catalogue.js";
 import { addDays, today, weekStart } from "../frontend/src/lib/core.js";
 import { termsVersion } from "../frontend/src/lib/terms.js";
 

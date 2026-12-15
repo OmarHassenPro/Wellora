@@ -7,7 +7,7 @@ import {
   assessProgress,
   growthStage,
   progressionFor,
-} from "../backend/progression.js";
+} from "../backend/services/progression.js";
 import { achievements, treeStages } from "../frontend/src/data/achievements.js";
 
 const date = "2026-12-08";

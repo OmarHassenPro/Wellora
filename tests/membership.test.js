@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { membership, subscriptionExpiry } from "../backend/subscriptions.js";
+import { membership, subscriptionExpiry } from "../backend/services/accounts/subscriptions.js";
 
 test("renewing periods stay anchored across short months and leap years", () => {
   const user = (id, start, autoRenew) => {

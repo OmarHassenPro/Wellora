@@ -1,15 +1,15 @@
 import { pathToFileURL } from "node:url";
 import mongoose from "mongoose";
-import { hashPassword } from "../../backend/auth.js";
+import { hashPassword } from "../../backend/routes/auth.js";
 import { config, connectDatabase } from "../../backend/config.js";
 import { Journal, User } from "../models.js";
-import { loadCatalogue } from "../../backend/catalogue.js";
+import { loadCatalogue } from "../../backend/routes/catalogue.js";
 import {
   availablePrices,
   quoteBasket,
-} from "../../backend/planning-service.js";
-import { recipeCanBePriced } from "../../backend/prices.js";
-import { hasRecipeAccess } from "../../backend/recipe-access.js";
+} from "../../backend/services/planning/planning-service.js";
+import { recipeCanBePriced } from "../../backend/services/planning/prices.js";
+import { hasRecipeAccess } from "../../backend/services/recipes/recipe-access.js";
 import {
   addDays,
   estimateTargets,

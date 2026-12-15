@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import mongoose from "mongoose";
 import { z } from "zod";
 import { connectDatabase } from "../../backend/config.js";
-import { priceIsUsable } from "../../backend/prices.js";
+import { priceIsUsable } from "../../backend/services/planning/prices.js";
 import { IngredientLink, Product } from "../models.js";
 
 // Each row is a pack and its canonical measurement basis. Existing source IDs

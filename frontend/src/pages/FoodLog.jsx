@@ -11,7 +11,7 @@ import {
   ProgressLine,
   Photo,
   Panda,
-} from "../components/UI";
+} from "../components/shared/UI";
 import {
   today,
   addDays,
@@ -22,11 +22,11 @@ import {
   uid,
   emptyNutrition,
 } from "../lib/core";
-import FoodEstimate from "../components/FoodEstimate";
-import { LogRecipeDialog } from "../components/RecipeDetails";
+import FoodEstimate from "../components/journal/FoodEstimate";
+import { LogRecipeDialog } from "../components/recipes/RecipeDetails";
 import { ingredientIcon } from "../data/ingredientIcons";
-import RecipeArtwork from "../components/RecipeArtwork";
-import MealReview, { mealRatings } from "../components/MealReview";
+import RecipeArtwork from "../components/recipes/RecipeArtwork";
+import MealReview, { mealRatings } from "../components/journal/MealReview";
 function newLog(date) {
   return {
     date,

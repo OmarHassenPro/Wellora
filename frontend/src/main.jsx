@@ -8,9 +8,9 @@ import "@fontsource/poppins/latin-600.css";
 import "@fontsource/poppins/latin-700.css";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/instrument-serif/latin-400-italic.css";
-import "./styles.css";
-import "./editorial.css";
-import "./integration.css";
+import "./styles/styles.css";
+import "./styles/editorial.css";
+import "./styles/integration.css";
 import App from "./App";
 import { AppProvider } from "./context/AppContext";
 class ErrorBoundary extends React.Component {

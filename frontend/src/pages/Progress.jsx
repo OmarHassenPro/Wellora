@@ -9,11 +9,11 @@ import {
   WeightChart,
   Photo,
   Empty,
-} from "../components/UI";
+} from "../components/shared/UI";
 import { today, niceDate, periodKey, uid, round } from "../lib/core";
 import { savePhoto, removePhoto } from "../lib/photos";
-import PhotoField from "../components/PhotoField";
-import ProgressCollection from "../components/ProgressCollection";
+import PhotoField from "../components/shared/PhotoField";
+import ProgressCollection from "../components/journal/ProgressCollection";
 export default function Progress() {
   const { user, mutate, notify } = useApp();
   const [form, setForm] = useState(null),

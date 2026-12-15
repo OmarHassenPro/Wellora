@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { recipeTier, hasRecipeAccess } from "../backend/recipe-access.js";
+import { recipeTier, hasRecipeAccess } from "../backend/services/recipes/recipe-access.js";
 import { kitchenFits, applianceName } from "../frontend/src/data/kitchen.js";
 import { balanceTargets } from "../frontend/src/lib/targetBalance.js";
-import { recipeCheckout } from "../backend/prices.js";
+import { recipeCheckout } from "../backend/services/planning/prices.js";
 import notes from "../database/data/recipes/kitchen-notes.json" with { type: "json" };
 import added from "../database/data/recipes/kitchen-collection.json" with { type: "json" };
 import countries from "../database/data/recipes/tunisia-and-us.json" with { type: "json" };

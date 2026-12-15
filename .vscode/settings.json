@@ -1,1 +1,18 @@
-{"editor.tabSize":2,"editor.defaultFormatter":"esbenp.prettier-vscode","editor.formatOnSave":true,"files.insertFinalNewline":true}
+{
+  "editor.tabSize": 2,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.formatOnSave": true,
+  "files.insertFinalNewline": true,
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    ".wellora": true,
+    "test-results": true,
+    "playwright-report": true
+  },
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "package.json": "package-lock.json",
+    ".env": ".env.atlas, .env.atlas.resolved, .env.before-atlas"
+  }
+}

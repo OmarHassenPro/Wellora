@@ -1,9 +1,9 @@
 import { Routes, Route, Link, useLocation } from "react-router-dom";
 import { lazy, Suspense, useEffect } from "react";
 import { useApp } from "./context/AppContext";
-import Layout from "./components/Layout";
+import Layout from "./components/shared/Layout";
 import Auth from "./pages/Auth";
-import { Brand, Empty, Icon, WorkingStatus } from "./components/UI";
+import { Brand, Empty, Icon, WorkingStatus } from "./components/shared/UI";
 import ResetPassword from "./pages/ResetPassword";
 import Terms from "./pages/Terms";
 
@@ -15,7 +15,7 @@ const Shopping = lazy(() => import("./pages/Shopping"));
 const FoodLog = lazy(() => import("./pages/FoodLog"));
 const Activity = lazy(() => import("./pages/Activity"));
 const Progress = lazy(() => import("./pages/Progress"));
-const AccountLayout = lazy(() => import("./components/AccountLayout"));
+const AccountLayout = lazy(() => import("./components/account/AccountLayout"));
 const Profile = lazy(() => import("./pages/Profile"));
 const MyPlan = lazy(() => import("./pages/MyPlan"));
 const Settings = lazy(() => import("./pages/Settings"));

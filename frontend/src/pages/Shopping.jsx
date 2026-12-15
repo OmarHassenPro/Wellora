@@ -1,5 +1,5 @@
 import { ingredientIcon } from "../data/ingredientIcons";
-import IngredientEmoji from "../components/IngredientEmoji";
+import IngredientEmoji from "../components/shared/IngredientEmoji";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useSearchParams } from "react-router-dom";
 import { useApp } from "../context/AppContext";
@@ -12,13 +12,13 @@ import {
   Pill,
   PandaMessage,
   WorkingStatus,
-} from "../components/UI";
+} from "../components/shared/UI";
 import { api } from "../lib/api";
 import { money, niceDate, round, toMillimes, today, uid } from "../lib/core";
 import { exportShopping } from "../lib/exports";
 import { openOfflineShopping } from "../lib/offlineShopping";
-import BasketSavings from "../components/BasketSavings";
-import PurchaseExplanation from "../components/PurchaseExplanation";
+import BasketSavings from "../components/shopping/BasketSavings";
+import PurchaseExplanation from "../components/shopping/PurchaseExplanation";
 import {
   priceBasis,
   priceSourceLabel,

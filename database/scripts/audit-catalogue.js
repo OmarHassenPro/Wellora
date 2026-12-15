@@ -1,12 +1,12 @@
 import mongoose from "mongoose";
-import { loadCatalogue } from "../../backend/catalogue.js";
+import { loadCatalogue } from "../../backend/routes/catalogue.js";
 import { connectDatabase } from "../../backend/config.js";
 import {
   availablePrices,
   recipeCanBePriced,
   retailStores,
-} from "../../backend/prices.js";
-import { recipeTier } from "../../backend/recipe-access.js";
+} from "../../backend/services/planning/prices.js";
+import { recipeTier } from "../../backend/services/recipes/recipe-access.js";
 import { IngredientLink, Product } from "../models.js";
 
 try {

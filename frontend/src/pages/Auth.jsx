@@ -8,15 +8,15 @@ import {
   Icon,
   Intro,
   PandaMessage,
-} from "../components/UI";
-import ThemeControl from "../components/ThemeControl";
+} from "../components/shared/UI";
+import ThemeControl from "../components/shared/ThemeControl";
 import { featuredCouscous } from "../data/featuredCouscous";
 import { api, post } from "../lib/api";
 import { usernameHint, usernamePattern } from "../lib/username";
 import { termsVersion } from "../lib/terms";
 
 const RecipeDetails = lazy(() =>
-  import("../components/RecipeDetails").then((module) => ({
+  import("../components/recipes/RecipeDetails").then((module) => ({
     default: module.RecipeDetails,
   })),
 );

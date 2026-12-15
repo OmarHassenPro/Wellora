@@ -13,10 +13,10 @@ import {
   Empty,
   PremiumBadge,
   WorkingStatus,
-} from "../components/UI";
-import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
-import RecipeFlag from "../components/RecipeFlag";
-import RecipeArtwork from "../components/RecipeArtwork";
+} from "../components/shared/UI";
+import { RecipeDetails, LogRecipeDialog } from "../components/recipes/RecipeDetails";
+import RecipeFlag from "../components/recipes/RecipeFlag";
+import RecipeArtwork from "../components/recipes/RecipeArtwork";
 import { recipeNutrition, isSafeRecipe, money, round } from "../lib/core";
 import { kitchenFits } from "../data/kitchen";
 import {

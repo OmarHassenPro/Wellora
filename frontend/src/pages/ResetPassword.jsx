@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Brand, Field } from "../components/UI";
+import { Brand, Field } from "../components/shared/UI";
 import { post } from "../lib/api";
 
 export default function ResetPassword() {

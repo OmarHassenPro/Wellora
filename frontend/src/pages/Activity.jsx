@@ -9,7 +9,7 @@ import {
   ProgressLine,
   Empty,
   Pill,
-} from "../components/UI";
+} from "../components/shared/UI";
 import {
   activityTypes,
   activityCalories,

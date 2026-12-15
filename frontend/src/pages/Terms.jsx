@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Brand } from "../components/UI";
+import { Brand } from "../components/shared/UI";
 
 export default function Terms() {
   return (

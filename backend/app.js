@@ -5,19 +5,19 @@ import express from "express";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import mongoose from "mongoose";
-import { authRouter } from "./auth.js";
+import { authRouter } from "./routes/auth.js";
 import { config } from "./config.js";
-import { HttpError } from "./http.js";
-import { profileRouter } from "./profile.js";
-import { catalogueRouter } from "./catalogue.js";
-import { plannerRouter } from "./planner.js";
-import { shoppingRouter } from "./shopping.js";
-import { photosRouter } from "./photos.js";
-import { recordsRouter } from "./records.js";
-import { accountRouter, adminRouter } from "./admin.js";
-import { aiRouter } from "./ai.js";
-import { billingRouter } from "./billing.js";
-import { recipeVariationRouter } from "./recipe-variations.js";
+import { HttpError } from "./utils/http.js";
+import { profileRouter } from "./routes/profile.js";
+import { catalogueRouter } from "./routes/catalogue.js";
+import { plannerRouter } from "./routes/planner.js";
+import { shoppingRouter } from "./routes/shopping.js";
+import { photosRouter } from "./routes/photos.js";
+import { recordsRouter } from "./routes/records.js";
+import { accountRouter, adminRouter } from "./routes/admin.js";
+import { aiRouter } from "./routes/ai.js";
+import { billingRouter } from "./routes/billing.js";
+import { recipeVariationRouter } from "./routes/recipe-variations.js";
 
 const databaseUnavailable = (res) =>
   res.status(503).json({

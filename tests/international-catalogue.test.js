@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
-import { recipeTier } from "../backend/recipe-access.js";
+import { recipeTier } from "../backend/services/recipes/recipe-access.js";
 import recipes from "../database/data/recipes/international-expansion.json" with { type: "json" };
 
 test("the international collection adds 37 Free and 117 Pro recipes with matching artwork", () => {

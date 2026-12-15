@@ -1,8 +1,8 @@
 import { readFile, writeFile, access } from "node:fs/promises";
 import mongoose from "mongoose";
-import { loadCatalogue } from "../../backend/catalogue.js";
+import { loadCatalogue } from "../../backend/routes/catalogue.js";
 import { connectDatabase } from "../../backend/config.js";
-import { availablePrices, recipeCanBePriced } from "../../backend/prices.js";
+import { availablePrices, recipeCanBePriced } from "../../backend/services/planning/prices.js";
 
 const regions = new Intl.DisplayNames(["en-GB"], { type: "region" });
 const meals = {

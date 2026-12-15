@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { resetMailer } from "../backend/reset-mail.js";
+import { resetMailer } from "../backend/services/accounts/reset-mail.js";
 
 test("hosted recovery sends the code and link using the verified sender over HTTPS", async () => {
   const env = {

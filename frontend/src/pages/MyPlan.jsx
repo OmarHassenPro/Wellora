@@ -1,5 +1,5 @@
-import Membership from "../components/Membership";
-import { PageHeading } from "../components/UI";
+import Membership from "../components/membership/Membership";
+import { PageHeading } from "../components/shared/UI";
 
 export default function MyPlan() {
   return (

@@ -1,9 +1,9 @@
-import TargetEditor from "../components/TargetEditor";
+import TargetEditor from "../components/profile/TargetEditor";
 import { useEffect, useRef, useState } from "react";
 import { Link, Navigate } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { Brand, Icon, Panda } from "../components/UI";
-import { ProfileFields, initialProfile } from "../components/ProfileFields";
+import { Brand, Icon, Panda } from "../components/shared/UI";
+import { ProfileFields, initialProfile } from "../components/profile/ProfileFields";
 import {
   validateProfile,
   estimateTargets,

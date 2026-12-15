@@ -9,8 +9,8 @@ import {
   ingredientKey,
   normalQuantity,
   normalUnit,
-} from "../../backend/catalogue.js";
-import { groceryEditionIngredients } from "../../backend/recipe-editions.js";
+} from "../../backend/routes/catalogue.js";
+import { groceryEditionIngredients } from "../../backend/services/recipes/recipe-editions.js";
 
 export const headers = [
   "store",

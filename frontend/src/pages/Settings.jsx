@@ -1,7 +1,7 @@
 import { Navigate, useLocation } from "react-router-dom";
-import { PageHeading } from "../components/UI";
-import AccountData from "../components/AccountData";
-import ThemeControl from "../components/ThemeControl";
+import { PageHeading } from "../components/shared/UI";
+import AccountData from "../components/account/AccountData";
+import ThemeControl from "../components/shared/ThemeControl";
 
 export default function Settings() {
   const { hash, state } = useLocation();

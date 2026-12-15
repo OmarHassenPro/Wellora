@@ -15,7 +15,7 @@ import {
 
 const AppContext = createContext(null);
 const ProgressCelebration = lazy(() =>
-  import("../components/ProgressCollection").then((module) => ({
+  import("../components/journal/ProgressCollection").then((module) => ({
     default: module.ProgressCelebration,
   })),
 );

@@ -5,9 +5,9 @@ import {
   normalUnit,
   priceIsUsable,
   productView,
-} from "../backend/catalogue.js";
-import { quoteBasket } from "../backend/planning-service.js";
-import { recipeCanBePriced, recipePriceBreakdown, usableProductPrice } from "../backend/prices.js";
+} from "../backend/routes/catalogue.js";
+import { quoteBasket } from "../backend/services/planning/planning-service.js";
+import { recipeCanBePriced, recipePriceBreakdown, usableProductPrice } from "../backend/services/planning/prices.js";
 import { today, weekStart } from "../frontend/src/lib/core.js";
 import {
   shoppingEstimateStale,

@@ -1,10 +1,10 @@
-import MealSkipButton from "../components/MealSkipButton";
-import IngredientEmoji from "../components/IngredientEmoji";
+import MealSkipButton from "../components/planner/MealSkipButton";
+import IngredientEmoji from "../components/shared/IngredientEmoji";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import PlannerTools from "../components/PlannerTools";
-import WeekPlanPreview from "../components/WeekPlanPreview";
-import WeekRepair from "../components/WeekRepair";
+import PlannerTools from "../components/planner/PlannerTools";
+import WeekPlanPreview from "../components/planner/WeekPlanPreview";
+import WeekRepair from "../components/planner/WeekRepair";
 import { useApp } from "../context/AppContext";
 import {
   PageHeading,
@@ -16,10 +16,10 @@ import {
   Field,
   PandaMessage,
   WorkingStatus,
-} from "../components/UI";
-import { RecipeDetails, LogRecipeDialog } from "../components/RecipeDetails";
-import RecipeFlag from "../components/RecipeFlag";
-import RecipeArtwork from "../components/RecipeArtwork";
+} from "../components/shared/UI";
+import { RecipeDetails, LogRecipeDialog } from "../components/recipes/RecipeDetails";
+import RecipeFlag from "../components/recipes/RecipeFlag";
+import RecipeArtwork from "../components/recipes/RecipeArtwork";
 import {
   today,
   weekStart,

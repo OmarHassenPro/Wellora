@@ -1,11 +1,11 @@
-import TargetEditor from "../components/TargetEditor";
+import TargetEditor from "../components/profile/TargetEditor";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
-import { Field, Icon, PageHeading } from "../components/UI";
-import { ProfileFields } from "../components/ProfileFields";
-import PhotoField from "../components/PhotoField";
-import AccountIdentity from "../components/AccountIdentity";
+import { Field, Icon, PageHeading } from "../components/shared/UI";
+import { ProfileFields } from "../components/profile/ProfileFields";
+import PhotoField from "../components/shared/PhotoField";
+import AccountIdentity from "../components/account/AccountIdentity";
 import { removePhoto, savePhoto } from "../lib/photos";
 import { minimumDailyCalories, validateTargets } from "../lib/core";
 
