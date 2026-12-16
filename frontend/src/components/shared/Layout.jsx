@@ -10,10 +10,12 @@ import {
 import { useApp } from "../../context/AppContext";
 import { Brand, Icon, Dialog, Photo, PremiumBadge, WorkingStatus } from "./UI";
 import ThemeControl from "./ThemeControl";
+// Translate notification kinds into known application destinations.
 const inboxDestinations = {
   planner: ["/planner", "Open meal plan"],
   profile: ["/profile", "Open profile"],
 };
+// Share route definitions across navigation layouts.
 const nav = [
   ["/today", "Today", "home"],
   ["/planner", "Meal plan", "calendar"],
@@ -25,34 +27,43 @@ const nav = [
   ["/coach", "Coach", "spark"],
 ];
 export default function Layout() {
+  // Read navigation identity and persistence status from shared state.
   const { user, logout, storageError, mutate, refresh } = useApp();
   const [mobile, setMobile] = useState(false),
     [notifications, setNotifications] = useState(false),
     [menu, setMenu] = useState(false);
+  // Filtering unread items changes visibility without marking notifications as read.
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [savingRead, setSavingRead] = useState(false);
+  // Keep notification failures next to the inbox.
   const [inboxError, setInboxError] = useState("");
   const navigate = useNavigate();
   const location = useLocation();
+  // Keep the trigger available for focus restoration when the mobile menu closes.
   const mobileTrigger = useRef(null);
   const accountTrigger = useRef(null);
   const header = useRef(null);
+  // Synchronize navigation behavior with the active view.
   useEffect(() => {
     setMobile(false);
     setMenu(false);
   }, [location.pathname]);
   useEffect(() => {
     if (!mobile) return;
+    // Use the entire header as the menu boundary.
     const closeOutside = (event) => {
       if (!header.current?.contains(event.target)) setMobile(false);
     };
+    // Clear the mobile menu when the viewport switches to desktop.
     const desktop = window.matchMedia("(min-width: 901px)");
     const closeOnDesktop = () => {
       if (desktop.matches) setMobile(false);
     };
     desktop.addEventListener("change", closeOnDesktop);
     document.addEventListener("pointerdown", closeOutside);
+    // Close the menu when keyboard focus moves outside the header.
     document.addEventListener("focusin", closeOutside);
+    // Remove global listeners when this menu closes.
     return () => {
       desktop.removeEventListener("change", closeOnDesktop);
       document.removeEventListener("pointerdown", closeOutside);
@@ -60,23 +71,29 @@ export default function Layout() {
     };
   }, [mobile]);
   useEffect(() => {
+    // Listen for Escape only while a menu is visible.
     if (!mobile && !menu) return;
     const escape = (event) => {
       if (event.key === "Escape") {
         setMobile(false);
         setMenu(false);
+        // Return keyboard focus to the button that opened this menu.
         (mobile ? mobileTrigger : accountTrigger).current?.focus();
       }
     };
     window.addEventListener("keydown", escape);
+    // Avoid accumulating keyboard handlers as the menu opens and closes.
     return () => window.removeEventListener("keydown", escape);
   }, [mobile, menu]);
+  // Replace the protected history entry to avoid a Back loop.
   if (!user) return <Navigate to="/" replace />;
+  // Keep admins on management and account screens.
   if (
     user.role === "admin" &&
     !["/admin", "/settings", "/profile", "/my-plan"].includes(location.pathname)
   )
     return <Navigate to="/admin" replace />;
+  // Build a separate navigation set for administrators.
   const links =
     user.role === "admin"
       ? [
@@ -84,18 +101,23 @@ export default function Layout() {
           ["/settings", "Settings", "settings"],
         ]
       : nav;
+  // Count unread items independently of the visible inbox filter.
   const unread = user.notifications.filter((n) => !n.read).length;
   const inbox = unreadOnly
     ? user.notifications.filter((n) => !n.read)
     : user.notifications;
+  // Keep inbox errors separate from navigation and account actions.
   async function markRead(ids) {
+    // Prevent overlapping requests from marking the same items twice.
     if (!ids.length || savingRead) return;
     setSavingRead(true);
     setInboxError("");
     try {
+      // Send only affected IDs to avoid replacing unrelated notifications.
       await mutate("/records/update", { readNotifications: ids });
       return true;
     } catch (error) {
+      // Leave unsuccessful updates visible for retry.
       setInboxError(error.message);
     } finally {
       setSavingRead(false);
@@ -109,6 +131,7 @@ export default function Layout() {
         href="#main-content"
         onClick={(e) => {
           e.preventDefault();
+          // Move keyboard focus as well as scrolling to the content.
           document.getElementById("main-content")?.focus();
         }}
       >
@@ -132,10 +155,12 @@ export default function Layout() {
               className="icon-btn notification-button"
               aria-label={`Notifications, ${unread} unread`}
               aria-haspopup="dialog"
+              // Close competing menus before opening the inbox.
               onClick={() => {
                 setMenu(false);
                 setMobile(false);
                 setUnreadOnly(false);
+                // Clear the previous notification error on reopening.
                 setInboxError("");
                 setNotifications(true);
               }}
@@ -154,6 +179,7 @@ export default function Layout() {
                 aria-label="Account menu"
                 aria-expanded={menu}
                 aria-controls={menu ? "account-options" : undefined}
+                // Keep account and mobile menus mutually exclusive.
                 onClick={() => {
                   setMobile(false);
                   setMenu(!menu);
@@ -174,6 +200,7 @@ export default function Layout() {
                     className="menu-backdrop"
                     aria-label="Close account menu"
                     tabIndex={-1}
+                    // Dismiss the account menu when its backdrop is clicked.
                     onClick={() => setMenu(false)}
                   />
                   <div className="account-dropdown" id="account-options">
@@ -215,6 +242,7 @@ export default function Layout() {
               className="icon-btn mobile-toggle"
               aria-label={mobile ? "Close navigation" : "Open navigation"}
               aria-expanded={mobile}
+              // Only reference the mobile panel while it exists.
               aria-controls={mobile ? "mobile-navigation" : undefined}
               onClick={() => {
                 setMenu(false);
@@ -253,6 +281,7 @@ export default function Layout() {
       {user.role !== "admin" && (
         <nav
           className="mobile-shortcuts"
+          // Distinguish quick actions from the full navigation landmark.
           aria-label="Daily shortcuts"
           inert={mobile}
         >
@@ -327,11 +356,13 @@ export default function Layout() {
           >
             <button
               aria-pressed={!unreadOnly}
+              // Restore the complete list without changing read receipts.
               onClick={() => setUnreadOnly(false)}
             >
               All
             </button>
             <button
+              // Expose the unread filter as a persistent toggle.
               aria-pressed={unreadOnly}
               onClick={() => setUnreadOnly(true)}
             >
@@ -354,6 +385,7 @@ export default function Layout() {
         <ul className="notification-list">
           {inbox.map((n) => {
             const checkIn = /^check-in(?:-|$)/.test(n.id);
+            // Handle check-in reminders separately from ordinary destinations.
             const destination = checkIn
               ? ["/progress", "Open progress"]
               : inboxDestinations[n.destination];
@@ -372,6 +404,7 @@ export default function Layout() {
                         className="text-button"
                         disabled={savingRead}
                         onClick={async () => {
+                          // Wait for the read update before following the destination.
                           if (!n.read && !(await markRead([n.id]))) return;
                           setNotifications(false);
                           navigate(destination[0]);
@@ -383,6 +416,7 @@ export default function Layout() {
                     {!n.read && (
                       <button
                         className="text-button"
+                        // Prevent another write while read status is syncing.
                         disabled={savingRead}
                         onClick={() => markRead([n.id])}
                         aria-label={`Mark ${n.title} as read`}

@@ -9,6 +9,7 @@
 .week-preview .modal-body {
   --preview-gutter: clamp(1rem, 3vw, 2.25rem);
   padding: 0 var(--preview-gutter);
+  /* Stop scrolling from spilling into the planner behind the dialog. */
   overscroll-behavior: contain;
 }
 
@@ -21,6 +22,7 @@
   font: 400 clamp(2.35rem, 5vw, 4.75rem) / 1 var(--display);
   letter-spacing: -0.025em;
   margin: 0.35rem 0 0.65rem;
+  /* Allow long headings to break inside the preview. */
   overflow-wrap: anywhere;
 }
 
@@ -31,6 +33,7 @@
 
 .week-preview-totals {
   display: grid;
+  /* Split totals evenly without forcing a minimum text width. */
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.85rem;
   margin: 1.35rem 0 0.9rem;
@@ -55,6 +58,7 @@
   font-size: clamp(1.16rem, 3vw, 1.85rem);
   margin: 0.28rem 0;
   line-height: 1.25;
+  /* Keep currency digits aligned when prices change. */
   font-variant-numeric: tabular-nums;
 }
 
@@ -75,10 +79,13 @@
 
 .week-preview-days {
   display: grid;
+  /* Fit all seven days without horizontal scrolling. */
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: clamp(0.22rem, 1vw, 0.75rem);
+  /* Keep day navigation visible during long previews. */
   position: sticky;
   inset-block-start: 0;
+  /* Layer the day selector above passing meal cards. */
   z-index: 2;
   padding: 0.65rem var(--preview-gutter);
   margin-inline: calc(-1 * var(--preview-gutter));
@@ -122,19 +129,24 @@
 }
 .week-preview-meals {
   display: grid;
+  /* Share available width equally between dishes. */
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }
 .week-preview-meal {
+  /* Let long recipe titles shrink with their track. */
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 1rem;
+  /* Trim the image without creating a scroll container. */
   overflow: clip;
 }
 .week-preview-image {
+  /* Anchor overlay controls to the thumbnail. */
   position: relative;
   display: block;
   width: 100%;
+  /* Reserve image space before the recipe loads. */
   aspect-ratio: 16 / 9;
   padding: 0;
   background: var(--green-soft);
@@ -145,6 +157,7 @@
   display: block;
   width: 100%;
   height: 100%;
+  /* Crop mixed photo sizes to a common frame. */
   object-fit: cover;
 }
 .week-preview-image:focus-visible {
@@ -174,6 +187,7 @@
   font-size: 1.05rem;
   margin: 0.18rem 0 0.25rem;
   line-height: 1.4;
+  /* Allow unbroken dish names to wrap. */
   overflow-wrap: anywhere;
 }
 .week-preview-meal-copy h4 button {
@@ -216,12 +230,15 @@
   margin-top: 0.65rem;
 }
 .week-preview-servings > label {
+  /* Let the serving control shrink below its intrinsic width. */
   min-width: 0;
   max-width: 8rem;
   margin-bottom: 0;
 }
 .week-preview-footer {
+  /* Keep confirmation accessible during review. */
   position: sticky;
+  /* Place confirmation above overlapping card controls. */
   z-index: 3;
   inset-block-end: 0;
   padding: 0.8rem var(--preview-gutter) max(0.8rem, env(safe-area-inset-bottom));
@@ -249,10 +266,12 @@
     border-inline: 0;
   }
   .week-preview-meals {
+    /* Switch to full-width meals on smaller screens. */
     grid-template-columns: minmax(0, 1fr);
   }
   .week-preview-footer-actions {
     display: grid;
+    /* Reserve only the space the first footer action needs. */
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0.45rem;
   }

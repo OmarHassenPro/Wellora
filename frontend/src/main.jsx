@@ -13,11 +13,13 @@ import "./styles/editorial.css";
 import "./styles/integration.css";
 import App from "./App";
 import { AppProvider } from "./context/AppContext";
+// Catch rendering failures above the router so a broken page can offer recovery.
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
     this.state = { error: false };
   }
+  // Switch to the fallback on the next render instead of retrying the failing subtree.
   static getDerivedStateFromError() {
     return { error: true };
   }
@@ -38,6 +40,7 @@ class ErrorBoundary extends React.Component {
     return this.props.children;
   }
 }
+// Convert older hash links without adding a browser history entry.
 if (location.pathname === "/" && location.hash.startsWith("#/")) {
   history.replaceState(null, "", location.hash.slice(1));
 }

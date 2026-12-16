@@ -31,6 +31,7 @@ const freeIds = new Set(
 export const recipeTier = (id) => (freeIds.has(id) ? "free" : "pro");
 export const hasRecipeAccess = (user, id) =>
   freeIds.has(id) || user.role === "admin" || membership(user).tier === "pro";
+// Resolve a variation from the owner's journal instead of the shared catalogue.
 export function findOwnedVariation(user, state, recipeId, variantId) {
   if (membership(user).tier !== "pro")
     throw new HttpError(
@@ -41,11 +42,13 @@ export function findOwnedVariation(user, state, recipeId, variantId) {
   const saved = state.recipeVariations?.find(
     ({ id, recipe }) => id === variantId && recipe.id === recipeId,
   );
+  // An unknown variation ID cannot stand in for a saved member recipe.
   if (!saved)
     throw new HttpError(404, "This personal recipe variation is unavailable.");
   return saved.recipe;
 }
 
+// Guard direct recipe requests even when the UI hides locked actions.
 export function requireRecipeAccess(user, id) {
   if (!hasRecipeAccess(user, id))
     throw new HttpError(403, "This recipe is included with Wellora Pro.", {

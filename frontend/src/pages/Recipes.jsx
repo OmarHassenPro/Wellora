@@ -27,6 +27,7 @@ import {
 import "./recipes.css";
 
 const categories = ["All recipes", "Breakfast", "Lunch", "Dinner", "Snack"];
+// Limit the number of cards mounted on the first render.
 const recipePageSize = 24;
 const collections = {
   loss: "Weight loss",
@@ -47,25 +48,33 @@ export default function Recipes() {
     catalogueError,
     refreshCatalogue,
   } = useApp();
+  // Keep food references available for nutrition and allergy checks.
   const { foods } = db;
   const recipes = db.recipes;
+  // Build the country filter from the available catalogue.
   const countries = [...new Set(recipes.map((r) => r.origin))].sort((a, b) =>
     a.localeCompare(b),
   );
   const [params, setParams] = useSearchParams();
   const browsingParams = new URLSearchParams(params);
+  // Opening a dish should preserve the number of visible cards.
   browsingParams.delete("recipe");
+  // Use the query string to identify the active browse results.
   const browsingKey = browsingParams.toString();
   const [page, setPage] = useState({ key: "", size: recipePageSize });
+  // Reset the visible result count when the filters change.
   const visibleCount = page.key === browsingKey ? page.size : recipePageSize;
   const latestParams = useRef(params);
+  // Update the parameter reference before another browser interaction can use it.
   useLayoutEffect(() => {
     latestParams.current = params;
   }, [params]);
+  // Use router history for recipe dialogs so Back can close them.
   const navigate = useNavigate();
   const location = useLocation();
   const searchInput = useRef(null);
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  // Read the query from the URL so searches survive reloads.
   const search = params.get("q") || "";
   // Index recipe fields once per catalogue change to keep typing responsive.
   const searchIndex = useMemo(
@@ -76,6 +85,7 @@ export default function Recipes() {
           recipe.name,
           recipe.origin,
           ...recipe.tags,
+          // Fall back to ingredient rows when names are missing.
           ...(recipe.ingredientNames ||
             recipe.ingredients.map((part) => part.name)),
         ]),
@@ -84,37 +94,49 @@ export default function Recipes() {
   );
   const searchResults = useMemo(() => {
     const query = compileFoodQuery(search);
+    // Skip text scoring when the search contains no usable terms.
     if (!query.length) return recipes;
     return searchIndex
+      // Keep the original recipe alongside its temporary search score.
       .map(({ recipe, entry }) => ({
         recipe,
         score: foodMatchScore(query, entry),
       }))
+      // Discard nonmatches before ranking by lowest score.
       .filter((hit) => Number.isFinite(hit.score))
       .sort((a, b) => a.score - b.score)
       .map((hit) => hit.recipe);
   }, [recipes, search, searchIndex]);
+  // Reading filters from the URL lets a shared link restore the same search.
   const meal = params.get("meal");
+  // Fall back to all meals if the URL contains an unknown meal category.
   const category = categories.includes(meal) ? meal : categories[0];
   const favorites = params.get("favourites") === "1";
+  // Interpret the URL flag explicitly because strings are truthy.
   const quick = params.get("quick") === "1";
   const safeOnly = params.get("safe") === "1";
   const collection = params.get("collection");
+  // An absent country keeps every cuisine eligible.
   const country = params.get("country") || "";
   const goal = params.get("goal") || "";
   const tier = params.get("tier") || "";
+  // An empty sort preserves the existing ranking.
   const order = params.get("sort") || "";
+  // Count only active advanced filters for the badge.
   const advancedCount = [country, goal, tier, order].filter(Boolean).length;
   const pricedOnly = params.get("priced") === "1";
   const pantryOnly = params.get("pantry") === "1";
   const noPurchase = params.get("no-purchase") === "1";
+  // Apply equipment restrictions only when requested.
   const kitchenOnly = params.get("kitchen") === "1";
+  // Accept collection names defined by the app itself.
   const collectionTag = Object.hasOwn(collections, collection)
     ? `${collections[collection]} collection`
     : "";
   const [logging, setLogging] = useState(null);
   const [cookServings, setCookServings] = useState(null);
   const [savedVariation, setSavedVariation] = useState(null);
+  // Include sorting when deciding whether reset controls are needed.
   const filtered =
     search ||
     category !== categories[0] ||
@@ -137,11 +159,14 @@ export default function Recipes() {
     if (value) next.set(key, value);
     else next.delete(key);
     latestParams.current = next;
+    // Replace history so each keystroke does not add a Back step.
     setParams(next, { replace: true, preventScrollReset: true });
   }
 
+  // Reset browsing controls without rebuilding unrelated URL state.
   function clearFilters() {
     const next = new URLSearchParams(latestParams.current);
+    // Clear known filters while preserving unrelated URL parameters.
     for (const key of [
       "q",
       "meal",
@@ -160,14 +185,20 @@ export default function Recipes() {
     ])
       next.delete(key);
     latestParams.current = next;
+    // Reset the filters without adding a redundant browser history entry.
     setParams(next, { replace: true, preventScrollReset: true });
     searchInput.current?.focus();
   }
 
+  // Read the recipe ID from the dynamic route.
   const { recipeId } = useParams();
+  // Support both recipe links and older query-string links.
   const selectedId = recipeId || params.get("recipe");
+  // Resolve the requested ID against the loaded catalogue.
   const selected = recipes.find((recipe) => recipe.id === selectedId);
+  // Keep the selected recipe addressable through browser navigation.
   function setSelected(recipe) {
+    // Copy the latest parameters before opening a detail route.
     const next = new URLSearchParams(latestParams.current);
     if (recipe) {
       next.delete("recipe");
@@ -176,6 +207,7 @@ export default function Recipes() {
         preventScrollReset: true,
       });
     } else if (location.state?.fromRecipeCollection) {
+      // Return to the exact results page that opened this dish.
       navigate(-1);
     } else {
       // A direct link has no collection page to go back to.
@@ -183,6 +215,7 @@ export default function Recipes() {
       navigate({ pathname: "/recipes", search: next.toString() }, { replace: true, preventScrollReset: true });
     }
   }
+  // Apply the active filters after ranking text matches.
   const rows = searchResults.filter(
     (r) =>
       (!country || r.origin === country) &&
@@ -216,6 +249,7 @@ export default function Recipes() {
             <Link to="/recipes">View the collection</Link>
           </p>
         )}
+      {/* Keep saved variations separate from shared catalogue results. */}
       {user.membership?.tier === "pro" && user.recipeVariations?.length > 0 && (
         <details className="panel personal-recipe-list">
           <summary>
@@ -245,6 +279,7 @@ export default function Recipes() {
               aria-label="Search recipes"
               placeholder="Search in English, français, العربية"
               value={search}
+              // Write search text into the shareable URL.
               onChange={(e) => changeFilter("q", e.target.value)}
               onKeyDown={(e) => {
                 if (
@@ -257,6 +292,7 @@ export default function Recipes() {
                 }
               }}
             />
+            {/* Only expose the clear action when there is a query. */}
             {search && (
               <button
                 type="button"
@@ -275,6 +311,7 @@ export default function Recipes() {
             className="recipe-collection-filter"
             aria-label="Recipe collection"
             value={collectionTag ? collection : ""}
+            // Route collection changes through the same filter helper.
             onChange={(event) => changeFilter("collection", event.target.value)}
           >
             <option value="">All collections</option>
@@ -296,6 +333,7 @@ export default function Recipes() {
           </button>
           <button
             className={favorites ? "btn-primary" : "btn-soft"}
+            // Removing the parameter clears the favourites restriction.
             onClick={() => changeFilter("favourites", favorites ? "" : "1")}
             aria-pressed={favorites}
           >
@@ -304,6 +342,7 @@ export default function Recipes() {
           </button>
           <button
             className={quick ? "btn-primary" : "btn-soft"}
+            // Expose the time filter as a toggle button.
             aria-pressed={quick}
             onClick={() => changeFilter("quick", quick ? "" : "1")}
           >
@@ -331,6 +370,7 @@ export default function Recipes() {
             Country
             <select
               value={country}
+              // Keep other search criteria when narrowing results by country.
               onChange={(e) => changeFilter("country", e.target.value)}
             >
               <option value="">All countries</option>
@@ -342,6 +382,7 @@ export default function Recipes() {
           <label>
             Goal
             <select
+              // Keep the goal control synchronized with browser history.
               value={goal}
               onChange={(e) => changeFilter("goal", e.target.value)}
             >
@@ -367,6 +408,7 @@ export default function Recipes() {
             Order by
             <select
               value={order}
+              // Use the URL sort key to preserve ordering on Back navigation.
               onChange={(e) => changeFilter("sort", e.target.value)}
             >
               <option value="">Catalogue order</option>
@@ -384,6 +426,7 @@ export default function Recipes() {
           {categories.map((c) => (
             <button
               className={c === category ? "active" : ""}
+              // Keep category buttons stable during result updates.
               key={c}
               aria-pressed={c === category}
               onClick={() => changeFilter("meal", c === categories[0] ? "" : c)}
@@ -395,6 +438,7 @@ export default function Recipes() {
             <input
               type="checkbox"
               checked={pricedOnly}
+              // Encode the price restriction as a presence flag.
               onChange={(e) =>
                 changeFilter("priced", e.target.checked ? "1" : "")
               }
@@ -404,6 +448,7 @@ export default function Recipes() {
           <label className="check-label">
             <input
               type="checkbox"
+              // Read the pantry restriction from the active search parameters.
               checked={pantryOnly}
               onChange={(event) =>
                 changeFilter("pantry", event.target.checked ? "1" : "")
@@ -421,6 +466,7 @@ export default function Recipes() {
             />
             No groceries to buy
           </label>
+          {/* A missing kitchen setup differs from selecting no appliances. */}
           {Array.isArray(user.profile?.kitchenTools) && (
             <label className="check-label">
               <input
@@ -437,6 +483,7 @@ export default function Recipes() {
       </section>
       <div className="recipe-results">
         <span aria-live="polite" aria-atomic="true">
+          {/* Keep existing results visible during background refreshes. */}
           {catalogueLoading && !db.recipes.length ? (
             "Loading recipes…"
           ) : (
@@ -453,6 +500,7 @@ export default function Recipes() {
             {recipes.filter((r) => r.tier === "pro").length} Pro
           </span>
         )}
+        {/* Offer a reset when filters might explain an empty list. */}
         {filtered && (
           <button className="text-button" onClick={clearFilters}>
             Clear filters
@@ -482,12 +530,14 @@ export default function Recipes() {
       )}
       <div className="recipe-grid">
         {rows.slice(0, visibleCount).map((r) => {
+          // Calculate the card values from the current recipe and food data.
           const n = recipeNutrition(r, foods),
             safe = isSafeRecipe(r, foods, user.profile?.allergies || []);
           return (
             <article className="recipe-card" key={r.id}>
               <button
                 className={`recipe-image emoji-${r.category.toLowerCase()}`}
+                // Open the selected recipe through the router.
                 onClick={() => setSelected(r)}
                 aria-label={`View ${r.name}`}
                 aria-description={
@@ -510,9 +560,11 @@ export default function Recipes() {
                 className={`favorite-button ${user.favorites.includes(r.id) ? "saved" : ""}`}
                 aria-label={`${user.favorites.includes(r.id) ? "Remove" : "Save"} ${r.name} favourite`}
                 aria-pressed={user.favorites.includes(r.id)}
+                // Toggle against the latest user state to preserve concurrent changes.
                 onClick={() =>
                   updateUser((u) => ({
                     ...u,
+                    // Toggle membership using the latest saved favourites.
                     favorites: u.favorites.includes(r.id)
                       ? u.favorites.filter((id) => id !== r.id)
                       : [...u.favorites, r.id],
@@ -552,9 +604,11 @@ export default function Recipes() {
                         ? `See Pro access for ${r.name}`
                         : `Log ${r.name}`
                     }
+                    // Leave locked cards clickable so they can explain access limits.
                     disabled={!r.locked && !safe}
                     onClick={() => {
                       setCookServings(null);
+                      // Route locked actions through the membership preview.
                       if (r.locked) setSelected(r);
                       else setLogging(r);
                     }}
@@ -603,6 +657,7 @@ export default function Recipes() {
               <button
                 type="button"
                 className="btn-soft"
+                // Retry the catalogue request without reloading the session.
                 onClick={() => refreshCatalogue()}
               >
                 Refresh collection
@@ -621,6 +676,7 @@ export default function Recipes() {
             className="btn-soft"
             type="button"
             onClick={() =>
+              // Tie the expanded result count to the current filter combination.
               setPage({ key: browsingKey, size: visibleCount + recipePageSize })
             }
           >
@@ -636,6 +692,7 @@ export default function Recipes() {
         onHide={() => setSelected(null)}
         onLog={(r, servings) => {
           setCookServings(servings);
+          // Close the routed detail view before mounting the log.
           setSelected(null);
           setLogging(r);
         }}
@@ -646,11 +703,13 @@ export default function Recipes() {
           onHide={() => setSavedVariation(null)}
           onLog={(recipe, servings) => {
             setCookServings(servings);
+            // Clear the variation dialog separately from catalogue selection.
             setSavedVariation(null);
             setLogging(recipe);
           }}
         />
       )}
+      {/* Keep the chosen serving count when moving from cooking to logging. */}
       {logging && (
         <LogRecipeDialog
           key={logging.id}
@@ -663,32 +722,43 @@ export default function Recipes() {
   );
 }
 
+// Apply the chosen ordering independently of the search and filter rules.
 function compareRecipes(a, b, order) {
+  // Use locale-aware comparison for accented dish names.
   const name = a.name.localeCompare(b.name);
+  // Reverse the name comparison for descending alphabetical order.
   if (order === "az" || order === "za") return order === "az" ? name : -name;
   if (order === "time") return a.time - b.time || name;
   const price = order.startsWith("price-");
+  // Use checkout cost for price sorting and calories for nutrition sorting.
   const first = price ? a.checkout : a.nutrition.calories;
   const second = price ? b.checkout : b.nutrition.calories;
+  // Keep unknown prices or calories at the end in either sort direction.
   if (first == null || second == null)
     return Number(first == null) - Number(second == null) || name;
+  // Only reverse the numeric sort so ties still use A to Z.
   return (first - second) * (order.endsWith("desc") ? -1 : 1) || name;
 }
 
 function goalMatches(recipe, goal) {
+  // Use the recipe's own nutrient values when evaluating goal filters.
   const { calories, protein } = recipe.nutrition;
+  // Snacks have smaller thresholds than full meals.
   const snack = recipe.category === "Snack";
   if (goal === "vegan") return recipe.tags.includes("vegan");
+  // A collection tag or the calorie cutoff can qualify a recipe.
   if (goal === "loss")
     return (
       recipe.tags.includes("Weight loss collection") ||
       calories <= (snack ? 200 : 450)
     );
+  // Bulk checks protein while weight gain checks calories.
   if (goal === "bulk")
     return (
       recipe.tags.includes("Muscle building & weight gain collection") ||
       protein >= (snack ? 10 : 25)
     );
+  // Weight gain uses calories per serving rather than the bulk protein test.
   if (goal === "gain")
     return (
       recipe.tags.includes("Muscle building & weight gain collection") ||

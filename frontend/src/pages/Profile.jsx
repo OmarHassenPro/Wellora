@@ -18,17 +18,22 @@ const checklist = [
 ];
 
 export default function Profile() {
+  // Avoid submitting an earlier target split while recalculation is pending.
   const [targetPending, setTargetPending] = useState(false);
   const { user, mutate, notify } = useApp();
+  // Keep form edits separate from the profile used elsewhere in the app.
   const [profile, setProfile] = useState(user.profile);
   const [targets, setTargets] = useState(user.targets);
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  // Coordinate profile data and any replacement photo during the same submission.
   async function save(event, manual = false) {
     event.preventDefault();
+    // Wait for target balancing before validating manual edits.
     if (manual && targetPending) return;
+    // Automatic targets can be calculated later, but a manual split must already be valid.
     if (manual && !validateTargets(targets)) {
       setError(
         "Use consistent targets from 1,200 to 6,000 kcal. The energy from your macros should be within 15% of the calorie target.",
@@ -39,25 +44,33 @@ export default function Profile() {
     setBusy(true);
     setError("");
     try {
+      // Upload first so the profile stores the resulting photo reference.
       if (file) uploaded = await savePhoto(file, "avatar", true);
       const { user: next } = await mutate("/profile/save", {
         profile: {
           ...profile,
+          // Without a new upload, preserve the draft's avatar or explicit removal.
           avatar: uploaded ?? profile.avatar,
+          // Manual edits turn off automatic target recalculation.
           autoTargets: manual ? false : profile.autoTargets,
         },
+        // Omit target values during ordinary profile edits.
         targets: manual ? targets : undefined,
       });
+      // Keep the old avatar until the replacement is saved successfully.
       if (user.profile.avatar && user.profile.avatar !== next.profile.avatar) {
         await removePhoto(user.profile.avatar).catch((error) =>
           notify(error.message),
         );
       }
+      // Use the server's saved values as the next editing baseline.
       setProfile(next.profile);
+      // Use the saved targets in case the server recalculated the submitted values.
       setTargets(next.targets);
       setFile(null);
       notify(manual ? "Manual targets saved." : "Profile saved.");
     } catch (error) {
+      // Discard the unattached avatar if the profile save fails.
       if (uploaded) await removePhoto(uploaded).catch(() => {});
       setError(error.message);
     } finally {

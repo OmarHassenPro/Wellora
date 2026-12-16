@@ -1,3 +1,4 @@
+// Each series pairs milestone thresholds with names at the same array positions.
 const series = [
   [
     "food",
@@ -237,10 +238,12 @@ export const achievements = [
         metric,
         category,
         symbol,
+        // Shift related badges around the color wheel without leaving the hue range.
         hue: (hue + index * 7) % 360,
         motif: index,
         target,
         name: names[index],
+        // Singular milestones have their own wording rather than a numeric prefix.
         condition: target === 1 ? firstMilestones[metric] : `${target} ${condition}`,
         rarity:
           index > 7
@@ -252,6 +255,7 @@ export const achievements = [
                 : "Common",
       })),
   ),
+  // Membership has a single award outside the numbered activity series.
   {
     id: "going-premium",
     metric: "premium",
@@ -266,6 +270,7 @@ export const achievements = [
   },
 ];
 
+// Keep stages in increasing point order so the last qualifying stage wins.
 export const treeStages = [
   ["Seed", 0],
   ["Germinating seed", 1],

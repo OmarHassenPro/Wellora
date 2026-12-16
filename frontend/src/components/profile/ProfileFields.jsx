@@ -1,6 +1,7 @@
 import { Field } from "../shared/UI";
 import KitchenPicker from "./KitchenPicker";
 import { addDays, adultBirthDateLimit, today } from "../../lib/core";
+// Keep store labels consistent with catalogue filters.
 const stores = ["Carrefour", "Monoprix"];
 const allergyOptions = [
   "Gluten",
@@ -13,7 +14,9 @@ const allergyOptions = [
   "Sesame",
   "Shellfish",
 ];
+// Start edits from saved values and fill missing profile fields with defaults.
 export const initialProfile = (user) => ({
+  // Seed the profile from registration details.
   firstName: user.firstName,
   lastName: user.lastName ?? "",
   birthDate: "",
@@ -25,7 +28,9 @@ export const initialProfile = (user) => ({
   targetDate: addDays(today(), 100),
   activity: "light",
   diet: "Balanced",
+  // Leave equipment unanswered until the user makes a choice.
   kitchenTools: undefined,
+  // An empty allergy list and an incomplete profile are different states.
   allergies: [],
   dislikes: "",
   budget: 120,
@@ -44,26 +49,33 @@ export function ProfileFields({
   setProfile,
   errors = {},
 }) {
+  // Keep an empty number field blank until the user types a value.
   const change = (e) =>
     setProfile({
       ...p,
+      // The input name doubles as the profile field key.
       [e.target.name]:
+        // Keep a cleared number blank until the user enters a value.
         e.target.type === "number" && e.target.value !== ""
           ? Number(e.target.value)
           : e.target.value,
     });
+  // Reuse the same validation display across profile inputs.
   const field = (label, name, type = "text", extra = {}) => (
     <Field
       label={label}
       name={name}
+      // Preserve numeric zero while keeping missing values controlled.
       id={name}
       type={type}
       value={p[name] ?? ""}
       onChange={change}
       error={errors[name]}
+      // Field-specific options can override shared defaults.
       {...extra}
     />
   );
+  // Use one selector for plain labels and coded choices.
   const select = (label, name, options) => (
     <Field label={label} id={name} error={errors[name]}>
       <select
@@ -73,10 +85,13 @@ export function ProfileFields({
         onChange={change}
         required
         aria-invalid={!!errors[name]}
+        // Link an invalid selection to its matching error message.
         aria-describedby={errors[name] ? `${name}-error` : undefined}
       >
+        {/* Options can be plain strings or stored value and label pairs. */}
         {options.map((o) => (
           <option
+            // Submit the stored option key rather than its display label.
             value={Array.isArray(o) ? o[0] : o}
             key={Array.isArray(o) ? o[0] : o}
           >
@@ -140,6 +155,7 @@ export function ProfileFields({
                 type="button"
                 key={id}
                 className={p.goal === id ? "selected" : ""}
+                // Expose the selected goal to assistive technology.
                 aria-pressed={p.goal === id}
                 onClick={() => setProfile({ ...p, goal: id })}
               >
@@ -184,10 +200,12 @@ export function ProfileFields({
                 <label className="check-label" key={a}>
                   <input
                     type="checkbox"
+                    // Derive each checkbox from the shared allergy list.
                     checked={p.allergies.includes(a)}
                     onChange={() =>
                       setProfile({
                         ...p,
+                        // Build a new allergy list so React sees the change.
                         allergies: p.allergies.includes(a)
                           ? p.allergies.filter((x) => x !== a)
                           : [...p.allergies, a],
@@ -208,6 +226,7 @@ export function ProfileFields({
             {field("Default weekly budget (TND)", "budget", "number", {
               min: 10,
               max: 5000,
+              // Allow prices down to a single millime.
               step: 0.001,
               required: true,
             })}
@@ -226,6 +245,7 @@ export function ProfileFields({
                     onChange={() =>
                       setProfile({
                         ...p,
+                        // Toggle one store while preserving the other choices.
                         stores: p.stores.includes(s)
                           ? p.stores.filter((x) => x !== s)
                           : [...p.stores, s],
@@ -242,6 +262,7 @@ export function ProfileFields({
       {section === 2 && (
         <>
           <KitchenPicker
+            // Kitchen equipment feeds recipe eligibility checks.
             value={p.kitchenTools}
             onChange={(kitchenTools) => setProfile({ ...p, kitchenTools })}
           />

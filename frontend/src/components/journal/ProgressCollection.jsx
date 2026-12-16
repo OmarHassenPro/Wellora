@@ -6,6 +6,7 @@ import { niceDate } from "../../lib/core";
 import { Dialog, Icon } from "../shared/UI";
 import "./progress-collection.css";
 
+// Index badge definitions once for lookups across the collection.
 const byId = new Map(achievements.map((entry) => [entry.id, entry]));
 const categories = [
   "All categories",
@@ -13,6 +14,7 @@ const categories = [
 ];
 
 function BadgeArt({ badge, earned = true }) {
+  // Badge artwork uses different cheek positions.
   const cheeks = badgeCheeks[badge.id];
   return (
     <span
@@ -28,6 +30,7 @@ function BadgeArt({ badge, earned = true }) {
       {cheeks &&
         [0, 2].map((offset, index) => (
           <span
+            // Use a separate key for each cheek overlay.
             key={offset}
             className="badge-cheek"
             style={{
@@ -43,7 +46,9 @@ function BadgeArt({ badge, earned = true }) {
   );
 }
 
+// The tree stage represents accumulated achievements across categories.
 function TreeArt({ stage }) {
+  // Early growth stages deliberately share a leaf count.
   const leaves = [0, 0, 2, 3, 4, 5, 6, 7, 8, 9][stage];
   return (
     <div
@@ -85,6 +90,7 @@ function TreeArt({ stage }) {
   );
 }
 
+// Share one celebration view across growth and badge events.
 export function ProgressCelebration({
   achievement,
   stage,
@@ -98,16 +104,22 @@ export function ProgressCelebration({
   // Let a checkout or save dialog finish before taking keyboard focus.
   useEffect(() => {
     const openWhenClear = () => {
+      // Wait for other dialogs to clear before showing an award.
       if (document.querySelector('[role="dialog"]')) return;
+      // Stop observing before mounting the award dialog itself.
       observer.disconnect();
       setReady(true);
     };
+    // Watch for the existing dialog to close before showing a celebration.
     const observer = new MutationObserver(openWhenClear);
     observer.observe(document.body, { childList: true, subtree: true });
+    // Check immediately in case the page is already clear.
     openWhenClear();
+    // A page change must not leave a listener observing the entire document.
     return () => observer.disconnect();
   }, []);
 
+  // The same dialog also announces tree growth without a badge.
   const title = badge ? "Badge unlocked" : "Your Wellora Tree grew";
   return (
     <Dialog
@@ -151,6 +163,7 @@ export function ProgressCelebration({
       <button
         type="button"
         className="btn-primary unlock-continue"
+        // Advance to the next pending celebration.
         onClick={onNext}
       >
         {remaining > 1 ? "Next unlock" : "Done"}{" "}
@@ -166,9 +179,12 @@ export default function ProgressCollection({ progression }) {
   const [stagePreview, setStagePreview] = useState(null);
   const [browse, setBrowse] = useState(false);
   const [category, setCategory] = useState(categories[0]);
+  // Combine lock status with the category selection.
   const [status, setStatus] = useState("all");
+  // Replaying an animation must not grant another award.
   const [replayBadge, setReplayBadge] = useState(null);
   const [selected, setSelected] = useState(null);
+  // Keep the proposed display selection separate until the save succeeds.
   const [displayDraft, setDisplayDraft] = useState(null);
   const [savingDisplay, setSavingDisplay] = useState(false);
   const [displayError, setDisplayError] = useState("");
@@ -179,28 +195,37 @@ export default function ProgressCollection({ progression }) {
     awards = [],
     metrics = {},
   } = progression ?? {};
+  // Index award dates so tiles can distinguish locked and earned states.
   const dates = new Map(awards.map(({ id, date }) => [id, date]));
+  // Reverse first so later awards win same-day ties.
   const earned = [...awards]
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date))
     .map(({ id }) => byId.get(id))
     .filter(Boolean);
+  // Ignore pins for missing or unearned badges.
   const pinned = (user.displayedBadges ?? []).filter(
     (id) => dates.has(id) && byId.has(id),
   );
+  // Without pins, show the three most recent earned badges.
   const displayed = pinned.length
     ? pinned.map((id) => byId.get(id))
     : earned.slice(0, 3);
+  // Filter the collection independently of pinned badges.
   const visible = achievements.filter(
     (badge) =>
       (category === categories[0] || badge.category === category) &&
+      // Match the earned filter against the award date index.
       (status === "all" || dates.has(badge.id) === (status === "earned")),
   );
+  // Measure progress from the start of this tree stage.
   const firstPoint = treeStages[stage][1];
   const percent =
+    // The final tree stage has no next threshold.
     next == null
       ? 100
       : Math.round((100 * (points - firstPoint)) / (next - firstPoint));
+  // Use the same tile for earned and locked achievements.
   const badgeTile = (badge) => (
     <button
       type="button"
@@ -218,11 +243,14 @@ export default function ProgressCollection({ progression }) {
     </button>
   );
 
+  // Persist the display choices without changing which badges were earned.
   async function saveDisplay(badges) {
+    // Prevent simultaneous changes to the public selection.
     setSavingDisplay(true);
     setDisplayError("");
     try {
       await mutate("/records/displayed-badges", { badges });
+      // Keep draft pins available if the save fails.
       setDisplayDraft(null);
       notify(
         badges ? "Badge display saved." : "Showing your latest earned badges.",
@@ -253,6 +281,7 @@ export default function ProgressCollection({ progression }) {
             your pantry, move in your own way or record a check-in.
           </p>
           <progress
+            // Describe the progress value independently of the tree artwork.
             aria-label="Growth toward the next tree stage"
             value={percent}
             max="100"
@@ -302,6 +331,7 @@ export default function ProgressCollection({ progression }) {
                 type="button"
                 className="btn-soft"
                 disabled={stagePreview === 0}
+                // Browse an earlier stage without changing earned points.
                 onClick={() => setStagePreview(stagePreview - 1)}
               >
                 Previous stage
@@ -309,6 +339,7 @@ export default function ProgressCollection({ progression }) {
               <button
                 type="button"
                 className="btn-soft"
+                // Stop previews at the last defined stage.
                 disabled={stagePreview === treeStages.length - 1}
                 onClick={() => setStagePreview(stagePreview + 1)}
               >
@@ -342,6 +373,7 @@ export default function ProgressCollection({ progression }) {
             <button
               className="btn-soft"
               type="button"
+              // Open the full collection without replacing display preferences.
               onClick={() => setBrowse(true)}
             >
               Browse badges <Icon name="arrow" size={16} />
@@ -386,6 +418,7 @@ export default function ProgressCollection({ progression }) {
                       savingDisplay || (!checked && displayDraft.length >= 3)
                     }
                     onChange={() =>
+                      // Edit the selection locally before saving it.
                       setDisplayDraft(
                         checked
                           ? displayDraft.filter((id) => id !== badge.id)
@@ -409,6 +442,7 @@ export default function ProgressCollection({ progression }) {
               type="button"
               className="btn-soft"
               disabled={savingDisplay}
+              // A null selection restores automatic recent awards.
               onClick={() => saveDisplay(null)}
             >
               Show latest earned
@@ -447,6 +481,7 @@ export default function ProgressCollection({ progression }) {
             <label>
               Status{" "}
               <select
+                // Filter ownership separately from achievement category.
                 value={status}
                 onChange={(event) => setStatus(event.target.value)}
               >
@@ -485,7 +520,9 @@ export default function ProgressCollection({ progression }) {
                 <button
                   className="btn-soft"
                   onClick={() => {
+                    // Replay the selected award without writing a new achievement.
                     setReplayBadge(selected.id);
+                    // Close the details panel before replaying the animation.
                     setSelected(null);
                   }}
                 >

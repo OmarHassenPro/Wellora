@@ -1,6 +1,8 @@
 import { money } from "./core";
 import { priceBasis, priceSourceLabel } from "./shoppingPrices";
+// Use the same browser download path for both formats.
 export function downloadBlob(blob, name) {
+  // Give the browser a temporary URL for the generated file.
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
@@ -15,28 +17,35 @@ export async function exportShopping(list, type, historical = false) {
     historical ? "Saved estimate" : "Estimates in TND",
     list.estimatedOn ? `Calculated ${list.estimatedOn}` : "",
   ]
+    // Drop absent caption parts without leaving extra separators.
     .filter(Boolean)
     .join(" | ");
   // Both formats share the same conversion from millimes to TND.
   const rows = list.items.map((item) => {
     const byWeight = item.priceDetails?.sale === "by-weight";
+    // Prefer actual quantities once a purchase is recorded.
     const quantity = item.purchased
       ? (item.actualCount ?? item.count ?? 0)
       : (item.purchaseQuantity ?? item.count ?? 0);
+    // Distinguish a weight-based rate from a full package price.
     const basis = byWeight
       ? `Rate per ${priceBasis(item.priceDetails.quantity, item.unit)}`
       : item.packageSize
         ? priceBasis(item.packageSize, item.unit)
         : "";
+    // Keep row positions aligned with the spreadsheet headers.
     return [
       item.name || item.foodId,
       item.store || (item.custom ? "Manual entry" : ""),
+      // Weighted purchases use grams while packaged items use counts.
       byWeight ? `${quantity} g` : item.purchased ? quantity : item.count || 0,
       basis,
+      // Leave unknown prices blank so zero still means free.
       item.unitPrice == null ? null : item.unitPrice / 1000,
       item.subtotal == null ? null : item.subtotal / 1000,
       item.purchased ? "Yes" : "No",
       item.actualCost == null ? "" : item.actualCost / 1000,
+      // Explain a missing price in place of its source label.
       item.reason || priceSourceLabel(item.priceDetails),
     ];
   });
@@ -57,8 +66,10 @@ export async function exportShopping(list, type, historical = false) {
   ];
   // Load each export library only when its format is requested.
   if (type === "excel") {
+    // Load the spreadsheet library only for a workbook export.
     const ExcelJS = (await import("exceljs")).default;
     const book = new ExcelJS.Workbook();
+    // Build the workbook locally from the existing basket.
     const sheet = book.addWorksheet("Shopping");
     sheet.addRow(["Wellora shopping list"]);
     sheet.addRow([caption]);
@@ -78,6 +89,7 @@ export async function exportShopping(list, type, historical = false) {
       "",
       "",
       "",
+      // Keep a partial estimate out of the full checkout cell.
       list.totals.total === null ? "Incomplete" : list.totals.total / 1000,
     ]);
     sheet.addRow([
@@ -98,6 +110,7 @@ export async function exportShopping(list, type, historical = false) {
     sheet.getRow(3).alignment = { wrapText: true, vertical: "middle" };
     sheet.getRow(3).height = 32;
     [5, 6, 8].forEach((n) => (sheet.getColumn(n).numFmt = "0.000"));
+    // Finish serializing before offering the download.
     const bytes = await book.xlsx.writeBuffer();
     downloadBlob(
       new Blob([bytes], {
@@ -114,14 +127,17 @@ export async function exportShopping(list, type, historical = false) {
     doc.text(caption, 14, 29);
     let y = 42;
     rows.forEach((r) => {
+      // Start another page before the next row reaches the footer.
       if (y > 265) {
         doc.addPage();
         y = 20;
       }
       doc.setFont("helvetica", "bold");
+      // Wrap long product names to the printable width.
       const lines = doc.splitTextToSize(String(r[0]), 180);
       doc.text(lines, 14, y);
       doc.setFont("helvetica", "normal");
+      // Build printable details separately from the spreadsheet's typed cells.
       const details = [
         r[1],
         r[3] &&
@@ -134,10 +150,13 @@ export async function exportShopping(list, type, historical = false) {
       ]
         .filter(Boolean)
         .join(" | ");
+      // Measure detail wrapping separately from the product name.
       const detailLines = doc.splitTextToSize(details, 180);
       doc.text(detailLines, 14, y + lines.length * 5);
+      // Advance by the wrapped height of both text blocks.
       y += (lines.length + detailLines.length) * 5 + 5;
     });
+    // Leave room for totals at the bottom of the PDF.
     if (y > 260) {
       doc.addPage();
       y = 20;

@@ -5,7 +5,9 @@ export const uid = () =>
 export const round = (n, digits = 0) =>
   Math.round((Number(n) || 0) * 10 ** digits) / 10 ** digits;
 export function today() {
+  // Use the same calendar boundary for members in different browser zones.
   return new Intl.DateTimeFormat("en-CA", {
+    // Keep calendar keys aligned with Tunisian shopping days across browser time zones.
     timeZone: "Africa/Tunis",
     year: "numeric",
     month: "2-digit",
@@ -15,9 +17,12 @@ export function today() {
 export const addDays = (date, n) => {
   const d = new Date(`${date}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);
+  // Discard the time portion after calendar arithmetic.
   return d.toISOString().slice(0, 10);
 };
+// Use a common week key to group plans, shopping lists and activity days.
 export function weekStart(date = today()) {
+  // Use UTC noon to avoid date rollover during calendar calculations.
   const d = new Date(`${date}T12:00:00Z`);
   return addDays(date, -((d.getUTCDay() + 6) % 7));
 }
@@ -27,7 +32,9 @@ export const niceDate = (date, options = {}) =>
     month: "short",
     ...options,
   });
+// Count completed birthdays instead of dividing elapsed days by 365.
 export function ageOn(birthDate, date = today()) {
+  // A missing birth date must not produce an invalid age.
   if (!birthDate) return 0;
   const b = new Date(`${birthDate}T12:00:00Z`),
     d = new Date(`${date}T12:00:00Z`);
@@ -47,11 +54,13 @@ export function ageOn(birthDate, date = today()) {
 }
 export function adultBirthDateLimit(date = today()) {
   const limit = new Date(`${date}T12:00:00Z`);
+  // Remember the month before shifting the date.
   const month = limit.getUTCMonth();
   limit.setUTCFullYear(limit.getUTCFullYear() - 18);
   if (limit.getUTCMonth() !== month) limit.setUTCDate(0);
   return limit.toISOString().slice(0, 10);
 }
+// Amounts arrive in millimes, including budgets and package prices.
 export function money(millimes = 0) {
   return `${(millimes / 1000).toLocaleString("en-GB", { minimumFractionDigits: 3, maximumFractionDigits: 3 })} TND`;
 }
@@ -63,16 +72,21 @@ export const emptyNutrition = () => ({
   carbs: 0,
   fat: 0,
 });
+// Combine nutrition fields across records that already represent consumed portions.
 export function sumNutrition(rows) {
+  // Accumulate each nutrient independently across the selected rows.
   return rows.reduce((out, row) => {
     nutrients.forEach((k) => (out[k] += Number(row[k]) || 0));
     return out;
   }, emptyNutrition());
 }
 export function scaleNutrition(n, factor) {
+  // Round each nutrient after scaling the original value.
   return Object.fromEntries(nutrients.map((k) => [k, round(n[k] * factor, 1)]));
 }
+// A recipe's serving count determines how much of each ingredient contributes.
 export function recipeNutrition(recipe, foods, servings = 1) {
+  // Scale existing nutrition directly when the recipe supplies it.
   if (recipe.nutrition) return scaleNutrition(recipe.nutrition, servings);
   const total = emptyNutrition();
   for (const ingredient of recipe.ingredients) {
@@ -84,6 +98,7 @@ export function recipeNutrition(recipe, foods, servings = 1) {
 }
 export function recipeAllergens(recipe, foods) {
   if (recipe.knownAllergens) return recipe.knownAllergens;
+  // Derive a unique allergen list when recipe metadata is missing.
   return [
     ...new Set(
       recipe.ingredients.flatMap(
@@ -94,15 +109,19 @@ export function recipeAllergens(recipe, foods) {
 }
 export function isSafeRecipe(recipe, foods, allergies = []) {
   if (recipe.allergenUncertainty && allergies.length) return false;
+  // A single matching allergen rules out the recipe.
   return !recipeAllergens(recipe, foods).some((a) =>
     allergies.map((v) => v.toLowerCase()).includes(a.toLowerCase()),
   );
 }
 export function periodKey(date, frequency) {
+  // Monthly records share a year-month key.
   return frequency === "monthly" ? date.slice(0, 7) : weekStart(date);
 }
 export function currentStreak(logs, at = today()) {
+  // Several meals on one date count as a single day of the streak.
   const days = new Set(logs.map((l) => l.date));
+  // Allow a streak through yesterday when today has no logged meals yet.
   let date = days.has(at) ? at : addDays(at, -1),
     count = 0;
   while (days.has(date)) {
@@ -113,6 +132,7 @@ export function currentStreak(logs, at = today()) {
 }
 export function validateProfile(p) {
   const errors = {};
+  // Reject whitespace-only names even when the field is present.
   if (!p.firstName?.trim()) errors.firstName = "Enter your first name.";
   if (!p.lastName?.trim()) errors.lastName = "Enter your last name.";
   if (
@@ -127,6 +147,7 @@ export function validateProfile(p) {
     errors.height = "Enter a height from 100 to 250 cm.";
   if (!(p.weight >= 35 && p.weight <= 350))
     errors.weight = "Enter a weight from 35 to 350 kg.";
+  // Check the goal weight independently of the current measurement.
   if (!(p.targetWeight >= 35 && p.targetWeight <= 350))
     errors.targetWeight = "Enter a target from 35 to 350 kg.";
   if (!p.targetDate || p.targetDate < today())
@@ -142,6 +163,7 @@ export function validateProfile(p) {
       "A weight-gain target must be above your current weight.";
   if (!(p.budget >= 10 && p.budget <= 5000))
     errors.budget = "Enter a weekly budget from 10 to 5,000 TND.";
+  // Require a store before estimating a basket.
   if (!p.stores?.length) errors.stores = "Select at least one store.";
   if (
     !Number.isInteger(Number(p.stepGoal)) ||
@@ -159,6 +181,7 @@ export function validateProfile(p) {
   return errors;
 }
 export const minimumDailyCalories = 1200;
+// Validate manual edits independently of the automatic target calculation.
 export function validateTargets(t) {
   return (
     t.calories >= minimumDailyCalories &&
@@ -182,9 +205,11 @@ export function estimateMaintenanceCalories(p) {
     moderate: 1.55,
     active: 1.725,
   };
+  // Scale resting energy by the selected activity factor.
   return rmr * (factors[p.activity] || 1.375);
 }
 
+// Compare edited targets against the profile's estimated needs.
 export function calorieTargetFeedback(profile, calories) {
   if (!Number.isFinite(calories)) return null;
   if (calories < minimumDailyCalories) {
@@ -204,6 +229,7 @@ export function calorieTargetFeedback(profile, calories) {
     Number.isFinite(maintenance) &&
     calories >= maintenance
   ) {
+    // Flag a mismatch between the requested deficit and estimated maintenance.
     return {
       kind: "goal",
       title: "This calorie target is unlikely to support weight loss.",
@@ -215,6 +241,7 @@ export function calorieTargetFeedback(profile, calories) {
 
 // Calories are a starting estimate, never a promise about weight on a target date.
 export function estimateTargets(p) {
+  // Apply the goal adjustment relative to maintenance calories.
   const delta =
     { loss: -300, maintenance: 0, gain: 200, bulk: 250 }[p.goal] || 0;
   const calories =
@@ -226,6 +253,7 @@ export function estimateTargets(p) {
     ) * 10;
   return {
     calories,
+    // Convert the protein calorie share into grams.
     protein: round((calories * 0.25) / 4),
     carbs: round((calories * 0.45) / 4),
     fat: round((calories * 0.3) / 9),
@@ -250,6 +278,7 @@ export const activityTypes = [
   { id: "other", name: "Other activity", emoji: "👣" },
 ];
 export function activityCalories(type, weight, minutes) {
+  // Use the intensity attached to the activity type.
   const met = activityTypes.find((a) => a.id === type)?.met;
   if (
     !met ||
@@ -259,11 +288,14 @@ export function activityCalories(type, weight, minutes) {
     minutes <= 0
   )
     return 0;
+  // Subtract resting expenditure and convert minutes to hours.
   return round(((met - 1) * weight * minutes) / 60);
 }
+// A historical activity may need a different weight from today's check-in.
 export function activityWeight(user, date, entryWeight) {
   if (Number(entryWeight) > 0) return Number(entryWeight);
   if (date >= today()) return Number(user.profile?.weight) || null;
+  // Find a check-in relevant to the activity date.
   const latest = (user.progress || [])
     .filter((p) => p.date <= date && Number(p.weight) > 0)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
@@ -273,7 +305,9 @@ export function activityWeight(user, date, entryWeight) {
     ) || null
   );
 }
+// A supplied stride can refine the distance inferred from the step count.
 export function stepDistance(steps, height, stride) {
+  // Prefer an explicit stride over the height estimate.
   return round((steps * (stride || (height / 100) * 0.413)) / 1000, 2);
 }
 export function buildShopping(
@@ -285,6 +319,7 @@ export function buildShopping(
   policy,
   referenceDate = today(),
 ) {
+  // Accumulate demand before rounding anything to whole packs.
   const required = {};
   plan.forEach((entry) => {
     const r = entry.snapshot || recipes.find((x) => x.id === entry.recipeId);
@@ -297,10 +332,12 @@ export function buildShopping(
   const buildFor = (allowed) =>
     Object.entries(required).map(([foodId, amount]) => {
       const stock = pantry
+        // Ignore stock that expires before the reference date.
         .filter(
           (p) =>
             p.foodId === foodId && (!p.expiry || p.expiry >= referenceDate),
         )
+        // Sum stock across separate batches of the same food.
         .reduce((n, p) => n + Number(p.quantity), 0);
       const needed = Math.max(0, amount - stock);
       const candidates = products
@@ -333,6 +370,7 @@ export function buildShopping(
           a.count * a.unitPrice - b.count * b.unitPrice ||
           a.unitPrice - b.unitPrice,
       );
+      // Keep unpriced ingredients visible instead of dropping them.
       if (!candidates.length)
         return {
           id: foodId,
@@ -346,6 +384,7 @@ export function buildShopping(
           subtotal: 0,
         };
       const { product, store, unitPrice, count } = candidates[0];
+      // Return the winning offer with the original food identity.
       return {
         id: foodId,
         foodId,
@@ -365,8 +404,10 @@ export function buildShopping(
       };
     });
   if (!stores.length) return [];
+  // Allow mixed-store baskets to compare all eligible products together.
   if (policy !== "single") return buildFor(stores);
   const options = stores.map((s) => buildFor([s]));
+  // Prefer fewer missing items before comparing total cost.
   options.sort(
     (a, b) =>
       a.filter((x) => x.missing).length - b.filter((x) => x.missing).length ||
@@ -375,14 +416,18 @@ export function buildShopping(
   );
   return options[0];
 }
+// Track purchased amounts separately from items still to buy.
 export function shoppingTotals(items) {
   return {
+    // Estimate from quoted quantities even before receipts exist.
     estimated: items.reduce(
       (n, i) => n + (i.count || 0) * (i.unitPrice || 0),
       0,
     ),
     actual: items
+      // Only receipts contribute to actual spending.
       .filter((i) => i.purchased)
+      // Fall back to the quoted cost only when the receipt lacks an amount.
       .reduce((n, i) => n + (i.actualCost ?? i.count * i.unitPrice), 0),
     purchased: items.filter((i) => i.purchased).length,
     missing: items.filter((i) => i.missing).length,
@@ -392,6 +437,7 @@ export function profileSnapshot(p) {
   return {
     goal: p.goal,
     weight: p.weight,
+    // Store the goal separately from the measured weight.
     targetWeight: p.targetWeight,
     targetDate: p.targetDate,
   };
@@ -409,6 +455,7 @@ export function deductPantry(pantry, recipe, servings, date = today()) {
   [...pantry]
     .sort((a, b) => (a.expiry || "9999").localeCompare(b.expiry || "9999"))
     .forEach((p) => {
+      // Stock remains eligible through its stated expiry date.
       if (p.expiry && p.expiry < date) return;
       const quantity = Math.min(p.quantity, remaining[p.foodId] || 0);
       used.set(p.id, quantity);

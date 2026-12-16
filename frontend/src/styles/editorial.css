@@ -35,6 +35,7 @@
   align-items: center;
   gap: 8px;
   vertical-align: middle;
+  /* Keep the logo intact when navigation gets crowded. */
   flex: none;
   color: var(--text);
 }
@@ -46,6 +47,7 @@
 .brand-wordmark {
   display: inline-block;
   width: 87px;
+  /* Reserve the original wordmark proportions during loading. */
   aspect-ratio: 356 / 75;
   background: currentColor;
   mask: url("/brand/wordmark.png") center / contain no-repeat;
@@ -61,7 +63,9 @@
   width: 120px;
 }
 .appearance-control {
+  /* Anchor the appearance menu to its trigger. */
   position: relative;
+  /* Preserve the theme button's hit area. */
   flex: none;
 }
 .appearance-trigger {
@@ -87,7 +91,9 @@
   display: flex;
 }
 .appearance-menu {
+  /* Open theme options without shifting navigation. */
   position: absolute;
+  /* Keep theme choices above other header controls. */
   z-index: 120;
   right: 0;
   top: calc(100% + 8px);
@@ -124,6 +130,7 @@
   border-bottom: 1px solid var(--line);
   background: var(--background);
   position: relative;
+  /* Place visitor menus above the hero artwork. */
   z-index: 5;
 }
 .visitor-nav-inner,
@@ -135,6 +142,7 @@
 .visitor-nav-inner {
   min-height: 80px;
   display: grid;
+  /* Give remaining header space to branding. */
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 24px;
@@ -174,12 +182,15 @@
 }
 .landing-hero {
   display: grid;
+  /* Give the featured recipe slightly more width than the copy. */
   grid-template-columns: 0.92fr 1.08fr;
   align-items: center;
   gap: clamp(28px, 5vw, 80px);
   padding-block: clamp(38px, 4.2vw, 68px);
 }
 .hero-copy {
+  /* Size the headline against its column rather than the viewport. */
+  container-type: inline-size;
   padding-block: 6px;
 }
 .editorial-kicker {
@@ -198,7 +209,7 @@
   background: currentColor;
 }
 .hero-copy h1 {
-  font: 400 clamp(80px, 7.85vw, 118px)/0.93 var(--display);
+  font: 400 min(14.8cqi, 94px)/1.04 var(--display);
   color: var(--text);
   letter-spacing: -0.035em;
   margin: 20px 0 22px;
@@ -217,6 +228,7 @@
 }
 .hero-actions {
   display: flex;
+  /* Let account actions wrap when text grows. */
   flex-wrap: wrap;
   align-items: center;
   gap: 11px;
@@ -261,10 +273,14 @@
   color: var(--green);
 }
 .recipe-feature {
+  /* Position the image and captions within one link. */
   position: relative;
+  /* Keep photo overlays inside the feature card. */
   isolation: isolate;
   width: 100%;
+  /* Avoid layout shifts while the hero photo loads. */
   aspect-ratio: 1.34;
+  /* Clip the photo at the rounded corners. */
   overflow: hidden;
   padding: 0;
   display: block;
@@ -274,10 +290,12 @@
   background: #534135;
 }
 .recipe-feature > img {
+  /* Separate photo size from caption height. */
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  /* Crop the photo instead of distorting it. */
   object-fit: cover;
   transition: transform 0.55s ease;
 }
@@ -288,6 +306,7 @@
   content: "";
   z-index: 0;
   position: absolute;
+  /* Darken only the caption area for contrast. */
   inset: 45% 0 0;
   background: linear-gradient(transparent, rgb(23 16 10 / 0.77));
 }
@@ -296,6 +315,7 @@
   align-items: center;
   gap: 7px;
   position: absolute;
+  /* Keep the badge legible above the gradient. */
   z-index: 1;
   left: 21px;
   top: 21px;
@@ -310,6 +330,7 @@
 }
 .feature-caption {
   position: absolute;
+  /* Anchor the caption near the lower edge. */
   inset: auto 25px 23px;
   z-index: 1;
   display: flex;
@@ -344,6 +365,7 @@
   color: #fff;
   border: 1px solid #ffffff9c;
   background: #171b172b;
+  /* Preserve the open control beside long recipe titles. */
   flex: none;
 }
 .recipe-feature:enabled:hover .feature-open {
@@ -353,6 +375,7 @@
 .toolkit {
   border-top: 1px solid var(--line);
   padding-block: 29px 50px;
+  /* Leave breathing room above the toolkit after scrolling. */
   scroll-margin: 24px;
 }
 .toolkit-heading {
@@ -384,11 +407,13 @@
 }
 .toolkit-grid {
   display: grid;
+  /* Divide the row evenly across all four tools. */
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
 }
 .tool-item {
   position: relative;
+  /* Let individual cards shrink despite long copy. */
   min-width: 0;
 }
 .tool-card {
@@ -417,6 +442,7 @@
   gap: clamp(12px, 4vw, 20px);
 }
 .toolkit-preview .tool-icon {
+  /* Keep icon dimensions independent of the text. */
   flex: 0 0 auto;
   width: 46px;
   height: 46px;
@@ -468,6 +494,7 @@
   background: #2b2831;
 }
 .tool-indicator {
+  /* Position the indicator without changing text alignment. */
   position: absolute;
   right: 16px;
   top: 17px;
@@ -521,6 +548,7 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 22%, transparent);
 }
 .account-password {
+  /* Anchor the reveal button to the password field. */
   position: relative;
 }
 .account-password input {
@@ -595,6 +623,7 @@
   color: #ebeee7;
 }
 .botanical-intro {
+  /* Cover the viewport even on a scrolled page. */
   position: fixed;
   inset: 0;
   margin: 0;
@@ -603,6 +632,7 @@
   width: 100%;
   max-width: none;
   height: 100%;
+  /* Remove the browser dialog height cap for the intro. */
   max-height: none;
   color: var(--text);
   background: var(--background);
@@ -630,8 +660,10 @@
   font-size: 12px;
 }
 .botanical-stage {
+  /* Align the intro elements to one shared stage. */
   position: relative;
   width: min(360px, 88vw);
+  /* Match the stage to the illustration coordinates. */
   aspect-ratio: 360 / 246;
 }
 .botanical-tree {
@@ -645,6 +677,7 @@
   animation: stemDraw 0.85s 0.4s ease-out forwards;
 }
 .botanical-leaves {
+  /* Open leaves from the lower stem. */
   transform-origin: 50% 85%;
   opacity: 0;
   animation: leafOpen 0.65s 0.85s both;
@@ -662,6 +695,7 @@
   height: auto;
 }
 .botanical-tag {
+  /* Float labels independently of the central artwork. */
   position: absolute;
   display: inline-flex;
   align-items: center;
@@ -677,6 +711,7 @@
 .botanical-meal {
   left: 0;
   top: 39%;
+  /* Start the labels after the initial growth animation. */
   animation-delay: 0.98s;
 }
 .botanical-fitness {
@@ -687,6 +722,7 @@
 .botanical-market {
   right: 0;
   top: 57%;
+  /* Finish the stagger with the shopping label. */
   animation-delay: 1.18s;
 }
 .intro-wordmark {
@@ -749,6 +785,7 @@
 }
 @media (max-width: 1030px) {
   .toolkit-grid {
+    /* Change to two tools per row at intermediate widths. */
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .site-header .nav-inner {
@@ -772,10 +809,8 @@
     grid-template-columns: 1fr 1fr;
     gap: 24px;
   }
-  .hero-copy h1 {
-    font-size: clamp(66px, 9vw, 80px);
-  }
   .recipe-feature {
+    /* Use a taller crop beside the narrower text column. */
     aspect-ratio: 0.91;
   }
   .hero-actions {
@@ -816,6 +851,7 @@
     display: none;
   }
   .landing-hero {
+    /* Stack the feature below the headline on phones. */
     grid-template-columns: 1fr;
     padding-block: 32px 27px;
     gap: 24px;
@@ -824,7 +860,6 @@
     padding: 0;
   }
   .hero-copy h1 {
-    font-size: clamp(72px, 16vw, 95px);
     margin-block: 14px;
   }
   .hero-copy > p {
@@ -840,6 +875,7 @@
     margin-top: 16px;
   }
   .recipe-feature {
+    /* Restore a wider crop once the card spans the screen. */
     aspect-ratio: 1.42;
     border-radius: 14px;
   }
@@ -895,6 +931,7 @@
     height: 38px;
   }
   .site-header .mobile-nav {
+    /* Split mobile destinations into two equal columns. */
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .site-header .mobile-nav a {

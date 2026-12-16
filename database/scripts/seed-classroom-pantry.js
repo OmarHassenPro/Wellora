@@ -59,6 +59,7 @@ try {
     throw new Error(
       `Missing priced pantry bases: ${missing.map(([id]) => id).join(", ")}.`,
     );
+  // Repeated runs leave existing pantry quantities alone.
   const existing = new Set(journal.pantry.map(({ foodId }) => foodId));
   const date = today();
   const additions = stock
@@ -81,6 +82,7 @@ try {
       {
         $push: { pantry: { $each: additions } },
         $inc: { revision: 1 },
+        // New stock can reduce the next shopping estimate.
         ...(journal.shopping
           ? { $set: { "shopping.needsRefresh": true } }
           : {}),

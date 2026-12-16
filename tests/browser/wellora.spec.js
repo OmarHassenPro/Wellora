@@ -76,7 +76,7 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
   await page.reload();
   await page.getByRole("button", { name: "Skip intro" }).click();
   await expect(
-    page.getByRole("heading", { name: "Eat well. Move well." }),
+    page.getByRole("heading", { name: "A better everyday. One meal at a time." }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: /explore.*demo/i }),
@@ -84,7 +84,7 @@ test("the reveal lasts about three seconds, replays, skips and respects reduced 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Eat well. Move well." }),
+    page.getByRole("heading", { name: "A better everyday. One meal at a time." }),
   ).toBeVisible();
   await expect(page.locator(".brand-reveal")).toHaveCount(0);
   const couscous = "Tunisian Roasted Pumpkin Chickpea Couscous";

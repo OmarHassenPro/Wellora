@@ -145,6 +145,7 @@ export const Journal = model("Journal", {
   goalHistory: [record],
   notifications: [notification],
   favorites: [String],
+  // Keep recipe notes in each member's journal.
   recipeNotes: [record],
   shoppingChecks: [record],
   savedMeals: [record],
@@ -153,10 +154,12 @@ export const Journal = model("Journal", {
   progression: { type: Schema.Types.Mixed, default: undefined },
 });
 
+// Each signed-in session has its own database record.
 export const Session = model("Session", {
   owner: { ...owner, index: true },
   digest: { type: String, unique: true, required: true },
   credentialVersion: { type: Number, required: true },
+  // Let MongoDB remove expired session records using a TTL index.
   expires: { type: Date, expires: 0, required: true },
   device: String,
   location: String,
@@ -232,8 +235,10 @@ const aiUsage = new Schema(
   },
   options,
 );
+// Allow one daily usage counter per account.
 aiUsage.index({ owner: 1, date: 1 }, { unique: true });
 export const AiUsage = mongoose.model("AiUsage", aiUsage);
+// Group the Coach history by account.
 export const CoachThread = model("CoachThread", {
   owner: { ...owner, unique: true },
   entries: [

@@ -25,21 +25,26 @@ import { billingCurrency, billingPrice, usernameChangeMillimes } from "../../fro
 import { signInDetails } from "../services/accounts/session-device.js";
 import { memberProgress } from "../services/progression.js";
 
+// Convert the callback-based derivation into an operation login can await.
 const scrypt = promisify(derive);
 const cookie = "wellora_session";
 const cookieOptions = () => ({
   httpOnly: true,
   sameSite: "lax",
+  // Restrict session cookies to HTTPS in production.
   secure: config.production,
   path: "/",
 });
+// Clearing a cookie must use the same scope as setting it.
 export const clearSessionCookie = (res) =>
   res.clearCookie(cookie, cookieOptions());
 const day = 86_400_000;
 const newToken = () => randomBytes(32).toString("base64url");
+// Use the token digest as the lookup key for a session.
 const digest = (token) =>
   createHmac("sha256", config.secret).update(token).digest("hex");
 const sessionGrantLifetime = 5 * 60_000;
+// Older accounts may lack the initial password version.
 const passwordVersionFilter = (version) => version || { $in: [0, null] };
 // Bind password confirmation to this session and action. Changing the password
 // invalidates older grants because verification uses the current password version.
@@ -59,11 +64,14 @@ function sessionGrantSignature(req, scope, expiry, version) {
 }
 
 function issueSessionGrant(req, scope, version = req.user.passwordVersion) {
+  // Set an expiry before signing the password-confirmation grant.
   const expiry = String(Date.now() + sessionGrantLifetime);
   return `${scope}.${expiry}.${sessionGrantSignature(req, scope, expiry, version)}`;
 }
 
+// Check the temporary permission for the requested session action.
 function checkSessionGrant(req, grant, signOutAll) {
+  // Treat every part of the submitted grant as untrusted until its signature is checked.
   const [scope, expiry, signature] = grant.split(".");
   if (
     +expiry <= Date.now() ||
@@ -94,10 +102,12 @@ const password = z
   .max(128);
 const firstName = z.string().trim().min(1, "Enter your name.").max(80);
 
+// Calculate rename eligibility against one reference time.
 function usernameChangeTerms(user, plan, now = new Date()) {
   const nextFreeAt = user.usernameChangedAt
     ? new Date(+user.usernameChangedAt + 7 * day)
     : null;
+  // Everyone gets the first rename free. Pro renews that allowance.
   const isFree = !nextFreeAt || (plan.tier === "pro" && nextFreeAt <= now);
   return {
     priceMillimes: isFree ? 0 : usernameChangeMillimes,
@@ -107,21 +117,26 @@ function usernameChangeTerms(user, plan, now = new Date()) {
 }
 
 export async function hashPassword(value) {
+  // A fresh salt makes identical passwords hash differently.
   const salt = randomBytes(16).toString("hex");
   return `${salt}:${(await scrypt(value, salt, 64)).toString("hex")}`;
 }
 
 async function passwordMatches(value, hash) {
+  // Run scrypt even when no stored hash exists.
   const [salt, expected] = (
     hash || `${"0".repeat(32)}:${"0".repeat(128)}`
   ).split(":");
+  // Compare derived bytes without stopping at the first mismatch.
   const equal = timingSafeEqual(
     await scrypt(value, salt, 64),
     Buffer.from(expected, "hex"),
   );
+  // The dummy hash can never authorize a login.
   return Boolean(hash && equal);
 }
 
+// Allowlist response fields to keep password hashes private.
 export function publicAccount(user) {
   return {
     id: user._id.toString(),
@@ -132,16 +147,19 @@ export function publicAccount(user) {
     role: user.role,
     status: user.status,
     demo: user.demo,
+    // Older accounts may have no recorded acceptance version.
     termsAcceptedVersion: user.termsAcceptedVersion ?? null,
     termsAcceptedAt: user.termsAcceptedAt ?? null,
     createdAt: user.createdAt?.toISOString().slice(0, 10),
   };
 }
 
+// Combine account fields with journal data for the React context.
 export async function memberState(user) {
   let journal = await Journal.findOneAndUpdate(
     { owner: user._id },
     {
+      // Initialize new journals without overwriting returning members' data.
       $setOnInsert: {
         owner: user._id,
         createdAt: new Date(),
@@ -162,6 +180,7 @@ export async function memberState(user) {
           }) === profile.checkinDay
         : Number(date.slice(-2)) === profile.monthlyDay;
     const id = `check-in-${frequency}-${periodKey(date, frequency)}`;
+    // Suppress duplicate reminders and already completed periods.
     if (
       due &&
       !journal.notifications.some((row) => row.id === id) &&
@@ -194,6 +213,7 @@ export async function memberState(user) {
         ).lean()) || (await Journal.findById(journal._id).lean());
     }
   }
+  // Drop database bookkeeping before spreading journal fields into the response.
   const { _id, owner, __v, createdAt, updatedAt, progression: savedProgress, ...records } = journal;
   const plan = membership(user);
   return {
@@ -205,18 +225,22 @@ export async function memberState(user) {
     spreadsheetExports: canExportSpreadsheets(user),
     simulatedCheckout: simulationEnabled() && user.role === "user",
     firstName: records.profile?.firstName || user.firstName,
+    // Prefer the current profile surname over the original account value.
     lastName: records.profile?.lastName || user.lastName,
     onboarded: user.role === "admin" || records.onboarded,
   };
 }
 
+// Every protected request goes through this check, including page refreshes.
 export async function requireUser(req, _res, next) {
   const token = req.cookies[cookie];
+  // Reject malformed cookie values before token verification.
   if (typeof token !== "string" || !token || token.length > 2048)
     throw new HttpError(401, "Sign in to continue.");
   // Previously issued opaque cookies still require a matching, unexpired Atlas session.
   if (!/^[\w-]{43}$/.test(token)) {
     try {
+      // Check the signature, expiry, issuer and audience before trusting a JWT.
       jwt.verify(token, config.secret, {
         algorithms: ["HS256"], issuer: "wellora", audience: "wellora-web",
       });
@@ -226,6 +250,7 @@ export async function requireUser(req, _res, next) {
   }
   // A signed JWT can outlive a logout. Checking the session lets a member revoke one device immediately.
   const session = await Session.findOne({
+    // A database lookup can reject a revoked session before its token expires.
     digest: digest(token),
     expires: { $gt: new Date() },
   });
@@ -242,26 +267,35 @@ export async function requireUser(req, _res, next) {
   next();
 }
 
+// Check the role after authentication has attached the member.
+// A valid member session alone does not grant access to admin routes.
 export function requireAdmin(req, _res, next) {
   if (req.user.role !== "admin")
     throw new HttpError(403, "Administrator access is required.");
   next();
 }
 
+// Registration and login both issue sessions through this function.
 async function signIn(req, res, user, remember) {
+  // Give remembered sessions a longer server-side lifetime.
   const maxAge = remember ? 30 * day : day;
+  // JWT expiry uses seconds while the cookie lifetime uses milliseconds.
+  // Sign a token with the member ID and a unique token ID.
   const token = jwt.sign({}, config.secret, {
     algorithm: "HS256", issuer: "wellora", audience: "wellora-web",
     subject: user._id.toString(), jwtid: newToken(), expiresIn: maxAge / 1000,
   });
+  // Store the token digest so sessions can be revoked individually.
   const session = await Session.create({
     owner: user._id,
     digest: digest(token),
+    // Omit personal device details for the shared demo account.
     expires: new Date(Date.now() + maxAge),
     credentialVersion: user.credentialVersion,
     ...(user.demo ? {} : await signInDetails(req)),
   });
   if (
+    // Recheck the account after creating the session in case credentials changed during sign-in.
     !(await User.exists({
       _id: user._id,
       status: "active",
@@ -272,12 +306,15 @@ async function signIn(req, res, user, remember) {
     await Session.deleteOne({ _id: session._id });
     throw new HttpError(401, "Your account changed. Sign in again.");
   }
+  // Retire the prior session when this browser signs in again.
   const previous = req.cookies[cookie];
   if (previous) await Session.deleteOne({ digest: digest(previous) });
+  // Remember me adds a persistent cookie expiry.
   res.cookie(cookie, token, {
     ...cookieOptions(),
     ...(remember ? { maxAge } : {}),
   });
+  // Return the same member shape used by session restoration.
   return res.json({ user: await memberState(user) });
 }
 
@@ -305,7 +342,9 @@ const usernameLimit = rateLimit({
   message: { error: "Too many username checks. Try again in a minute." },
 });
 
+// Availability is a preview. Two visitors may still submit the same name.
 authRouter.post("/username-availability", usernameLimit, async (req, res) => {
+  // Apply the registration rules to availability lookups.
   const candidate = parse(username, req.body?.username);
   const available =
     !reservedUsernames.has(candidate) &&
@@ -313,6 +352,7 @@ authRouter.post("/username-availability", usernameLimit, async (req, res) => {
   res.set("Cache-Control", "no-store").json({ available });
 });
 
+// Throttle account creation before processing profile fields.
 authRouter.post("/register", authLimit, async (req, res) => {
   const input = parse(
     z.object({
@@ -321,6 +361,7 @@ authRouter.post("/register", authLimit, async (req, res) => {
       username,
       email,
       password,
+      // A boolean field alone would also allow an unchecked declaration.
       adult: z.literal(true, "Confirm that you are at least 18."),
       termsVersion: z.literal(
         termsVersion,
@@ -338,6 +379,7 @@ authRouter.post("/register", authLimit, async (req, res) => {
     firstName: input.firstName,
     lastName: input.lastName,
     username: input.username,
+    // Use the validated registration address for the account.
     email: input.email,
     passwordHash: await hashPassword(input.password),
     adultConfirmedAt: new Date(),
@@ -352,6 +394,7 @@ authRouter.post("/register", authLimit, async (req, res) => {
 });
 
 authRouter.post("/login", authLimit, async (req, res) => {
+  // Normalize login identifiers before account lookup.
   const input = parse(
     z.object({
       identifier: z.string().trim().toLowerCase().min(1).max(254),
@@ -372,6 +415,7 @@ authRouter.post("/login", authLimit, async (req, res) => {
   return signIn(req, res, user, input.remember);
 });
 
+// Restore identity from the cookie rather than a client-supplied ID.
 authRouter.get("/session", requireUser, async (req, res) =>
   res.json({ user: await memberState(req.user) }),
 );
@@ -397,11 +441,13 @@ function requirePersonalSession(req, _res, next) {
 function activeSessions(user) {
   return {
     owner: user._id,
+    // Exclude sessions invalidated by signing out everywhere.
     credentialVersion: user.credentialVersion,
     expires: { $gt: new Date() },
   };
 }
 
+// Build the device list for the authenticated member.
 async function listSessions(req) {
   const sessions = await Session.find(activeSessions(req.user))
     .select("createdAt device location")
@@ -424,12 +470,14 @@ authRouter.post(
   requirePersonalSession,
   credentialLimit,
   async (req, res) => {
+    // Require the password again before disclosing the device list.
     const { password: value } = parse(
       z.object({ password: z.string().min(1).max(128) }),
       req.body,
     );
     const user = await User.findOne({
       _id: req.user._id,
+      // Reject a review started before a global sign-out.
       credentialVersion: req.user.credentialVersion,
       passwordVersion: passwordVersionFilter(req.user.passwordVersion),
       status: "active",
@@ -459,9 +507,11 @@ authRouter.post(
       req.body,
     );
     checkSessionGrant(req, grant, !sessionId);
+    // Scope device removal to the authenticated account.
     const user = req.user;
     if (sessionId) {
       await Session.deleteOne({ ...activeSessions(user), _id: sessionId });
+      // Clear the browser cookie when the member revokes this device.
       if (req.sessionId.equals(sessionId))
         return clearSessionCookie(res).sendStatus(204);
       return res.json({ sessions: await listSessions(req) });
@@ -471,6 +521,7 @@ authRouter.post(
       {
         _id: user._id,
         status: "active",
+        // Match the verified account version before revoking access.
         credentialVersion: user.credentialVersion,
         passwordVersion: passwordVersionFilter(user.passwordVersion),
       },
@@ -490,6 +541,7 @@ authRouter.post(
   },
 );
 
+// Recheck eligibility here because the plan may have changed since opening Profile.
 authRouter.post("/change-username", requireUser, credentialLimit, async (req, res) => {
   const input = parse(
     z.object({ username, confirmPurchase: z.boolean().optional() }),
@@ -498,6 +550,7 @@ authRouter.post("/change-username", requireUser, credentialLimit, async (req, re
   const user = req.user;
   if (user.demo)
     throw new HttpError(403, "The shared demo sign-in details are fixed.");
+  // Avoid consuming a rename for an unchanged username.
   if (input.username === user.username)
     throw new HttpError(400, "Enter a different username.");
   if (reservedUsernames.has(input.username))
@@ -506,6 +559,7 @@ authRouter.post("/change-username", requireUser, credentialLimit, async (req, re
   const now = new Date();
   const plan = membership(user, now);
   const { priceMillimes } = usernameChangeTerms(user, plan, now);
+  // Require explicit approval only when a rename has a cost.
   if (priceMillimes && (!input.confirmPurchase || !simulationEnabled() || user.role !== "user"))
     throw new HttpError(402, "This username change requires the " + billingPrice(priceMillimes) + " checkout.");
 
@@ -541,6 +595,7 @@ authRouter.post("/change-username", requireUser, credentialLimit, async (req, re
       throw new HttpError(409, "That username is already taken.");
     throw error;
   });
+  // A lost update requires the caller to refresh account state.
   if (!updated)
     throw new HttpError(409, "Your account changed. Check your plan and try again.");
   res.json({ user: await memberState(updated) });
@@ -568,10 +623,12 @@ authRouter.post(
     const user = await User.findOne(identity).select("+passwordHash");
     if (!user)
       throw new HttpError(401, "Sign in again to change your password.");
+    // Verify the existing password before replacing credentials.
     if (!(await passwordMatches(input.currentPassword, user.passwordHash)))
       throw new HttpError(400, "Your current password is incorrect.");
     if (input.currentPassword === input.newPassword)
       throw new HttpError(400, "Choose a new password you haven’t just used.");
+    // Match the old hash to prevent concurrent password overwrites.
     const updated = await User.updateOne(
       { ...identity, passwordHash: user.passwordHash },
       {
@@ -604,12 +661,14 @@ authRouter.post("/terms", requireUser, async (req, res) => {
   if (!user) throw new HttpError(401, "Sign in to continue.");
   res.json({ user: await memberState(user) });
 });
+// Remove the server session so the old cookie cannot be reused.
 authRouter.post("/logout", async (req, res) => {
   if (req.cookies[cookie])
     await Session.deleteOne({ digest: digest(req.cookies[cookie]) });
   res.clearCookie(cookie, cookieOptions()).sendStatus(204);
 });
 
+// Limit recovery attempts separately from routine sign-ins.
 authRouter.post("/forgot-password", recoveryLimit, async (req, res) => {
   const { email: address } = parse(z.object({ email }), req.body);
   const sendReset = resetMailer();
@@ -624,6 +683,7 @@ authRouter.post("/forgot-password", recoveryLimit, async (req, res) => {
     {
       email: address,
       status: "active",
+      // Shared sample accounts are excluded from personal recovery emails.
       demo: false,
       $or: [
         { resetExpiry: { $exists: false } },
@@ -638,6 +698,7 @@ authRouter.post("/forgot-password", recoveryLimit, async (req, res) => {
     },
   );
   if (user) {
+    // Build recovery links from the configured site address.
     const url = new URL(config.resetUrl);
     url.hash = new URLSearchParams({ token }).toString();
     void sendReset({
@@ -673,7 +734,9 @@ authRouter.post("/forgot-password", recoveryLimit, async (req, res) => {
   });
 });
 
+// The recovery token authorizes this change without an existing login cookie.
 authRouter.post("/reset-password", recoveryLimit, async (req, res) => {
+  // Validate the token format before looking up its digest.
   const input = parse(
     z.object({ token: z.string().regex(/^[\w-]{43}$/), password }),
     req.body,

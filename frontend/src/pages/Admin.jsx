@@ -28,6 +28,7 @@ const blankProduct = {
 };
 
 export default function Admin() {
+  // Keep moderation data separate from the member-facing catalogue.
   const { user, db, refreshCatalogue, notify } = useApp();
   const [tab, setTab] = useState("Overview");
   const [data, setData] = useState(null);
@@ -35,6 +36,7 @@ export default function Admin() {
   const [links, setLinks] = useState(null);
   const [filter, setFilter] = useState("");
   const [page, setPage] = useState(1);
+  // Incrementing this value asks the dashboard to reload after an administrative change.
   const [version, setVersion] = useState(0);
   const [dialog, setDialog] = useState(null);
   const [error, setError] = useState("");
@@ -42,6 +44,7 @@ export default function Admin() {
   const [busy, setBusy] = useState(false);
   const isAdmin = user.role === "admin";
 
+  // Check the active role before loading the statistics panel.
   useEffect(() => {
     if (!isAdmin) return;
     const controller = new AbortController();
@@ -53,10 +56,13 @@ export default function Admin() {
       });
     return () => controller.abort();
   }, [isAdmin, version]);
+  // Only the products tab needs paginated searches.
   useEffect(() => {
     if (!isAdmin || tab !== "Products") return;
     const controller = new AbortController();
+    // Hide the previous page while the next search loads.
     setProducts(null);
+    // Wait for a pause in typing before querying the product catalogue.
     const timer = setTimeout(
       () =>
         api(`/catalogue/products?${new URLSearchParams({ q: filter, page })}`, {
@@ -68,11 +74,13 @@ export default function Admin() {
           }),
       150,
     );
+    // Cancel both queued searches and requests already in flight.
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
   }, [isAdmin, tab, filter, page, version]);
+  // Defer the ingredient mapping request until its dedicated tab is selected.
   useEffect(() => {
     if (!isAdmin || tab !== "Ingredient links") return;
     const controller = new AbortController();
@@ -85,10 +93,12 @@ export default function Admin() {
   }, [isAdmin, tab]);
 
   if (!isAdmin) return <Navigate to="/today" replace />;
+  // The local filter can target different record fields across admin tabs.
   const matching = (array, key = "name") =>
     array.filter((row) =>
       row[key]?.toLowerCase().includes(filter.trim().toLowerCase()),
     );
+  // Seed the shared dialog with the selected action's fields.
   function open(fields) {
     setError("");
     setDialog(fields);
@@ -96,6 +106,7 @@ export default function Admin() {
   function update(key, value) {
     setDialog({ ...dialog, [key]: value });
   }
+  // Page numbers and filters belong to the current tab.
   function chooseTab(name) {
     setTab(name);
     setPage(1);
@@ -103,22 +114,27 @@ export default function Admin() {
   }
   async function store(event) {
     event.preventDefault();
+    // Use kind for routing and keep it out of the request body.
     const { kind, ...fields } = dialog;
     setBusy(true);
     setError("");
     try {
+      // Convert the displayed price to integer millimes for storage.
       const body =
         kind === "product"
           ? {
               ...fields,
               millimes: toMillimes(fields.price),
               quantity: Number(fields.quantity),
+              // Blank dates represent open ends of the price window.
               validFrom: fields.validFrom || null,
               validUntil: fields.validUntil || null,
             }
           : fields;
       await post(`/admin/${kind}`, body);
+      // Changing the version reruns the active tab's fetch.
       setVersion((previous) => previous + 1);
+      // Recipe edits also affect the shared member catalogue.
       if (kind === "recipe") await refreshCatalogue();
       setDialog(null);
       notify("Administration change saved.");
@@ -141,6 +157,7 @@ export default function Admin() {
             key={name}
             aria-pressed={tab === name}
             className={tab === name ? "active" : ""}
+            // Switch through the tab handler so old filters are cleared.
             onClick={() => chooseTab(name)}
           >
             {name}
@@ -194,6 +211,7 @@ export default function Admin() {
                 {account.demo && <Pill>Shared classroom account</Pill>}
               </div>
               <div className="action-row">
+                {/* Deleted records cannot transition back to active here. */}
                 {account.status !== "deleted" && (
                   <button
                     className="btn-soft"
@@ -201,6 +219,7 @@ export default function Admin() {
                       open({
                         kind: "account",
                         id: account.id,
+                        // Send the desired status rather than a toggle command.
                         action:
                           account.status === "active" ? "suspended" : "active",
                         name: account.username,
@@ -245,17 +264,20 @@ export default function Admin() {
                   <h3>{product.name}</h3>
                   <p>
                     {product.store} · {product.category} ·{" "}
+                    {/* Keep unavailable prices distinct from zero-cost products. */}
                     {product.price === null
                       ? "Price unavailable"
                       : money(product.price)}
                   </p>
                   <small>
+                    {/* A dated offer carries its own source information. */}
                     {product.priceDetails?.kind === "dated-promotion"
                       ? `Dated promotion · ${product.priceDetails.flyer}`
                       : product.currentEstimate
                         ? "Usable price basis"
                         : "Price basis unverified"}
                   </small>
+                  {/* Hide the history disclosure until a prior price exists. */}
                   {product.priceHistory?.length > 0 && (
                     <details>
                       <summary>
@@ -283,6 +305,7 @@ export default function Admin() {
                         id: product.id,
                         name: product.name,
                         store: product.store,
+                        // Keep missing categories editable as controlled inputs.
                         category: product.category || "",
                         price:
                           product.price == null ? "" : product.price / 1000,
@@ -297,6 +320,7 @@ export default function Admin() {
                   </button>
                   <button
                     className="text-button"
+                    // Request confirmation before hiding the selected product.
                     onClick={() =>
                       open({
                         kind: "product/hide",
@@ -348,6 +372,7 @@ export default function Admin() {
               </div>
               <button
                 className="btn-soft"
+                // Prepare a recipe review without modifying the catalogue yet.
                 onClick={() =>
                   open({
                     kind: "recipe",
@@ -436,6 +461,7 @@ export default function Admin() {
       >
         {dialog && (
           <form onSubmit={store}>
+            {/* Only product changes require package and pricing fields. */}
             {dialog.kind === "product" && (
               <>
                 <Field
@@ -488,6 +514,7 @@ export default function Admin() {
                     <select
                       id="admin-unit"
                       value={dialog.unit}
+                      // The selected unit determines how the backend normalizes quantity.
                       onChange={(event) => update("unit", event.target.value)}
                     >
                       {["g", "kg", "ml", "l", "piece"].map((unit) => (

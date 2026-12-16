@@ -53,6 +53,7 @@ const output = new URL(
   "../data/recipes/international-expansion.json",
   import.meta.url,
 );
+// Convert country letters to Unicode regional indicators.
 const flags = (code) =>
   Array.from(code, (letter) =>
     String.fromCodePoint(letter.charCodeAt(0) + 127397),
@@ -82,6 +83,7 @@ try {
         !part.nutrition_calculation_weight_g
       )
         continue;
+      // Prefer a sourced reference when the same ingredient appears twice.
       if (!previous || (part.source_url && !previous.source_url))
         references.set(part.foodId, part);
     }

@@ -8,14 +8,19 @@ const options = [
   ["dark", "moon", "Dark"],
 ];
 
+// The same theme choices appear in Settings and the compact header control.
 export default function ThemeControl({ inline = false }) {
+  // Store the chosen appearance in shared context so both controls reflect the same selection.
   const { theme, setTheme } = useApp();
   const [open, setOpen] = useState(false);
   const root = useRef(null);
+  // Keep a reference to the opener for keyboard navigation.
   const trigger = useRef(null);
   useEffect(() => {
+    // Closed menus need no document listeners.
     if (!open) return;
     const close = (event) => {
+      // Leave clicks inside the picker to its option buttons.
       if (!root.current?.contains(event.target)) setOpen(false);
     };
     const escape = (event) => {
@@ -25,13 +30,16 @@ export default function ThemeControl({ inline = false }) {
         trigger.current?.focus();
       }
     };
+    // Handle mouse and touch dismissal with the same event.
     document.addEventListener("pointerdown", close);
     document.addEventListener("keydown", escape);
+    // Remove both listeners before the next opening.
     return () => {
       document.removeEventListener("pointerdown", close);
       document.removeEventListener("keydown", escape);
     };
   }, [open]);
+  // Inline settings display the choices without a dropdown.
   if (inline)
     return (
       <div
@@ -58,6 +66,7 @@ export default function ThemeControl({ inline = false }) {
       className="appearance-control"
       ref={root}
       onBlur={(e) => {
+        // Moving between menu options keeps focus inside the control.
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
       }}
     >

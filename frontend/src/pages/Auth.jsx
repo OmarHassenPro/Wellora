@@ -15,12 +15,15 @@ import { api, post } from "../lib/api";
 import { usernameHint, usernamePattern } from "../lib/username";
 import { termsVersion } from "../lib/terms";
 
+// Defer the recipe viewer until a visitor opens the featured dish.
 const RecipeDetails = lazy(() =>
   import("../components/recipes/RecipeDetails").then((module) => ({
+    // Adapt the named export to the default shape expected by React.lazy.
     default: module.RecipeDetails,
   })),
 );
 
+// Keep card summaries and their dialog copy together.
 const toolkit = [
   {
     title: "Meal planner",
@@ -56,18 +59,22 @@ const toolkit = [
     icon: "chart",
     color: "slate",
     id: "progress",
+    // Keep the short card summary separate from its expanded preview.
     detail: "See your weight trend and keep a record of your check-ins.",
     preview:
       "Add your weight and a note at each check-in. Switch between a month and three months to see how your trend changes.",
   },
 ];
+// Pair each availability state with a mascot expression.
 const usernameFeedback = {
   checking: ["thinking", "Checking username…"],
   available: ["happy", "Username available."],
   taken: ["sad", "That username is already taken."],
   invalid: ["worried", usernameHint],
+  // Distinguish a failed lookup from an occupied name.
   unavailable: ["worried", "Username check is unavailable right now."],
 };
+// Keep registration, login and recovery under the same dialog lifecycle.
 function AccountDialog({ mode, changeMode, close }) {
   const { login, register } = useApp();
   const [values, setValues] = useState({
@@ -85,24 +92,33 @@ function AccountDialog({ mode, changeMode, close }) {
   const [busy, setBusy] = useState(false);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [usernameCheck, setUsernameCheck] = useState(null);
+  // Changing checkAttempt retries the same username.
   const [checkAttempt, setCheckAttempt] = useState(0);
   const signingUp = mode === "register";
+  // Reuse the account dialog for email recovery.
   const recovery = mode === "recover";
+  // Check availability using the same normalized username sent to the API.
   const candidate = values.username.trim().toLowerCase();
   const validUsername = usernamePattern.test(candidate);
+  // Ignore results for a username the user has since edited.
   const usernameStatus = !validUsername
     ? "invalid"
     : usernameCheck?.candidate === candidate
       ? usernameCheck.status
       : "checking";
+  // The submit button depends on both valid input and the availability result.
   const canRegister = validUsername && usernameStatus === "available";
+  // Keep the untouched field free of validation errors.
   const invalidName =
     Boolean(candidate) && ["invalid", "taken"].includes(usernameStatus);
   const [expression, usernameMessage] = usernameFeedback[usernameStatus];
+  // Recheck the candidate when the user edits it or explicitly retries.
   useEffect(() => {
+    // Skip network checks outside signup or for malformed names.
     if (!signingUp || !validUsername) return;
     const controller = new AbortController();
     const update = (status, reason) => {
+      // A superseded request must not override newer feedback.
       if (!controller.signal.aborted)
         setUsernameCheck({ candidate, status, reason });
     };
@@ -112,6 +128,7 @@ function AccountDialog({ mode, changeMode, close }) {
         const { available } = await api("/auth/username-availability", {
           method: "POST",
           body: { username: candidate },
+          // Cancel the actual fetch when the candidate changes.
           signal: controller.signal,
         });
         update(
@@ -122,6 +139,7 @@ function AccountDialog({ mode, changeMode, close }) {
             : "unavailable",
         );
       } catch (err) {
+        // Show the server's retry guidance on rate limits.
         update("unavailable", err.status === 429 ? err.message : undefined);
       }
     // Cancel both scheduled and in-flight checks for the old username.
@@ -137,23 +155,29 @@ function AccountDialog({ mode, changeMode, close }) {
     required: true,
     onChange: (event) => {
       setError("");
+      // Update the named field without losing other pending edits.
       setValues((v) => ({ ...v, [name]: event.target.value }));
     },
   });
+  // Route all account modes through the same form submit event.
   async function submit(event) {
     event.preventDefault();
+    // Block duplicate submissions and wait for signup prerequisites.
     if (busy || (signingUp && (!canRegister || !acceptedTerms))) return;
     setBusy(true);
     setError("");
     try {
+      // Recovery only needs the email, even if other fields are filled.
       if (recovery)
         setMessage(
           (await post("/auth/forgot-password", { email: values.email }))
             .message,
         );
       else if (signingUp) {
+        // Extract only fields accepted by account creation.
         const { firstName, username, email, password, adult, remember } =
           values;
+        // Send registration fields explicitly to exclude login-only values.
         await register({
           firstName,
           username,
@@ -161,19 +185,23 @@ function AccountDialog({ mode, changeMode, close }) {
           password,
           adult,
           remember,
+          // Record which terms the member agreed to.
           termsVersion,
         });
       } else
+        // One identifier field accepts either email or username.
         await login({
           identifier: values.identifier,
           password: values.password,
           remember: values.remember,
         });
     } catch (error) {
+      // Show a username conflict if another signup claims it first.
       if (signingUp && error.details?.field === "username")
         setUsernameCheck({ candidate, status: "taken" });
       else setError(error.message);
     } finally {
+      // Re-enable the form after both success and failure.
       setBusy(false);
     }
   }
@@ -204,6 +232,7 @@ function AccountDialog({ mode, changeMode, close }) {
               minLength={3}
               maxLength={30}
               aria-invalid={invalidName}
+              // Connect the username field to its feedback for screen readers.
               aria-describedby={
                 candidate ? "signup-username-status" : undefined
               }
@@ -227,6 +256,7 @@ function AccountDialog({ mode, changeMode, close }) {
                         className="text-button"
                         onClick={() => {
                           setUsernameCheck(null);
+                          // Force a fresh availability check without changing the candidate.
                           setCheckAttempt((attempt) => attempt + 1);
                         }}
                       >
@@ -272,8 +302,10 @@ function AccountDialog({ mode, changeMode, close }) {
                 <input
                   type="checkbox"
                   required
+                  // Keep adult confirmation separate from terms acceptance.
                   checked={values.adult}
                   onChange={(event) =>
+                    // Read the checkbox boolean rather than its string value.
                     setValues({ ...values, adult: event.target.checked })
                   }
                 />{" "}
@@ -306,6 +338,7 @@ function AccountDialog({ mode, changeMode, close }) {
               <input
                 type="checkbox"
                 checked={values.remember}
+                // Translate the checkbox into the requested session lifetime.
                 onChange={(event) =>
                   setValues({ ...values, remember: event.target.checked })
                 }
@@ -349,6 +382,7 @@ function AccountDialog({ mode, changeMode, close }) {
             type="button"
             onClick={() => {
               setError("");
+              // Clear recovery feedback when changing account modes.
               setMessage("");
               setShowPassword(false);
               setValues((v) => ({ ...v, password: "" }));
@@ -367,10 +401,12 @@ function AccountDialog({ mode, changeMode, close }) {
             type="button"
             className="text-button"
             onClick={() => {
+              // Discard login errors before displaying recovery fields.
               setError("");
               setMessage("");
               setValues({
                 ...values,
+                // Carry over an email but never prefill a username as one.
                 email: values.identifier.includes("@") ? values.identifier : "",
                 password: "",
               });
@@ -396,7 +432,9 @@ function AccountDialog({ mode, changeMode, close }) {
 }
 
 export default function Auth() {
+  // Allow session recovery directly from the visitor screen.
   const { user, storageError, refresh } = useApp();
+  // Distinguish a failed session lookup from a visitor who is simply signed out.
   const sessionUnavailable = Boolean(storageError);
   const [mode, setMode] = useState(null);
   const [recipeOpen, setRecipeOpen] = useState(false);
@@ -405,19 +443,24 @@ export default function Auth() {
     () =>
       !user && !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
+  // Keep the intro callback stable so its timer survives rerenders.
   const closeIntro = useCallback(() => setIntro(false), []);
+  // Remember which tool was selected so its explanation can open independently.
   const [activeTool, setActiveTool] = useState(null);
   useEffect(() => {
+    // Only visitors need the landing page recipe.
     if (user) return;
     const controller = new AbortController();
     let retry;
     async function loadFeatured(canRetry) {
       try {
+        // Request only the public dish before authentication.
         const { recipe } = await api("/catalogue/featured", {
           signal: controller.signal,
         });
         if (!controller.signal.aborted) setFeaturedRecipe(recipe);
       } catch (error) {
+        // Retry once for network or server failures, never for a 4xx.
         if (
           canRetry &&
           !controller.signal.aborted &&
@@ -427,6 +470,7 @@ export default function Auth() {
       }
     }
     void loadFeatured(true);
+    // Signing in cancels both the retry timer and the pending fetch.
     return () => {
       clearTimeout(retry);
       controller.abort();
@@ -441,6 +485,7 @@ export default function Auth() {
       <a
         className="skip-link"
         href="#landing-main"
+        // Move keyboard focus to content instead of just scrolling.
         onClick={(e) => {
           e.preventDefault();
           document.getElementById("landing-main").focus();
@@ -456,6 +501,7 @@ export default function Auth() {
             aria-label="Wellora home"
             onClick={() =>
               document.getElementById("overview")?.scrollIntoView({
+                // Honor reduced motion when navigating within the landing page.
                 behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
                   ? "auto"
                   : "smooth",
@@ -489,9 +535,9 @@ export default function Auth() {
               NUTRITION &amp; FITNESS
             </div>
             <h1 id="hero-title">
-              Eat well.
+              A better everyday.
               <br />
-              <em>Move well.</em>
+              <em>One meal at a time.</em>
             </h1>
             <p>
               Plan your meals, shop within your budget, and track your daily
@@ -506,6 +552,7 @@ export default function Auth() {
               </button>
               <button
                 className="landing-secondary"
+                // Open the shared dialog in sign-in mode.
                 onClick={() => setMode("login")}
               >
                 Sign in
@@ -524,6 +571,7 @@ export default function Auth() {
                 ? `View recipe for ${featuredRecipe.name}`
                 : featuredCouscous.name
             }
+            // Associate the featured dish with its kitchen note.
             aria-describedby="featured-kitchen-note"
           >
             <img
@@ -580,6 +628,7 @@ export default function Auth() {
                     className="tool-card"
                     id={id}
                     aria-labelledby={`${id}-title`}
+                    // Derive the description ID from the individual toolkit item.
                     aria-describedby={`${id}-summary`}
                     aria-haspopup="dialog"
                     onClick={() => setActiveTool(tool)}

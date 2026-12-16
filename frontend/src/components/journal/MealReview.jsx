@@ -9,30 +9,41 @@ export const mealRatings = [
   { id: "effort", label: "Too much effort", icon: "clock" },
 ];
 
+// A review is tied to a logged serving, so the same recipe can receive later feedback.
 export default function MealReview({ log, previous, onClose }) {
   const { mutate, notify } = useApp();
+  // Restore the last rating when editing an existing review.
   const [rating, setRating] = useState(previous?.rating ?? "");
   const [ingredient, setIngredient] = useState(previous?.ingredient ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Offer each ingredient once even if it appears in several portions.
+  // Use the ingredients as logged, even if the recipe has changed.
   const ingredients = new Map(
     log.snapshot.ingredients
+      // Only ingredients with stable IDs can be linked to feedback.
       .filter(({ foodId }) => foodId)
       .map(({ foodId, name }) => [foodId, name]),
   );
 
+  // Save the rating and ingredient feedback as a single review.
   async function save(nextRating) {
     setBusy(true);
     setError("");
     try {
+      // Accept a separate rating argument so removal can send an empty value.
       await mutate("/records/meal-review", {
+        // Attach feedback to the logged meal so repeated dishes stay distinct.
         id: log.id,
+        // Submit the rating chosen for this action even if React has not rendered it yet.
         rating: nextRating,
+        // An effort rating describes preparation rather than an ingredient.
         ingredient:
           nextRating && nextRating !== "effort" && ingredient
             ? ingredient
             : undefined,
       });
+      // An empty rating removes the existing review.
       notify(
         nextRating
           ? "Meal review saved. Wellora will use it in future plans."
@@ -71,6 +82,7 @@ export default function MealReview({ log, previous, onClose }) {
                 checked={rating === option.id}
                 onChange={() => {
                   setRating(option.id);
+                  // Clear the selected ingredient when rating preparation effort.
                   if (option.id === "effort") setIngredient("");
                 }}
                 required
@@ -79,6 +91,7 @@ export default function MealReview({ log, previous, onClose }) {
             </label>
           ))}
         </fieldset>
+        {/* Only taste feedback can target an individual ingredient. */}
         {(rating === "like" || rating === "dislike") &&
           ingredients.size > 0 && (
             <Field
@@ -92,6 +105,7 @@ export default function MealReview({ log, previous, onClose }) {
                 onChange={(event) => setIngredient(event.target.value)}
               >
                 <option value="">Whole dish</option>
+                {/* Use stable food IDs as values even when ingredient names repeat. */}
                 {[...ingredients].map(([id, name]) => (
                   <option key={id} value={id}>
                     {name}

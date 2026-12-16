@@ -34,9 +34,12 @@ import {
 import { api, post } from "../lib/api";
 const slots = ["Breakfast", "Lunch", "Dinner", "Snack"];
 
+// Translate planner failures into guidance the member can act on.
 function plannerError(error) {
+  // Show the lowest priced option when the budget falls short.
   if (error.details?.shortfall)
     return `The lowest estimate found was ${money(error.details.knownCost)}. Increase your weekly budget or try different meals.`;
+  // Include unpriced ingredient names when the quote provides them.
   const missing = error.details?.missing;
   return Array.isArray(missing) && missing.length
     ? `${error.message} Check the prices for ${missing.join(", ")}.`
@@ -46,6 +49,7 @@ function plannerError(error) {
 export default function Planner() {
   const { user, db, mutate, notify } = useApp();
   const { foods } = db;
+  // Read the requested planner day from navigation state.
   const location = useLocation();
   const [view, setView] = useState("day"),
     [date, setDate] = useState(location.state?.date || today()),
@@ -71,13 +75,18 @@ export default function Planner() {
   const [choiceResult, setChoiceResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Anchor the displayed week to the selected date.
   const monday = weekStart(date),
     days = Array.from({ length: 7 }, (_, i) => addDays(monday, i));
+  // Keep the current week separate from the week being browsed.
   const thisWeek = weekStart();
+  // Offer ten Mondays starting with the current week.
   const upcomingWeeks = Array.from({ length: 10 }, (_, i) =>
     addDays(thisWeek, i * 7),
   );
+  // Limit the daily view to entries matching the selected date.
   const dayPlan = user.plan.filter((entry) => entry.date === date);
+  // Use scheduled IDs to keep completed meals out of replacement actions.
   const loggedPlanIds = new Set(user.logs.map((log) => log.planId));
   // Exclude logged meals so a swap cannot change what was already eaten.
   const repairMeals = user.plan.filter(
@@ -88,21 +97,27 @@ export default function Planner() {
       entry.snapshot &&
       !loggedPlanIds.has(entry.id),
   );
+  // Offer only slots that are still empty on this day.
   const openSlots = slots.filter(
     (slot) => !dayPlan.some((entry) => entry.slot === slot),
   );
+  // Only reuse choices for the same picker and journal revision.
   const currentChoices =
     choiceResult?.picker === picker && choiceResult?.revision === user.revision
       ? choiceResult
       : null;
+  // Filter recipe choices using IDs approved by the server.
   const availableIds = new Set(currentChoices?.recipeIds);
+  // Look up each proposed swap's quote by recipe ID.
   const estimates = new Map(
     currentChoices?.alternatives?.map((row) => [row.id, row]),
   );
+  // Rank affordable swaps first, then prefer the matching meal slot.
   const choices = picker
     ? db.recipes
         .filter(
           (recipe) =>
+            // Exclude the current dish even if it still fits the budget.
             availableIds.has(recipe.id) && recipe.id !== picker.recipeId,
         )
         .sort(
@@ -113,8 +128,10 @@ export default function Planner() {
               ) ||
             Number(b.category === picker.slot) -
               Number(a.category === picker.slot) ||
+            // A negative delta means the swap reduces the basket cost.
             Number((estimates.get(b.id)?.delta ?? 0) < 0) -
               Number((estimates.get(a.id)?.delta ?? 0) < 0) ||
+            // Break remaining ties by nutrient similarity, then total cost.
             (estimates.get(a.id)?.nutritionDistance ?? 0) -
               (estimates.get(b.id)?.nutritionDistance ?? 0) ||
             (estimates.get(a.id)?.total ?? 0) -
@@ -125,19 +142,23 @@ export default function Planner() {
   useEffect(() => {
     if (!picker) return;
     const controller = new AbortController();
+    // Associate the alternatives request with the journal the user was viewing.
     const revision = user.revision;
     api("/planner/choices", {
       method: "POST",
+      // Tie each alternatives request to the active picker.
       signal: controller.signal,
       body: {
         id: picker.id,
         date: picker.date,
+        // Match candidate suggestions to the meal being replaced.
         slot: picker.slot,
         servings: picker.servings || 1,
         extra: picker.extra || 0,
       },
     })
       .then(({ recipeIds, alternatives }) => {
+        // An obsolete request must not overwrite the new picker.
         if (!controller.signal.aborted)
           setChoiceResult({ picker, revision, recipeIds, alternatives });
       })
@@ -145,20 +166,26 @@ export default function Planner() {
         if (!controller.signal.aborted)
           setChoiceResult({ picker, revision, error: plannerError(error) });
       });
+    // Cancel stale quotes when the picker or journal changes.
     return () => controller.abort();
   }, [picker, user.revision]);
 
+  // Use one picker for new slots and replacement choices.
   function openPicker(nextPicker) {
     setError("");
+    // Clear previous alternatives before changing slots.
     setChoiceResult(null);
     setPicker(nextPicker);
   }
 
+  // Request a draft before committing changes to the schedule.
   async function quote(kind, input) {
     setBusy(true);
     setError("");
+    // Discard the previous shortfall when starting another quote.
     setRequiredBudget(null);
     try {
+      // Each edit type uses its own preview endpoint before saving.
       const result = await post(
         {
           week: "/planner/preview",
@@ -171,34 +198,41 @@ export default function Planner() {
       setPicker(null);
       setPortion(null);
       setPlannerTool(null);
+      // Retain the quoted picks so saving uses the previewed meals.
       setPreview({
         ...result,
         input: {
           ...input,
+          // Drop the one-off replacement request once the picks are resolved.
           replace: undefined,
           recipeRanks: result.recipeRanks,
           picks: result.picks,
         },
         kind,
       });
+      // Warn when regenerating a week produces the same ordered picks.
       if (
         kind === "week" &&
         input.variant &&
         !input.picks?.length &&
         JSON.stringify(result.picks) === JSON.stringify(preview?.picks)
       )
+        // Explain unchanged results instead of silently repeating the preview.
         setError(
           "The same meals still fit best. Try replacing a specific meal.",
         );
     } catch (error) {
       setError(plannerError(error));
+      // Keep the quoted cost so the builder can suggest a higher budget.
       if (kind === "week" && error.details?.shortfall)
         setRequiredBudget(error.details.knownCost);
       return plannerError(error);
     } finally {
+      // Release the preview lock even when no plan fits.
       setBusy(false);
     }
   }
+  // Send the displayed draft to the endpoint for its plan type.
   async function savePreview() {
     setBusy(true);
     setError("");
@@ -211,12 +245,16 @@ export default function Planner() {
         }[preview.kind],
         {
           ...preview.input,
+          // Bind the save to the journal version used for the preview.
           revision: preview.revision,
+          // Send the quoted basket version so the server can detect price changes.
           checkoutVersion: preview.checkoutVersion,
         },
       );
+      // Open the week view after saving a whole-week change.
       if (preview.kind !== "entry") {
         setDate(preview.input.week);
+        // Show the whole saved week after a multi-day change.
         setView("week");
       }
       setPreview(null);
@@ -226,6 +264,7 @@ export default function Planner() {
           : "Meal plan saved.",
       );
     } catch (error) {
+      // Keep stale previews visible while a fresh quote is needed.
       if (error.status === 409)
         setPreview((value) => value && { ...value, outdated: true });
       setError(plannerError(error));
@@ -235,11 +274,14 @@ export default function Planner() {
   }
   function chooseRecipe(recipe) {
     return quote("entry", {
+      // Keep the original entry ID when swapping the dish.
       id: picker.id,
       date: picker.date,
       slot: picker.slot,
+      // Start an empty slot with a single portion.
       servings: picker.servings || 1,
       extra: picker.extra || 0,
+      // Only the selected recipe changes in this slot.
       recipeId: recipe.id,
     });
   }
@@ -252,9 +294,11 @@ export default function Planner() {
       notify(plannerError(error));
     }
   }
+  // Change the scheduled serving count independently of the source recipe.
   function editPortion(e) {
     e.preventDefault();
     return quote("entry", {
+      // Reprice the existing entry rather than creating another one.
       id: portion.id,
       date: portion.date,
       slot: portion.slot,
@@ -265,12 +309,15 @@ export default function Planner() {
     });
   }
   const card = (p, small = false) => {
+    // Prefer the saved dish when its catalogue version has changed.
     const r = p.snapshot || db.recipes.find((r) => r.id === p.recipeId);
     if (!r)
       return <p key={p.id}>Recipe unavailable for {p.slot.toLowerCase()}.</p>;
     const safe = isSafeRecipe(r, foods, user.profile?.allergies || []),
       done = user.logs.some((l) => l.planId === p.id);
     const linked = user.plan.filter((row) => row.leftoverFrom === p.id);
+    // Subtract portions already assigned to leftover meals.
+    // Round the leftover balance to two decimal places.
     const unassigned = round(
       (p.extra || 0) - linked.reduce((n, row) => n + row.servings, 0),
       2,
@@ -279,6 +326,7 @@ export default function Planner() {
       <article className={`plan-card ${small ? "compact" : ""}`} key={p.id}>
         <button
           className={`plan-emoji emoji-${p.slot.toLowerCase()}`}
+          // Carry the resolved snapshot into details for older entries.
           onClick={() => setSelected({ ...p, snapshot: r })}
           aria-label={`View ${r.name}`}
         >
@@ -305,6 +353,7 @@ export default function Planner() {
               <button
                 className="text-button"
                 onClick={() => {
+                  // Carry the displayed recipe into the portion editor.
                   setPortion({ ...p, snapshot: r });
                   setServings(p.servings);
                   setExtra(p.extra || 0);
@@ -323,6 +372,7 @@ export default function Planner() {
             {!p.skipped && unassigned > 0 && addDays(p.date, 3) >= today() && (
               <button
                 className="text-button"
+                // Pass unallocated portions to the leftover scheduler.
                 onClick={() =>
                   setPlannerTool({ type: "leftover", source: p, unassigned })
                 }
@@ -335,6 +385,7 @@ export default function Planner() {
                 <button
                   className="text-button"
                   disabled={Boolean(p.leftoverFrom || linked.length)}
+                  // Reuse the occupied slot rather than creating a duplicate.
                   onClick={() => openPicker(p)}
                   aria-label={`Swap ${r.name}`}
                 >
@@ -362,6 +413,7 @@ export default function Planner() {
               <button
                 className="btn-soft"
                 disabled={!safe || p.date > today()}
+                // Carry the resolved dish into the food log dialog.
                 onClick={() => setLog({ ...p, snapshot: r })}
               >
                 <Icon name="plus" size={15} />
@@ -378,6 +430,7 @@ export default function Planner() {
       </article>
     );
   };
+  // Require dietary setup before showing personalized planning tools.
   if (!user.onboarded)
     return (
       <>
@@ -410,6 +463,7 @@ export default function Planner() {
               onClick={() => {
                 setError("");
                 setRequiredBudget(null);
+                // Default to next week unless an eligible future week is open.
                 setOptions({
                   ...options,
                   week:
@@ -434,6 +488,7 @@ export default function Planner() {
             <button
               className="btn-soft"
               type="button"
+              // The repeat tool needs a source week before it can quote.
               onClick={() => setPlannerTool({ type: "repeat" })}
             >
               <Icon name="calendar" size={16} /> Repeat a past week
@@ -457,6 +512,7 @@ export default function Planner() {
           <button
             className="icon-btn"
             aria-label="Next week"
+            // Advance the selected weekday by one full week.
             onClick={() => setDate(addDays(date, 7))}
           >
             <Icon name="chevron" />
@@ -500,6 +556,7 @@ export default function Planner() {
           )}
         </div>
       )}
+      {/* Suppress repair when the last eligible meal disappears. */}
       {repair && repairMeals.length > 0 && (
         <WeekRepair meals={repairMeals} onClose={() => setRepair(false)} />
       )}
@@ -539,9 +596,11 @@ export default function Planner() {
             ))}
           </div>
           <div className="day-plan">{dayPlan.map((p) => card(p))}</div>
+          {/* Only offer additions to current or future unfilled slots. */}
           {date >= today() && openSlots.length > 0 && (
             <button
               className="btn-soft planner-add"
+              // Default to the first unoccupied meal slot.
               onClick={() =>
                 openPicker({ date, slot: openSlots[0], servings: 1 })
               }
@@ -565,6 +624,7 @@ export default function Planner() {
                   <button
                     className="text-button"
                     onClick={() => {
+                      // Synchronize the day view with the slot opened from the week grid.
                       setDate(d);
                       setView("day");
                       openPicker({ date: d, slot: nextSlot, servings: 1 });
@@ -587,6 +647,7 @@ export default function Planner() {
           onClose={() => setPlannerTool(null)}
           onRepeat={(input) => quote("repeat", input)}
           onLeftover={async (input) => {
+            // Save leftovers through the dedicated source-linked route.
             await mutate("/planner/leftovers", input);
             setDate(input.date);
             setPlannerTool(null);
@@ -637,6 +698,7 @@ export default function Planner() {
                     openPicker({ ...picker, slot: event.target.value })
                   }
                 >
+                  {/* Offer only slots still available for the selected day. */}
                   {openSlots.map((slot) => (
                     <option key={slot}>{slot}</option>
                   ))}
@@ -659,6 +721,7 @@ export default function Planner() {
             <div className="planner-picker">
               {choices.map((recipe) => (
                 <button
+                  // Keep alternative cards stable as affordability changes their order.
                   key={recipe.id}
                   disabled={busy}
                   onClick={() => chooseRecipe(recipe)}
@@ -708,6 +771,7 @@ export default function Planner() {
           </>
         )}
       </Dialog>
+      {/* Keep logging separate from the plan editing controls. */}
       {log && (
         <LogRecipeDialog
           key={log.id || log.recipeId}
@@ -769,6 +833,7 @@ export default function Planner() {
         <form
           onSubmit={(event) => {
             event.preventDefault();
+            // Separate the displayed budget before converting its units.
             const { budget, ...plan } = options;
             void quote("week", {
               ...plan,
@@ -793,6 +858,7 @@ export default function Planner() {
                 placeholder={String(user.profile.budget)}
                 value={options.budget}
                 required
+                // Keep decimal budget text intact while typing.
                 onChange={(event) =>
                   setOptions({ ...options, budget: event.target.value })
                 }
@@ -805,6 +871,7 @@ export default function Planner() {
                 max="6"
                 value={options.people}
                 required
+                // Convert the household selector's string to a numeric count.
                 onChange={(event) =>
                   setOptions({ ...options, people: Number(event.target.value) })
                 }
@@ -847,8 +914,10 @@ export default function Planner() {
               type="button"
               className="btn-soft"
               onClick={() =>
+                // Convert the minimum quoted cost from millimes back to dinars.
                 setOptions({
                   ...options,
+                  // Convert the required budget back to dinars before putting it in the input.
                   budget: String(requiredBudget / 1000),
                 })
               }
@@ -883,10 +952,12 @@ export default function Planner() {
                 ? preview.input
                 : {
                     ...preview.input,
+                    // Release fixed picks so regeneration can choose different dishes.
                     picks: [],
                     avoidRecipes: [
                       ...new Set(preview.picks.map((pick) => pick.recipeId)),
                     ],
+                    // Vary tie-breaking across successive refreshes.
                     variant: (preview.input.variant || 0) + 1,
                   },
             )
@@ -895,6 +966,7 @@ export default function Planner() {
             quote("week", {
               ...preview.input,
               replace: {
+                // Identify the requested swap by day, slot and current dish.
                 date: meal.date,
                 slot: meal.slot,
                 recipeId: meal.recipeId,
@@ -1000,6 +1072,7 @@ export default function Planner() {
               {error && (
                 <button
                   className="btn-soft"
+                  // Requote the displayed draft instead of starting another week.
                   disabled={busy}
                   onClick={() => quote(preview.kind, preview.input)}
                 >

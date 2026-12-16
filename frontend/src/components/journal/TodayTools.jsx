@@ -5,22 +5,29 @@ import { addDays, money, niceDate, weekStart } from "../../lib/core";
 import { Icon, Panda, PandaMessage, WorkingStatus } from "../shared/UI";
 
 export default function TodayTools({ user, date }) {
+  // Distinguish an unrequested search from a completed search with no pantry ideas.
   const [ideas, setIdeas] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Anchor both weekly summaries to the selected journal date.
   const week = weekStart(date);
   const plan = user.plan.filter((row) => weekStart(row.date) === week);
+  // Compare logged meals and planned meals over the same calendar week.
   const logs = user.logs.filter((row) => weekStart(row.date) === week);
   // Use the selected week's basket even after a newer week starts.
   const basket =
     user.shopping?.week === week
       ? user.shopping
+      // Search archived baskets when the current week differs.
       : user.shoppingHistory.find((row) => row.week === week);
 
+  // Fetch pantry suggestions only when requested.
   async function find() {
     setBusy(true);
+    // Clear a previous failure before retrying the pantry search.
     setError("");
     try {
+      // Ask the planner for suggestions using the saved pantry rather than sending a second stock list.
       setIdeas((await api("/planner/pantry-ideas")).ideas);
     } catch (err) {
       setError(err.message);
@@ -40,6 +47,7 @@ export default function TodayTools({ user, date }) {
           )}
         </header>
         <p>Find meals that use groceries already in your pantry.</p>
+        {/* Offer pantry setup when there is no stock to match. */}
         {user.pantry.length > 0 ? (
           <button className="btn-soft" disabled={busy} onClick={find}>
             {ideas ? "Refresh matches" : "Find pantry meals"}
@@ -57,6 +65,7 @@ export default function TodayTools({ user, date }) {
             {error}
           </p>
         )}
+        {/* An empty result differs from a search that has never run. */}
         {!busy && ideas?.length === 0 && (
           <PandaMessage expression="worried" size={32}>
             No matches fit your profile and current stock. Try adding more of
@@ -69,11 +78,13 @@ export default function TodayTools({ user, date }) {
               <li key={idea.id}>
                 <Link
                   className="pantry-idea-link"
+                  // Encode the recipe ID as one route segment.
                   to={`/recipes/${encodeURIComponent(idea.id)}`}
                 >
                   {idea.name}
                   <Icon name="arrow" size={14} />
                 </Link>
+                {/* A complete pantry match needs no additional purchase. */}
                 {idea.missing.length === 0 && (
                   <span className="pantry-ready">
                     <Icon name="check" size={14} /> Ready to cook · No extra
@@ -111,12 +122,14 @@ export default function TodayTools({ user, date }) {
           <div>
             <dt>Spent / budget</dt>
             <dd>
+              {/* Show paid costs here even if some estimates are missing. */}
               {basket
                 ? `${money(basket.totals.actual)} / ${money(basket.budget)}`
                 : "No basket"}
             </dd>
           </div>
         </dl>
+        {/* Only suggest cheaper packs for a complete quote near or above budget. */}
         {basket?.totals?.total != null &&
           basket.totals.total >= 0.85 * basket.budget && (
             <Link className="journal-link" to="/shopping">

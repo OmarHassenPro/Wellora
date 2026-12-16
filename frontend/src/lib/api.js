@@ -1,6 +1,7 @@
 export const serviceUnavailableMessage =
   "Wellora’s server is temporarily unavailable. Please try again shortly.";
 
+// Preserve structured API errors so pages can react to a code as well as show a message.
 export class ApiError extends Error {
   constructor(status, message, details) {
     super(message);
@@ -9,6 +10,7 @@ export class ApiError extends Error {
   }
 }
 
+// Centralize the API prefix and response handling for all browser requests.
 export async function api(
   path,
   { method = "GET", body, signal, download = false } = {},
@@ -18,6 +20,7 @@ export async function api(
     response = await fetch(`/api${path}`, {
       method,
       signal,
+      // Include the session cookie on requests to the Wellora origin.
       credentials: "same-origin",
       // Let the browser set the multipart boundary for uploads.
       headers:
@@ -34,9 +37,12 @@ export async function api(
   } catch (error) {
     // Cancelled requests should stay distinct from connection failures.
     if (error.name === "AbortError") throw error;
+    // Status zero distinguishes an unreachable service from an HTTP error response.
     throw new ApiError(0, serviceUnavailableMessage);
   }
+  // Skip JSON parsing when the API returns no content.
   if (response.status === 204) return null;
+  // Read file downloads as bytes for the caller.
   if (response.ok && download) return response.blob();
   let data;
   try {
@@ -49,6 +55,7 @@ export async function api(
         : "Wellora received an unexpected response. Please try again.",
     );
   }
+  // A successfully decoded response can still contain a server error.
   if (!response.ok)
     throw new ApiError(
       response.status,
@@ -58,4 +65,5 @@ export async function api(
   return data;
 }
 
+// Keep POST requests on the same error path as reads.
 export const post = (path, body) => api(path, { method: "POST", body });

@@ -16,14 +16,17 @@ export default function RecipeEditor({
   const { mutate, notify } = useApp();
   const [ingredients, setIngredients] = useState(null);
   const [filter, setFilter] = useState("");
+  // Keep edits independently of the search filter so hidden ingredients retain their changes.
   const [edits, setEdits] = useState({});
   const [servings, setServings] = useState(initialServings ?? recipe.servings);
+  // Keep the server quote separate from unsaved selections.
   const [preview, setPreview] = useState(null);
   const [remember, setRemember] = useState(true);
   const [apply, setApply] = useState(Boolean(planEntry));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  // Load substitution choices for this recipe before preparing a preview.
   useEffect(() => {
     // Cancel the ingredient request when the editor closes or changes recipes.
     const controller = new AbortController();
@@ -31,55 +34,71 @@ export default function RecipeEditor({
       signal: controller.signal,
     })
       .then(({ ingredients }) => {
+        // Ignore ingredient results from a previous editor session.
         if (!controller.signal.aborted) setIngredients(ingredients);
       })
       .catch((err) => {
+        // Avoid showing errors from a closed editor.
         if (!controller.signal.aborted) setError(err.message);
       });
+    // Cancel the options lookup when switching recipes or closing the editor.
     return () => controller.abort();
   }, [recipe.id]);
 
+  // Prepare the proposed edits before saving a variation.
   async function createPreview(event) {
     event.preventDefault();
     setBusy(true);
     setError("");
     try {
+      // Use the server's proposed recipe before committing edits.
       setPreview(
         await post("/recipe-variations/preview", {
           recipeId: recipe.id,
           // Portion changes keep the ingredient key and send a scale factor.
           edits: Object.entries(edits)
+            // Send only ingredients that have an edit selected.
             .filter(([, value]) => value)
             .map(([index, key]) => ({
+              // Object keys arrive as strings even for numeric row indices.
               index: Number(index),
+              // Keep scaling, removal and replacement distinct in the preview request.
               key: ["half", "double"].includes(key)
                 ? ingredients[index].key
                 : key === "remove"
                   ? null
                   : key,
+              // Only portion edits carry a multiplier.
               ...(key === "half"
                 ? { scale: 0.5 }
                 : key === "double"
                   ? { scale: 2 }
                   : {}),
             })),
+          // Convert the field's text value before passing it to numeric API validation.
           servings: Number(servings),
           ...(planEntry ? { planId: planEntry.id } : {}),
         }),
       );
     } catch (err) {
+      // Retain ingredient selections when the preview fails.
       setError(err.message);
     } finally {
       setBusy(false);
     }
   }
+  // Send back the signed draft that corresponds to the reviewed changes.
   async function save() {
+    // Lock edit controls while applying the signed draft.
     setBusy(true);
     setError("");
     try {
       await mutate("/recipe-variations/save", {
+        // Send the signed preview draft when applying the changes.
         draft: preview.draft,
+        // Remembering a variation is independent of updating this plan.
         remember,
+        // Apply the variation to the plan only when the member selects that option.
         applyToPlan: apply,
       });
       notify(
@@ -89,9 +108,12 @@ export default function RecipeEditor({
     } catch (err) {
       setError(err.message);
     } finally {
+      // Release the editor for a retry after failure.
       setBusy(false);
     }
   }
+  // Keep a missing price distinct from a free ingredient.
+  // Keep an unpriced ingredient distinguishable from a zero-cost ingredient.
   const subtotal = (value) => (value == null ? "Unavailable" : money(value));
 
   return (
@@ -154,11 +176,13 @@ export default function RecipeEditor({
                   type="search"
                   name="substitute-search"
                   placeholder="Search by ingredient name"
+                  // Filter available rows without clearing existing edits.
                   value={filter}
                   onChange={(event) => setFilter(event.target.value)}
                 />
               </div>
               {ingredients.map((item, index) => {
+                // Give repeated ingredients separate accessible controls.
                 const selectId = `variation-ingredient-${index}`;
                 return (
                   <Field
@@ -168,9 +192,11 @@ export default function RecipeEditor({
                   >
                     <select
                       id={selectId}
+                      // Treat an absent edit as the original ingredient.
                       value={edits[index] ?? ""}
                       disabled={busy}
                       onChange={(event) =>
+                        // Change only the selected ingredient's instruction.
                         setEdits({ ...edits, [index]: event.target.value })
                       }
                     >
@@ -213,6 +239,7 @@ export default function RecipeEditor({
               <div className="action-row">
                 <button
                   className="btn-primary"
+                  // Require at least one meaningful edit before previewing.
                   disabled={
                     busy ||
                     !Object.values(edits).some(Boolean) ||
@@ -291,6 +318,7 @@ export default function RecipeEditor({
           <label className="check-label">
             <input
               type="checkbox"
+              // Remembering a change does not automatically schedule it.
               checked={remember}
               onChange={(event) => setRemember(event.target.checked)}
             />{" "}
@@ -301,6 +329,7 @@ export default function RecipeEditor({
               <input
                 type="checkbox"
                 checked={apply}
+                // Apply only when the user explicitly opts in.
                 onChange={(event) => setApply(event.target.checked)}
               />{" "}
               Update this planned meal and its shopping list
@@ -310,6 +339,7 @@ export default function RecipeEditor({
             <button
               className="btn-primary"
               type="button"
+              // A variation needs a save destination or a plan entry.
               disabled={busy || (!remember && !apply)}
               onClick={save}
             >
@@ -319,6 +349,7 @@ export default function RecipeEditor({
               className="btn-soft"
               type="button"
               disabled={busy}
+              // Return to the edit list without discarding the selections.
               onClick={() => {
                 setPreview(null);
                 setError("");

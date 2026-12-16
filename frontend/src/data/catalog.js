@@ -1,5 +1,6 @@
 // Fictional educational catalogue. Prices and nutrients are examples, not retailer quotations.
 export const stores = ["Carrefour", "Monoprix"];
+// Use the same allergen labels in food definitions and profile choices.
 export const allergyOptions = [
   "Gluten",
   "Milk",
@@ -11,6 +12,7 @@ export const allergyOptions = [
   "Sesame",
   "Shellfish",
 ];
+// Keep nutrition fields together so each sample food uses the same shape.
 const food = (
   id,
   name,
@@ -55,7 +57,9 @@ export const foods = [
   food("spinach", "Spinach", "🥬", 23, 2.9, 3.6, 0.4),
   food("harissa", "Harissa", "🌶️", 80, 2, 10, 4),
 ];
+// Recipe entries reference food IDs instead of duplicating the food definitions.
 const ingredient = (foodId, quantity) => ({ foodId, quantity });
+// Build each sample dish with the fields expected by recipe and planner views.
 const recipe = (
   id,
   name,

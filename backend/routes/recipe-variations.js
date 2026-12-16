@@ -26,6 +26,7 @@ import {
 import { requireRecipeAccess } from "../services/recipes/recipe-access.js";
 import { membership } from "../services/accounts/subscriptions.js";
 
+// Group similar ingredients so a replacement can serve the original cooking role.
 const equivalences = [
   ["red_onion", "onion", "spring_onion"],
   ["parsley", "cilantro_bunch", "basil", "mint_bunch"],
@@ -48,21 +49,25 @@ const equivalences = [
   ["green_lentils_dry", "red_lentils_dry"],
   ["chickpea_tin", "kidney_tin", "white_bean_tin"],
 ];
+// Translate catalogue nutrient fields into the editor's units.
 const nutrients = {
   calories: "calories_kcal",
   protein: "protein_g",
   carbs: "carbohydrates_g",
   fat: "fat_g",
 };
+// Accept only catalogue keys with a known meal prefix.
 const recipeId = z.string().regex(/^WEL-[BLDS]-\d+$/);
 const edit = z.object({
   index: z.number().int().min(0).max(499),
   key: z.string().min(1).max(200).nullable(),
+  // Restrict portion multipliers to supported editor choices.
   scale: z.union([z.literal(0.5), z.literal(2)]).optional(),
 });
 const input = z.object({
   recipeId,
   edits: z.array(edit).min(1).max(500),
+  // Allow partial servings without a zero-sized batch.
   servings: z.number().min(0.1).max(30),
   planId: z.string().max(100).optional(),
 });
@@ -73,6 +78,7 @@ const output = z.object({
 });
 
 function requirePro(req, _res, next) {
+  // Check membership on the server even for direct requests.
   if (membership(req.user).tier !== "pro")
     throw new HttpError(
       403,
@@ -81,6 +87,7 @@ function requirePro(req, _res, next) {
     );
   next();
 }
+// Build replacement choices for a specific ingredient position.
 function candidatesFor(
   recipe,
   references,
@@ -91,12 +98,14 @@ function candidatesFor(
   edits,
 ) {
   const { stores, storePolicy: policy } = state.profile;
+  // Normalize exclusions before comparing proposed substitutes.
   const dislikes = (state.profile.dislikes || "")
     .toLowerCase()
     .split(/[,;\n]/)
     .map((word) => word.trim())
     .filter(Boolean);
   return recipe.ingredients.map((part, index) => {
+    // Match edits by position when ingredients repeat.
     const edit = edits?.get(index);
     // Removal and scaling need no replacement candidates.
     if (edits && (!edit?.key || edit.scale)) return [];
@@ -121,6 +130,7 @@ function candidatesFor(
         const variation = { ...recipe, ingredients };
         return [
           {
+            // Distinguish recommended substitutes from other valid choices.
             suggested: ids.includes(candidate.foodId),
             part: replacement,
             pricing: recipePriceBreakdown(variation, prices, {
@@ -132,6 +142,7 @@ function candidatesFor(
           },
         ];
       })
+      // Rank suggested equivalents before other permitted ingredients.
       .sort(
         (a, b) =>
           Number(b.suggested) - Number(a.suggested) ||
@@ -143,15 +154,18 @@ function candidatesFor(
       );
   });
 }
+// Apply the chosen amount to a copy of the reference ingredient.
 function copyPortion(reference, quantity) {
   return {
     ...reference,
     quantity,
+    // Scale the nutrition weight with the replacement quantity.
     nutrition_calculation_weight_g:
       (reference.nutrition_calculation_weight_g * quantity) /
       reference.quantity,
   };
 }
+// Recalculate the edited recipe from its ingredient list.
 function summarize(ingredients, recipe) {
   if (
     ingredients.some(
@@ -185,23 +199,30 @@ function summarize(ingredients, recipe) {
     ]),
   );
 }
+// Sign a preview so the save request can be checked for client-side edits.
 function signedDraft(payload) {
+  // Encode the preview so the server can verify it when the member saves.
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const signature = createHmac("sha256", config.secret)
     .update(encoded)
     .digest("base64url");
+  // Keep the signature beside the payload for later verification.
   return `${encoded}.${signature}`;
 }
+// A valid signature alone does not establish that this member owns the draft.
 function openDraft(token, owner) {
   const [encoded, signature] = token.split(".");
   const expected = signedDraftTag(encoded);
   const received = Buffer.from(signature ?? "", "base64url");
+  // Compare signatures only after checking byte lengths.
   if (
     received.length !== expected.length ||
     !timingSafeEqual(received, expected)
   )
     throw new HttpError(422, "Reopen the editor and request a new preview.");
+  // Decode only after checking the draft signature.
   const data = JSON.parse(Buffer.from(encoded, "base64url").toString("utf8"));
+  // Bind the preview to its owner and expiry time.
   if (data.owner !== owner || data.expires < Date.now())
     throw new HttpError(
       422,
@@ -209,9 +230,11 @@ function openDraft(token, owner) {
     );
   return data;
 }
+// Authenticate preview contents before they return from the browser.
 const signedDraftTag = (payload) =>
   createHmac("sha256", config.secret).update(payload).digest();
 
+// Resolve the source recipe under the requesting member's access rules.
 async function loadEditable(user, id) {
   requireRecipeAccess(user, id);
   const [recipe, state, prices, catalogue] = await Promise.all([
@@ -226,17 +249,20 @@ async function loadEditable(user, id) {
       422,
       "Recipe editing needs a completed profile with ingredients you can use safely. Check actual package labels for allergies.",
     );
+  // Recheck the base dish against current preferences.
   if (!allowRecipe(recipe, state.profile))
     throw new HttpError(
       422,
       "This recipe cannot be edited with your current food or kitchen preferences.",
     );
+  // Index reusable portions across recipes rather than just this dish.
   const references = new Map();
   const plantKeys = new Set();
   for (const row of catalogue.recipes) {
     const vegan = row.tags?.some((tag) => tag.toLowerCase() === "vegan");
     for (const part of row.ingredients) {
       if (vegan) plantKeys.add(part.key);
+      // A substitute needs both a price and a basis for recalculating nutrition.
       if (
         prices.get(part.key)?.length &&
         part.nutrition_calculation_weight_g &&
@@ -245,10 +271,12 @@ async function loadEditable(user, id) {
         references.set(part.key, part);
     }
   }
+  // Share the same source data across editing operations.
   return { recipe, state, prices, references, plantKeys };
 }
 
 export const recipeVariationRouter = Router();
+// Apply the same access controls to preview and save.
 recipeVariationRouter.use(requireUser, requirePro);
 recipeVariationRouter.get("/:id/options", async (req, res) => {
   const id = parse(recipeId, req.params.id);
@@ -267,14 +295,17 @@ recipeVariationRouter.get("/:id/options", async (req, res) => {
   res.json({
     ingredients: recipe.ingredients.map((part, index) => ({
       ...part,
+      // Keep at least one ingredient in the dish.
       removable: recipe.ingredients.length > 1,
       alternatives: rows[index].map(
         ({ part: candidate, pricing, suggested }) => ({
           suggested,
           key: candidate.key,
+          // Preserve the candidate label alongside its quoted cost.
           name: candidate.name,
           quantity: candidate.quantity,
           unit: candidate.unit,
+          // Show the proposed checkout alongside pantry coverage.
           checkout: pricing.checkout,
           pantry:
             pricing.lines.find(({ key }) => key === candidate.key)
@@ -285,6 +316,7 @@ recipeVariationRouter.get("/:id/options", async (req, res) => {
   });
 });
 
+// Price proposed edits before changing saved meals.
 recipeVariationRouter.post("/preview", async (req, res) => {
   const data = parse(input, req.body);
   if (!hasAcceptedTerms(req.user))
@@ -296,6 +328,7 @@ recipeVariationRouter.post("/preview", async (req, res) => {
     req.user,
     data.recipeId,
   );
+  // Resolve proposed edits by ingredient position.
   const edits = new Map(data.edits.map((row) => [row.index, row]));
   if (
     edits.size !== data.edits.length ||
@@ -315,19 +348,24 @@ recipeVariationRouter.post("/preview", async (req, res) => {
     edits,
   );
   const changes = [];
+  // Rebuild the ingredient list with removals, portion changes and replacements.
   const ingredients = recipe.ingredients.flatMap((part, index) => {
+    // Preserve untouched ingredients in their original positions.
     if (!edits.has(index)) return [part];
     const { key, scale } = edits.get(index);
     if (scale) {
+      // A portion adjustment must refer to the original ingredient.
       if (key !== part.key)
         throw new HttpError(
           422,
           "Adjust the original ingredient or select a substitute.",
         );
+      // Apply the scale to the original quantity only once.
       const resized = copyPortion(part, part.quantity * scale);
       changes.push({
         from: part.name,
         to: part.name,
+        // Record the resulting amount rather than just the multiplier.
         amount: resized.quantity,
         unit: part.unit,
       });
@@ -338,6 +376,7 @@ recipeVariationRouter.post("/preview", async (req, res) => {
         ? null
         : candidates[index].find((candidate) => candidate.part.key === key)
             ?.part;
+    // Only a removal can omit a replacement reference.
     if (key !== null && !substitute)
       throw new HttpError(
         422,
@@ -345,12 +384,15 @@ recipeVariationRouter.post("/preview", async (req, res) => {
       );
     changes.push({
       from: part.name,
+      // A missing destination represents removal.
       to: substitute?.name ?? null,
       amount: substitute?.quantity,
       unit: part.unit,
     });
+    // An empty array removes this row from the flatMap result.
     return substitute ? [substitute] : [];
   });
+  // Reject edits that would leave a recipe without ingredients.
   if (!ingredients.length)
     throw new HttpError(422, "Keep at least one ingredient in the recipe.");
   const variation = {
@@ -362,6 +404,7 @@ recipeVariationRouter.post("/preview", async (req, res) => {
     ].sort(),
     nutritionDetails: null,
   };
+  // Individually valid edits can conflict when combined.
   if (
     !allowRecipe(variation, state.profile) ||
     !recipeCanBePriced(
@@ -375,6 +418,7 @@ recipeVariationRouter.post("/preview", async (req, res) => {
       422,
       "The combined changes do not fit your current profile and grocery catalogue.",
     );
+  // Restrict personalized edits to providers configured for private text.
   const list = providers().filter((provider) => provider.privateText);
   if (!list.length)
     throw new HttpError(
@@ -382,6 +426,7 @@ recipeVariationRouter.post("/preview", async (req, res) => {
       "Recipe AI is unavailable. Your recipe is unchanged.",
     );
   await useQuota(req.user);
+  // Try eligible providers with the same response contract.
   const result = await fallback(
     list,
     (provider) =>
@@ -390,6 +435,7 @@ recipeVariationRouter.post("/preview", async (req, res) => {
         JSON.stringify({
           title: recipe.name,
           changes,
+          // Supply the original method so edits retain the cooking sequence.
           originalSteps: recipe.instructions,
           newIngredients: ingredients.map(({ name, quantity, unit }) => ({
             name,
@@ -411,6 +457,7 @@ recipeVariationRouter.post("/preview", async (req, res) => {
     throw new HttpError(422, result.explanation);
   const requiredTemperatures =
     recipe.instructions.join(" ").match(/\b(?:63|71|74)\s*°\s*C\b/g) ?? [];
+  // Ignore spacing when checking that cooking temperatures survived the rewrite.
   if (
     requiredTemperatures.some(
       (temp) =>
@@ -425,12 +472,15 @@ recipeVariationRouter.post("/preview", async (req, res) => {
       "The edited instructions lost a required cooking temperature. Try another change.",
     );
   variation.instructions = result.instructions;
+  // Price both versions with identical portions and pantry stock.
   const priceOptions = {
     stores: state.profile.stores,
     policy: state.profile.storePolicy,
+    // Include pantry coverage when estimating the edited meal.
     pantry: state.pantry,
     servings: data.servings,
   };
+  // Reprice the edited dish using current offers.
   const current = recipePriceBreakdown(variation, prices, priceOptions);
   const previous = recipePriceBreakdown(recipe, prices, priceOptions);
   res.json({
@@ -441,20 +491,24 @@ recipeVariationRouter.post("/preview", async (req, res) => {
     explanation: result.explanation,
     draft: signedDraft({
       owner: String(req.user._id),
+      // Expire the quoted variation after fifteen minutes.
       expires: Date.now() + 900000,
       revision: state.revision,
       version: recipe.version,
       planId: data.planId,
+      // Bind the serving count to the signed preview.
       servings: data.servings,
       variation,
     }),
   });
 });
 
+// Save the verified version of the draft rather than arbitrary recipe fields.
 recipeVariationRouter.post("/save", async (req, res) => {
   const { draft, remember, applyToPlan } = parse(
     z
       .object({
+        // Bound the signed payload before decoding it.
         draft: z.string().min(65).max(120000),
         remember: z.boolean(),
         applyToPlan: z.boolean(),
@@ -462,6 +516,7 @@ recipeVariationRouter.post("/save", async (req, res) => {
       .refine((entry) => entry.remember || entry.applyToPlan),
     req.body,
   );
+  // Check that the signed draft belongs to the current member.
   const data = openDraft(draft, String(req.user._id));
   const [state, original, prices] = await Promise.all([
     memberState(req.user),
@@ -469,6 +524,7 @@ recipeVariationRouter.post("/save", async (req, res) => {
     availablePrices(),
   ]);
   verifyRevision(state, data.revision);
+  // Recheck the source version and profile before saving a draft.
   if (
     !original ||
     original.version !== data.version ||
@@ -479,6 +535,7 @@ recipeVariationRouter.post("/save", async (req, res) => {
       "The original recipe or your preferences changed. Open a fresh preview.",
     );
   requireRecipeAccess(req.user, original.id);
+  // Check current availability again before storing a variation.
   if (
     !recipeCanBePriced(
       data.variation,
@@ -491,11 +548,13 @@ recipeVariationRouter.post("/save", async (req, res) => {
       422,
       "An ingredient can no longer be priced at your selected stores.",
     );
+  // Assign a separate identity to the saved variation.
   const id = uid();
   const variation = {
     ...data.variation,
     id: original.id,
     variantId: id,
+    // Retain the original ID for future lookups.
     baseRecipeId: original.id,
     version: `personal-${id}`,
     name: `${original.name} · My version`,
@@ -506,7 +565,9 @@ recipeVariationRouter.post("/save", async (req, res) => {
       { id, recipe: variation, date: today() },
       ...(state.recipeVariations ?? []),
     ].slice(0, 60);
+  // Only the apply option should affect an existing schedule.
   if (applyToPlan) {
+    // Locate the specific scheduled occurrence of the dish.
     const meal = state.plan.find(
       (row) => row.id === data.planId && row.recipeId === original.id,
     );
@@ -522,24 +583,28 @@ recipeVariationRouter.post("/save", async (req, res) => {
         422,
         "Choose an upcoming meal without logged or linked leftover portions.",
       );
+    // Preserve unrelated plan entries during replacement.
     const plan = state.plan.map((row) =>
       row.id === meal.id
         ? {
             ...row,
             servings: data.servings,
             snapshot: variation,
+            // Keep the exact edition used when scheduling this variation.
             recipeVersion: variation.version,
           }
         : row,
     );
     const week = weekStart(meal.date);
     const previous = await shoppingForPricing(state, week);
+    // Reprice the week after changing a meal's ingredients.
     const shopping = quoteBasket({
       plan,
       week,
       previous,
       prices,
       pantry: state.pantry,
+      // Include logged meals when recalculating remaining needs.
       logs: state.logs,
       stores: state.profile.stores,
       policy: state.profile.storePolicy,

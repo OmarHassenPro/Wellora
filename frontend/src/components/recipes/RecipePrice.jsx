@@ -4,26 +4,35 @@ import { money } from "../../lib/core";
 import { Field, Icon } from "../shared/UI";
 
 export default function RecipePrice({ recipeId, initialServings }) {
+  // Give each price panel its own accessible heading ID.
   const id = useId();
+  // Preserve the typed value while the portion field is temporarily incomplete.
   const [input, setInput] = useState(String(initialServings));
+  // Keep the priced serving count separate from the text being edited.
   const [servings, setServings] = useState(initialServings);
   const [result, setResult] = useState(null);
   const [error, setError] = useState("");
 
+  // Reprice the selected serving count without reloading the whole recipe.
   useEffect(() => {
     const controller = new AbortController();
     api(
+      // Escape the recipe ID as a single URL segment.
       `/catalogue/recipes/${encodeURIComponent(recipeId)}/price?servings=${servings}`,
       {
+        // Tie this price request to the current portion so superseded work can be cancelled.
         signal: controller.signal,
       },
     )
       .then((data) => {
+        // Ignore a late quote for the previous serving count.
         if (!controller.signal.aborted) setResult(data);
       })
       .catch((err) => {
+        // Cancelled requests should leave the error area empty.
         if (!controller.signal.aborted) setError(err.message);
       });
+    // Cancel the previous quote when the serving count changes.
     return () => controller.abort();
   }, [recipeId, servings]);
 
@@ -34,8 +43,10 @@ export default function RecipePrice({ recipeId, initialServings }) {
         className="action-row"
         onSubmit={(event) => {
           event.preventDefault();
+          // Avoid repricing equivalent inputs such as 2 and 2.0.
           if (Number(input) === servings) return;
           setError("");
+          // Hide the old amount while the new price loads.
           setResult(null);
           setServings(Number(input));
         }}

@@ -1,3 +1,4 @@
+// Each entry pairs a substitute food ID with advice for using it in the dish.
 const swaps = {
   red_onion: [
     "onion",
@@ -41,17 +42,22 @@ const swaps = {
   ],
 };
 
+// These fixed alternatives are independent of the AI recipe editor.
 export function ingredientAlternative(item, bases, profile) {
   const swap = swaps[item.foodId];
+  // Skip automatic swaps when the member has declared allergies.
   if (!swap || profile?.allergies?.length) return null;
+  // Require matching units so the quantity still makes sense after substitution.
   const part = bases.find(
     (row) => row.foodId === swap[0] && row.unit === item.unit,
   );
+  // Accept multiple separators when interpreting the profile's free-text dislikes.
   const dislikes = (profile?.dislikes || "")
     .toLowerCase()
     .split(/[,;\n]/)
     .map((word) => word.trim())
     .filter(Boolean);
+  // Check the replacement itself against dislikes before displaying its tip.
   if (!part || dislikes.some((word) => part.name.toLowerCase().includes(word)))
     return null;
   return { ...part, tip: swap[1] };

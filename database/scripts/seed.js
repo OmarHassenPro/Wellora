@@ -29,6 +29,7 @@ async function seedDemoJournal(owner) {
     );
     return;
   }
+  // Preserve changes made after the demo completed setup.
   if ((await Journal.findOne({ owner }).lean())?.onboarded) return;
   const profile = {
     firstName: "John",
@@ -57,6 +58,7 @@ async function seedDemoJournal(owner) {
   };
   const targets = estimateTargets(profile);
   const prices = await availablePrices();
+  // Seed only dishes the demo account can open and price.
   const pricedRecipes = recipes.filter(
     (recipe) =>
       recipe.reviewStatus !== "rejected" &&

@@ -53,6 +53,7 @@ const observation = z
       invalid(
         "A weighed price needs a verified sale increment and compatible minimum.",
       );
+    // A rate alone cannot tell us how much the store will sell.
     if (row.sale === "rate-only" && row.ingredients.length)
       invalid("A rate without a sale quantity cannot price a recipe.");
     if (row.ingredients.some((part) => part.unit !== row.unit))
@@ -103,6 +104,7 @@ export async function importPrices(paths, dryRun = false, { seedLinks = false } 
   };
   if (dryRun) return summary;
 
+  // Seed only missing links to preserve earlier reviews.
   if (seedLinks && missing.length) {
     const additions = new Map(
       rows.flatMap((row) =>

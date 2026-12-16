@@ -2,6 +2,7 @@ import { ingredientIcon } from "../data/ingredientIcons.js";
 
 export const offlineShoppingKey = "wellora-offline-shopping";
 
+// Remove the saved copy when it should no longer be accessible on this device.
 export function clearOfflineShopping() {
   try {
     localStorage.removeItem(offlineShoppingKey);
@@ -10,7 +11,9 @@ export function clearOfflineShopping() {
   }
 }
 
+// Prepare a snapshot for the offline page while the online account is available.
 export async function openOfflineShopping(user, list) {
+  // Offline support depends on a secure browser context with service workers.
   if (!navigator.serviceWorker || !window.isSecureContext)
     throw new Error(
       "Offline shopping needs a secure connection and a browser with offline support.",
@@ -27,6 +30,7 @@ export async function openOfflineShopping(user, list) {
       });
       // Activation may have finished before the listener was attached.
       if (installing.state === "activated") resolve();
+      // Stop waiting when the worker being installed is discarded.
       if (installing.state === "redundant")
         reject(new Error("Could not cache the offline checklist."));
     });
@@ -50,6 +54,7 @@ export async function openOfflineShopping(user, list) {
       account: user.id,
       week: list.week,
       savedAt: Date.now(),
+      // Only outstanding purchases need to be available on the offline checklist.
       rows: list.items
         .filter((row) => !row.purchased)
         .slice(0, 500)

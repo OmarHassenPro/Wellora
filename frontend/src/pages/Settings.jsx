@@ -3,8 +3,10 @@ import { PageHeading } from "../components/shared/UI";
 import AccountData from "../components/account/AccountData";
 import ThemeControl from "../components/shared/ThemeControl";
 
+// This route keeps appearance and data controls independent of the plan page.
 export default function Settings() {
   const { hash, state } = useLocation();
+  // Preserve the return destination for older membership links.
   if (hash === "#membership")
     return <Navigate to="/my-plan" state={state} replace />;
   return (

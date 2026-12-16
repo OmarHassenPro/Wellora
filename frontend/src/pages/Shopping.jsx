@@ -33,6 +33,7 @@ const sections = [
   { path: "/pantry", name: "My kitchen", icon: "food" },
   { path: "/groceries", name: "Grocery catalogue", icon: "search" },
 ];
+// Group compatible units to avoid mixing volume and weight.
 const unitChoices = { g: ["g", "kg"], ml: ["ml", "l"], piece: ["piece"] };
 
 export default function Shopping({ initialTab = "list" }) {
@@ -48,8 +49,10 @@ export default function Shopping({ initialTab = "list" }) {
   const [catalogue, setCatalogue] = useState(null);
   const [catalogueError, setCatalogueError] = useState("");
   const [catalogueLoading, setCatalogueLoading] = useState(false);
+  // Retrying the catalogue request should preserve the current search and filters.
   const [catalogueAttempt, setCatalogueAttempt] = useState(0);
   const [params] = useSearchParams();
+  // Only interpret product links inside the catalogue tab.
   const productId = initialTab === "catalogue" && params.get("product");
   const [listQuery, setListQuery] = useState("");
   const [remainingOnly, setRemainingOnly] = useState(false);
@@ -60,16 +63,20 @@ export default function Shopping({ initialTab = "list" }) {
     (item) =>
       (!remainingOnly || !item.purchased) &&
       (!query ||
+        // A search can match the ingredient, product label or store.
         [item.ingredientName, item.name, item.store].some((value) =>
           value?.toLocaleLowerCase().includes(query),
         )),
   );
+  // Use basket totals even while the visible rows are filtered.
   const totals = list?.totals;
   const past = shoppingIsPast(list);
+  // An archived basket should not prompt the member to refresh historical prices.
   const stale = !past && shoppingEstimateStale(list);
   // Only compare a current, complete estimate with the budget.
   const estimate =
     !past && !stale && totals?.total != null ? totals.total : null;
+  // Keep unknown costs distinct from a zero balance.
   const difference = estimate === null ? null : list.budget - estimate;
   const budgetStatus =
     difference === null
@@ -78,19 +85,25 @@ export default function Shopping({ initialTab = "list" }) {
         : "Estimate incomplete"
       : difference < 0
         ? "Over budget"
+        // Warn once the basket reaches 85% of the budget.
         : estimate >= list.budget * 0.85
           ? "Near budget"
           : "Within budget";
   const parts = db.ingredientBases;
+  // Resolve the selected base ingredient before offering compatible units.
   const part = parts.find((part) => part.key === dialog?.key);
 
+  // Avoid loading the product catalogue on regular checklist visits.
   useEffect(() => {
+    // Avoid fetching product pages from unrelated shopping tabs.
     if (initialTab !== "catalogue") return;
     const controller = new AbortController();
     setCatalogueLoading(true);
     setCatalogueError("");
     const timer = setTimeout(() => {
+      // A direct product lookup takes precedence over the broader search filters.
       const query = new URLSearchParams(
+        // Direct product links bypass the current filters and pagination.
         productId
           ? { product: productId }
           : {
@@ -102,9 +115,11 @@ export default function Shopping({ initialTab = "list" }) {
       api(`/catalogue/products?${query}`, { signal: controller.signal })
         .then(setCatalogue)
         .catch((error) => {
+          // Changing the search can cancel a request without a visible error.
           if (error.name !== "AbortError") setCatalogueError(error.message);
         })
         .finally(() => {
+          // An older search must not clear the next search's loading state.
           if (!controller.signal.aborted) setCatalogueLoading(false);
         });
     }, 170);
@@ -116,19 +131,25 @@ export default function Shopping({ initialTab = "list" }) {
 
   function open(fields) {
     setError("");
+    // A new dialog cannot inherit approval from an earlier over-budget change.
     setApproval(false);
     setDialog(fields);
   }
+  // Keep feedback and pending state consistent across shopping mutations.
   async function save(path, body, message, close = true) {
+    // Clear previous save errors before another attempt.
     setError("");
     setPending("Updating your shopping list…");
     try {
       await mutate(`/shopping${path}`, body);
       if (close) setDialog(null);
       if (message) notify(message);
+      // Signal success so callers can finish their own cleanup.
       return true;
     } catch (error) {
+      // Keep server feedback available for correction.
       setError(error.message);
+      // Show budget approval only when the server reports a shortfall.
       if (error.details?.shortfall) setApproval(true);
       return false;
     } finally {
@@ -137,11 +158,13 @@ export default function Shopping({ initialTab = "list" }) {
   }
   function submit(event) {
     event.preventDefault();
+    // Separate display metadata from the fields sent to the API.
     const { type, byWeight, increment, minimum, options, canAdd, ...body } =
       dialog;
     if (type === "pantry") return save("/pantry", body, "Pantry stock saved.");
     if (type === "purchase-all")
       return save("/purchase-all", body, "All remaining purchases recorded.");
+    // Purchases need their own receipt details.
     if (type === "purchase")
       return save(
         "/purchase",
@@ -153,12 +176,14 @@ export default function Shopping({ initialTab = "list" }) {
         "/custom",
         {
           ...body,
+          // Keep an unknown price distinct from a price of zero.
           unitPrice: body.unitPrice === "" ? null : toMillimes(body.unitPrice),
         },
         "Shopping item added.",
       );
     if (type === "edit") return save("/item", body, "Shopping item updated.");
     if (type === "store")
+      // Refresh the quote when store preferences change.
       return save("/refresh", body, "Store selection updated.");
     if (type === "remove")
       return save("/remove", body, "Shopping list updated.");
@@ -167,11 +192,14 @@ export default function Shopping({ initialTab = "list" }) {
   function update(key, value) {
     setDialog({ ...dialog, [key]: value });
   }
+  // Use the selected export format without changing the saved list.
   async function exportList(type) {
+    // Identify the active export format while the file is built.
     setPending(
       type === "pdf" ? "Preparing your PDF…" : "Preparing your spreadsheet…",
     );
     try {
+      // Include whether the estimate is historical in the exported list.
       await exportShopping(list, type, past);
     } catch {
       notify("The shopping export could not be created.");
@@ -180,11 +208,13 @@ export default function Shopping({ initialTab = "list" }) {
     }
   }
 
+  // Avoid editing a basket that needs replacement or repricing.
   const refreshFirst = past || stale;
   const refreshButton = (
     <button
       className={refreshFirst ? "btn-primary" : "btn-soft"}
       disabled={busy}
+      // Request a fresh estimate for the current shopping list.
       onClick={() =>
         save(
           "/refresh",
@@ -267,9 +297,11 @@ export default function Shopping({ initialTab = "list" }) {
             {list?.items.length > 0 && (
               <button
                 className="btn-soft"
+                // Prevent offline preparation from overlapping another basket action.
                 disabled={busy}
                 onClick={async () => {
                   setPending("Preparing offline checklist…");
+                  // Clear validation errors from the previous operation.
                   setError("");
                   try {
                     await openOfflineShopping(user, list);
@@ -316,12 +348,14 @@ export default function Shopping({ initialTab = "list" }) {
               <button
                 className="btn-soft"
                 disabled={busy}
+                // Open alternatives without applying a purchase.
                 onClick={() => open({ type: "savings" })}
               >
                 Try cheaper packages
               </button>
             )}
           </div>
+          {/* Show page-level progress only when a dialog is not handling it. */}
           {busy && !dialog && <WorkingStatus>{pending}</WorkingStatus>}
           {!list ? (
             <Empty
@@ -450,6 +484,7 @@ export default function Shopping({ initialTab = "list" }) {
                     aria-label="Search your shopping list"
                     placeholder="Find an item or store"
                     value={listQuery}
+                    // Keep checklist filtering independent of catalogue search.
                     onChange={(event) => setListQuery(event.target.value)}
                   />
                   <label>
@@ -457,6 +492,7 @@ export default function Shopping({ initialTab = "list" }) {
                       type="checkbox"
                       checked={remainingOnly}
                       onChange={(event) =>
+                        // Hide bought rows without changing receipt data.
                         setRemainingOnly(event.target.checked)
                       }
                     />{" "}
@@ -476,6 +512,7 @@ export default function Shopping({ initialTab = "list" }) {
                         className="text-button"
                         onClick={() => {
                           setListQuery("");
+                          // Clear the purchase filter along with the search text.
                           setRemainingOnly(false);
                         }}
                       >
@@ -535,6 +572,7 @@ export default function Shopping({ initialTab = "list" }) {
                         />
                       </div>
                       <div className="shopping-record-actions">
+                        {/* Purchased rows use receipt values instead of package estimates. */}
                         {item.purchased ? (
                           <>
                             <Pill>Paid {money(item.actualCost)}</Pill>
@@ -571,7 +609,9 @@ export default function Shopping({ initialTab = "list" }) {
                                       stale || item.subtotal == null
                                         ? ""
                                         : item.subtotal / 1000,
+                                    // Only a product linked to an ingredient can be added to pantry stock automatically.
                                     addPantry: Boolean(item.key),
+                                    // Only linked items can create a pantry batch.
                                     canAdd: Boolean(item.key),
                                   })
                                 }
@@ -594,6 +634,7 @@ export default function Shopping({ initialTab = "list" }) {
                                       options: item.options || [],
                                       byWeight,
                                       increment,
+                                      // Use the minimum for the selected product rather than another offer.
                                       minimum: item.options?.find(
                                         (option) =>
                                           option.productId === item.productId,
@@ -628,6 +669,7 @@ export default function Shopping({ initialTab = "list" }) {
               </section>
             </>
           )}
+          {/* Expose prior baskets only after a shopping week has been archived. */}
           {user.shoppingHistory.length > 0 && (
             <section className="panel mt-3">
               <h2>Shopping history</h2>
@@ -666,6 +708,7 @@ export default function Shopping({ initialTab = "list" }) {
             onClick={() =>
               open({
                 type: "pantry",
+                // Seed the ingredient picker with an existing catalogue key.
                 key: parts[0].key,
                 unit: parts[0].unit,
                 quantity: 1,
@@ -683,6 +726,7 @@ export default function Shopping({ initialTab = "list" }) {
           )}
           {user.pantry.length > 0 && (
             <section className="panel shopping-table">
+              {/* Render separate batches so identical foods can expire independently. */}
               {user.pantry.map((batch) => {
                 const ingredient = parts.find((part) => part.key === batch.key);
                 return (
@@ -736,6 +780,7 @@ export default function Shopping({ initialTab = "list" }) {
                 className="btn-soft"
                 to="/groceries"
                 onClick={() => {
+                  // Reset both filters and pagination when leaving a product link.
                   setSearch("");
                   setStore("");
                   setPage(1);
@@ -751,6 +796,7 @@ export default function Shopping({ initialTab = "list" }) {
                 name="grocery-search"
                 value={search}
                 onChange={(event) => {
+                  // Keep the typed search independent of the basket filter.
                   setSearch(event.target.value);
                   setPage(1);
                 }}
@@ -758,6 +804,7 @@ export default function Shopping({ initialTab = "list" }) {
               <Field label="Store" id="grocery-store">
                 <select
                   id="grocery-store"
+                  // Keep store scope separate from free-text search.
                   value={store}
                   onChange={(event) => {
                     setStore(event.target.value);
@@ -794,6 +841,7 @@ export default function Shopping({ initialTab = "list" }) {
                 {catalogue.products.map((product) => {
                   const byWeight = product.priceDetails?.sale === "by-weight";
                   const increment = product.priceDetails?.increment || 1;
+                  // Derive the starting amount from the product's selling basis.
                   const initialWeight =
                     product.priceDetails?.minQuantity || increment;
                   const rateOnly = product.priceDetails?.sale === "rate-only";
@@ -816,6 +864,7 @@ export default function Shopping({ initialTab = "list" }) {
                               .join(" · ")}
                           </small>
                         )}
+                        {/* Only offer a source link when the product includes one. */}
                         {product.priceDetails?.url && (
                           <p>
                             <a
@@ -872,6 +921,7 @@ export default function Shopping({ initialTab = "list" }) {
                                   type: "custom",
                                   name: product.name,
                                   productId: product.id,
+                                  // Use weight for loose goods and pack count otherwise.
                                   count: byWeight ? initialWeight : 1,
                                   byWeight,
                                   increment,
@@ -907,6 +957,7 @@ export default function Shopping({ initialTab = "list" }) {
                   <span>Page {page}</span>
                   <button
                     className="btn-soft"
+                    // Stop paging once the visible range covers the server total.
                     disabled={page * 50 >= catalogue.total}
                     onClick={() => setPage(page + 1)}
                   >
@@ -943,6 +994,7 @@ export default function Shopping({ initialTab = "list" }) {
           }[dialog?.type]
         }
       >
+        {/* The dialog type determines which payload the shared form submits. */}
         {dialog && (
           <form onSubmit={submit}>
             {dialog.type === "purchase-all" && (
@@ -1005,6 +1057,7 @@ export default function Shopping({ initialTab = "list" }) {
                     min=".001"
                     step="any"
                     value={dialog.quantity}
+                    // Convert the quantity before calculating unit changes.
                     onChange={(event) =>
                       update("quantity", Number(event.target.value))
                     }
@@ -1038,6 +1091,7 @@ export default function Shopping({ initialTab = "list" }) {
                 <Field
                   label="Item name"
                   name="custom-name"
+                  // Edit a local item draft before committing changes.
                   value={dialog.name}
                   readOnly={Boolean(dialog.productId)}
                   maxLength={180}
@@ -1104,6 +1158,7 @@ export default function Shopping({ initialTab = "list" }) {
                     setDialog({
                       ...dialog,
                       productId: option.productId,
+                      // Use the quantity quoted for the selected replacement.
                       count: option.count,
                       byWeight: option.priceDetails?.sale === "by-weight",
                       increment: option.priceDetails?.increment || 1,
@@ -1111,6 +1166,7 @@ export default function Shopping({ initialTab = "list" }) {
                     });
                   }}
                 >
+                  {/* Compare the package choices for this row only. */}
                   {dialog.options.map((option) => (
                     <option key={option.productId} value={option.productId}>
                       {option.name} · {option.store} · {money(option.unitPrice)}{" "}
@@ -1142,6 +1198,7 @@ export default function Shopping({ initialTab = "list" }) {
                   <label className="check-label">
                     <input
                       type="checkbox"
+                      // Let purchases count toward spending independently of pantry stock.
                       checked={dialog.addPantry}
                       onChange={(event) =>
                         update("addPantry", event.target.checked)
@@ -1186,6 +1243,7 @@ export default function Shopping({ initialTab = "list" }) {
                 </label>
               </>
             )}
+            {/* Share the confirmation layout across removal actions. */}
             {dialog.type.startsWith("remove") && (
               <p>Confirm this change to update your saved records.</p>
             )}

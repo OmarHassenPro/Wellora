@@ -1,3 +1,4 @@
+// Keep the placement data separate from the badge thresholds used to award points.
 // Cheek centers and digit height on each 150×150 artwork preview.
 export const badgeCheeks = {
   "food-1": [48, 74, 102, 73, 14],

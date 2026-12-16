@@ -12,13 +12,17 @@ export default function PhotoField({
   label = "Optional photo",
   error,
 }) {
+  // A local preview lets the user inspect an image before saving the form.
   const [preview, setPreview] = useState(null);
   const input = useRef(null);
+  // Release temporary preview resources when the selection changes.
   useEffect(() => {
     if (!file) return;
+    // Preview the selected file directly in the browser.
     const source = URL.createObjectURL(file);
     setPreview({ file, source });
     // Release the preview URL when the file changes or the field closes.
+    // Release the old preview URL when the selection changes or the field closes.
     return () => URL.revokeObjectURL(source);
   }, [file]);
   return (

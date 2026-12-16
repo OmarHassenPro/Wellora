@@ -20,31 +20,39 @@ import {
 import { shoppingEstimateStale, shoppingIsPast } from "../lib/shoppingPrices";
 import "./dashboard.css";
 
+// Use one display order for nutrient labels and meters.
+// Each tuple links a nutrition field to its display label and theme color.
 const macros = [
   ["protein", "Protein", "var(--journal-leaf)"],
   ["carbs", "Carbs", "var(--journal-gold)"],
   ["fat", "Fat", "var(--journal-clay)"],
 ];
+// Define chronological order for slots within a day.
 const slots = ["breakfast", "lunch", "dinner", "snack"];
 function mealOrder(a, b) {
   // Break same-day ties by meal slot instead of alphabetical order.
   return (
+    // ISO dates sort chronologically as strings. Equal dates fall through to the slot comparison.
     a.date.localeCompare(b.date) ||
     slots.indexOf(a.slot.toLowerCase()) - slots.indexOf(b.slot.toLowerCase())
   );
 }
+// Round before applying thousands separators.
 const number = (value) => round(value).toLocaleString("en-GB");
+// UTC noon avoids a midnight date shift in Tunis.
 const weekday = (date) =>
   new Date(`${date}T12:00:00Z`).toLocaleDateString("en-GB", {
     weekday: "short",
   });
 
+// Reuse the same ratio calculation across nutrient types.
 function Meter({ value, target, color }) {
   // Cap the bar at full width even when intake exceeds the target.
   return (
     <div className="journal-track" aria-hidden="true">
       <span
         style={{
+          // A missing or zero target would otherwise cause division by zero.
           width: `${Math.min(100, (value / (target || 1)) * 100)}%`,
           backgroundColor: color,
         }}
@@ -54,7 +62,9 @@ function Meter({ value, target, color }) {
 }
 
 function Nutrition({ total, target, date }) {
+  // A negative balance represents intake above the target.
   const balance = round(target.calories - total.calories);
+  // Cap the ring at 100% while preserving the actual balance.
   const percent = Math.min(
     100,
     (total.calories / (target.calories || 1)) * 100,
@@ -69,6 +79,7 @@ function Nutrition({ total, target, date }) {
       </header>
       <div className="journal-nutrients">
         <div className="journal-ring">
+          {/* With pathLength set to 100, the stroke length is the percentage eaten. */}
           <svg viewBox="0 0 120 120" aria-hidden="true">
             <circle className="journal-ring-track" cx="60" cy="60" r="50" />
             <circle
@@ -89,6 +100,7 @@ function Nutrition({ total, target, date }) {
           </div>
         </div>
         <div className="journal-macros">
+          {/* Use the same nutrient keys for intake and daily targets. */}
           {macros.map(([key, label, color]) => (
             <div key={key}>
               <div className="journal-macro-label">
@@ -112,6 +124,7 @@ function Nutrition({ total, target, date }) {
         </span>
         <span>
           <strong>{number(Math.abs(balance))} kcal</strong>{" "}
+          {/* The balance sign distinguishes excess from remaining energy. */}
           {balance >= 0 ? "remaining" : "over target"}
         </span>
       </div>
@@ -119,20 +132,31 @@ function Nutrition({ total, target, date }) {
   );
 }
 
+// Share the selected date with the nutrition panel.
 function Movement({ user, date, days, selectDate }) {
+  // The chart owns its metric, while Dashboard owns the date shared by both cards.
   const [metric, setMetric] = useState("steps");
   const showSteps = metric === "steps";
+  // Each bar represents one day of steps or activity minutes.
   const values = days.map((day) =>
     showSteps
+      // Step logs store a daily total, whereas activities can have several rows per day.
       ? user.stepLogs.find((row) => row.date === day)?.steps || 0
       : user.activities
+          // Group activity sessions by the bar's calendar date.
           .filter((row) => row.date === day)
+          // Sum every activity on the day into one chart bar.
           .reduce((sum, row) => sum + Number(row.minutes), 0),
   );
+  // Keep the chart scale usable when the week has no recorded activity.
   const maximum = Math.max(1, ...values);
+  // The bar order matches the date picker.
   const selected = values[days.indexOf(date)];
   const stepsLeft = user.profile.stepGoal - selected;
+  // Keep detail totals tied to the selected bar.
   const activities = user.activities.filter((row) => row.date === date);
+  // Sum recorded activity estimates for the selected day.
+  // Convert calorie values to numbers before adding them.
   const calories = activities.reduce(
     (sum, row) => sum + Number(row.calories || 0),
     0,
@@ -151,8 +175,10 @@ function Movement({ user, date, days, selectDate }) {
           ["activity", "Activity"],
         ].map(([key, label]) => (
           <button
+            // Keep each metric button stable across chart updates.
             key={key}
             aria-pressed={metric === key}
+            // Switch the chart series without changing the selected day.
             onClick={() => setMetric(key)}
           >
             {label}
@@ -168,12 +194,15 @@ function Movement({ user, date, days, selectDate }) {
           {days.map((day, i) => (
             <button
               key={day}
+              // Expose the selected bar independently of visual highlighting.
               aria-pressed={day === date}
               aria-label={`${niceDate(day)}, ${values[i]} ${showSteps ? "steps" : "minutes"}`}
               title={`${niceDate(day)} · ${number(values[i])} ${showSteps ? "steps" : "min"}`}
+              // This callback updates the parent, so clicking a bar also changes the food summary.
               onClick={() => selectDate(day)}
             >
               <span>
+                {/* Scale bars against the busiest day, independently of the daily goal. */}
                 <i style={{ height: `${(values[i] / maximum) * 100}%` }} />
               </span>
               <small>{weekday(day)[0]}</small>
@@ -183,6 +212,7 @@ function Movement({ user, date, days, selectDate }) {
       </div>
       <div className="journal-movement-foot">
         <Icon name={showSteps ? "steps" : "activity"} size={16} />
+        {/* Switch the summary units along with the active chart series. */}
         {showSteps ? (
           <>
             <span>Goal · {number(user.profile.stepGoal)} steps</span>
@@ -200,13 +230,18 @@ function Movement({ user, date, days, selectDate }) {
   );
 }
 
+// Dashboard derives its cards from shared records without fetching again on each date click.
 export default function Dashboard() {
+  // Read shared account and catalogue data from AppContext.
   const { user, db } = useApp();
+  // The food lookup is needed to check ingredients when opening a planned meal.
   const { foods } = db;
   const current = today();
   const [date, setDate] = useState(current);
+  // A non-null selection opens the corresponding dialog and supplies its initial values.
   const [detail, setDetail] = useState(null);
   const [log, setLog] = useState(null);
+  // Avoid reading personalized targets until setup exists.
   if (!user.profile)
     return (
       <div className="panel">
@@ -229,44 +264,65 @@ export default function Dashboard() {
         />
       </div>
     );
+  // Use the same seven dates for the day selector and the activity chart.
+  // Offsets run from six days ago through today, even across a month boundary.
   const days = Array.from({ length: 7 }, (_, i) => addDays(current, i - 6));
+  // Use the selected day for nutrition totals.
   const logs = user.logs.filter((entry) => entry.date === date);
+  // Extract the nested nutrition objects before summing calories and grams.
   const total = sumNutrition(logs.map((entry) => entry.nutrition));
+  // Read the schedule separately from actual intake.
   const planned = user.plan
     .filter((entry) => entry.date === date)
+    // Use the same ordering as the next-meal panel.
     .sort(mealOrder);
+  // Match completed meals by planned entry ID, even when a recipe repeats.
   const loggedIds = new Set(user.logs.map((entry) => entry.planId));
+  // Show the next unlogged, unskipped meal only when viewing today.
   const upcoming =
     date === current
       ? user.plan
+          // Exclude completed entries before picking the earliest match.
           .filter(
             (entry) =>
               entry.date >= current &&
               !entry.skipped &&
               !loggedIds.has(entry.id),
           )
+          // Sorting across dates lets tomorrow supply the next meal.
           .sort(mealOrder)[0]
       : null;
+  // Prefer the saved recipe snapshot so catalogue edits leave planned meals intact.
   const nextRecipe =
     upcoming &&
     (upcoming.snapshot ||
       db.recipes.find((row) => row.id === upcoming.recipeId));
+  // Block direct cooking for locked dishes, leftovers, or profiles with allergies.
   const canCookNext =
     nextRecipe &&
     !nextRecipe.locked &&
     !upcoming.leftoverFrom &&
     !user.profile.allergies.length;
+  // The streak is measured up to the date being viewed, which may be in the past.
   const streak = currentStreak(user.logs, date);
+  // Sort a copy so rendering leaves the shared check-ins in their original order.
   const progress = [...user.progress].sort((a, b) =>
     a.date.localeCompare(b.date),
   );
+  // The last sorted check-in supplies the latest weight.
   const latest = progress.at(-1);
+  // This summary follows the saved shopping list independently of the journal date.
   const shopping = user.shopping?.totals;
+  // Distinguish an archived week from a current price change.
   const pastBasket = shoppingIsPast(user.shopping);
+  // A basket may need repricing even within the current week.
   const staleBasket = shoppingEstimateStale(user.shopping);
+  // Use the targets in effect on the selected day.
   const target =
+    // Reverse a copy so the last edit wins ties between changes on the same day.
     [...(user.targetHistory || [])]
       .reverse()
+      // The first later change stores the targets used on this date.
       .filter((revision) => revision.date > date && revision.before)
       .sort((a, b) => a.date.localeCompare(b.date))[0]?.before || user.targets;
   return (
@@ -282,6 +338,7 @@ export default function Dashboard() {
             })}
           </span>
           <h1>
+            {/* Historical views use a journal heading instead of today's greeting. */}
             {date === current ? (
               <>
                 Today, <em>{user.firstName}.</em>
@@ -295,6 +352,7 @@ export default function Dashboard() {
         </div>
         <Link
           to="/food-log"
+          // Open the food editor directly on the selected journal day.
           state={{ date, add: true }}
           className="btn-primary"
         >
@@ -304,14 +362,18 @@ export default function Dashboard() {
       <div
         className="journal-calendar"
         role="group"
+        // Name the calendar controls separately from activity navigation.
         aria-label="Select a journal day"
       >
         {days.map((day) => (
           <button
             key={day}
+            // Announce the full day behind the abbreviated date.
             aria-label={niceDate(day, { weekday: "long", year: "numeric" })}
             aria-pressed={day === date}
+            // Mark today even while another date is selected.
             aria-current={day === current ? "date" : undefined}
+            // Updating this one state value recalculates the selected day's cards together.
             onClick={() => setDate(day)}
           >
             <span>{day === current ? "Today" : weekday(day)}</span>
@@ -321,6 +383,7 @@ export default function Dashboard() {
       </div>
       {date === current && (
         <section className="journal-upcoming" aria-label="Next planned meal">
+          {/* Avoid loading artwork when the scheduled dish cannot be resolved. */}
           {nextRecipe && (
             <div className="journal-upcoming-art">
               <RecipeArtwork recipe={nextRecipe} />
@@ -338,10 +401,12 @@ export default function Dashboard() {
                   " · " +
                   upcoming.slot}
             </small>
+            {/* A future meal may belong to a different planner week. */}
             {upcoming && (
               <Link
                 className="journal-link"
                 to="/planner"
+                // Carry the meal date through router state without altering the URL.
                 state={{ date: upcoming.date }}
               >
                 Meal planner <Icon name="arrow" size={15} />
@@ -355,6 +420,7 @@ export default function Dashboard() {
                   ? "View your scheduled meal"
                   : "What’s on the menu next?")}
             </h2>
+            {/* Hide detailed meal facts for inaccessible recipes. */}
             {nextRecipe && !nextRecipe.locked ? (
               <p className="journal-meal-facts">
                 <span>
@@ -383,10 +449,12 @@ export default function Dashboard() {
             )}
           </div>
           <div className="journal-meal-actions">
+            {/* Keep recipe viewing available even when cooking is restricted. */}
             {nextRecipe && (
               <button
                 className="btn-primary"
                 onClick={() =>
+                  // Pass the entry along so cooking retains its planned portions.
                   setDetail({
                     recipe: nextRecipe,
                     entry: upcoming,
@@ -398,16 +466,19 @@ export default function Dashboard() {
                 <Icon name="arrow" size={15} />
               </button>
             )}
+            {/* Direct logging requires a safe, unlocked meal scheduled for today. */}
             {nextRecipe &&
               !nextRecipe.locked &&
               upcoming.date === current &&
               isSafeRecipe(nextRecipe, foods, user.profile.allergies) && (
                 <button
                   className="btn-soft"
+                  // Open the log with the next meal's plan reference.
                   onClick={() =>
                     setLog({
                       recipe: nextRecipe,
                       entry: upcoming,
+                      // Initialize the log with the planned serving count.
                       servings: upcoming.servings,
                     })
                   }
@@ -425,12 +496,14 @@ export default function Dashboard() {
         </section>
       )}
       <div className="journal-grid">
+        {/* Both cards read the same date, but only Movement needs a callback to change it. */}
         <Nutrition total={total} target={target} date={date} />
         <Movement user={user} date={date} days={days} selectDate={setDate} />
         <section className="journal-card journal-meals">
           <header className="journal-card-head">
             <div>
               <h2>On the menu</h2>
+              {/* Avoid a completion ratio when there are no planned slots. */}
               {planned.length > 0 && (
                 <small className="muted">
                   {planned.filter((entry) => loggedIds.has(entry.id)).length} of{" "}
@@ -444,21 +517,26 @@ export default function Dashboard() {
           </header>
           {planned.length ? (
             planned.map((entry) => {
+              // Resolve older entries that only carry a recipe ID.
               const recipe =
                 entry.snapshot ||
                 db.recipes.find((r) => r.id === entry.recipeId);
+              // Keep the rest of the day visible if one recipe is missing.
               if (!recipe)
                 return (
                   <p className="journal-empty" key={entry.id}>
                     {entry.slot} recipe unavailable.
                   </p>
                 );
+              // Match the planned slot so repeated dishes log independently.
+              // Recheck the saved dish against current allergies because the profile may have changed.
               const logged = logs.some((item) => item.planId === entry.id);
               const safe = isSafeRecipe(recipe, foods, user.profile.allergies);
               return (
                 <div className="journal-meal" key={entry.id}>
                   <button
                     className="journal-recipe"
+                    // Pass both the recipe and its scheduled occurrence.
                     onClick={() => setDetail({ recipe, entry })}
                   >
                     <span
@@ -491,9 +569,11 @@ export default function Dashboard() {
                   ) : (
                     <button
                       className="journal-add"
+                      // Gate this shortcut using the member's current allergy checks.
                       disabled={!safe}
                       aria-label={`Log ${recipe.name}`}
                       title={safe ? "Log meal" : "Allergy conflict"}
+                      // Carry the entry through to prevent duplicate meal tracking.
                       onClick={() => setLog({ recipe, entry })}
                     >
                       <Icon name="plus" size={17} />
@@ -511,6 +591,7 @@ export default function Dashboard() {
               </Link>
             </div>
           )}
+          {/* Only surface streak feedback after at least one qualifying day. */}
           {streak > 0 && (
             <div className="journal-streak">
               <Icon name="fire" size={16} /> {streak}-day food log streak
@@ -548,6 +629,7 @@ export default function Dashboard() {
                 List <Icon name="arrow" size={15} />
               </Link>
             </header>
+            {/* Past baskets need a new list while stale prices need a refresh. */}
             {shopping && (pastBasket || staleBasket) ? (
               <p className="journal-empty">
                 {pastBasket
@@ -559,11 +641,13 @@ export default function Dashboard() {
                 <div className="journal-basket-value">
                   <strong>{money(shopping.estimated)}</strong>
                   <span>
+                    {/* A partial estimate excludes items with missing prices. */}
                     {shopping.total === null
                       ? "known costs only"
                       : "remaining estimate"}
                   </span>
                 </div>
+                {/* The bar compares the estimated basket cost with the budget, not the number of items bought. */}
                 <Meter
                   value={shopping.estimated}
                   target={user.shopping.budget}
@@ -590,6 +674,7 @@ export default function Dashboard() {
           initialServings={detail.entry?.servings}
           recipe={detail.recipe}
           startCooking={detail.cooking}
+          // Only pass an actionable plan entry when this serving is still available to cook.
           planEntry={
             detail.entry?.date >= current &&
             !detail.entry.skipped &&
@@ -599,6 +684,7 @@ export default function Dashboard() {
               : null
           }
           onHide={() => setDetail(null)}
+          // An undefined callback removes the logging action while leaving the details readable.
           onLog={
             detail.entry.skipped ||
             detail.entry.date > current ||
@@ -607,11 +693,13 @@ export default function Dashboard() {
               ? undefined
               : (_recipe, servings) => {
                   setLog({ ...detail, servings });
+                  // Hand off to the log without stacking two dialogs.
                   setDetail(null);
                 }
           }
         />
       )}
+      {/* Logging can start directly from a card or carry adjusted servings from the recipe dialog. */}
       {log && (
         <LogRecipeDialog
           recipe={log.recipe}

@@ -5,31 +5,42 @@ import { downloadBlob } from "../../lib/exports";
 import { billingPrice, spreadsheetExportMillimes } from "../../data/plans";
 import { Dialog, Field, Icon, WorkingStatus } from "../shared/UI";
 
+// Format the export price using the same currency rules as membership checkout.
 const spreadsheetPrice = billingPrice(spreadsheetExportMillimes);
 export default function AccountData() {
   const { user, mutate, notify, deleteOwnProfile } = useApp();
   const [format, setFormat] = useState("json");
   const [dialog, setDialog] = useState(null);
+  // Keep destructive confirmation separate from form data.
   const [confirmation, setConfirmation] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Dialog errors must stay visible above the page.
   const [dialogError, setDialogError] = useState("");
+  // Limit account deletion to personal member accounts.
   const canDelete = !user.demo && user.role === "user";
+  // Shared demo accounts cannot unlock spreadsheet downloads here.
   const canPurchaseExport = user.simulatedCheckout && !user.demo;
+  // JSON remains available without the spreadsheet unlock.
   const locked = format !== "json" && !user.spreadsheetExports;
 
+  // Request a file response because the normal API path decodes JSON.
   async function exportFile() {
+    // Request a file so spreadsheet bytes bypass JSON parsing.
     const file = await api(`/account/export?format=${format}`, {
       download: true,
     });
+    // Match the download extension to the selected export format.
     downloadBlob(file, `Wellora-my-data.${format}`);
     notify("Your download is ready.");
   }
 
   async function download() {
     setError("");
+    // Resolve spreadsheet access before requesting a file.
     if (locked) {
       setDialogError("");
+      // Defer the file request until access is resolved.
       setDialog("checkout");
       return;
     }
@@ -43,30 +54,39 @@ export default function AccountData() {
     }
   }
 
+  // Keep export purchases separate from changing the member's subscription.
   async function purchase() {
+    // Clear any failed attempt before retrying checkout.
     setDialogError("");
     setBusy(true);
+    // Track checkout success separately from file delivery.
     let unlocked = false;
     try {
       await mutate("/billing/export/simulate", {});
       unlocked = true;
       setDialog(null);
+      // Continue the original download once access is granted.
       await exportFile();
     } catch (err) {
+      // After checkout closes, show download errors on the page.
       (unlocked ? setError : setDialogError)(err.message);
     } finally {
       setBusy(false);
     }
   }
 
+  // Account deletion is independent of the currently selected export format.
   async function remove(event) {
     event.preventDefault();
+    // Require an exact confirmation before deleting the account.
     if (busy || confirmation !== "DELETE") return;
     setDialogError("");
     setBusy(true);
     try {
+      // Let shared account state handle sign-out after deletion.
       await deleteOwnProfile();
     } catch (err) {
+      // Keep a failed confirmation visible inside the dialog that requested it.
       setDialogError(err.message);
     } finally {
       setBusy(false);
@@ -74,6 +94,7 @@ export default function AccountData() {
   }
 
   const close = () => {
+    // Keep the active dialog mounted during account changes.
     if (!busy) setDialog(null);
   };
   return (
@@ -88,6 +109,7 @@ export default function AccountData() {
           id="account-export-format"
           value={format}
           onChange={(e) => setFormat(e.target.value)}
+          // Prevent a second action during a pending request.
           disabled={busy}
         >
           <option value="json">JSON · full copy with photos</option>
@@ -117,6 +139,7 @@ export default function AccountData() {
             type="button"
             disabled={busy}
             onClick={() => {
+              // Clear the previous confirmation before another attempt.
               setConfirmation("");
               setDialogError("");
               setDialog("delete");
@@ -186,6 +209,7 @@ export default function AccountData() {
             <Field
               label="Type DELETE to confirm"
               name="confirm-account-deletion"
+              // Require the current typed value rather than a saved flag.
               value={confirmation}
               onChange={(e) => setConfirmation(e.target.value)}
               autoComplete="off"

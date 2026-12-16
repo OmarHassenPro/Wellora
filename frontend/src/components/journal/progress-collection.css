@@ -1,5 +1,6 @@
 .tree-panel {
   display: grid;
+  /* Give the illustration a minimum width while the summary flexes. */
   grid-template-columns: minmax(170px, 1fr) minmax(0, 1.7fr);
   align-items: center;
   gap: clamp(1rem, 4vw, 3rem);
@@ -19,6 +20,7 @@
   accent-color: var(--green, #437b50);
 }
 .tree-frame {
+  /* Anchor stage labels to the frame. */
   position: relative;
 }
 .tree-art {
@@ -35,6 +37,7 @@
   min-height: clamp(207px, 25vw, 267px);
   position: relative;
   overflow: hidden;
+  /* Keep scenery layers inside the illustration. */
   isolation: isolate;
   border-radius: 1rem;
   background:
@@ -65,6 +68,7 @@
 }
 .tree-sun {
   width: 53px;
+  /* Preserve a circular sun as the panel scales. */
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--sun);
@@ -81,6 +85,7 @@
   height: 10px;
   border-radius: 2rem;
   background: var(--cloud);
+  /* Animate clouds independently of the growing plant. */
   animation: tree-cloud-drift 3s ease-out both;
 }
 .tree-cloud::before,
@@ -103,6 +108,7 @@
   left: auto;
   right: 10%;
   scale: 0.73;
+  /* Offset the distant cloud for depth. */
   animation-delay: 0.3s;
 }
 .tree-hill {
@@ -142,8 +148,10 @@
   background: #19371b36;
 }
 .tree-plant {
+  /* Overlay growth stages without resizing the panel. */
   position: absolute;
   inset: 0;
+  /* Keep the roots fixed while scaling. */
   transform-origin: center calc(100% - var(--ground));
   animation: tree-sway 2.4s ease-in-out 0.55s both;
 }
@@ -169,6 +177,7 @@
   translate: -50% 0;
   border-radius: 60% 45% 20% 24%;
   background: linear-gradient(90deg, #a47952, #755140);
+  /* Grow branches from their attachment point. */
   transform-origin: bottom center;
   animation: tree-stem-rise 0.64s ease-out 0.17s both;
 }
@@ -181,6 +190,7 @@
   bottom: calc(var(--ground) + var(--growth) * 5.6px);
   width: calc(3px + var(--growth) * 0.78px);
   height: calc(10px + var(--growth) * 4.7px);
+  /* Let the trunk appear before branches. */
   animation-delay: 0.36s;
 }
 .tree-branch-left {
@@ -203,6 +213,7 @@
   box-shadow:
     inset 1px 2px 0 #f0ffd62b,
     0 2px 3px #1a462319;
+  /* Pivot each leaf at its stem. */
   transform-origin: center bottom;
   animation: tree-leaf-open 0.65s cubic-bezier(0.2, 0.65, 0.3, 1)
     var(--leaf-delay) both;
@@ -271,6 +282,7 @@
   border-radius: 50%;
   border: 2px dotted #fff2cf;
   background: #f4b287;
+  /* Reveal fruit separately from foliage. */
   animation: tree-leaf-open 0.48s ease-out 1.16s both;
 }
 .tree-blossom-left {
@@ -307,6 +319,7 @@
 .tree-glint-right {
   right: calc(50% - 77px);
   top: 34%;
+  /* Stagger the two highlights. */
   animation-delay: 1.5s;
 }
 .tree-actions,
@@ -419,6 +432,7 @@
 .badge-display-choices {
   display: grid;
   gap: 0.4rem;
+  /* Limit the picker height on short screens. */
   max-height: min(38vh, 22rem);
   overflow: auto;
   padding: 0.25rem;
@@ -448,12 +462,14 @@
   margin-bottom: 1rem;
 }
 .badge-filters label {
+  /* Let filters share leftover row space. */
   flex: 1 1 140px;
   display: grid;
   gap: 0.35rem;
 }
 .progress-badge-grid {
   display: grid;
+  /* Fit as many badge columns as the panel allows. */
   grid-template-columns: repeat(auto-fill, minmax(min(170px, 100%), 1fr));
   gap: 0.65rem;
 }
@@ -495,7 +511,9 @@
   --badge-size: 54px;
   display: grid;
   place-items: center;
+  /* Protect medal proportions beside long names. */
   flex: none;
+  /* Position cheek marks relative to each badge. */
   position: relative;
   width: var(--badge-size);
   aspect-ratio: 1;
@@ -509,14 +527,17 @@
     sans-serif;
   paint-order: stroke fill;
   -webkit-text-stroke: 0.25px #ffefee;
+  /* Let clicks pass through decorative cheek marks. */
   pointer-events: none;
 }
 .badge-art img {
   width: 100%;
   height: 100%;
+  /* Preserve the entire medal outline. */
   object-fit: contain;
 }
 .badge-locked img {
+  /* Mute locked artwork without replacing the image. */
   filter: saturate(0.2);
   opacity: 0.72;
 }
@@ -552,10 +573,12 @@
 }
 .unlock-stage {
   display: grid;
+  /* Contain the orbit's negative stacking order. */
   isolation: isolate;
   place-items: center;
   position: relative;
   min-height: clamp(11rem, 31vh, 17rem);
+  /* Clip particles at the celebration boundary. */
   overflow: hidden;
   border-radius: 1.25rem;
   background: radial-gradient(
@@ -574,7 +597,9 @@
 .unlock-orbit {
   position: absolute;
   inset: 0;
+  /* Keep the burst behind the unlocked badge. */
   z-index: -1;
+  /* Decorative particles must never intercept clicks. */
   pointer-events: none;
 }
 .unlock-orbit i {
@@ -653,6 +678,7 @@
 }
 @media (max-width: 640px) {
   .tree-panel {
+    /* Stack the tree above its details on narrow screens. */
     grid-template-columns: 1fr;
   }
   .progress-badge-grid {
@@ -666,6 +692,7 @@
   .progress-celebration .badge-art,
   .unlock-stage .badge-art,
   .unlock-orbit i {
+    /* Disable the particle effect for reduced motion. */
     animation: none;
   }
   .tree-replay {

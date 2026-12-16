@@ -1,13 +1,17 @@
 // These checks protect the local demo UI. The future API must enforce its own sessions and permissions.
 const iterations = 600000;
+// Store the derivation scheme with credentials so incompatible formats can be detected.
 const scheme = "pbkdf2-sha256-v1";
+// Normalize identifiers separately from passwords, whose exact characters matter.
 const normalize = (value) =>
   String(value ?? "")
     .trim()
     .toLowerCase();
+// Use a fixed-width representation so leading zero bytes survive conversion.
 const toHex = (bytes) =>
   Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 
+// Prepare the registration fields before checking the account details.
 export function registrationDetails(values) {
   const firstName = String(values.firstName ?? "").trim();
   const lastName = String(values.lastName ?? "").trim();
@@ -23,6 +27,7 @@ export function registrationDetails(values) {
   return { firstName, lastName, email };
 }
 
+// This browser helper uses Web Crypto. Express handles server login separately.
 async function derive(password, salt) {
   const key = await crypto.subtle.importKey(
     "raw",
@@ -31,6 +36,7 @@ async function derive(password, salt) {
     false,
     ["deriveBits"],
   );
+  // Derive the same number of bits each time so stored hashes can be compared.
   const bits = await crypto.subtle.deriveBits(
     { name: "PBKDF2", hash: "SHA-256", salt, iterations },
     key,
@@ -40,6 +46,7 @@ async function derive(password, salt) {
 }
 
 export async function createCredential(password) {
+  // Generate a fresh salt for each credential, even for repeated passwords.
   const salt = crypto.getRandomValues(new Uint8Array(16));
   return { scheme, salt: toHex(salt), hash: await derive(password, salt) };
 }
@@ -53,6 +60,7 @@ function hasCredential(account) {
   );
 }
 
+// Resolve the session against the current user list to account for access changes.
 export function sessionMember(users, id, adminEnabled) {
   const account = users.find((member) => member.id === id);
   if (account?.status !== "active") return null;
@@ -67,13 +75,16 @@ export function sessionMember(users, id, adminEnabled) {
 export function findAccount(users, identifier) {
   const key = normalize(identifier);
   if (!key) return null;
+  // An email match takes priority over username aliases.
   const byEmail = users.find((member) => normalize(member.email) === key);
   if (byEmail) return byEmail;
   const aliases = users.filter((member) => normalize(member.username) === key);
+  // Ambiguous aliases must not silently sign in the first matching account.
   return aliases.length === 1 ? aliases[0] : null;
 }
 
 export async function loginError(account, password, devAdminPassword) {
+  // Use one failure message for both unknown accounts and incorrect passwords.
   const denied = "The email or password is incorrect.";
   if (!account || typeof password !== "string") return denied;
   if (account.role === "admin" && (!devAdminPassword || account.id !== "admin"))
@@ -93,12 +104,14 @@ export async function loginError(account, password, devAdminPassword) {
   return (await derive(password, salt)) === credential.hash ? null : denied;
 }
 
+// Extract the profile fields separately from credential data.
 export function profileData(account) {
   if (!account) return null;
   const { passwordCredential, ...profile } = account;
   return profile;
 }
 
+// Check the active account before applying a caller-supplied change.
 export function updateOwnAccount(users, id, adminEnabled, change) {
   const account = sessionMember(users, id, adminEnabled);
   if (!account) return users;

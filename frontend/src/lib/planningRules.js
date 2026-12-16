@@ -1,5 +1,6 @@
 import { kitchenFits } from "../data/kitchen.js";
 
+// This planning guard requires more information than displaying a recipe card.
 export function allowRecipe(recipe, profile) {
   if (
     !recipe ||
@@ -10,10 +11,13 @@ export function allowRecipe(recipe, profile) {
   )
     return false;
   const diet = profile.diet.toLowerCase();
+  // Normalize dietary tags once before checking the different diet rules.
   const tags = new Set(recipe.tags.map((tag) => tag.toLowerCase()));
   if (diet === "vegan" && !tags.has("vegan")) return false;
+  // Vegan dishes also qualify for vegetarian plans.
   if (diet === "vegetarian" && !tags.has("vegan") && !tags.has("vegetarian"))
     return false;
+  // Fish can qualify an untagged dish only if no listed meat appears.
   if (
     diet === "pescatarian" &&
     !["vegan", "vegetarian", "pescatarian"].some((tag) => tags.has(tag)) &&

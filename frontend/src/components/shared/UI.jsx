@@ -2,7 +2,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Modal } from "react-bootstrap";
 import { photoUrl } from "../../lib/photos";
 import { niceDate, round } from "../../lib/core";
+// Share the SVG drawing definitions while allowing callers to size each icon.
 export function Icon({ name, size = 20, ...props }) {
+  // Reuse SVG paths without loading separate icon files.
   const paths = {
     lock: "M6 10h12v11H6ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
     leaf: "M20 4c-10-1-16 3-15 10 1 5 8 7 12 2 3-4 3-8 3-12ZM5 20 16 9",
@@ -60,6 +62,7 @@ export function Icon({ name, size = 20, ...props }) {
       strokeWidth="1.7"
       strokeLinecap="round"
       strokeLinejoin="round"
+      // Let surrounding controls supply accessible names for decorative icons.
       aria-hidden="true"
       {...props}
     >
@@ -79,6 +82,7 @@ export function PremiumBadge({
     </span>
   );
 }
+// Reuse the same wordmark across compact and full layouts.
 export function Brand({ large = false }) {
   return (
     <span
@@ -91,6 +95,7 @@ export function Brand({ large = false }) {
     </span>
   );
 }
+// Keep page actions alongside the heading when a screen supplies them.
 export function PageHeading({ eyebrow, title, description, action }) {
   return (
     <div className="page-heading">
@@ -103,6 +108,7 @@ export function PageHeading({ eyebrow, title, description, action }) {
     </div>
   );
 }
+// Pair empty states with a recovery action when available.
 export function Empty({
   emoji = "🌱",
   mascot,
@@ -129,10 +135,12 @@ export function Empty({
 }
 const pandaArt = {
   happy: "/brand/coach-panda.webp",
+  // Select artwork by state independently of animation timing.
   thinking: "/brand/panda-thinking.webp",
   worried: "/brand/panda-worried.webp",
   sad: "/brand/panda-sad.webp",
 };
+// Centralize expression selection so callers only specify mood.
 export function Panda({ expression, size = 40 }) {
   return (
     <img
@@ -145,6 +153,7 @@ export function Panda({ expression, size = 40 }) {
     />
   );
 }
+// Pair a mascot expression with feedback while allowing the caller to set its announcement role.
 export function PandaMessage({
   expression,
   children,
@@ -160,6 +169,7 @@ export function PandaMessage({
     </span>
   );
 }
+// Pair pending operations with a readable status message.
 export function WorkingStatus({ children, className = "", mascot = false }) {
   return (
     <span className={`working-status ${className}`} role="status">
@@ -172,7 +182,9 @@ export function WorkingStatus({ children, className = "", mascot = false }) {
     </span>
   );
 }
+// Associate the visible label and validation feedback with the input.
 export function Field({ label, error, hint, children, ...props }) {
+  // Use the field name as the default label target.
   const id = props.id || props.name;
   return (
     <div className={`field ${error ? "has-error" : ""}`}>
@@ -181,6 +193,7 @@ export function Field({ label, error, hint, children, ...props }) {
         <input
           id={id}
           aria-invalid={!!error}
+          // Reference an error only while its element exists.
           aria-describedby={error ? `${id}-error` : undefined}
           {...props}
         />
@@ -207,9 +220,12 @@ export function Dialog({
   headerAction,
   onExited,
 }) {
+  // Each dialog needs a unique accessible title reference.
   const titleId = useId();
+  // Tap-to-close behavior is opt-in for informational dialogs.
   const dismissContent = tapToDismiss
     ? (event) => {
+        // Let buttons handle their own clicks in dismissible dialogs.
         if (!event.target.closest("button")) onHide();
       }
     : undefined;
@@ -223,6 +239,7 @@ export function Dialog({
       size={wide ? "lg" : undefined}
       className={`wellora-modal ${className}`}
       aria-labelledby={titleId}
+      // Connect optional dialog instructions to the overlay.
       aria-describedby={descriptionId}
     >
       <Modal.Header closeButton={!headerAction} onClick={dismissContent}>
@@ -235,6 +252,7 @@ export function Dialog({
     </Modal>
   );
 }
+// Keep confirmation behavior consistent across destructive actions.
 export function Confirm({
   show,
   onHide,
@@ -266,6 +284,7 @@ export function Confirm({
 export function Pill({ children, tone = "green" }) {
   return <span className={`pill pill-${tone}`}>{children}</span>;
 }
+// Share progress semantics across different units.
 export function ProgressLine({ value, max, color = "var(--green)" }) {
   return (
     <div
@@ -273,10 +292,12 @@ export function ProgressLine({ value, max, color = "var(--green)" }) {
       role="progressbar"
       aria-valuenow={round(value)}
       aria-valuemin="0"
+      // Keep the accessible range valid when progress exceeds target.
       aria-valuemax={Math.max(max, value)}
     >
       <span
         style={{
+          // A missing maximum should render an empty progress bar.
           width: `${Math.min(100, max ? (value / max) * 100 : 0)}%`,
           background: color,
         }}
@@ -285,11 +306,13 @@ export function ProgressLine({ value, max, color = "var(--green)" }) {
   );
 }
 export function NutritionRing({ value, max }) {
+  // Cap the ring at one full turn when intake exceeds the goal.
   const ratio = Math.min(1, value / max || 0);
   return (
     <div className="nutrition-ring">
       <svg
         viewBox="0 0 200 200"
+        // Provide the numeric total independently of the graphic.
         aria-label={`${round(value)} of ${max} calories consumed`}
         role="img"
       >
@@ -314,6 +337,7 @@ export function NutritionRing({ value, max }) {
     </div>
   );
 }
+// Compact and full charts share the same weight history calculation.
 export function WeightChart({ entries, compact = false }) {
   if (!entries.length)
     return (
@@ -323,16 +347,21 @@ export function WeightChart({ entries, compact = false }) {
         text="Add a check-in to see your weight trend."
       />
     );
+  // Pad the weight range so identical readings still plot.
   const rows = [...entries]
+      // Plot weigh-ins in date order regardless of entry order.
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(-12),
     weights = rows.map((r) => r.weight),
+    // Add vertical padding so equal measurements still span a nonzero range.
     min = Math.min(...weights) - 0.5,
     max = Math.max(...weights) + 0.5,
     w = 600,
     h = compact ? 150 : 230;
+  // SVG coordinates increase downward, so heavier readings use smaller y values.
   const points = rows.map((r, i) => [
     45 + (i * (w - 80)) / Math.max(1, rows.length - 1),
+    // Subtract from the maximum because SVG coordinates increase downwards.
     20 + ((max - r.weight) / (max - min)) * (h - 50),
   ]);
   return (
@@ -340,6 +369,7 @@ export function WeightChart({ entries, compact = false }) {
       className="weight-chart"
       viewBox={`0 0 ${w} ${h + 30}`}
       role="img"
+      // Summarize the plotted range for screen readers.
       aria-label={`Weight trend from ${weights[0]} to ${weights.at(-1)} kilograms`}
     >
       <defs>
@@ -401,8 +431,11 @@ export function WeightChart({ entries, compact = false }) {
     </svg>
   );
 }
+// Resolve a stored photo by its application ID.
 export function Photo({ id, alt, className, fallback = null, eager = false }) {
+  // Remember which photo failed so a replacement ID can be tried.
   const [failedId, setFailedId] = useState(null);
+  // A failed photo should not hide a later upload with a different ID.
   if (!id || failedId === id) return fallback;
   return (
     <img
@@ -418,14 +451,18 @@ export function Photo({ id, alt, className, fallback = null, eager = false }) {
 export function Intro({ onClose }) {
   const dialog = useRef(null);
   useEffect(() => {
+    // Skip the intro entirely when reduced motion is enabled.
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     if (preference.matches) {
       onClose();
       return;
     }
+    // Capture the mounted dialog for effect cleanup.
     const element = dialog.current;
     element.showModal();
+    // Limit intro playback even if no animation event fires.
     const timer = setTimeout(onClose, 3000);
+    // Honor motion preferences changed during the intro.
     const motionChanged = (event) => {
       if (event.matches) onClose();
     };

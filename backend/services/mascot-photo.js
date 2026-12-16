@@ -7,9 +7,11 @@ const expressions = [
   "panda-worried",
   "panda-sad",
 ];
+// Compare against both light and dark versions of a transparent background.
 const backgrounds = ["#ffffff", "#192128"];
 let references;
 
+// Use a common thumbnail size so different upload resolutions can be compared.
 function thumbnail(image, background) {
   // Normalize size and orientation before comparing pixels.
   return image
@@ -23,7 +25,9 @@ function thumbnail(image, background) {
     .toBuffer();
 }
 
+// Compare with the mascot before the food estimator sends an image externally.
 export async function matchesMascotPhoto(image, { width, height }) {
+  // Very small images lack enough detail for a reliable match.
   if (Math.min(width, height) < 24) return false;
   // Reuse the same mascot samples across uploads.
   references ??= Promise.all(
@@ -43,6 +47,7 @@ export async function matchesMascotPhoto(image, { width, height }) {
     thumbnail(image.clone(), backgrounds[0]).catch(() => null),
     references,
   ]);
+  // A failed thumbnail comparison must not trigger the mascot reply.
   if (!candidate) return false;
   // Tolerate resizing, screenshot backgrounds and compression while requiring
   // a close match to one of Wellora's actual illustrations.

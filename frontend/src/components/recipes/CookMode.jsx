@@ -16,28 +16,39 @@ export default function CookMode({
   onLog,
   proSessionKey,
 }) {
+  // Read saved progress only when this cook first mounts.
   const [remembered] = useState(() =>
     proSessionKey ? readCookState(proSessionKey, {}) : {},
   );
+  // Scale the cooking view to the portions chosen before opening it.
   const [servings, setServings] = useState(
+    // Resume the saved portion before considering recipe defaults.
     remembered.servings || initialServings || recipe.servings,
   );
   const [step, setStep] = useState(() =>
+    // Clamp the restored step if the recipe now has fewer instructions.
     Math.min(recipe.instructions.length - 1, remembered.step ?? 0),
   );
   const [minutes, setMinutes] = useState(5);
+  // Store an absolute end time to survive delayed browser ticks.
   const [deadline, setDeadline] = useState(null);
   const [now, setNow] = useState(Date.now);
   const [swaps, setSwaps] = useState(remembered.swaps ?? {});
+  // Restore ingredient readiness independently of the step number.
   const [checked, setChecked] = useState(remembered.checked ?? {});
   const [complete, setComplete] = useState(Boolean(remembered.complete));
   const completionHeading = useRef(null);
+  // Count only checked ingredients in the preparation total.
   const prepared = Object.values(checked).filter(Boolean).length;
+  // Compare timestamps so a sleeping tab can catch up.
   const finished = deadline && now >= deadline;
   // Use the deadline so background tabs catch up when reopened.
   const remaining = Math.max(0, Math.ceil((deadline - now) / 1000));
+  // Use the current step index to select the instruction.
+  // The step index selects a single instruction from the recipe being cooked.
   const instruction = recipe.instructions[step];
   useEffect(() => {
+    // Save cooking progress only when the caller provided a resumable session key.
     if (proSessionKey)
       storeCookState(proSessionKey, {
         servings,
@@ -48,12 +59,15 @@ export default function CookMode({
       });
   }, [proSessionKey, servings, step, swaps, checked, complete]);
   useEffect(() => {
+    // Stop polling once the deadline passes.
     if (!deadline || finished) return;
     const tick = setInterval(() => setNow(Date.now()), 250);
+    // Clear the old interval when the deadline changes.
     return () => clearInterval(tick);
   }, [deadline, finished]);
   // Move keyboard focus to the result when the step controls disappear.
   useEffect(() => {
+    // Move keyboard focus to the completion message.
     if (complete) completionHeading.current?.focus();
   }, [complete]);
   return (
@@ -80,8 +94,10 @@ export default function CookMode({
             {proSessionKey && (
               <button
                 className="btn-soft"
+                // Restart the checklist without leaving the current recipe.
                 onClick={() => {
                   setStep(0);
+                  // A new cook must repeat preparation checks.
                   setChecked({});
                   setSwaps({});
                   setComplete(false);
@@ -110,6 +126,7 @@ export default function CookMode({
               min=".1"
               max="30"
               step=".1"
+              // Keep ingredient quantities tied to the selected portions.
               value={servings}
               onChange={(e) => setServings(e.target.value)}
             />
@@ -121,6 +138,7 @@ export default function CookMode({
             <progress
               className="cook-progress"
               max={recipe.instructions.length}
+              // Convert the array index to a human-readable step number.
               value={step + 1}
               aria-label="Current cooking step"
             />
@@ -130,13 +148,16 @@ export default function CookMode({
             <div className="action-row cook-navigation">
               <button
                 className="btn-soft"
+                // Prevent a negative instruction index.
                 disabled={step === 0}
+                // Move back without clearing prepared ingredients.
                 onClick={() => setStep(step - 1)}
               >
                 <span aria-hidden="true">←</span> Previous
               </button>
               <button
                 className="btn-primary"
+                // Turn the last advance into completion instead of reading past the array.
                 onClick={
                   step + 1 === recipe.instructions.length
                     ? () => setComplete(true)
@@ -164,7 +185,9 @@ export default function CookMode({
             </summary>
             <ul className="ingredient-list">
               {recipe.ingredients.map((part, index) => {
+                // Resolve the alternative using the current profile before offering a swap.
                 const alternative = ingredientAlternative(part, bases, profile);
+                // Only apply a saved swap while its alternative still exists.
                 const selected = swaps[index] && alternative;
                 return (
                   <li key={index}>
@@ -172,8 +195,10 @@ export default function CookMode({
                       <label className="check-label">
                         <input
                           type="checkbox"
+                          // Treat an unseen ingredient as unchecked.
                           checked={Boolean(checked[index])}
                           onChange={(event) =>
+                            // Preserve the other ingredient flags on each change.
                             setChecked({
                               ...checked,
                               [index]: event.target.checked,
@@ -187,7 +212,9 @@ export default function CookMode({
                         <button
                           className="text-button"
                           onClick={() => {
+                            // Track replacements by row so duplicate ingredients remain independent.
                             setSwaps({ ...swaps, [index]: !selected });
+                            // A replacement ingredient needs its own readiness check.
                             setChecked({ ...checked, [index]: false });
                           }}
                         >
@@ -238,7 +265,9 @@ export default function CookMode({
               type="number"
               min="1"
               max="180"
+              // Store timer input separately from an active deadline.
               value={minutes}
+              // Allow intermediate edits before converting the duration.
               onChange={(e) => setMinutes(e.target.value)}
               disabled={Boolean(deadline && !finished)}
             />
@@ -257,8 +286,10 @@ export default function CookMode({
             ) : (
               <button
                 className="btn-soft"
+                // Reject unsupported durations before starting the clock.
                 disabled={Number(minutes) < 1 || Number(minutes) > 180}
                 onClick={() => {
+                  // Use the same clock reading for the timer and its display.
                   const start = Date.now();
                   setNow(start);
                   setDeadline(start + Number(minutes) * 60000);

@@ -17,6 +17,7 @@ const priceFiles = [
   "monoprix-glovo-2026-11-28",
 ];
 try {
+  // Import recipes in order and stop at the first failed batch.
   for (const name of recipeFiles) {
     const result = spawnSync(
       process.execPath,
@@ -30,6 +31,7 @@ try {
     if (result.error || result.status !== 0)
       throw result.error || new Error(`Could not load the ${name} recipes.`);
   }
+  // Load price links only after all recipe imports succeed.
   for (const name of priceFiles) {
     const summary = await importPrices(
       [`database/data/retail-prices/${name}.json`],

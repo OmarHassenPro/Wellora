@@ -3,6 +3,7 @@ import groceryIngredients from "../../../database/data/recipes/grocery-ingredien
 import groceryEditions from "../../../database/data/recipes/grocery-editions.json" with { type: "json" };
 import { createHash } from "node:crypto";
 
+// Reuse this source across Tunisian recipe stories.
 const tunisia = [
   "Discover Tunisia",
   "https://www.discovertunisia.com/uk/en/treat-your-taste-buds-in-tunisia",
@@ -142,6 +143,7 @@ const editions = {
   },
 };
 
+// Resolve edition dependencies without applying the edit.
 export function editionIngredientIds(recipeId) {
   const edition = editions[recipeId];
   return [
@@ -151,20 +153,26 @@ export function editionIngredientIds(recipeId) {
   ].filter(Boolean);
 }
 
+// Share ingredient lookups across recipe editions.
 export function editionIngredientReferences(records, ids) {
+  // Collect the IDs needed by recipe edits before scanning ingredients.
   const wanted = new Set(
     ids ??
       [...Object.keys(editions), ...Object.keys(groceryEditions)].flatMap(
         editionIngredientIds,
       ),
   );
+  // Index source ingredients for reuse across substitutions.
   const references = new Map(
     groceryEditionIngredients
       .filter((part) => wanted.has(part.ingredient_id))
+      // Key replacements by source ingredient ID.
       .map((part) => [part.ingredient_id, part]),
   );
+  // Fill gaps without overriding curated ingredient references.
   for (const record of records) {
     for (const part of record.raw.ingredients) {
+      // Keep the first reference found for each requested ingredient.
       if (wanted.has(part.ingredient_id) && !references.has(part.ingredient_id))
         references.set(part.ingredient_id, part);
     }
@@ -173,6 +181,7 @@ export function editionIngredientReferences(records, ids) {
 }
 
 function portion(reference, quantity) {
+  // Copy the reference before applying a new portion.
   return {
     ...reference,
     quantity,
@@ -200,6 +209,7 @@ function calculateNutrition(previous, ingredients, servings) {
     "sugar_g",
     "sodium_mg",
   ]) {
+    // Rebuild nutrient contributions from the edited quantities.
     const values = ingredients.map(
       (part) => part.reference_nutrients_per_100g[nutrient],
     );
@@ -222,13 +232,17 @@ function calculateNutrition(previous, ingredients, servings) {
       nutrient === "calories_kcal" || nutrient === "sodium_mg" ? 0 : 1,
     );
   }
+  // Return the recalculated nutrient totals together.
   return nutrition;
 }
 
 function applyFirstEdition(record, references) {
+  // Look up changes by stable ID rather than title.
   const edition = editions[record.recipeId];
+  // Leave recipes without an edition in their original form.
   if (!edition) return record;
   const raw = record.raw;
+  // Keep cultural context alongside the revised dish.
   const cultural_background = {
     paragraph: edition.story,
     source_ids: [edition.source[0]],
@@ -236,6 +250,7 @@ function applyFirstEdition(record, references) {
     verification_status: "source_for_cultural_background",
   };
   const version = `${record.contentVersion}-grocery-1`;
+  // Some editions change only descriptive content.
   if (!edition.swaps)
     return {
       ...record,
@@ -243,19 +258,25 @@ function applyFirstEdition(record, references) {
       raw: { ...raw, cultural_background },
     };
 
+  // Resolve optional additions from the shared reference set.
   const added = edition.add && references?.get(edition.add[0]);
+  // Avoid applying only part of an edit when the added ingredient is missing.
   if (edition.add && !added) return record;
   const replacements = new Map();
+  // Track edits separately from the final ingredient list.
   const changes = [];
   for (const [from, to, quantity] of edition.swaps) {
     const original = raw.ingredients.find(
       (part) => part.ingredient_id === from,
     );
+    // Look up the replacement before changing the original.
     const replacement = references?.get(to);
+    // Abandon the whole swap set on a unit mismatch.
     if (!original || replacement?.unit !== original.unit) return record;
     replacements.set(from, portion(replacement, quantity ?? original.quantity));
     changes.push(`Uses ${replacement.name} in place of ${original.name}.`);
   }
+  // Transform ingredients without changing the imported record.
   const ingredients = raw.ingredients.map(
     (part) => replacements.get(part.ingredient_id) || part,
   );
@@ -270,6 +291,7 @@ function applyFirstEdition(record, references) {
     adaptations: changes,
     raw: {
       ...raw,
+      // Allow a renamed dish to retain its original identity.
       name: edition.name || raw.name,
       cook_time_minutes: edition.cook ?? raw.cook_time_minutes,
       cultural_background,
@@ -298,11 +320,15 @@ function applyFirstEdition(record, references) {
   };
 }
 
+// Apply successive edits in catalogue order.
 export function applyRecipeEdition(record, references) {
+  // Later grocery edits build on the result of the earlier edition.
   const first = applyFirstEdition(record, references);
   const edition = groceryEditions[record.recipeId];
+  // Fall back to the first edition when no later edit exists.
   if (!edition) return first;
   const { raw } = first;
+  // Index later substitutions for a single ingredient pass.
   const substitutions = new Map(
     edition.swaps.map(([from, to, quantity, use]) => [
       from,
@@ -310,12 +336,16 @@ export function applyRecipeEdition(record, references) {
     ]),
   );
   const ingredients = [];
+  // Start from the earlier adaptation history.
   const adaptations = [...(first.adaptations || [])];
   for (const original of raw.ingredients) {
+    // Match against the original ingredient identifier.
     const swap = substitutions.get(original.ingredient_id);
     const ref = swap && references?.get(swap.to);
     if (swap && !ref) return first;
+    // Keep the original portion unless this ingredient has a swap.
     const next = swap ? portion(ref, swap.quantity) : original;
+    // Price the whole fruit but count only the zest for nutrition.
     if (swap?.use === "zest") {
       next.recipe_only_portion = true;
       next.name = `${ref.name} (purchase weight, use the zest)`;
@@ -327,6 +357,7 @@ export function applyRecipeEdition(record, references) {
       adaptations.push(
         `Uses ${next.quantity} ${next.unit} of ${next.name} in place of ${original.name}.`,
       );
+    // Find an existing ingredient before adding another portion.
     const index = ingredients.findIndex(
       (part) =>
         part.ingredient_id === next.ingredient_id &&
@@ -334,6 +365,7 @@ export function applyRecipeEdition(record, references) {
         part.unit === next.unit &&
         !part.recipe_only_portion && !next.recipe_only_portion,
     );
+    // Merge quantities only when the ingredient, weight basis and units agree.
     if (index < 0) ingredients.push(next);
     else
       ingredients[index] = portion(
@@ -341,14 +373,17 @@ export function applyRecipeEdition(record, references) {
         ingredients[index].quantity + next.quantity,
       );
   }
+  // Recompute per-serving values after combining portions.
   const nutrition = calculateNutrition(
     raw.nutrition_per_serving,
     ingredients,
     raw.yield.servings,
   );
+  // Substitutions may change which allergens the finished recipe contains.
   const allergens = [
     ...new Set(ingredients.flatMap((part) => part.known_allergens || [])),
   ];
+  // Review dietary claims after ingredient substitutions.
   const tags = raw.dietary_tags.filter(
     (tag) =>
       !(
@@ -364,6 +399,7 @@ export function applyRecipeEdition(record, references) {
     ...(edition.prepSteps || []),
     ...raw.instructions.map((step) => edition.steps?.[step.step] || step.text),
   ];
+  // Hash the edited content to identify its version.
   const version = createHash("sha256")
     .update(JSON.stringify(edition))
     .digest("hex")
@@ -371,9 +407,11 @@ export function applyRecipeEdition(record, references) {
   return {
     ...first,
     adaptations,
+    // Include the source edition in the resulting version key.
     contentVersion: `${first.contentVersion}-market-${version}`,
     raw: {
       ...raw,
+      // Keep the existing name when the edit omits one.
       name: edition.name || raw.name,
       cook_time_minutes: edition.cook ?? raw.cook_time_minutes,
       ingredients,

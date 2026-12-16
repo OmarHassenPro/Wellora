@@ -2,6 +2,7 @@
   border: 0;
   padding: 0;
   margin: 1.5rem 0;
+  /* Let the picker shrink inside a narrow form. */
   min-width: 0;
 }
 .kitchen-picker legend {
@@ -11,9 +12,12 @@
   margin-bottom: 0.25rem;
 }
 .kitchen-scene {
+  /* Use the illustrated kitchen as the pin coordinate system. */
   position: relative;
+  /* Keep appliance layers separate from nearby form controls. */
   isolation: isolate;
   max-width: 640px;
+  /* Allow labels to extend beyond the image edge. */
   overflow: visible;
 }
 .kitchen-scene img {
@@ -24,6 +28,7 @@
   border-radius: 16px;
 }
 .kitchen-pin {
+  /* Align each target with its appliance in the illustration. */
   position: absolute;
   transform: translate(-50%, -50%);
   display: grid;
@@ -41,6 +46,7 @@
   background: #286444;
 }
 .kitchen-pin span {
+  /* Show the label without moving adjacent pins. */
   position: absolute;
   bottom: calc(100% + 5px);
   left: 50%;
@@ -50,8 +56,10 @@
   color: white;
   font-size: 0.75rem;
   padding: 4px 8px;
+  /* Keep each appliance name on a single line. */
   white-space: nowrap;
   opacity: 0;
+  /* Avoid hover flicker when the pointer reaches a label. */
   pointer-events: none;
 }
 .kitchen-pin:hover span,
@@ -60,6 +68,7 @@
 }
 .appliance-list {
   display: flex;
+  /* Keep every appliance selectable below the image. */
   flex-wrap: wrap;
   gap: 6px;
   margin: 10px 0;

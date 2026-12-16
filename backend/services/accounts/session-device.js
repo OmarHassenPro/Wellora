@@ -20,12 +20,14 @@ local.addSubnet("fc00::", 7, "ipv6");
 local.addSubnet("fe80::", 10, "ipv6");
 const databases = new Map();
 
+// Normalize address representations before comparing network information.
 function networkAddress(address) {
   // Normalize IPv4 addresses wrapped in IPv6 notation.
   return address?.trim().replace(/^::ffff:(?=\d+\.)/i, "") ?? "";
 }
 
 function clientAddress(req) {
+  // Only interpret hosting-specific forwarding information on the hosted deployment.
   if (process.env.RENDER !== "true") return networkAddress(req.ip);
   // Use the edge-visible address only for the approximate display label.
   const forwarded = req.get("x-forwarded-for")?.split(",") ?? [];
@@ -37,6 +39,7 @@ function clientAddress(req) {
     });
 }
 
+// Location is an estimate based on the connection, independent of browser GPS.
 async function signInLocation(address) {
   const ip = address ?? "";
   const version = isIP(ip);
@@ -53,6 +56,7 @@ async function signInLocation(address) {
         readFile(file).then((buffer) => new Reader(buffer)),
       );
     }
+    // Choose the address database by IP version before attempting a location lookup.
     const result = (await databases.get(version)).get(ip);
     if (!result) return;
     const country = result.country_code
@@ -65,9 +69,13 @@ async function signInLocation(address) {
   }
 }
 
+// Capture sign-in details once so later requests do not rewrite the login record.
 export async function signInDetails(req) {
+  // Limit the amount of browser metadata passed to the parser.
   const agent = req.get("user-agent")?.slice(0, 512);
+  // Missing client metadata should still allow a session to be recorded.
   const { browser, os, platform } = agent ? Bowser.parse(agent) : {};
+  // Use the device model if the operating system name is missing.
   const system = os?.name || platform?.model;
   const device =
     browser?.name && system

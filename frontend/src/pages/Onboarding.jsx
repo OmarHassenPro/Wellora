@@ -31,9 +31,11 @@ const sections = [
     "professionalGuidance",
   ],
 ];
+// Keep icon positions aligned with the setup sequence.
 const stepIcons = ["users", "chart", "food", "activity", "check"];
 
 export default function Onboarding() {
+  // Track outstanding target calculations separately from the setup step.
   const [targetPending, setTargetPending] = useState(false);
   const { user, mutate, completeOnboarding, notify } = useApp();
   const [step, setStep] = useState(user?.onboardingDraft?.step || 0),
@@ -64,7 +66,9 @@ export default function Onboarding() {
     lastStep.current = step;
   }, [step]);
   if (!user) return <Navigate to="/" replace />;
+  // Replace setup history once onboarding is complete.
   if (user.onboarded) return <Navigate to="/profile" replace />;
+  // Index the headings by the same step that chooses the visible fields.
   const headings = [
     "Your profile",
     "Your goal",
@@ -72,21 +76,26 @@ export default function Onboarding() {
     "Steps & check-ins",
     "Daily targets",
   ];
+  // Validate the current step before moving to the next setup screen.
   async function next(e) {
     e.preventDefault();
     if (targetPending) return;
     const all = validateProfile(profile);
+    // An empty list means no appliances. A missing list means unanswered.
     if (!Array.isArray(profile.kitchenTools))
       all.kitchenTools =
         "Select your kitchen appliances or choose no cooking appliances.";
     // Show only this step's errors until the final review.
     const keys = sections[step] || Object.keys(all);
+    // Earlier steps show only errors for fields currently available to edit.
     const errs = Object.fromEntries(
       Object.entries(all).filter(([k]) => keys.includes(k)),
     );
+    // Publish field-specific errors separately from request failures.
     setErrors(errs);
     setError("");
     if (Object.keys(errs).length) {
+      // At final review, jump back to the first section with an error.
       if (step === 4)
         setStep(
           sections.findIndex((fields) => fields.some((key) => errs[key])),
@@ -97,14 +106,18 @@ export default function Onboarding() {
       setSaving(true);
       try {
         await mutate("/profile/setup-draft", {
+          // Resume at the next step after a successful draft save.
           step: step + 1,
+          // Include only fields from sections completed so far.
           profile: Object.fromEntries(
             sections
               .slice(0, step + 1)
               .flat()
+              // Build the draft from keys belonging to completed sections.
               .map((key) => [key, profile[key]]),
           ),
         });
+        // Seed the final review with targets from the completed profile.
         if (step === 3) setTargets(estimateTargets(profile));
         setStep(step + 1);
       } catch (err) {
@@ -114,6 +127,7 @@ export default function Onboarding() {
       }
       return;
     }
+    // Check macro consistency before committing final targets.
     if (!validateTargets(targets)) {
       setError(
         "Use 1,200–6,000 kcal and non-negative macros. Macro energy should be within 15% of calories (protein/carbs × 4, fat × 9).",
@@ -125,6 +139,7 @@ export default function Onboarding() {
       await completeOnboarding(profile, targets);
       notify("Your kitchen and daily targets are ready.");
     } catch (error) {
+      // Keep completed steps available after a failed final save.
       setError(error.message);
     } finally {
       setSaving(false);
@@ -170,6 +185,7 @@ export default function Onboarding() {
               <span className="eyebrow">STEP {step + 1} OF 5</span>
               <progress
                 max="5"
+                // Convert the internal step index to the visible progress count.
                 value={step + 1}
                 aria-label="Profile setup progress"
               />
@@ -198,6 +214,7 @@ export default function Onboarding() {
                   targets={targets}
                   profile={profile}
                   onChange={(next) => {
+                    // Preserve manual edits by disabling automatic recalculation.
                     setProfile((p) => ({ ...p, autoTargets: false }));
                     setTargets(next);
                   }}
@@ -217,6 +234,7 @@ export default function Onboarding() {
                     type="checkbox"
                     checked={profile.autoTargets}
                     onChange={(e) =>
+                      // Update the target preference without dropping profile fields.
                       setProfile({
                         ...profile,
                         autoTargets: e.target.checked,
@@ -239,6 +257,7 @@ export default function Onboarding() {
                   className="btn-soft"
                   disabled={saving}
                   onClick={() => {
+                    // Move back without submitting the current draft.
                     setStep(step - 1);
                     setErrors({});
                   }}

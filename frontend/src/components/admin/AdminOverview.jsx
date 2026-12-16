@@ -1,8 +1,10 @@
 import { Icon } from "../shared/UI";
 import { niceDate } from "../../lib/core";
 
+// Share a single formatter across counts and chart labels.
 const number = new Intl.NumberFormat("en-GB");
 
+// Reuse the same bar scale for each group of counts.
 function Breakdown({ title, items }) {
   // Keep bar widths valid when every count is zero.
   const largest = Math.max(1, ...items.map((item) => item.total));
@@ -15,6 +17,7 @@ function Breakdown({ title, items }) {
             <li key={label}>
               <span>{label}</span>
               <strong>{number.format(total)}</strong>
+              {/* The printed count already gives the accessible value. */}
               <div className="admin-stat-track" aria-hidden="true">
                 <div style={{ width: `${(100 * total) / largest}%` }} />
               </div>
@@ -29,8 +32,11 @@ function Breakdown({ title, items }) {
 }
 
 export default function AdminOverview({ counts, statistics }) {
+  // Keep time-series signups separate from store-level statistics.
   const { signups, stores } = statistics;
+  // Scale daily signups against the busiest day in this window.
   const max = Math.max(1, ...signups.map((row) => row.total));
+  // Count only signups in the chart's time window.
   const newMembers = signups.reduce((sum, row) => sum + row.total, 0);
   return (
     <div className="admin-statistics">
@@ -62,6 +68,7 @@ export default function AdminOverview({ counts, statistics }) {
           {signups.map(({ date, total }, index) => (
             <li
               key={date}
+              // Announce the full date even where the axis omits it.
               aria-label={`${niceDate(date)} · ${total} new accounts`}
               title={`${niceDate(date)} · ${total} new accounts`}
             >
@@ -69,6 +76,7 @@ export default function AdminOverview({ counts, statistics }) {
                 <span style={{ height: `${(total / max) * 100}%` }} />
               </div>
               <small aria-hidden="true">
+                {/* Label every third day and always include the last day. */}
                 {index % 3 === 0 || index === signups.length - 1
                   ? niceDate(date).split(" ")[0]
                   : ""}

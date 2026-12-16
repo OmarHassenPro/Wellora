@@ -37,6 +37,7 @@ try {
         )
       )
         reasons.push("Missing reviewed grocery product match");
+      // A price is usable only in the ingredient's measurement unit.
       if (!options.some((option) => option.unit === part.unit))
         reasons.push("Missing usable package price");
       if (
@@ -51,6 +52,7 @@ try {
         gaps.push({ recipe: recipe.id, ingredient: part.key, reasons });
     }
   }
+  // Check each store separately to catch recipes that require two shops.
   const fullyPriceableByStore = Object.fromEntries(
     retailStores.map((store) => [
       store,

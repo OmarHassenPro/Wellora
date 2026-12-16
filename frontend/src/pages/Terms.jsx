@@ -1,13 +1,16 @@
 import { Link } from "react-router-dom";
 import { Brand } from "../components/shared/UI";
 
+// Keep the effective date in sync with termsVersion.
 export default function Terms() {
   return (
     <main className="auth-reset legal-notice panel">
       <Brand />
       <h1>Terms of Service and Privacy Notice</h1>
+      {/* Keep the visible version aligned with the acceptance check used by Coach. */}
       <p>Version 1 · Effective 3 December 2026 · Wellora project team</p>
 
+      {/* Keep the age requirement aligned with the registration form. */}
       <h2>Your account</h2>
       <p>
         Wellora is a nutrition, meal planning and activity tool for adults aged
@@ -35,6 +38,7 @@ export default function Terms() {
         records. A configured email service receives your address and recovery
         message when you request password recovery.
       </p>
+      {/* Update this disclosure if the session metadata changes. */}
       <p>
         For personal accounts, we record the browser and operating system,
         sign-in time and approximate location for each active session. We look
@@ -56,6 +60,7 @@ export default function Terms() {
         Avoid including identifying or sensitive details in prompts or photos.
         Manual tools are available without sending personal content to AI.
       </p>
+      {/* Match provider disclosures to the backend's routing rules. */}
       <p>
         Google may use Free Gemini API requests and responses to improve its
         products. Wellora uses Free Gemini for predefined suggestions and
@@ -105,6 +110,7 @@ export default function Terms() {
         .
       </p>
 
+      {/* Keep optional training consent separate from account acceptance. */}
       <h2>Service improvement and model training</h2>
       <p>
         Wellora may use anonymous aggregate statistics and synthetic examples to
@@ -125,6 +131,7 @@ export default function Terms() {
         content to an AI provider. Wellora will show updated terms for review
         when a new version requires acceptance.
       </p>
+      {/* Return through the app router without reloading the page. */}
       <Link to="/">Return to Wellora</Link>
     </main>
   );

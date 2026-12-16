@@ -5,6 +5,7 @@ import { usernameHint, usernamePattern } from "../../lib/username";
 import { Dialog, Field } from "../shared/UI";
 import SignInSessions from "./SignInSessions";
 
+// Use the same date format for rename eligibility.
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "long",
   timeStyle: "short",
@@ -14,31 +15,44 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 export default function AccountIdentity() {
   const { user, mutate, changePassword, notify } = useApp();
   const [username, setUsername] = useState("");
+  // Keep rename feedback independent of password errors.
   const [usernameError, setUsernameError] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  // Pass the temporary authorization from a password change to the session controls.
   const [passwordGrant, setPasswordGrant] = useState(null);
+  // One pending action locks both account forms.
   const [busy, setBusy] = useState("");
   const [confirmPurchase, setConfirmPurchase] = useState(false);
+  // Older account responses may omit rename pricing.
   const { priceMillimes = 0, nextFreeAt } = user.usernameChange ?? {};
+  // The account response determines whether this rename requires payment.
   const paymentRequired = priceMillimes > 0;
+  // Display the amount returned by the account policy.
   const renamePrice = billingPrice(priceMillimes);
+  // Match the server's username normalization before submitting.
   const candidate = username.trim().toLowerCase();
   const canChange = !paymentRequired || user.simulatedCheckout;
   const openPurchase =
+    // Show checkout only when this rename needs a payment.
     confirmPurchase && paymentRequired && user.simulatedCheckout;
 
+  // Use the same submission path for free and confirmed changes.
   async function saveUsername(purchaseApproved) {
+    // Track which credential is being changed so the correct control shows progress.
     setBusy("username");
     setUsernameError("");
     try {
       const { user: updated } = await mutate("/auth/change-username", {
         username: candidate,
+        // Pass explicit approval separately from the requested name.
         confirmPurchase: purchaseApproved,
       });
+      // Clear the draft only after the server accepts it.
       setUsername("");
       setConfirmPurchase(false);
       notify(`Username changed to @${updated.username}.`);
     } catch (error) {
+      // Do not reuse purchase approval after a failed attempt.
       setConfirmPurchase(false);
       setUsernameError(error.message);
     } finally {
@@ -46,40 +60,53 @@ export default function AccountIdentity() {
     }
   }
 
+  // Decide whether to open checkout before submitting the rename.
   function requestUsernameChange(event) {
     event.preventDefault();
+    // Skip a rename when normalization leaves the username unchanged.
     if (busy || !canChange || !candidate || candidate === user.username) return;
     setUsernameError("");
+    // Check the shared username rules before opening checkout.
     if (!usernamePattern.test(candidate)) {
       setUsernameError(usernameHint);
       return;
     }
+    // Only paid renames need a separate confirmation.
     if (paymentRequired) setConfirmPurchase(true);
     else void saveUsername(false);
   }
 
+  // Handle password changes independently of unsaved username edits.
   async function savePassword(event) {
     event.preventDefault();
+    // Avoid overlapping password and username updates to the same account.
     if (busy) return;
     setPasswordError("");
     const form = event.currentTarget;
+    // Read password fields at submit time instead of storing each keystroke.
     const values = new FormData(form);
     const newPassword = values.get("newPassword");
+    // Catch mismatched entries before submitting the password.
     if (newPassword !== values.get("confirmPassword")) {
       setPasswordError("The new passwords don’t match.");
       return;
     }
+    // The busy value identifies which form started the request.
     setBusy("password");
     try {
+      // Request session controls as part of the password change.
       const { signOutGrant } = await changePassword({
         currentPassword: values.get("currentPassword"),
         newPassword,
       });
+      // Clear both passwords before showing the session choices.
       form.reset();
+      // Keep the temporary grant for the sign-out decision.
       setPasswordGrant(signOutGrant);
     } catch (error) {
       setPasswordError(error.message);
     } finally {
+      // Release the shared form lock on either outcome.
       setBusy("");
     }
   }

@@ -3,12 +3,17 @@ import { fallback, providerCall, providers, useQuota } from "../../routes/ai.js"
 import { plannerShortlist } from "./planning-service.js";
 import { hasAcceptedTerms } from "../../../frontend/src/lib/terms.js";
 
+// Ranking helps order candidates. The planner still enforces ingredient and budget rules.
 export async function rankWeeklyRecipes(user, state, recipes, prices, options) {
+  // Use providers approved for private text when ranking a member's plan.
   const list = providers().filter((provider) => provider.privateText);
+  // Skip optional ranking until a provider is available and terms are accepted.
   if (!list.length || !hasAcceptedTerms(user)) return [];
+  // Rank candidates that already passed the planner's eligibility checks.
   const shortlist = plannerShortlist(state, recipes, prices, options);
   // Skip ranking when a meal slot has no eligible recipes.
   if (shortlist.some(({ choices }) => choices.length === 0)) return [];
+  // Keep the approved candidate IDs available to check the ranking result.
   const ids = new Set(
     shortlist.flatMap(({ choices }) => choices.map(({ id }) => id)),
   );
@@ -25,7 +30,9 @@ export async function rankWeeklyRecipes(user, state, recipes, prices, options) {
       ),
   });
   try {
+    // Count a ranking request against the same daily allowance as other AI work.
     await useQuota(user);
+    // Validate the returned ranking before handing it to the planner.
     const result = await fallback(
       list,
       (provider) =>

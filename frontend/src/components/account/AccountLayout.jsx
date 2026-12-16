@@ -3,8 +3,10 @@ import { useState } from "react";
 import { useApp } from "../../context/AppContext";
 import { Icon, Photo, Pill } from "../shared/UI";
 
+// Keep identity and navigation visible while switching between account pages.
 export default function AccountLayout() {
   const { user, logout } = useApp();
+  // One toggle controls both the account summary and sign-out button.
   const [detailsOpen, setDetailsOpen] = useState(false);
   return (
     <div className="settings-layout account-layout">
@@ -14,6 +16,7 @@ export default function AccountLayout() {
             id={user.profile?.avatar}
             alt="Profile photo"
             eager
+            // Initials fill the avatar space when the image is unavailable.
             fallback={user.firstName.slice(0, 1) + user.lastName.slice(0, 1)}
           />
         </div>
@@ -23,6 +26,7 @@ export default function AccountLayout() {
         <button
           type="button"
           className="account-details-toggle text-button"
+          // Expose the collapsed account details state to screen readers.
           aria-expanded={detailsOpen}
           aria-controls="account-summary account-sign-out"
           onClick={() => setDetailsOpen(!detailsOpen)}

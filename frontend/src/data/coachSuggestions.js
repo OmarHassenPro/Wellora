@@ -128,6 +128,7 @@ const definitions = [
   ],
 ];
 
+// Index by stable key so stored conversations survive edits to button labels.
 export const coachSuggestions = Object.fromEntries(
   definitions.map(([key, label, icon, context, prompt]) => [
     key,

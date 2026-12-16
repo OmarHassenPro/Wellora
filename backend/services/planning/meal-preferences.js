@@ -11,6 +11,7 @@ export const stapleIds = new Set([
   "cinnamon",
 ]);
 
+// Focus comparisons on ingredients that distinguish one dish from another.
 export function mainIngredients(recipe) {
   // Ignore staples so salt and oil don't make unrelated dishes look similar.
   return [
@@ -27,6 +28,7 @@ export function mainIngredients(recipe) {
   ].slice(0, 4);
 }
 
+// Turn past reviews into a scoring function reusable across candidate meals.
 export function learnMealPreferences(reviews = []) {
   const recipes = new Map();
   const origins = new Map();
@@ -37,6 +39,7 @@ export function learnMealPreferences(reviews = []) {
   };
   // Every recent review contributes. Older feedback gradually has less influence.
   reviews.forEach((review, index) => {
+    // A review at index 25 contributes half the weight of the first review.
     const weight = 1 / (1 + index / 25);
     // An effort complaint affects prep time without penalizing the cuisine.
     if (review.rating === "effort") {
@@ -56,6 +59,7 @@ export function learnMealPreferences(reviews = []) {
   });
   // Limit how strongly repeated reviews can sway the ranking.
   const bounded = (value, limit) => limit * Math.tanh(value / limit);
+  // Reuse the learned weights when comparing many candidate recipes.
   return (recipe, keys = mainIngredients(recipe)) => {
     const signals = [...keys].map((key) => ingredients.get(key) ?? 0);
     const flavor =

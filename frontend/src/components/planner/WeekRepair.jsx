@@ -5,15 +5,18 @@ import { money, niceDate, round, today } from "../../lib/core";
 import { Dialog, Field, Icon, WorkingStatus } from "../shared/UI";
 import "../shared/meal-feedback.css";
 
+// Reason keys must match the repair endpoint.
 const reasons = [
   ["missed", "I skipped this meal"],
   ["out", "I'm eating out"],
   ["quick", "I only have 15 minutes"],
 ];
 
+// A partial estimate can include paid items while other prices are unknown.
 function estimatedTotal({ total, estimated }, paid) {
   // A partial estimate must leave unpriced items visible.
   return total === null
+    // Include prior purchases in the known portion of the bill.
     ? `${money(estimated + paid)} known + unpriced items`
     : money(total);
 }
@@ -22,43 +25,57 @@ export default function WeekRepair({ meals, onClose }) {
   const { mutate, notify } = useApp();
   const [id, setId] = useState(meals[0].id);
   const [reason, setReason] = useState("missed");
+  // A missing preview makes the next submit a quote request.
   const [preview, setPreview] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // A missing meal ID also disables quick swaps.
   const quickAvailable = meals.find((meal) => meal.id === id)?.date >= today();
 
+  // Changing the source meal invalidates the previous repair proposal.
   function updateMeal(nextId) {
+    // Discard the old quote when the member chooses a different meal.
     setId(nextId);
     setPreview(null);
+    // Clear errors belonging to the previous meal.
     setError("");
     // Past meals cannot use the quick replacement option.
     if (
       reason === "quick" &&
       meals.find((meal) => meal.id === nextId)?.date < today()
     )
+      // Reset a hidden choice so it cannot be submitted.
       setReason("missed");
   }
 
+  // Keep a proposed repair separate from the saved schedule until confirmation.
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
     setError("");
     try {
+      // Preview the price change on the first submit and save it on confirmation.
       if (!preview) {
         setPreview(await post("/planner/repair/preview", { id, reason }));
       } else {
+        // Apply the exact repair that the member reviewed.
         await mutate("/planner/repair", {
           id,
+          // Check for plan edits since the preview was calculated.
           reason,
+          // Check basket pricing independently of the journal revision.
           revision: preview.revision,
+          // Echo the reviewed checkout identifier so the server can detect a price change.
           checkoutVersion: preview.checkoutVersion,
         });
         notify("Meal plan and shopping list updated.");
         onClose();
       }
     } catch (err) {
+      // Choose a new preview if the plan changed before confirmation.
       if (err.status === 409) setPreview(null);
       setError(
+        // Show the cheapest known checkout total when no replacement fits the budget.
         err.details?.shortfall
           ? `The least expensive change would bring checkout to ${money(err.details.knownCost)}. Try another meal or increase your budget.`
           : err.message,
@@ -85,8 +102,10 @@ export default function WeekRepair({ meals, onClose }) {
           <Field label="Which meal changed?" id="repair-meal">
             <select
               id="repair-meal"
+              // Use entry IDs because dishes can repeat.
               value={id}
               disabled={busy}
+              // Changing meals also checks whether the reason still applies.
               onChange={(event) => updateMeal(event.target.value)}
             >
               {meals.map((meal) => (
@@ -104,6 +123,7 @@ export default function WeekRepair({ meals, onClose }) {
               disabled={busy}
               onChange={(event) => {
                 setReason(event.target.value);
+                // A different reason needs a new cost estimate.
                 setPreview(null);
                 setError("");
               }}
@@ -121,6 +141,7 @@ export default function WeekRepair({ meals, onClose }) {
         {preview && (
           <section
             className="week-repair-preview"
+            // Name the proposed changes separately from the controls.
             aria-label="Preview of your changes"
             aria-live="polite"
           >

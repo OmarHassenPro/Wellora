@@ -1,3 +1,4 @@
+// Rule order matters when an ingredient name matches more than one food group.
 const icons = [
   ["🥜", /\b(peanut butter|nut butter|pistachio)/i],
   ["🍠", /\b(sweet potato)/i],
@@ -66,8 +67,11 @@ const icons = [
   ["💧", /\b(water|broth|stock)/i],
 ];
 
+// Use ingredient metadata to choose a symbol even when the row has no artwork.
 export function ingredientIcon(ingredient) {
+  // Try ingredient labels before falling back to internal identifiers.
   const names =
+    // Accept raw search labels and structured grocery records.
     typeof ingredient === "string"
       ? [ingredient]
       : [
@@ -77,8 +81,11 @@ export function ingredientIcon(ingredient) {
           ingredient?.key,
         ];
   for (const name of names) {
+    // Skip missing fields before applying string methods.
     if (!name) continue;
+    // Split compound IDs so word boundaries match readable labels.
     const text = name.replace(/[_-]/g, " ");
+    // Put specific patterns first because the earliest match wins.
     const match = icons.find(([, pattern]) => pattern.test(text));
     if (match) return match[0];
   }

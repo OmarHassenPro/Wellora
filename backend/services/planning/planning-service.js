@@ -26,6 +26,7 @@ export { availablePrices } from "./prices.js";
 
 export const slots = ["Breakfast", "Lunch", "Dinner", "Snack"];
 
+// A requested week may refer to the current list or a saved one.
 export function shoppingForWeek(state, week) {
   return state.shopping?.week === week
     ? state.shopping
@@ -33,13 +34,16 @@ export function shoppingForWeek(state, week) {
 }
 
 export function shoppingForPricing(state, week) {
+  // Refresh saved product links before recomputing costs.
   return repriceSavedProducts(
     shoppingForWeek(state, week),
     state.profile?.allergies,
   );
 }
 
+// Resolve the starting budget before scoring alternative baskets.
 export function defaultWeekBudget(state, list) {
+  // A weekly override takes precedence over the profile default.
   return list?.budgetSource === "weekly-plan"
     ? list.budget
     : toMillimes(state.profile?.budget ?? 120);
@@ -57,6 +61,7 @@ export function cheapestProducts(list) {
     }
   );
 }
+// Translate profile goal names into catalogue keys.
 const goalKeys = {
   loss: "weight_loss",
   gain: "weight_gain",
@@ -66,12 +71,15 @@ const goalKeys = {
 const shares = { Breakfast: 0.25, Lunch: 0.3, Dinner: 0.32, Snack: 0.13 };
 const almostZero = 1e-7;
 
+// Checkout reflects packages purchased, which can exceed the amount used in cooking.
 export function checkoutTotal(items) {
+  // Only outstanding unpriced lines keep the checkout estimate incomplete.
   const missing = items.filter((item) => item.missing && !item.purchased);
   const actual = items
     .filter((item) => item.purchased)
     .reduce((n, item) => n + item.actualCost, 0);
   const estimated = items
+    // Separate outstanding estimates from paid receipts.
     .filter((item) => !item.purchased && item.subtotal !== null)
     .reduce((n, item) => n + item.subtotal, 0);
   return {
@@ -98,6 +106,7 @@ export function quoteBasket({
 }) {
   const date = today();
   const prior = previous?.week === week ? previous.items : [];
+  // Carry recorded purchases into a refreshed quote for the same week.
   const receipts = prior.filter((item) => item.purchased);
   const manual = prior.filter((item) => item.custom && !item.purchased);
   // Keep purchases outside the pantry in a separate pool to avoid double counting.
@@ -109,6 +118,7 @@ export function quoteBasket({
         foodId: item.foodId,
         key: item.key,
         unit: item.unit,
+        // Convert receipts into the same units as pantry stock.
         quantity: item.actualCount * item.packageSize,
         recordedAt: item.recordedAt,
       })),
@@ -125,6 +135,7 @@ export function quoteBasket({
       useStock(available, part, part.quantity, log.date);
     }
   }
+  // Track remaining batches separately from the saved pantry.
   const pantryStock = stockPool(pantry);
   const logged = new Set(logs.map((log) => log.planId).filter(Boolean));
   const needed = new Map();
@@ -145,6 +156,7 @@ export function quoteBasket({
         id: part.key,
         key: part.key,
         name: part.name,
+        // Preserve the food identity across aggregated requirements.
         foodId: part.foodId,
         unit: part.unit,
         basis: part.weight_basis,
@@ -152,12 +164,15 @@ export function quoteBasket({
         needed: 0,
         ...(explainPurchases && { uses: new Map() }),
       };
+      // Scale the batch for both diners and extra portions.
       const amount =
         (part.quantity * (entry.servings + (entry.extra || 0))) /
         recipe.servings;
       row.required += amount;
+      // Deduct available stock before calculating purchases.
       const afterPantry = useStock(pantryStock, part, amount, entry.date);
       if (mealCoverage && amount - afterPantry > almostZero) {
+        // Count each pantry ingredient once per meal.
         const ingredients = (mealCoverage[entry.id] ??= new Set());
         ingredients.add(part.name);
       }
@@ -183,6 +198,7 @@ export function quoteBasket({
         ...row,
         pantryUsed: round(row.required - row.needed, 4),
         required: round(row.required, 4),
+        // Round after combining demand to limit accumulated error.
         needed: round(row.needed, 4),
         ...(uses && { mealUses: [...uses.values()].map((usage) => ({
           ...usage, required: round(usage.required, 4), pantry: round(usage.pantry, 4),
@@ -190,6 +206,7 @@ export function quoteBasket({
         })) }),
       };
       if (row.needed < almostZero) return { ...details, count: 0, subtotal: 0 };
+      // Compare packs against the shortage after stock deductions.
       const alternatives = purchaseOptions(row, row.needed, prices, allowed);
       const old = prior.find((item) => item.id === row.id && !item.purchased);
       const chosen =
@@ -205,11 +222,14 @@ export function quoteBasket({
           reason:
             "No reviewed product with a usable price and a matching package basis at your selected stores.",
         };
+      // A requested count belongs to one specific package size.
       const requested =
         chosen.productId === old?.preferredProduct
           ? old.requestedCount
           : undefined;
+      // Honor fractional selling increments for weighed goods.
       const step = chosen.priceDetails?.increment || 1;
+      // Round user quantities up without undercutting the required count.
       const count = Math.max(
         chosen.count,
         Math.ceil((requested || 0) / step) * step,
@@ -221,6 +241,7 @@ export function quoteBasket({
         count,
         purchaseQuantity: count * chosen.packageSize,
         subtotal: lineSubtotal(chosen, count),
+        // Bound the alternatives returned for each shopping row.
         options: alternatives.slice(0, 15),
         requestedCount: requested,
         preferredProduct: old?.preferredProduct,
@@ -250,6 +271,7 @@ export function quoteBasket({
       return {
         ...item,
         storeMismatch: true,
+        // Retain the comparison price when an override exists.
         originalPrice: item.originalPrice || {
           unitPrice: item.unitPrice,
           subtotal: item.subtotal,
@@ -264,15 +286,18 @@ export function quoteBasket({
     });
     const items = [...planned, ...manualEstimates, ...receipts.map((receipt) => {
       const matching = explainPurchases && receipt.key && planned.find(({ key }) => key === receipt.key);
+      // Attach meal usage only to matching purchases.
       return matching ? { ...receipt, mealUses: matching.mealUses }
         : explainPurchases ? { ...receipt, mealUses: [] } : receipt;
     })];
     return {
       items,
       totals: checkoutTotal(items),
+      // Only a single-store quote can name one winning shop.
       chosenStore: policy === "single" ? allowed[0] : null,
     };
   }
+  // Include stores already used for purchases.
   const boughtStores = [
     ...new Set(receipts.map((item) => item.store).filter(Boolean)),
   ];
@@ -302,6 +327,7 @@ export function quoteBasket({
   };
 }
 
+// Compare recipes against a slot's share of the daily targets.
 function choiceList(recipes, state, options, slot) {
   const profile = state.profile;
   const targetShare =
@@ -317,12 +343,14 @@ function choiceList(recipes, state, options, slot) {
         recipe.suggestedPortions[goalKeys[profile.goal]]
           ?.servings_of_base_portion || 1;
       const fit = targetCalories / Math.max(1, recipe.nutrition.calories);
+      // Clamp each portion to the suggested range before scaling for diners.
       const servings = round(
         Math.min(Math.max(fit, suggested * 0.7), suggested * 1.65) *
           options.people,
         1,
       );
       const each = servings / options.people;
+      // Compare per-person energy with the target for this slot.
       const nutritionScore =
         Math.abs(recipe.nutrition.calories * each - targetCalories) /
           targetCalories +
@@ -341,6 +369,7 @@ function choiceList(recipes, state, options, slot) {
     });
 }
 
+// Recent appearances affect variety across weeks as well as within this plan.
 function recentRecipes(state, week, avoidRecipes) {
   const history = new Map();
   const recentWeeks = new Map(
@@ -353,6 +382,7 @@ function recentRecipes(state, week, avoidRecipes) {
     ...state.plan,
     ...(state.planHistory ?? []).flatMap((group) => group.entries),
   ]) {
+    // Use the start of the week so every slot from that week gets the same recency penalty.
     const penalty = recentWeeks.get(weekStart(entry.date));
     if (penalty)
       history.set(
@@ -366,10 +396,12 @@ function recentRecipes(state, week, avoidRecipes) {
 
 function sharedMainIngredients(first, second) {
   const common = [...first].filter((id) => second.has(id)).length;
+  // Divide the overlap by the number of distinct ingredients in either recipe.
   return common / Math.max(1, new Set([...first, ...second]).size);
 }
 
 function coveredValue(choice, stock, prices, stores, date, extra) {
+  // Simulate each candidate against a copy so rejected meals consume no stock.
   const pool = stock.map((row) => ({ ...row }));
   const amounts = new Map();
   for (const part of choice.recipe.ingredients) {
@@ -385,6 +417,7 @@ function coveredValue(choice, stock, prices, stores, date, extra) {
     const candidates = (prices.get(part.key) ?? []).filter(
       (option) => option.unit === part.unit && stores.includes(option.store),
     );
+    // Compare cost per unit across different pack sizes.
     const cost = Math.min(
       ...candidates.map(
         (option) =>
@@ -396,6 +429,7 @@ function coveredValue(choice, stock, prices, stores, date, extra) {
     );
     if (!Number.isFinite(cost)) continue;
     const weight = stapleIds.has(part.foodId) ? 0.12 : 1;
+    // Score only the quantity left after stock allocation.
     const uncovered = useStock(pool, part, amount, date);
     required += amount * cost * weight;
     covered += (amount - uncovered) * cost * weight;
@@ -410,6 +444,7 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
   const { week, days, slots: mealSlots, repeat, extra = 0 } = options;
   const date = today();
   const lastDay = addDays(week, days - 1);
+  // Logged slots need to survive regeneration even if another dish would score higher.
   const logged = new Set(state.logs.map((row) => row.planId).filter(Boolean));
   const preserved = state.plan.filter(
     (row) =>
@@ -420,9 +455,12 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
       logged.has(row.id),
   );
   const preferences = state.profile;
+  // Use previous meal reviews when scoring new candidates.
   const learnedScore = learnMealPreferences(state.mealReviews);
   const budget = options.weeklyBudget ?? defaultWeekBudget(state, previous);
+  // Index recipes once for repeated slot lookups.
   const recipesById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
+  // Build a lookup for optional AI ranking hints.
   const ranks = new Map();
   for (const id of options.recipeRanks || []) {
     const slot = recipesById.get(id)?.category;
@@ -431,23 +469,29 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
     current.push(id);
     ranks.set(slot, current);
   }
+  // Count retained dishes when checking this week's variety.
   const seen = new Set(
     preserved
       .filter((row) => weekStart(row.date) === week)
       .map((row) => row.recipeId),
   );
+  // Keep historical repeats separate from repeats within the draft.
   const recent = recentRecipes(state, week, options.avoidRecipes);
   const generated = [];
   const usedCuisines = new Map();
   const previousChoices = [];
+  // Simulate pantry use without changing the member's actual stock.
   const workingStock = stockPool(state.pantry);
   let purchasedSurplus = [];
+  // Keep fixed picks available while generating alternatives.
   const pinned = new Map(
     (options.picks || []).map((pick) => [`${pick.date}/${pick.slot}`, pick]),
   );
+  // A cheaper retry can reconsider product choices from the first attempt.
   const prior = cheaper ? cheapestProducts(previous) : previous;
   const makeQuote = (plan, explainPurchases = false) =>
     quoteBasket({
+      // Include unchanged meals in the candidate basket.
       plan: [...preserved, ...plan],
       logs: state.logs,
       pantry: state.pantry,
@@ -463,6 +507,7 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
       previous: prior,
       explainPurchases,
     });
+  // Reuse the same initial candidate list for repeated slots on different days.
   const choicesBySlot = new Map(
     mealSlots.map((slot) => [slot, choiceList(recipes, state, options, slot)]),
   );
@@ -470,6 +515,7 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
     const date = addDays(week, i);
     if (date < today()) continue;
     for (const slot of mealSlots) {
+      // Skip slots already occupied by preserved meals.
       if (preserved.some((row) => row.date === date && row.slot === slot))
         continue;
       const fixed = pinned.get(`${date}/${slot}`);
@@ -495,6 +541,7 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
           { slot },
         );
       }
+      // Construct a plan entry only after choosing a recipe and portion.
       const makeEntry = ({ recipe, servings }, id) => ({
         id,
         date,
@@ -503,6 +550,7 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
         recipeVersion: recipe.version,
         goalRevisionId: state.goalHistory[0]?.id,
         targetRevisionId: state.targetHistory?.[0]?.id,
+        // Respect the portion specified by a fixed pick.
         servings: fixed?.servings ?? servings,
         extra,
         snapshot: recipe,
@@ -514,6 +562,7 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
           choice.estimated = totals.estimated;
         }
       }
+      // Limit repetition checks to recent selections.
       const recentChoices = previousChoices.filter(
         (choice) => choice.date >= addDays(date, -1),
       );
@@ -540,6 +589,7 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
         const variety =
           options.preference === "variety" ||
           options.preference === "international";
+        // Penalize repeated cuisines using their current draft frequency.
         const cuisineCount = usedCuisines.get(item.recipe.origin) ?? 0;
         return (
           item.nutritionScore +
@@ -575,8 +625,10 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
           a.recipe.id.localeCompare(b.recipe.id),
       );
       const choice = choices[0];
+      // Assign an entry ID after choosing the recipe.
       const selected = makeEntry(choice, makeId());
       seen.add(choice.recipe.id);
+      // Track cuisine frequency only for recipes with a known origin.
       if (choice.recipe.origin)
         usedCuisines.set(
           choice.recipe.origin,
@@ -607,6 +659,7 @@ function draftPlan(state, recipes, prices, options, previous, cheaper, makeId) {
       "Choose a week with upcoming meal slots to generate.",
     );
   return {
+    // Include protected entries in the result alongside the newly generated slots.
     entries: [...preserved, ...generated],
     quote: makeQuote(generated, true),
     pricingPrevious: prior,
@@ -622,6 +675,7 @@ export function generatePlan(
   makeId = uid,
 ) {
   const { stores, storePolicy } = state.profile;
+  // Purchases already made constrain the store choices for this week.
   const purchasedStores = [
     ...new Set(
       (previous?.items || [])
@@ -635,6 +689,7 @@ export function generatePlan(
       : (purchasedStores.length === 1 ? purchasedStores : stores).map(
           (store) => [store],
         );
+  // Collect alternative plans before deciding which one fits.
   const attempts = [];
   let unavailable;
   for (const group of groups) {
@@ -676,6 +731,7 @@ export function generatePlan(
       unavailable ??= error;
     }
   }
+  // Report failure only when no store combination produced a usable attempt.
   if (!attempts.length) throw unavailable;
   // Compare missing prices first so an incomplete basket cannot win by looking cheaper.
   attempts.sort(
@@ -690,6 +746,7 @@ export function generatePlan(
   return { ...selected, quote: { ...selected.quote, stores } };
 }
 
+// Narrow the catalogue before ranking candidate meals.
 export function plannerShortlist(state, recipes, prices, options) {
   const { stores, storePolicy } = state.profile;
   const learnedScore = learnMealPreferences(state.mealReviews);
@@ -703,6 +760,7 @@ export function plannerShortlist(state, recipes, prices, options) {
         b.nutritionScore - learnedScore(b.recipe, b.mainIngredients))
       .slice(0, 12)
       .map(({ recipe, servings, nutritionScore }) => {
+        // Quote a candidate on its own before ranking it for the shortlist.
         const { totals } = quoteBasket({
           plan: [
             {
@@ -723,6 +781,7 @@ export function plannerShortlist(state, recipes, prices, options) {
           budget: options.weeklyBudget,
           explainPurchases: false,
         });
+        // Pass compact recipe details into the ranking stage.
         return {
           id: recipe.id,
           name: recipe.name,
@@ -737,6 +796,7 @@ export function plannerShortlist(state, recipes, prices, options) {
 }
 
 export async function plannerInputs() {
+  // Recipes and shelf prices can load independently before the planner joins them.
   const [{ recipes }, prices] = await Promise.all([
     loadCatalogue(),
     availablePrices(),
@@ -744,6 +804,7 @@ export async function plannerInputs() {
   return { recipes, prices };
 }
 
+// Verify planning prerequisites before generating possible meals.
 export function assertPlannerProfile(state) {
   if (!state.onboarded || !state.profile || !state.targets) {
     throw new HttpError(
@@ -753,8 +814,10 @@ export function assertPlannerProfile(state) {
   }
 }
 
+// Enforce the budget against the quoted basket.
 export function assertBudget(quote) {
   const { total, actual, estimated } = quote.totals;
+  // Money already spent counts toward the cap even when the remaining list looks affordable.
   if (actual + estimated > quote.budget) {
     throw new HttpError(
       422,
@@ -770,6 +833,7 @@ export function assertBudget(quote) {
 }
 
 export function assertCompleteQuote(quote) {
+  // Missing prices make a low checkout total unreliable.
   if (quote.totals.missing.length) {
     throw new HttpError(
       422,

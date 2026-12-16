@@ -2,8 +2,11 @@ import { appliances } from "../../data/kitchen";
 import { Icon } from "../shared/UI";
 import "./kitchen.css";
 
+// The parent owns equipment choices so the same picker works in setup and profile edits.
 export default function KitchenPicker({ value, onChange }) {
+  // A missing answer differs from choosing no appliances.
   const picked = value || [];
+  // Pins and checkboxes share the same appliance IDs.
   function toggle(id) {
     onChange(
       picked.includes(id)

@@ -24,6 +24,7 @@ export function checkedListing(reviewed, listing, date) {
 
   const price = listing.price_range?.minimum_price;
   const value = price?.final_price?.value;
+  // Keep temporary discounts out of the regular price history.
   if (
     price?.regular_price?.currency !== "TND" ||
     price?.final_price?.currency !== "TND" ||
@@ -36,6 +37,7 @@ export function checkedListing(reviewed, listing, date) {
   const [sale = {}] = listing.extraData || [];
   const row = { ...reviewed, millimes: toMillimes(value), observedAt: date };
   if (reviewed.sale === "by-weight") {
+    // Convert the store's kilogram increments to grams.
     const increment = Math.round(sale.increment * 1000);
     const minimum = Math.round(sale.item_min_allowed * 1000);
     if (

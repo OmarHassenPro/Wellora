@@ -4,6 +4,7 @@ import { openDatabase } from "../database/connection.js";
 
 if (existsSync(".env")) {
   process.loadEnvFile(".env");
+  // Only local runs let mail settings from the file override inherited values.
   if (process.env.NODE_ENV !== "production") {
     // The development launcher may pass email settings from before a watch restart.
     const local = parseEnv(readFileSync(".env", "utf8"));
@@ -14,6 +15,7 @@ if (existsSync(".env")) {
   }
 }
 
+// Use the configured public address when constructing links outside a browser request.
 const origin =
   process.env.APP_ORIGIN ||
   process.env.RENDER_EXTERNAL_URL ||
@@ -26,9 +28,11 @@ export const config = {
   port: Number(process.env.PORT || 5000),
   origin,
   secret: process.env.SESSION_SECRET,
+  // An explicit reset URL can point recovery emails at a separately hosted frontend.
   resetUrl: process.env.RESET_URL || `${origin}/reset-password`,
 };
 
+// Validate the connection target before handing credentials to the driver.
 export function requireAtlasDatabase(uri = config.database) {
   if (uri?.includes("<atlas-"))
     throw new Error(
@@ -41,6 +45,7 @@ export function requireAtlasDatabase(uri = config.database) {
   // Remove credentials before splitting the Atlas host list.
   const hosts =
     match?.[2].slice(match[2].lastIndexOf("@") + 1).split(",") || [];
+  // Normalize option names and boolean values before checking TLS settings.
   const options = new URLSearchParams(match?.[4]?.toLowerCase());
   // Reject connection options that weaken certificate checks or disable TLS.
   const secure =
@@ -67,6 +72,7 @@ export function requireAtlasDatabase(uri = config.database) {
   return uri;
 }
 
+// Keep connection validation consistent for scripts and the running server.
 export async function connectDatabase(uri = config.database, options) {
   await openDatabase(requireAtlasDatabase(uri), options);
 }

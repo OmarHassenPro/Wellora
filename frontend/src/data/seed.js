@@ -7,6 +7,7 @@ import {
   scaleNutrition,
   buildShopping,
 } from "../lib/core";
+// Create independent empty collections for each sample account.
 export function blankAccount(id, firstName, lastName, email, role = "user") {
   return {
     id,
@@ -35,6 +36,7 @@ export function blankAccount(id, firstName, lastName, email, role = "user") {
     savedMeals: [],
   };
 }
+// Build example dates relative to today so the sample journal remains recent.
 export function createSeed() {
   const date = today(),
     monday = weekStart(date);
@@ -73,6 +75,7 @@ export function createSeed() {
         ["lentil-soup", "chicken-rice", "potato-plate"],
         ["dates-snack", "yogurt-snack", "apple-snack"],
       ];
+      // Rotate through sample recipes rather than repeating one dish on every date.
       const recipeId = ids[j][i % 3];
       return {
         id: `plan-${i}-${j}`,
@@ -97,6 +100,7 @@ export function createSeed() {
       source: "Demo history",
     };
   });
+  // Link today's sample entries to the same date used by the dashboard.
   const todays = demo.plan.filter((p) => p.date === date).slice(0, 2);
   demo.logs.push(
     ...todays.map((p) => ({

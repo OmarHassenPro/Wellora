@@ -11,14 +11,18 @@ export const appliances = [
 export const applianceName = Object.fromEntries(
   appliances.map(({ id, name }) => [id, name]),
 );
+// Each equipment group is required, but any one tool within a group will do.
 export function kitchenFits(equipment = [], tools) {
+  // Each equipment group needs one matching appliance.
   return (
+    // Older profiles with no recorded selection can still browse recipes.
     !Array.isArray(tools) ||
     equipment.every((alternatives) =>
       alternatives.some((id) => tools.includes(id)),
     )
   );
 }
+// Keep the readable equipment list aligned with the groups used for matching.
 export const kitchenDescription = (equipment = []) =>
   equipment.length
     ? equipment

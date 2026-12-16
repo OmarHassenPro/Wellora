@@ -16,6 +16,7 @@ import PhotoField from "../components/shared/PhotoField";
 import ProgressCollection from "../components/journal/ProgressCollection";
 export default function Progress() {
   const { user, mutate, notify } = useApp();
+  // Keep the check-in draft separate from the stored trend history.
   const [form, setForm] = useState(null),
     [photo, setPhoto] = useState(null),
     [crop, setCrop] = useState(false),
@@ -29,13 +30,17 @@ export default function Progress() {
     latest = Number(entries.at(-1)?.weight || p?.weight || 0),
     start = Number(p?.startingWeight || latest),
     delta = round(latest - start, 1);
+  // Submit a check-in only after the form values have been validated.
   async function save(e) {
     e.preventDefault();
+    // Clear feedback from any earlier check-in attempt.
     setError("");
     if (
       user.progress.some(
         (x) =>
+          // Exclude the current check-in from its own duplicate check.
           x.id !== form.id &&
+          // Compare week or month keys rather than exact calendar dates.
           periodKey(x.date, form.frequency) ===
             periodKey(form.date, form.frequency),
       )
@@ -45,15 +50,19 @@ export default function Progress() {
       );
       return;
     }
+    // Lock submission only after the duplicate-period check passes.
     setSaving(true);
     let uploaded;
     try {
+      // A new check-in image needs its stored ID before the journal can reference it.
       if (photo) uploaded = await savePhoto(photo, "progress", crop);
       await mutate("/records/progress", {
         ...form,
         id: form.id || uid(),
         weight: Number(form.weight),
+        // A blank waist measurement means unknown, not zero.
         waist: form.waist ? Number(form.waist) : null,
+        // A replacement photo takes priority over an earlier removal.
         photo: uploaded ?? (removeImage ? null : (form.photo ?? null)),
       });
       setForm(null);
@@ -66,13 +75,17 @@ export default function Progress() {
       setSaving(false);
     }
   }
+  // Share the editor between a new measurement and a correction.
   function open(entry) {
     setPhoto(null);
     setCrop(false);
+    // Reset deletion intent when switching to another record.
     setRemoveImage(false);
     setError("");
+    // Use profile defaults only for a brand new check-in.
     setForm(
       entry || {
+        // New measurements default to today while corrections retain their original date.
         date: today(),
         frequency: p?.checkinFrequency || "weekly",
         weight: latest,
@@ -88,8 +101,10 @@ export default function Progress() {
       ? entries
       : entries.filter(
           (x) =>
+            // Convert the selected day count to milliseconds for date subtraction.
             new Date(today()) - new Date(x.date) <= Number(range) * 86400000,
         );
+  // Use the setup state when there is no baseline profile for progress comparisons.
   if (!p)
     return (
       <>
@@ -149,6 +164,7 @@ export default function Progress() {
         <section className="panel metric-card">
           <span>Your current goal</span>
           <strong>
+            {/* Display goal weight at the same precision as check-ins. */}
             {Number(p?.targetWeight || 0).toFixed(1)} <small>kg</small>
           </strong>
           <small>
@@ -190,6 +206,7 @@ export default function Progress() {
             Goal & target history <Icon name="arrow" size={15} />
           </button>
         </div>
+        {/* Show the full journal even when the chart has a date filter. */}
         {entries.length ? (
           [...entries].reverse().map((x) => (
             <div className="checkin-row" key={x.id}>
@@ -204,6 +221,7 @@ export default function Progress() {
                 </small>
                 {x.notes && <p>{x.notes}</p>}
               </div>
+              {/* Leave room for measurements without progress photos. */}
               {x.photo && (
                 <Photo
                   id={x.photo}
@@ -244,6 +262,7 @@ export default function Progress() {
                 value={form.date}
                 max={today()}
                 required
+                // Changing the date can move this entry into another reporting period.
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
               />
               <Field
@@ -265,6 +284,7 @@ export default function Progress() {
                 max="250"
                 step="0.1"
                 value={form.waist ?? ""}
+                // Preserve a blank waist value until the optional field is serialized.
                 onChange={(e) => setForm({ ...form, waist: e.target.value })}
               />
             </div>
@@ -288,6 +308,7 @@ export default function Progress() {
                 onCrop={setCrop}
                 existing={removeImage ? null : form.photo}
                 onRemove={() => {
+                  // Discard the staged file before marking the saved image for removal.
                   setPhoto(null);
                   setRemoveImage(true);
                 }}
@@ -305,6 +326,7 @@ export default function Progress() {
             <button
               className="btn-primary full-width"
               type="submit"
+              // Block repeat submissions during upload and persistence.
               disabled={saving}
             >
               {saving ? "Saving…" : "Save my check-in"}
@@ -334,6 +356,7 @@ export default function Progress() {
           <p className="muted">No earlier goals are recorded.</p>
         )}
         <h3>Target revisions</h3>
+        {/* Separate earlier targets from the current profile values. */}
         {user.targetHistory.length ? (
           user.targetHistory.map((t) => (
             <div className="history-entry" key={t.id}>

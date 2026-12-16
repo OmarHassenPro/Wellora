@@ -29,6 +29,7 @@
   margin: 0;
 }
 .cook-timer strong {
+  /* Prevent countdown digits from shifting each second. */
   font-variant-numeric: tabular-nums;
 }
 .cook-progress {
@@ -55,6 +56,7 @@
   display: inline-block;
   margin-left: 0.65rem;
   color: var(--green-ink);
+  /* Keep readiness counts stable as ingredients are checked. */
   font-variant-numeric: tabular-nums;
 }
 .cook-mode .ingredient-list label:has(input:checked) {
@@ -74,6 +76,7 @@
   padding-inline: max(1rem, calc((100% - 62rem) / 2));
 }
 .cook-immersive .modal-body {
+  /* Contain scrolling within the cooking dialog. */
   overscroll-behavior: contain;
 }
 .cook-immersive .cook-mode {
@@ -83,6 +86,7 @@
 .cook-toolbar {
   display: flex;
   align-items: center;
+  /* Move controls onto another row before they overlap. */
   flex-wrap: wrap;
   gap: 0.65rem 1rem;
 }
@@ -91,9 +95,12 @@
   width: 6rem;
 }
 .cook-pro-art {
+  /* Position the artwork relative to its thumbnail. */
   position: relative;
+  /* Bound the thumbnail independently of instruction length. */
   flex: 0 0 clamp(3rem, 8vw, 4.75rem);
   aspect-ratio: 1;
+  /* Clip the photo so it cannot cover cooking steps. */
   overflow: hidden;
   border-radius: 0.65rem;
   background: var(--green-soft);
@@ -136,6 +143,7 @@
 }
 .cook-pro-timers li {
   display: flex;
+  /* Allow timer actions to wrap beneath longer labels. */
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
   align-items: center;
@@ -144,5 +152,6 @@
 }
 .cook-pro-timers strong {
   color: var(--green-ink);
+  /* Stabilize multiple countdowns with equal-width digits. */
   font-variant-numeric: tabular-nums;
 }

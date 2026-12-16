@@ -4,6 +4,7 @@ import { Dialog, Icon, Panda } from "../shared/UI";
 
 const farewell =
   "I hereby return the ceremonial bamboo spoon to the panda pantry.";
+// Task order determines the next dialog.
 const tasks = [
   {
     title: "Why are you leaving?",
@@ -16,6 +17,7 @@ const tasks = [
     ],
   },
   {
+    // The accepted answer is the option index, not its label.
     title: "Which of these means yes?",
     note: "All four are correct. Panda's answer key insists on B.",
     choices: ["A. Absolutely", "B. Indeed", "C. Certainly", "D. Of course"],
@@ -28,6 +30,7 @@ const tasks = [
     choices: ["Lid", "Bread", "Lettuce"],
   },
   {
+    // Keep each prompt paired with its own choices.
     title: "Who gets the last dumpling?",
     choices: ["Panda", "The chef", "Split it"],
   },
@@ -53,6 +56,7 @@ const tasks = [
     slider: true,
   },
   {
+    // Repeated confirmation belongs to the optional sequence.
     title: "Are you really, really sure?",
     choices: ["Still sure", "Sure with extra emphasis"],
   },
@@ -70,6 +74,7 @@ const tasks = [
 
 const popupTitles = ["One more step", "Almost there", "One last thing"];
 
+// Keep the visual equation separate from the challenge answer logic.
 function FarewellEquation() {
   return (
     <div className="farewell-equation">
@@ -171,17 +176,22 @@ function FarewellEquation() {
 
 export default function CancelMembership({ request, onClose }) {
   const { mutate } = useApp();
+  // A negative step represents the initial confirmation.
   const [step, setStep] = useState(-1);
   const [nextStep, setNextStep] = useState(null);
   const [drama, setDrama] = useState(50);
   const [entry, setEntry] = useState("");
+  // Track partial progress within the active task.
   const [taps, setTaps] = useState(0);
   const [hint, setHint] = useState("");
   const [busy, setBusy] = useState(false);
+  // Use the position after the last task for completion.
   const done = step === tasks.length;
   const heading = useRef(null);
+  // Stopping renewal preserves access until expiry.
   const isRenewal = request.action === "stop-renewal";
   const title = isRenewal ? "Cancel automatic renewal" : "Cancel subscription";
+  // Match the action label to its billing consequence.
   const confirm = isRenewal ? "Turn off renewal" : "End Pro now";
   const consequence = isRenewal
     ? `You keep Pro through ${request.endDate}. Your plan then returns to Free.`
@@ -189,27 +199,36 @@ export default function CancelMembership({ request, onClose }) {
       ? "This ends your lifetime access immediately. Returning to Pro would require a new plan. Your saved data stays in your account."
       : "Your account switches to Free immediately. Your recipes, plans and logs stay saved.";
   useEffect(() => {
+    // Move keyboard focus to each new question or confirmation.
     if (step >= 0 || done) heading.current?.focus();
   }, [step, done]);
 
+  // Reset the previous answer between dialog transitions.
   function reopen() {
     if (nextStep === null) return;
     setHint("");
     setEntry("");
+    // Start each task with a fresh sequence position.
     setTaps(0);
     setStep(nextStep);
+    // Consume the queued step once per dialog transition.
     setNextStep(null);
   }
 
+  // All completion paths share the same subscription request.
   async function finish() {
     if (busy || nextStep !== null) return;
     setBusy(true);
+    // Clear previous guidance before another attempt.
     setHint("");
     try {
       await mutate("/billing/cancel", {
+        // Send the plan the member saw so the server can detect changes.
         plan: request.plan,
+        // Keep the original cancellation choice independent of the optional challenge answers.
         action: request.action,
       });
+      // The index after the final task opens the success view.
       setNextStep(tasks.length);
     } catch (error) {
       setHint(error.message);
@@ -218,18 +237,23 @@ export default function CancelMembership({ request, onClose }) {
     }
   }
 
+  // Validate the current answer before scheduling a transition.
   function advance(choice) {
+    // Ignore repeat clicks while the dialog switches tasks.
     if (busy || nextStep !== null) return;
     const task = tasks[step];
+    // Only tasks with a designated answer enforce a particular choice.
     if (task.correct !== undefined && choice !== task.correct) {
       setHint("An excellent yes. Panda has circled B in red ink.");
       return;
     }
+    // The tap count doubles as the next sequence index.
     if (task.sequence) {
       if (task.choices[choice] !== task.sequence[taps]) {
         setHint("Bamboo asks you to follow the recipe.");
         return;
       }
+      // Include the current tap before deciding whether to advance.
       if (taps + 1 < task.sequence.length) {
         setTaps(taps + 1);
         setHint("");
@@ -240,10 +264,12 @@ export default function CancelMembership({ request, onClose }) {
       setHint("Panda’s hint: the integrand is 1 at zero. What’s g′(0)?");
       return;
     }
+    // Ignore capitalization and surrounding whitespace in phrase tasks.
     if (
       task.phrase &&
       entry.trim().toLowerCase() !== task.phrase.toLowerCase()
     ) {
+      // Keep the current task active after a mismatch.
       setHint("Type or paste the words shown above.");
       return;
     }
@@ -251,11 +277,13 @@ export default function CancelMembership({ request, onClose }) {
       setTaps(taps + 1);
       return;
     }
+    // Only the final task submits the cancellation here.
     if (step === tasks.length - 1) void finish();
     else setNextStep(step + 1);
   }
 
   const task = tasks[step];
+  // Completion takes priority over the current task's expression.
   const mood = done ? "crying" : task ? "mischief" : "sad";
   return (
     <Dialog
@@ -264,6 +292,7 @@ export default function CancelMembership({ request, onClose }) {
       onExited={reopen}
       scrollable
       onHide={() => {
+        // Keep the dialog open until the billing request finishes.
         if (!busy) onClose();
       }}
       title={task ? popupTitles[step % popupTitles.length] : title}
@@ -272,6 +301,7 @@ export default function CancelMembership({ request, onClose }) {
           <button
             type="button"
             className="btn-soft farewell-skip"
+            // Make the consequence of skipping clear to screen readers.
             aria-label="Skip farewell and confirm cancellation"
             disabled={busy}
             onClick={finish}
@@ -324,6 +354,7 @@ export default function CancelMembership({ request, onClose }) {
                     min="0"
                     max="100"
                     value={drama}
+                    // Keep the playful response separate from billing state.
                     onChange={(event) => setDrama(event.target.value)}
                   />
                 </label>
@@ -340,6 +371,7 @@ export default function CancelMembership({ request, onClose }) {
                       inputMode="numeric"
                       onChange={(event) => setEntry(event.target.value)}
                       onKeyDown={(event) => {
+                        // Submit the current answer from the keyboard.
                         if (event.key === "Enter") advance();
                       }}
                     />
@@ -350,6 +382,7 @@ export default function CancelMembership({ request, onClose }) {
                 <label className="farewell-phrase">
                   Type or paste this sentence <q>{task.phrase}</q>
                   <input
+                    // Reuse one answer field across text challenges.
                     value={entry}
                     disabled={busy}
                     autoComplete="off"
@@ -364,6 +397,7 @@ export default function CancelMembership({ request, onClose }) {
                       key={label}
                       className="btn-soft"
                       disabled={busy}
+                      // Compare option positions rather than displayed wording.
                       onClick={() => advance(index)}
                     >
                       {label}

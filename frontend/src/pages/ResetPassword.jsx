@@ -16,17 +16,23 @@ export default function ResetPassword() {
 
   async function reset(event) {
     event.preventDefault();
+    // Catch typing mismatches before sending the recovery token.
     if (password !== confirmation) {
       setStatus("The passwords do not match.");
       return;
     }
+    // Block repeat submissions while the reset is pending.
     setBusy(true);
     setStatus("");
     try {
+      // Use the typed code when the link carries no token.
       await post("/auth/reset-password", {
+        // Accept a pasted recovery code when the user did not arrive via the email link.
         token: linkToken || code.trim(),
+        // The confirmation field stays in the browser.
         password,
       });
+      // Replace the form only after the server accepts the reset.
       setDone(true);
     } catch (error) {
       setStatus(error.message);
@@ -51,6 +57,7 @@ export default function ResetPassword() {
               <Field
                 label="Recovery code"
                 name="reset-code"
+                // Let supported browsers suggest the emailed code.
                 autoComplete="one-time-code"
                 spellCheck={false}
                 minLength={43}

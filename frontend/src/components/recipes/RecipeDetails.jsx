@@ -18,7 +18,10 @@ import RecipePrice from "./RecipePrice";
 import RecipeEditor from "./RecipeEditor";
 import PlaceVariation from "./PlaceVariation";
 
+// Keep the outer wrapper mounted when no dish is selected.
+// Key the content by variation so switching dishes resets the previous editor state.
 export function RecipeDetails(props) {
+  // Remount the detail view when switching recipe variants.
   return (
     props.recipe && (
       <RecipeContent
@@ -29,6 +32,7 @@ export function RecipeDetails(props) {
   );
 }
 
+// Scope cooking and note state to this particular variation.
 function RecipeContent({
   recipe,
   onHide,
@@ -37,19 +41,25 @@ function RecipeContent({
   startCooking = false,
   planEntry,
 }) {
+  // Read both member preferences and shared recipe data.
   const { user, notify, db, mutate } = useApp();
+  // Reporting a catalogue issue uses a separate draft from the member's private note.
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const [cooking, setCooking] = useState(
     () => startCooking && !user?.profile?.allergies?.length,
   );
+  // Editing ingredients is a different interaction from changing the serving count.
   const [customizing, setCustomizing] = useState(false);
+  // Load the member's saved note for this recipe into the editor.
   const [note, setNote] = useState(
     () =>
       user?.recipeNotes?.find((row) => row.recipeId === recipe.id)?.text || "",
   );
+  // Track note saves separately from other recipe actions.
   const [noteBusy, setNoteBusy] = useState(false);
   const [noteError, setNoteError] = useState("");
+  // Render the locked preview before entering the full recipe view.
   if (recipe.locked)
     return (
       <Dialog show onHide={onHide} title={recipe.name}>
@@ -64,6 +74,7 @@ function RecipeContent({
           <Link
             className="btn-primary"
             to="/my-plan"
+            // Give the plan page a route back to the catalogue.
             state={{ returnTo: "/recipes" }}
           >
             Explore Pro <Icon name="arrow" size={16} />
@@ -71,6 +82,7 @@ function RecipeContent({
         </div>
       </Dialog>
     );
+  // This check detects any listed allergy, regardless of the dish.
   const blocked = Boolean(user?.profile?.allergies?.length);
   if (customizing && user?.membership?.tier === "pro")
     return (
@@ -81,21 +93,28 @@ function RecipeContent({
         onClose={() => setCustomizing(false)}
       />
     );
+  // Read the cultural story from the recipe's catalogue data.
   const story = recipe.culture;
+  // Prefer current product links when viewing an older recipe snapshot.
   const currentRecipe = db.recipes.find((row) => row.id === recipe.id);
+  // Match products by ingredient key, regardless of list order.
   const productsByIngredient = new Map(
     (currentRecipe?.ingredients || recipe.ingredients).map((part) => [
       part.key,
       part.groceryProducts,
     ]),
   );
+  // Report catalogue issues separately from private member notes.
   async function report() {
     try {
+      // Identify the dish without uploading its entire snapshot.
       await post("/records/report", { recipeId: recipe.id, reason });
+      // Keep the report draft intact if submission fails.
       setReason("");
       setError("");
       notify("Recipe report sent.");
     } catch (error) {
+      // Leave the reason available for correction on failure.
       setError(error.message);
     }
   }
@@ -149,6 +168,7 @@ function RecipeContent({
             className="btn-primary"
             type="button"
             disabled={blocked}
+            // Enter cooking mode without navigating away from the recipe.
             onClick={() => setCooking(true)}
           >
             <Icon name="food" size={16} /> Cook now
@@ -159,6 +179,7 @@ function RecipeContent({
               <button
                 className="btn-soft"
                 type="button"
+                // Respect profile restrictions before launching customization.
                 disabled={blocked}
                 onClick={() => setCustomizing(true)}
               >
@@ -178,11 +199,13 @@ function RecipeContent({
       </div>
       {user && !recipe.variantId && (
         <RecipePrice
+          // Remount pricing when either dish or starting portions change.
           key={`${recipe.id}/${initialServings ?? recipe.servings}`}
           recipeId={recipe.id}
           initialServings={initialServings ?? recipe.servings}
         />
       )}
+      {/* Offer placement only for a variation outside an existing slot. */}
       {recipe.variantId &&
         !planEntry &&
         !blocked &&
@@ -192,6 +215,7 @@ function RecipeContent({
       <section className="recipe-story">
         <h3>The story behind the dish</h3>
         <p>{story?.paragraph}</p>
+        {/* Distinguish cultural associations from exclusive origin claims. */}
         {recipe.originDetails?.association_not_exclusive_birthplace && (
           <p className="form-hint">
             Shown by cultural association. The dish has regional or adapted
@@ -204,7 +228,9 @@ function RecipeContent({
         {story?.source_urls?.length > 0 && (
           <ul>
             {story.source_urls
+              // Only make web URLs clickable in the source list.
               .filter((url) => /^https?:\/\//.test(url))
+              // Render sources independently so each can open its own reference.
               .map((url, index) => (
                 <li key={url}>
                   <a href={url} target="_blank" rel="noreferrer">
@@ -240,6 +266,7 @@ function RecipeContent({
         </p>
       )}
       <div className="nutrition-pills">
+        {/* Use the supplied nutrient keys so variants share the same layout. */}
         {Object.entries(recipe.nutrition).map(([key, value]) => (
           <div key={key}>
             <strong>{value ?? "Unknown"}</strong>
@@ -266,6 +293,7 @@ function RecipeContent({
             <strong>
               Listed allergens include{" "}
               {recipe.knownAllergens
+                // Convert internal identifiers into readable allergen names.
                 .map((name) => name.replaceAll("_", " "))
                 .join(", ")}
               .{" "}
@@ -273,6 +301,7 @@ function RecipeContent({
           )}
           {recipe.allergenUncertainty ||
             "Check actual labels and cross-contact for each ingredient."}
+          {/* Direct members with recorded allergies to manual logging. */}
           {blocked &&
             " Use manual logging after checking product labels for your saved allergies."}
         </div>
@@ -282,6 +311,7 @@ function RecipeContent({
           <h3>Ingredients for the full recipe</h3>
           <ul className="ingredient-list">
             {recipe.ingredients.map((item, index) => {
+              // Look up a grocery alternative using the member’s profile.
               const alternative = ingredientAlternative(
                 item,
                 db.ingredientBases,
@@ -298,12 +328,14 @@ function RecipeContent({
                         Alternative: <IngredientEmoji item={alternative} />{alternative.name}. {alternative.tip}
                       </small>
                     )}
+                    {/* Only signed-in viewers can open catalogue product links. */}
                     {user &&
                       (productsByIngredient.get(item.key) || []).map(
                         (product) => (
                           <Link
                             className="ingredient-grocery-link"
                             key={product.id}
+                            // Encode the store product identifier as a query parameter.
                             to={`/groceries?${new URLSearchParams({ product: product.id })}`}
                           >
                             {product.store} · {product.name}
@@ -342,6 +374,7 @@ function RecipeContent({
       {onLog && (
         <button
           className="btn-primary full-width"
+          // Apply the allergy guard to the direct logging shortcut.
           disabled={blocked}
           onClick={() => onLog(recipe)}
         >
@@ -356,6 +389,7 @@ function RecipeContent({
             name="recipe-issue"
             value={reason}
             maxLength={600}
+            // Keep report text independent of the private recipe note.
             onChange={(event) => setReason(event.target.value)}
           />
           {error && (
@@ -381,6 +415,7 @@ function RecipeContent({
               id="private-recipe-note"
               rows={3}
               maxLength={500}
+              // Keep unsaved note edits local until confirmation.
               value={note}
               onChange={(event) => setNote(event.target.value)}
             />
@@ -394,19 +429,25 @@ function RecipeContent({
             className="btn-soft"
             disabled={noteBusy}
             onClick={async () => {
+              // Prevent overlapping note saves on this dish.
               setNoteBusy(true);
+              // Clear the previous note failure without resetting recipe feedback.
               setNoteError("");
               try {
+                // Send the edited note through the shared account update flow.
                 await mutate("/records/recipe-note", {
                   recipeId: recipe.id,
                   text: note,
                 });
+                // A blank note is a deletion after trimming whitespace.
                 notify(
                   note.trim() ? "Recipe note saved." : "Recipe note cleared.",
                 );
               } catch (error) {
+                // Keep a failed save message next to the note editor.
                 setNoteError(error.message);
               } finally {
+                // Release the note editor even if the journal update failed.
                 setNoteBusy(false);
               }
             }}
@@ -420,40 +461,55 @@ function RecipeContent({
 }
 
 function expandedSource(url) {
+  // Drop the common host prefix while keeping the destination intact.
   return new URL(url).hostname.replace(/^www\./, "");
 }
 
+// Share the same journal mutation path as manual food entries.
+// Support both planned meals and standalone recipe logs.
 export function LogRecipeDialog({ recipe, entry, initialServings, onHide }) {
   const { user, mutate, notify } = useApp();
+  // An explicit portion overrides the planned serving size.
   const [servings, setServings] = useState(
     initialServings || entry?.servings || 1,
   );
   const [date, setDate] = useState(entry?.date || today());
+  // Prefill the slot from the plan, or from the recipe category when logging directly.
   const [slot, setSlot] = useState(entry?.slot || recipe.category);
+  // Pantry deduction is a separate choice from recording nutrition.
   const [deduct, setDeduct] = useState(false);
   const [saveMeal, setSaveMeal] = useState(false);
   const [file, setFile] = useState(null);
   const [crop, setCrop] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  // Keep one request ID across retries in this dialog.
   const [requestId] = useState(uid);
+  // Recalculate the displayed nutrition when servings change.
   const n = scaleNutrition(recipe.nutrition, servings);
   const blocked = Boolean(user.profile?.allergies?.length);
 
+  // Use one submission path for photo and text-only logs.
   async function save(event) {
     event.preventDefault();
+    // Keep the submit control locked through upload and persistence.
     setBusy(true);
+    // Remove stale validation messages before a retry.
     setError("");
     let photo;
     try {
+      // Upload an attached photo first so the log can reference its ID.
       if (file) photo = await savePhoto(file, "meal", crop);
+      // Send the recipe and portion so the server can calculate the saved totals.
       await mutate("/records/food", {
         id: requestId,
         date,
         slot,
         servings,
         recipeId: recipe.id,
+        // Preserve the customized version when logging a variant.
         variantId: recipe.variantId,
+        // Link the log to this planned occurrence of the dish.
         planId: entry?.id,
         mode: "recipe",
         photo,
@@ -461,11 +517,15 @@ export function LogRecipeDialog({ recipe, entry, initialServings, onHide }) {
         deduct,
       });
       notify("Meal added to your food log.");
+      // Close the dialog once the food log is saved.
       onHide();
     } catch (error) {
+      // Clean up the upload if the log could not be saved.
+      // Ignore cleanup failures so the original save error stays visible.
       if (photo) await removePhoto(photo).catch(() => {});
       setError(error.message);
     } finally {
+      // Allow retry even after photo cleanup fails.
       setBusy(false);
     }
   }
@@ -490,8 +550,10 @@ export function LogRecipeDialog({ recipe, entry, initialServings, onHide }) {
             label="Date"
             name="log-date"
             type="date"
+            // Start from the planned day when a plan entry exists.
             value={date}
             max={today()}
+            // Planned entries keep their original date and meal slot.
             readOnly={Boolean(entry)}
             required
             onChange={(event) => setDate(event.target.value)}
@@ -501,6 +563,7 @@ export function LogRecipeDialog({ recipe, entry, initialServings, onHide }) {
               id="log-slot"
               value={slot}
               disabled={Boolean(entry)}
+              // Track manual meal slots separately from recipe categories.
               onChange={(event) => setSlot(event.target.value)}
             >
               {["Breakfast", "Lunch", "Dinner", "Snack"].map((name) => (
@@ -524,6 +587,7 @@ export function LogRecipeDialog({ recipe, entry, initialServings, onHide }) {
           <PhotoField
             name="recipe-meal-photo"
             file={file}
+            // Pass the attachment to the save handler for deferred upload.
             onChange={setFile}
             crop={crop}
             onCrop={setCrop}
@@ -534,6 +598,7 @@ export function LogRecipeDialog({ recipe, entry, initialServings, onHide }) {
           <label className="check-label">
             <input
               type="checkbox"
+              // Keep pantry deduction independent of the decision to save a meal.
               checked={deduct}
               onChange={(event) => setDeduct(event.target.checked)}
             />
@@ -546,6 +611,7 @@ export function LogRecipeDialog({ recipe, entry, initialServings, onHide }) {
         <label className="check-label">
           <input
             type="checkbox"
+            // Reusing a meal is optional even when logging it.
             checked={saveMeal}
             onChange={(event) => setSaveMeal(event.target.checked)}
           />{" "}

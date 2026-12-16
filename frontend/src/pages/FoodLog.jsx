@@ -27,7 +27,9 @@ import { LogRecipeDialog } from "../components/recipes/RecipeDetails";
 import { ingredientIcon } from "../data/ingredientIcons";
 import RecipeArtwork from "../components/recipes/RecipeArtwork";
 import MealReview, { mealRatings } from "../components/journal/MealReview";
+// Initialize a new entry for the day selected in the journal.
 function newLog(date) {
+  // Initialize a fresh log for the selected journal date.
   return {
     date,
     slot: "Lunch",
@@ -39,6 +41,7 @@ function newLog(date) {
 }
 export default function FoodLog() {
   const { user, db, mutate, notify } = useApp();
+  // Offer catalogue ingredients with a usable weight conversion.
   const foods = db.foods.filter((food) => food.gramsPerUnit > 0);
   const firstFood = foods.find((food) => food.id === "apple") || foods[0];
   const { state } = useLocation();
@@ -51,46 +54,59 @@ export default function FoodLog() {
     [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [estimating, setEstimating] = useState(null);
+  // Keep the selected plan entry separate from the manual food form.
   const [planLog, setPlanLog] = useState(null);
   const [reviewing, setReviewing] = useState(null);
   const mealReviews = new Map(
     (user.mealReviews ?? []).map((review) => [review.id, review]),
   );
+  // Photo estimates are gated independently of ordinary manual entries.
   const canEstimatePhoto = user.membership?.tier === "pro";
+  // Filter by day before summing nutrients across meal slots.
   const logs = user.logs.filter((l) => l.date === date),
     totals = sumNutrition(logs.map((l) => l.nutrition));
+  // Only offer meals that still need a log for the selected day.
   const plannedMeals = user.plan.filter(
     (entry) =>
+      // Follow the editor date when it differs from the open journal day.
       entry.date === (form?.date || date) &&
       entry.snapshot &&
       !entry.skipped &&
+      // Match by plan ID so another serving of the same dish stays available.
       !user.logs.some((log) => log.planId === entry.id),
   );
   function open(log) {
     setError("");
     setSearch("");
     setSaveMeal(false);
+    // Existing rows need editable per-serving values.
     if (log) {
       setMode("custom");
+      // Convert the saved meal total back to one serving for editing.
       setForm({
         ...log,
         nutrition: scaleNutrition(log.nutrition, 1 / (log.servings || 1)),
+        // Assume a single serving for older records missing portion data.
         servings: log.servings || 1,
       });
     } else {
       setMode("custom");
+      // Discard ingredient rows from the previous draft.
       setFoodRows([]);
       setForm(newLog(date));
     }
   }
+  // Save both edits and new meals through one form handler.
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
+      // Address the existing record directly when editing a meal.
       const path = form.id
         ? "/records/food/" + encodeURIComponent(form.id)
         : "/records/food";
+      // Keep the shared journal synchronized with the saved response.
       await mutate(
         path,
         {
@@ -98,39 +114,51 @@ export default function FoodLog() {
           date: form.date,
           slot: form.slot,
           name: form.name,
+          // Keep serving count separate from per-serving nutrient values.
           servings: form.servings,
+          // The source tells the server how to interpret the nutrition values.
           mode:
             mode === "catalog"
               ? "catalog"
               : form.estimateSource
                 ? "estimate"
                 : "manual",
+          // Send measured ingredients only in catalogue mode.
           foods: mode === "catalog" ? foodRows : undefined,
           nutrition: form.nutrition,
           estimateSource: form.estimateSource,
           estimateAssumptions: form.assumptions,
           savedMealId: form.savedMealId,
           saveMeal,
+          // Send an explicit null when the user removes the photo.
           photo: form.photo ?? null,
         },
+        // Update an existing entry with PUT or create one with POST.
         form.id ? "PUT" : "POST",
       );
+      // Show the saved meal's day after closing the editor.
       setDate(form.date);
       setForm(null);
       notify(form.id ? "Food log updated." : "Food added to your day.");
     } catch (error) {
+      // Leave the draft open after a failed journal update.
       setError(error.message);
     } finally {
+      // Unlock the editor even if the save fails.
       setBusy(false);
     }
   }
+  // Derive totals from the current ingredient rows on each render.
   const catalogTotals = sumNutrition(
     foodRows.flatMap((row) => {
+      // Resolve each selected food before scaling its contribution to the meal.
       const item = foods.find((food) => food.id === row.foodId);
+      // Omit unresolved foods from the sum instead of adding invalid values.
       return item
         ? [
             scaleNutrition(
               item.nutrition,
+              // Convert measured units into multiples of the 100 g reference.
               (row.quantity * (item.gramsPerUnit || 0)) / 100,
             ),
           ]
@@ -168,6 +196,7 @@ export default function FoodLog() {
           aria-label="Food log date"
           value={date}
           max={today()}
+          // Ignore a temporarily empty date during editing.
           onChange={(e) => e.target.value && setDate(e.target.value)}
         />
         <button
@@ -194,6 +223,7 @@ export default function FoodLog() {
             <strong>
               {round(totals[key])} <small>{unit}</small>
             </strong>
+            {/* Profiles without targets can still show recorded intake. */}
             {user.targets ? (
               <>
                 <ProgressLine
@@ -233,6 +263,7 @@ export default function FoodLog() {
             </div>
             {logs
               .filter((l) => l.slot === slot)
+              // Render each entry within its own meal slot.
               .map((l) => (
                 <div className="food-log-row" key={l.id}>
                   <span className="food-log-emoji">
@@ -286,12 +317,14 @@ export default function FoodLog() {
                   <button
                     className="icon-btn"
                     aria-label={`Edit ${l.name}`}
+                    // Open the saved record by identity rather than by meal name.
                     onClick={() => open(l)}
                   >
                     <Icon name="edit" size={16} />
                   </button>
                   <button
                     className="icon-btn"
+                    // Identify the specific meal behind each delete icon.
                     aria-label={`Delete ${l.name}`}
                     onClick={async () => {
                       try {
@@ -359,10 +392,12 @@ export default function FoodLog() {
                     onClick={() => {
                       setMode(v);
                       setError("");
+                      // Seed the first ingredient only when switching into an empty list.
                       if (v === "catalog" && !foodRows.length)
                         setFoodRows([
                           {
                             foodId: firstFood.id,
+                            // Start countable items at one and measured foods at one hundred.
                             quantity: firstFood.unit === "piece" ? 1 : 100,
                           },
                         ]);
@@ -382,6 +417,7 @@ export default function FoodLog() {
                         className="saved-meal-row"
                         onClick={() => {
                           setPlanLog(entry);
+                          // Close the generic editor when the planned meal opens.
                           setForm(null);
                         }}
                       >
@@ -414,12 +450,14 @@ export default function FoodLog() {
               )
             ) : mode === "saved" ? (
               <div>
+                {/* Offer reusable meals separately from the week's schedule. */}
                 {user.savedMeals.length ? (
                   user.savedMeals.map((m) => (
                     <button
                       className="saved-meal-row"
                       key={m.id}
                       onClick={() => {
+                        // Recheck old ingredient lists against the current allergy profile.
                         if (
                           user.profile?.allergies?.length &&
                           m.foods?.length
@@ -430,17 +468,21 @@ export default function FoodLog() {
                           return;
                         }
                         setError("");
+                        // Keep the chosen date and slot while inserting a saved meal.
                         setForm({
                           ...form,
+                          // Copy the saved name into an editable draft.
                           name: m.name,
                           emoji: m.emoji,
                           nutrition: m.nutrition,
                           servings: 1,
                           foods: m.foods,
                           savedMealId: m.id,
+                          // Retain the original estimate source when reusing a saved meal.
                           estimateSource: m.estimateSource,
                           assumptions: m.assumptions,
                         });
+                        // Load saved nutrients into the editable manual form.
                         setMode("custom");
                       }}
                     >
@@ -483,6 +525,7 @@ export default function FoodLog() {
                       id="entry-slot"
                       value={form.slot}
                       onChange={(e) =>
+                        // Move the draft between slots without losing its nutrition data.
                         setForm({ ...form, slot: e.target.value })
                       }
                     >
@@ -507,6 +550,7 @@ export default function FoodLog() {
                           <select
                             id={`food-${i}`}
                             value={row.foodId}
+                            // Update only the ingredient row whose selector changed.
                             onChange={(e) =>
                               setFoodRows(
                                 foodRows.map((x, j) =>
@@ -518,6 +562,7 @@ export default function FoodLog() {
                             }
                           >
                             {foods
+                              // Keep the selected food visible even when the search changes.
                               .filter(
                                 (f) =>
                                   f.id === row.foodId ||
@@ -557,6 +602,7 @@ export default function FoodLog() {
                             type="button"
                             aria-label={`Remove food ${i + 1}`}
                             onClick={() =>
+                              // Remove by row position so duplicate food IDs stay independent.
                               setFoodRows(foodRows.filter((_, j) => j !== i))
                             }
                           >
@@ -569,9 +615,11 @@ export default function FoodLog() {
                       type="button"
                       className="text-button"
                       onClick={() =>
+                        // Append another ingredient without losing existing measurements.
                         setFoodRows([
                           ...foodRows,
                           {
+                            // Start with a catalogue ID that the form can resolve.
                             foodId: firstFood.id,
                             quantity: firstFood.unit === "piece" ? 1 : 100,
                           },
@@ -620,6 +668,7 @@ export default function FoodLog() {
                         value={form.servings}
                         required
                         onChange={(e) =>
+                          // Convert the browser's text value before scaling nutrients.
                           setForm({ ...form, servings: Number(e.target.value) })
                         }
                       />
@@ -632,6 +681,7 @@ export default function FoodLog() {
                         <button
                           type="button"
                           className="btn-soft"
+                          // Select the photo workflow without forcing other logs to attach files.
                           onClick={() => setEstimating("photo")}
                         >
                           <Icon name="spark" size={16} /> Estimate from a photo
@@ -682,6 +732,7 @@ export default function FoodLog() {
                     {form.assumptions}
                   </div>
                 )}
+                {/* Allow removal of an existing attachment without a new upload. */}
                 {form.photo && (
                   <button
                     type="button"
@@ -699,6 +750,7 @@ export default function FoodLog() {
                   />
                   Save this meal for next time
                 </label>
+                {/* Keep submission errors inside the editor that can correct them. */}
                 {error && (
                   <p className="form-error" role="alert">
                     {error}
@@ -726,6 +778,7 @@ export default function FoodLog() {
           recipe={planLog.snapshot}
           entry={planLog}
           onHide={() => {
+            // Return to the scheduled day when the plan dialog closes.
             setDate(planLog.date);
             setPlanLog(null);
           }}
@@ -737,15 +790,18 @@ export default function FoodLog() {
           onHide={() => setEstimating(null)}
           onManual={() => {
             setEstimating(null);
+            // Keep any existing draft when switching back to manual entry.
             if (!form) open();
           }}
           onDraft={(draft) => {
             open();
+            // Treat a reviewed estimate as editable custom input.
             setMode("custom");
             setForm({
               ...newLog(form?.date || date),
               slot: form?.slot || "Lunch",
               name: draft.name,
+              // Treat estimated nutrients as editable draft values.
               nutrition: draft.nutrition,
               estimateSource: draft.provider,
               assumptions: draft.assumptions,

@@ -4,12 +4,15 @@ export function shoppingIsPast(list, date = today()) {
   return Boolean(list && list.week < weekStart(date));
 }
 
+// Price freshness matters for outstanding purchases even within the same week.
 export function shoppingEstimateStale(list, date = today()) {
   if (!list) return false;
+  // Only unpurchased items can make the remaining estimate stale.
   return (
     list.needsRefresh ||
     list.items.some(
       (item) =>
+        // A purchase already made keeps its historical cost when the offer expires.
         !item.purchased &&
         ((!item.missing &&
           item.priceDetails?.validUntil &&
@@ -22,13 +25,16 @@ export function shoppingEstimateStale(list, date = today()) {
   );
 }
 
+// Convert exact kilo and litre equivalents for display without changing the stored unit.
 export function priceBasis(quantity, unit) {
   if (quantity === 1000 && unit === "g") return "1 kg";
   if (quantity === 1000 && unit === "ml") return "1 L";
   return `${quantity} ${unit}`;
 }
 
+// Separate the origin of a price from the amount shown on the shopping line.
 export function priceSourceLabel(price) {
+  // A reference value and a dated promotion require different source labels.
   if (price?.kind === "catalogue-reference") return "Catalogue price";
   if (price?.kind === "dated-promotion") {
     const interval =

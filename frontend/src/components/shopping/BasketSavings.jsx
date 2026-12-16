@@ -11,7 +11,9 @@ export default function BasketSavings({
   onSelect,
 }) {
   const { total } = list.totals;
+  // Only existing basket lines can produce a proposed product swap.
   const offers = list.items
+    // Each basket row contributes at most one suggested swap.
     .flatMap((item) => {
       // Skip settled purchases and rows without a usable comparison price.
       if (
@@ -25,15 +27,19 @@ export default function BasketSavings({
       const alternative = (item.options ?? [])
         .filter(
           (option) =>
+            // Exclude the product already in the basket.
             option.productId !== item.productId &&
             option.subtotal != null &&
             option.subtotal < item.subtotal,
         )
+        // Pick the cheapest eligible alternative for this item.
         .sort((a, b) => a.subtotal - b.subtotal)[0];
+      // Keep the original item alongside its replacement for the selection callback.
       return alternative
         ? [{ item, alternative, savings: item.subtotal - alternative.subtotal }]
         : [];
     })
+    // Show the largest cash saving first.
     .sort((a, b) => b.savings - a.savings);
 
   return (
@@ -57,6 +63,7 @@ export default function BasketSavings({
       {offers.length ? (
         <ul className="basket-savings">
           {offers.map(({ item, alternative, savings }) => {
+            // Weighted alternatives use a measured amount instead of an integer package count.
             const byWeight = alternative.priceDetails?.sale === "by-weight";
             // A cheaper item cannot resolve missing prices elsewhere.
             const after = total == null ? null : total - savings;
@@ -90,7 +97,9 @@ export default function BasketSavings({
                   disabled={busy}
                   onClick={() =>
                     onSelect({
+                      // Pass the original line ID so the parent can update the correct purchase.
                       id: item.id,
+                      // Use the replacement pack count because pack sizes may differ.
                       count: alternative.count,
                       productId: alternative.productId,
                     })

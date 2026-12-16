@@ -12,6 +12,7 @@ import { Dialog, Icon, Panda, PremiumBadge } from "../shared/UI";
 
 import CancelMembership from "./CancelMembership";
 
+// Map supported upgrade destinations to internal routes.
 const featureLinks = {
   "/recipes": "Back to Recipes",
   "/coach": "Back to Coach",
@@ -19,6 +20,7 @@ const featureLinks = {
   "/food-log": "Back to Food log",
 };
 
+// Keep billing selection controlled by the parent dialog.
 function BillingOptions({ selected, onSelect }) {
   return (
     <fieldset className="membership-plan-picker">
@@ -30,6 +32,7 @@ function BillingOptions({ selected, onSelect }) {
               type="radio"
               name="pro-plan"
               value={id}
+              // Tie the radio group to the pending selection.
               checked={selected === id}
               onChange={() => onSelect(id)}
             />
@@ -60,50 +63,67 @@ function BillingOptions({ selected, onSelect }) {
 
 export default function Membership() {
   const { user, mutate, notify } = useApp();
+  // Read the feature that opened the plan comparison.
   const { state } = useLocation();
   const [open, setOpen] = useState(false);
+  // The billing picker starts independently of the active subscription.
   const [selected, setSelected] = useState("yearly");
   const [checkout, setCheckout] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Cancellation has its own dialog state outside the plan picker.
   const [cancellation, setCancellation] = useState(null);
+  // Treat missing membership data as free access.
   const { tier, plan, expiresAt, autoRenew } = user.membership || {
     tier: "free",
   };
   const isPro = tier === "pro";
+  // Plans without an expiry skip date formatting.
   const endDate =
     expiresAt &&
     new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(
       new Date(expiresAt),
     );
+  // Lifetime purchases need no recurring billing notice.
   const renewalNote =
     selected === "lifetime"
       ? "One payment for lifetime access."
       : "Renews automatically. Cancel anytime in My plan.";
+  // Resolve the billing option once for both its description and checkout summary.
   const chosenPlan = proPlans[selected];
+  // Convert the selected price from millimes for display.
   const selectedPrice = billingPrice(chosenPlan.amountMillimes);
+  // Use the active plan for renewals even while browsing other prices.
   const renewalPrice = autoRenew && billingPrice(proPlans[plan].amountMillimes);
+  // Only known feature links can become return destinations.
   const returnTo = state?.returnTo;
   const section = useRef(null);
   function close() {
+    // Keep the checkout mounted while payment is pending.
     if (busy) return;
     setOpen(false);
+    // Reopen at the comparison screen next time.
     setCheckout(false);
     setError("");
   }
 
+  // Submit the chosen billing period to the server for activation.
   async function confirmPayment(event) {
     event.preventDefault();
+    // Avoid submitting two purchases from rapid clicks.
     if (busy) return;
     setBusy(true);
     setError("");
     try {
+      // Send the plan ID so the server determines its price.
       await mutate("/billing/simulate", { plan: selected });
       close();
       notify("Wellora Pro is active.");
     } catch (error) {
+      // Report failed purchases without clearing the selected period.
       setError(error.message);
     } finally {
+      // Re-enable checkout even when the request fails.
       setBusy(false);
     }
   }
@@ -112,6 +132,7 @@ export default function Membership() {
     <section
       className={`panel membership-panel${isPro ? " membership-panel-active" : ""}`}
       id="membership"
+      // Connect the plan region to its visible heading.
       aria-labelledby="membership-title"
       ref={section}
       tabIndex={-1}
@@ -140,12 +161,14 @@ export default function Membership() {
           <dd>{isPro ? proPlans[plan].label : "Free"}</dd>
         </div>
         <div>
+          {/* The same date represents renewal or expiry depending on billing status. */}
           <dt>{autoRenew ? "Next renewal" : "Access expires"}</dt>
           <dd>{endDate || "No expiry"}</dd>
         </div>
         <div>
           <dt>{autoRenew ? "Renewal price" : "Automatic renewal"}</dt>
           <dd>
+            {/* Distinguish cancelled renewal from plans without a renewal cycle. */}
             {autoRenew
               ? renewalPrice
               : isPro && endDate
@@ -169,6 +192,7 @@ export default function Membership() {
               <button
                 type="button"
                 onClick={() =>
+                  // Carry the current expiry into renewal confirmation.
                   setCancellation({ action: "stop-renewal", plan, endDate })
                 }
               >
@@ -177,6 +201,7 @@ export default function Membership() {
             )}
             <button
               type="button"
+              // Immediate cancellation uses a separate billing action.
               onClick={() =>
                 setCancellation({ action: "end-now", plan, endDate })
               }
@@ -202,6 +227,7 @@ export default function Membership() {
           <button
             type="button"
             className="btn-primary premium-button"
+            // Review the comparison before entering checkout.
             onClick={() => setOpen(true)}
           >
             <Icon name="spark" size={18} /> Explore Pro
@@ -217,6 +243,7 @@ export default function Membership() {
         <CancelMembership
           request={cancellation}
           onClose={() => {
+            // Discard the previous cancellation request on close.
             setCancellation(null);
             section.current?.focus();
           }}
@@ -264,8 +291,11 @@ export default function Membership() {
                   type="button"
                   className="btn-soft"
                   disabled={busy}
+                  // Return to plan choices without dismissing the modal.
                   onClick={() => {
+                    // Leave the selected period intact when stepping back.
                     setCheckout(false);
+                    // Clear any failed attempt when returning to a fresh choice.
                     setError("");
                   }}
                 >
@@ -296,6 +326,7 @@ export default function Membership() {
                 <BillingOptions selected={selected} onSelect={setSelected} />
                 <table
                   className="plan-matrix"
+                  // Give the feature matrix a descriptive accessible name.
                   aria-label="Compare Free and Pro features"
                 >
                   <thead>
@@ -364,6 +395,7 @@ export default function Membership() {
               <div className="dialog-actions compare-actions">
                 <div
                   className="compare-terms"
+                  // Announce updated details without moving keyboard focus.
                   aria-live="polite"
                   aria-atomic="true"
                 >
@@ -385,6 +417,7 @@ export default function Membership() {
                 <button
                   type="button"
                   className="btn-primary premium-button"
+                  // Respect the account's checkout eligibility.
                   disabled={!user.simulatedCheckout}
                   onClick={() => setCheckout(true)}
                 >

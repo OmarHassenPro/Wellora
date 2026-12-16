@@ -25,6 +25,7 @@ import "./activity.css";
 export default function Activity() {
   const { user, updateUser, notify } = useApp();
   const location = useLocation();
+  // Use one date boundary throughout the current render.
   const currentDay = today();
   const [date, setDate] = useState(() => {
       // Use the dashboard date only if it represents a past day or today.
@@ -38,45 +39,56 @@ export default function Activity() {
     [form, setForm] = useState(null),
     [stepsOpen, setStepsOpen] = useState(false),
     [steps, setSteps] = useState("");
+  // Read the day's recorded total independently of workout entries.
   const daySteps = user.stepLogs.find((s) => s.date === date)?.steps || 0,
     rows = user.activities.filter((a) => a.date === date),
     stepGoal = user.profile?.stepGoal || 8000,
+    // Anchor the chart to the selected week's Monday, even for earlier dates.
     monday = weekStart(date),
     week = Array.from({ length: 7 }, (_, i) => addDays(monday, i)),
     height = user.profile?.height,
+    // Use the activity date for weight estimates when editing older entries.
     weight = activityWeight(user, form?.date || date, form?.weight),
     isCustom = form?.type === "other",
+    // Keep unreported custom calories distinct from zero.
     calories = isCustom
       ? form.manualEnergy !== "" && form.manualEnergy != null
         ? Number(form.manualEnergy)
         : null
+      // Leave energy unknown when the estimate lacks a weight.
       : weight
         ? activityCalories(form?.type, weight, form?.minutes)
         : null;
+  // Prevent future dates from becoming the active activity log.
   function setDay(next) {
     if (next && next <= currentDay) setDate(next);
   }
   function saveActivity(e) {
     e.preventDefault();
     const entry = {
+      // An edited activity can move to a different journal day.
       date: form.date,
       type: form.type,
       minutes: Number(form.minutes),
       notes: (form.notes || "").trim(),
+      // Reuse the ID so editing a workout keeps its identity.
       id: form.id || uid(),
       calories,
       weight,
+      // Only custom workouts store a name and manual calorie input.
       ...(isCustom && {
         name: form.name.trim(),
         manualEnergy: form.manualEnergy ?? "",
       }),
     };
+    // Match edits by ID so repeated activities stay separate.
     updateUser((u) => ({
       ...u,
       activities: form.id
         ? u.activities.map((a) => (a.id === form.id ? entry : a))
         : [...u.activities, entry],
     }));
+    // Follow an edited activity if its date changed.
     setDate(entry.date);
     notify("Activity saved.");
     setForm(null);
@@ -90,6 +102,7 @@ export default function Activity() {
           <button
             className="btn-primary"
             onClick={() =>
+              // Prefill a walk using the selected calendar day.
               setForm({ date, type: "walk", minutes: 30, notes: "" })
             }
           >
@@ -105,6 +118,7 @@ export default function Activity() {
             {date !== currentDay && (
               <button
                 className="text-button"
+                // Return through the same date guard used for week navigation.
                 onClick={() => setDay(currentDay)}
               >
                 Today
@@ -129,9 +143,11 @@ export default function Activity() {
             <button
               className="icon-btn"
               aria-label="Next activity week"
+              // Prevent navigation beyond the current activity week.
               disabled={monday === weekStart(currentDay)}
               onClick={() => {
                 const next = addDays(date, 7);
+                // Moving forward a week can land beyond today.
                 setDay(next > currentDay ? currentDay : next);
               }}
             >
@@ -140,6 +156,7 @@ export default function Activity() {
           </div>
         </div>
         <div className="tracker-days">
+          {/* Build the bar and its accessible label from the same daily record. */}
           {week.map((d) => {
             const log = user.stepLogs.find((s) => s.date === d);
             const label = `${niceDate(d, { weekday: "long" })}, ${log ? log.steps.toLocaleString() + " steps" : "no step entry"}`;
@@ -147,6 +164,7 @@ export default function Activity() {
               <button
                 key={d}
                 aria-pressed={d === date}
+                // Announce step totals with the calendar date.
                 aria-label={label}
                 title={label}
                 disabled={d > currentDay}
@@ -162,6 +180,7 @@ export default function Activity() {
                 <i aria-hidden="true">
                   <span
                     style={{
+                      // Cap the visual bar without reducing the recorded step count.
                       width: `${Math.min(100, ((log?.steps || 0) * 100) / stepGoal)}%`,
                     }}
                   />
@@ -183,9 +202,11 @@ export default function Activity() {
             <button
               className="btn-primary"
               onClick={() => {
+                // Seed the editor with the selected day's existing count.
                 setSteps(
                   user.stepLogs.find((s) => s.date === date)?.steps ?? "",
                 );
+                // Initialize the step draft before displaying its editor.
                 setStepsOpen(true);
               }}
             >
@@ -246,6 +267,7 @@ export default function Activity() {
             const type =
               activityTypes.find((t) => t.id === a.type) ||
               activityTypes.at(-1);
+            // Prefer a member's custom label over the category name.
             const name = a.name || type.name;
             return (
               <div className="activity-row" key={a.id}>
@@ -269,6 +291,7 @@ export default function Activity() {
                 <button
                   className="icon-btn"
                   aria-label={`Edit ${name}`}
+                  // Handle legacy activity types when reconstructing the edit form.
                   onClick={() =>
                     setForm(
                       activityTypes.some((t) => t.id === a.type)
@@ -277,6 +300,7 @@ export default function Activity() {
                             ...a,
                             type: "other",
                             name,
+                            // Preserve a recorded zero when reopening custom activities.
                             manualEnergy: a.calories ?? "",
                           },
                     )
@@ -290,11 +314,13 @@ export default function Activity() {
                   onClick={() => {
                     updateUser((u) => ({
                       ...u,
+                      // Remove one occurrence even when the same activity repeats.
                       activities: u.activities.filter((x) => x.id !== a.id),
                     }));
                     notify("Activity removed.", () =>
                       updateUser((u) => ({
                         ...u,
+                        // Append to the latest account state to retain activities added since opening the form.
                         activities: [...u.activities, a],
                       })),
                     );
@@ -335,12 +361,14 @@ export default function Activity() {
         onHide={() => setForm(null)}
         title={form?.id ? "Edit activity" : "Log activity"}
       >
+        {/* Mount the editor only while a draft exists. */}
         {form && (
           <form onSubmit={saveActivity}>
             <Field label="Activity and intensity" id="activity-type">
               <select
                 id="activity-type"
                 value={form.type}
+                // Keep entered duration when the activity type changes.
                 onChange={(e) => setForm({ ...form, type: e.target.value })}
               >
                 {activityTypes.map((t) => (
@@ -369,6 +397,7 @@ export default function Activity() {
                 max={today()}
                 value={form.date}
                 required
+                // Drop the stored weight so the new date gets a fresh lookup.
                 onChange={(e) =>
                   setForm({ ...form, date: e.target.value, weight: undefined })
                 }
@@ -379,6 +408,7 @@ export default function Activity() {
                 type="number"
                 min="1"
                 max="720"
+                // Duration drives the estimate for supported activities.
                 value={form.minutes}
                 required
                 onChange={(e) => setForm({ ...form, minutes: e.target.value })}
@@ -391,6 +421,7 @@ export default function Activity() {
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />
+            {/* Custom activities lack a standard intensity for energy estimates. */}
             {isCustom && (
               <Field
                 name="manual-energy"
@@ -401,6 +432,7 @@ export default function Activity() {
                 step="1"
                 value={form.manualEnergy ?? ""}
                 onChange={(e) =>
+                  // Preserve blank input until custom energy is submitted.
                   setForm({ ...form, manualEnergy: e.target.value })
                 }
               />
@@ -439,6 +471,7 @@ export default function Activity() {
                 },
               ],
             }));
+            // Close the step editor after dispatching the daily update.
             setStepsOpen(false);
             notify("Daily step total updated.");
           }}
