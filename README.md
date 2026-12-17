@@ -3,6 +3,7 @@
 Wellora helps people in Tunisia find varied meals that fit their dietary needs and grocery budget. It matches recipes to ingredients available in local stores and estimates what you’ll pay for whole packages after accounting for what you already have at home.
 
 [Open Wellora](https://wellora-znbs.onrender.com/)
+Copyright © 2026 Omar Hassen, Kmar Sahnoun, Khalil Fakhfakh, and Farah Tababi. All rights reserved. See [LICENSE](LICENSE).
 
 ## Top 10 features
 
@@ -17,4 +18,3 @@ Wellora helps people in Tunisia find varied meals that fit their dietary needs a
 9. **Activity and progress tracking** for steps, workouts, and weight trends.
 10. **Bamboo, the AI coach**, for practical advice on meals, shopping, and daily movement.
 
-Copyright © 2026 Omar Hassen, Kmar Sahnoun, Khalil Fakhfakh, and Farah Tababi. All rights reserved. See [LICENSE](LICENSE).
